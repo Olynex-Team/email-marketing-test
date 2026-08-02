@@ -14,7 +14,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Something went wrong.';
+    let message =
+      exception instanceof Error ? exception.message : 'Something went wrong.';
+
+    console.error('[ExceptionFilter]', exception);
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();

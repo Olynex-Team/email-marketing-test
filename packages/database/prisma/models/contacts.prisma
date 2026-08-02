@@ -1,0 +1,49 @@
+model Contact {
+  id        String        @id @default(cuid())
+  accountId String
+  firstName String?
+  lastName  String?
+  email     String
+  phone     String?
+  company   String?
+  status    ContactStatus @default(SUBSCRIBED)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  deletedAt DateTime?
+
+  // A user could have multiple contacts in the same account? Wait, the rule is unique email per account.
+  @@unique([accountId, email], name: "account_email_unique")
+  @@index([accountId])
+  @@index([deletedAt]) // Useful for filtering out deleted contacts quickly
+}
+
+model ImportJob {
+  id        String   @id @default(cuid())
+  accountId String
+  status    String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  totalRows Int      @default(0)
+  processed Int      @default(0)
+  valid     Int      @default(0)
+  invalid   Int      @default(0)
+  errors    Json?    
+  fileUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([accountId])
+}
+
+model ExportJob {
+  id         String   @id @default(cuid())
+  accountId  String
+  status     String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  totalRows  Int      @default(0)
+  processed  Int      @default(0)
+  fileUrl    String?
+  contactIds Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([accountId])
+}
+

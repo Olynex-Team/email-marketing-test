@@ -1,21 +1,8 @@
 import { cookies } from 'next/headers';
 
+// eslint-disable-next-line turbo/no-undeclared-env-vars
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
-/**
- * Server-side fetch utility for calling the NestJS API from Server Components.
- *
- * This function:
- * - Reads the session cookie from the incoming request via `next/headers`
- * - Forwards it to the NestJS backend for authentication
- * - Unwraps the standard `{ success, data }` API envelope
- * - Supports Next.js caching via `next.revalidate` and `next.tags`
- *
- * SECURITY: This runs exclusively on the server. The session token
- * is never exposed to the client bundle. Server-to-server calls
- * bypass CORS (browser-only mechanism), so cookie forwarding works
- * directly via the Cookie header.
- */
 export async function serverFetch<T>(
   endpoint: string,
   options: {
@@ -32,21 +19,29 @@ export async function serverFetch<T>(
   const fetchOptions: RequestInit = {
     method: options.method || 'GET',
     headers: {
-      'Content-Type': 'application/json',
-      ...(sessionToken && { Cookie: `email_marketing_session=${sessionToken}` }),
+      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(sessionToken && {
+        Cookie: `email_marketing_session=${sessionToken}`,
+      }),
     },
   };
 
   if (options.body) {
-    fetchOptions.body = JSON.stringify(options.body);
+    if (options.body instanceof FormData) {
+      fetchOptions.body = options.body;
+    } else {
+      fetchOptions.body = JSON.stringify(options.body);
+    }
   }
 
   // Configure caching strategy
   if (options.cache) {
     fetchOptions.cache = options.cache;
   } else if (options.revalidate !== undefined || options.tags) {
-    (fetchOptions as any).next = {
-      ...(options.revalidate !== undefined && { revalidate: options.revalidate }),
+    (fetchOptions as Record<string, unknown>).next = {
+      ...(options.revalidate !== undefined && {
+        revalidate: options.revalidate,
+      }),
       ...(options.tags && { tags: options.tags }),
     };
   }

@@ -9,7 +9,11 @@ export class ZodValidationPipe implements PipeTransform {
   constructor(private schema: ZodSchema) {}
 
   transform(value: unknown, metadata: ArgumentMetadata) {
-    if (metadata.type === 'body') {
+    if (
+      metadata.type === 'body' ||
+      metadata.type === 'query' ||
+      metadata.type === 'param'
+    ) {
       try {
         const parsedValue = this.schema.parse(value);
         return parsedValue;

@@ -8,34 +8,37 @@ Version: 1.0 (MVP)
 
 Manage subscribers for email campaigns.
 
+This module provides subscriber management, bulk operations, and asynchronous
+CSV import/export using the queue infrastructure.
+
 ---
 
 # Features
 
-- Contact List
+- Contacts List
 - Create Contact
 - Edit Contact
-- Delete Contact
+- Delete Contact (Soft Delete)
 - View Contact
-- Import CSV
-- Export CSV
 - Search
 - Filter
+- Pagination
+- Bulk Selection
 - Bulk Actions
+- CSV Import
+- CSV Export
 
 ---
 
 # UI
 
-## Contact List
+## Contacts List
 
 Columns
 
 - Name
 - Email
 - Status
-- Tags
-- Lists
 - Created At
 
 Actions
@@ -43,6 +46,13 @@ Actions
 - View
 - Edit
 - Delete
+
+Supports
+
+- Search
+- Filters
+- Pagination
+- Bulk Selection
 
 ---
 
@@ -55,14 +65,12 @@ Fields
 - Email
 - Phone (Optional)
 - Company (Optional)
-- Tags
-- Lists
 
 ---
 
 ## Edit Contact
 
-Allow updating all contact information.
+Allow editing all contact information.
 
 ---
 
@@ -70,10 +78,10 @@ Allow updating all contact information.
 
 Display
 
-- Personal Information
-- Lists
-- Tags
-- Activity Summary
+- Contact Information
+- Subscription Status
+- Created Date
+- Last Updated
 
 ---
 
@@ -82,30 +90,74 @@ Display
 Support
 
 - Delete
-- Add Tags
-- Remove Tags
-- Add to List
-- Remove from List
+- Export
+- Change Status
 
 ---
 
-## Import
+## CSV Import
 
-CSV Upload
+Flow
 
-Map CSV columns before import.
+Upload CSV
 
-Show import summary.
+↓
+
+Map Columns
+
+↓
+
+Validate Data
+
+↓
+
+Create Import Job
+
+↓
+
+Queue Job (BullMQ)
+
+↓
+
+Worker Processes Contacts
+
+↓
+
+Track Progress
+
+↓
+
+Import Summary
 
 ---
 
-## Export
+## CSV Export
 
-Export selected contacts or entire list as CSV.
+Flow
+
+Choose Contacts
+
+↓
+
+Create Export Job
+
+↓
+
+Queue Job
+
+↓
+
+Worker Generates CSV
+
+↓
+
+Download File
 
 ---
 
 # API
+
+## Contacts
 
 GET /contacts
 
@@ -117,15 +169,29 @@ PATCH /contacts/:id
 
 DELETE /contacts/:id
 
+---
+
+## Import
+
 POST /contacts/import
 
-GET /contacts/export
+GET /contacts/import/:jobId
+
+---
+
+## Export
+
+POST /contacts/export
+
+GET /contacts/export/:jobId
 
 ---
 
 # Database
 
 ## Contact
+
+Fields
 
 - id
 - accountId
@@ -137,6 +203,49 @@ GET /contacts/export
 - status
 - createdAt
 - updatedAt
+- deletedAt
+
+Status
+
+- SUBSCRIBED
+- UNSUBSCRIBED
+- BOUNCED
+- COMPLAINED
+- PENDING
+
+---
+
+# Queue Jobs
+
+Contacts Import
+
+Queue
+
+contacts:import
+
+Worker
+
+Process CSV
+
+Insert Contacts
+
+Track Progress
+
+---
+
+Contacts Export
+
+Queue
+
+contacts:export
+
+Worker
+
+Generate CSV
+
+Store File
+
+Return Download URL
 
 ---
 
@@ -144,9 +253,15 @@ GET /contacts/export
 
 - Email must be unique per account.
 - Soft delete contacts.
-- Import skips duplicates.
-- Bulk actions support multiple contacts.
+- Deleted contacts are excluded from queries.
 - Search by name or email.
+- Pagination required.
+- Bulk actions operate only on selected contacts.
+- CSV import skips duplicate emails.
+- Invalid rows are reported.
+- Large imports run through BullMQ.
+- Large exports run through BullMQ.
+- Import/Export progress must be trackable.
 
 ---
 
@@ -158,32 +273,51 @@ Required
 
 Optional
 
-- Name
+- First Name
+- Last Name
 - Phone
 - Company
+
+Email must be valid.
 
 ---
 
 # Acceptance
 
-User can
+Users can
 
-- Create contacts
-- Edit contacts
-- Delete contacts
-- Search contacts
-- Import contacts
-- Export contacts
-- Perform bulk actions
+✓ Create Contact
+
+✓ Edit Contact
+
+✓ Delete Contact
+
+✓ Search Contacts
+
+✓ Filter Contacts
+
+✓ Paginate Contacts
+
+✓ Bulk Delete
+
+✓ Import Contacts
+
+✓ Export Contacts
+
+✓ Track Import Progress
+
+✓ Track Export Progress
 
 ---
 
-# Future
+# Not Included
 
-Not included in MVP
-
-- Custom Fields
+- Lists
+- Tags
+- Segments
 - Contact Notes
-- Contact Timeline
-- Lead Scoring
-- CRM Integration
+- Custom Fields
+- Contact Activity Timeline
+- CRM Features
+
+These will be implemented in future modules.

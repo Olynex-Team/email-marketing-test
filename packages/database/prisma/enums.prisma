@@ -3,3 +3,11 @@ enum Role {
   ADMIN
   MEMBER
 }
+
+enum ContactStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+  PENDING
+}

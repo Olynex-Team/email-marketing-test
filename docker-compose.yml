@@ -1,0 +1,12 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    # Use environment variables if you want to set passwords, or simple no password for local
+    # command: redis-server --requirepass password123
+
+volumes:
+  redis_data:
