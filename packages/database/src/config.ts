@@ -1,0 +1,41 @@
+import path from "path";
+import fs from "fs";
+import dotenv from "dotenv";
+
+function findEnvFile(startDir: string, fileName: string): string | null {
+  let dir = startDir;
+  while (true) {
+    const filePath = path.join(dir, fileName);
+    if (fs.existsSync(filePath)) {
+      return filePath;
+    }
+    const parentDir = path.dirname(dir);
+    if (parentDir === dir) {
+      break;
+    }
+    dir = parentDir;
+  }
+  return null;
+}
+
+// Find and load the root .env.local file starting from current file directory
+const envPath = findEnvFile(__dirname, ".env.local");
+if (envPath) {
+  dotenv.config({ path: envPath });
+} else {
+  // Fallback to process.cwd() if __dirname search didn't locate it
+  const fallbackPath = path.resolve(process.cwd(), ".env.local");
+  if (fs.existsSync(fallbackPath)) {
+    dotenv.config({ path: fallbackPath });
+  }
+}
+
+export const ENV = {
+  databaseUrl: process.env.DATABASE_URL,
+  directURL: process.env.DIRECT_URL,
+  node_env: process.env.NODE_ENV,
+  server_port: process.env.SERVER_PORT,
+  better_auth_url: process.env.BETTER_AUTH_URL,
+  better_auth_secret: process.env.BETTER_AUTH_SECRET,
+  client_url: process.env.CLIENT_URL || "http://localhost:3000",
+};
