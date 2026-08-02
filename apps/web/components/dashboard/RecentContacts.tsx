@@ -25,7 +25,7 @@ export function RecentContacts({ contacts }: { contacts: Contact[] }) {
             title="No contacts found"
             description="Import or manually add contacts to build your audience."
             actionText="Import Contacts"
-            onAction={() => console.log('Import contacts clicked')}
+            actionHref="/audience/contacts/import"
           />
         ) : (
           <div className="rounded-md border">

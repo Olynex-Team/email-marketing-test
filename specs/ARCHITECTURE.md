@@ -305,6 +305,22 @@ Never
 
 ---
 
+# Frontend Rendering Architecture
+
+See specs/NEXTJS_STANDARDS.md for full details.
+
+Summary:
+
+- Server Components by default
+- No `'use client'` on pages or layouts
+- Data fetching on the server using async components
+- Auth guard as async server component with Suspense
+- `loading.tsx` for every route segment
+- Client components only for interactive leaf nodes
+- Server Actions for mutations with `revalidatePath`
+
+---
+
 # Performance
 
 Always

@@ -36,7 +36,7 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
             title="No campaigns yet"
             description="Create your first email campaign to start reaching your audience."
             actionText="Create Campaign"
-            onAction={() => console.log('Create campaign clicked')}
+            actionHref="/campaigns/new"
           />
         ) : (
           <div className="rounded-md border">
