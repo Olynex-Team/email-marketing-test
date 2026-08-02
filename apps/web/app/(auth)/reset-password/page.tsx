@@ -5,6 +5,10 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -54,83 +58,78 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="auth-container">
-        <div className="auth-card">
-          <div className="auth-header">
-            <h1>Invalid Token</h1>
-          </div>
-          <div className="form-error">{message}</div>
-          <div className="auth-footer">
-            <Link href="/forgot-password" className="btn btn-primary">
-              Request New Reset Link
+      <div className="flex min-h-screen w-full items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="text-2xl font-bold text-destructive">Invalid Token</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+              {message}
+            </div>
+            <Link href="/forgot-password" passHref>
+              <Button className="w-full">Request New Reset Link</Button>
             </Link>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <div className="auth-header">
-          <h1>Reset Password</h1>
-          <p>Enter your new password below</p>
-        </div>
-
-        {status === "error" && message && <div className="form-error">{message}</div>}
-        {status === "success" && message && (
-          <div className="form-success">
-            {message}
-            <div style={{ marginTop: "1rem" }}>
-              <Link href="/login" className="btn btn-primary" style={{ width: "100%", textDecoration: "none" }}>
-                Go to Login
-              </Link>
+    <div className="flex min-h-screen w-full items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl font-bold">Reset Password</CardTitle>
+          <CardDescription>Enter your new password below</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {status === "error" && message && (
+            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+              {message}
             </div>
-          </div>
-        )}
-
-        {status !== "success" && (
-          <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="password">
-                New Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                className="form-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+          )}
+          {status === "success" && message && (
+            <div className="mb-4 rounded-md bg-green-500/15 p-3 text-sm text-green-600 dark:text-green-400">
+              {message}
+              <div className="mt-4">
+                <Link href="/login" passHref>
+                  <Button className="w-full">Go to Login</Button>
+                </Link>
+              </div>
             </div>
+          )}
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="confirmPassword">
-                Confirm New Password
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                className="form-input"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={status === "loading"}
-            >
-              <Lock size={20} />
-              {status === "loading" ? "Resetting..." : "Reset Password"}
-            </button>
-          </form>
-        )}
-      </div>
+          {status !== "success" && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="password">New Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={status === "loading"}>
+                <Lock className="mr-2 h-4 w-4" />
+                {status === "loading" ? "Resetting..." : "Reset Password"}
+              </Button>
+            </form>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -138,10 +137,10 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="auth-container">
-        <div className="auth-card" style={{ textAlign: "center" }}>
-          <p>Loading...</p>
-        </div>
+      <div className="flex min-h-screen w-full items-center justify-center p-4">
+        <Card className="w-full max-w-md p-6 text-center text-muted-foreground">
+          Loading...
+        </Card>
       </div>
     }>
       <ResetPasswordForm />

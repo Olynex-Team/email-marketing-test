@@ -1,14 +1,18 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { prisma, account } from '@repo/database';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
-import type { 
-  RegisterInput, 
-  LoginInput, 
-  ResetPasswordInput, 
+import type {
+  RegisterInput,
+  LoginInput,
+  ResetPasswordInput,
   UpdateProfileInput,
   ForgotPasswordInput,
-  VerifyEmailInput
+  VerifyEmailInput,
 } from '@repo/validation';
 
 @Injectable()
@@ -42,8 +46,8 @@ export class AuthService {
             providerId: 'credentials',
             password: hashedPassword,
             updatedAt: new Date(),
-          }
-        }
+          },
+        },
       },
     });
 
@@ -55,9 +59,9 @@ export class AuthService {
         value: user.email,
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 24 hours
         id: token,
-      }
+      },
     });
-    
+
     // In a real app, send email here.
 
     const session = await this.createSession(user.id);
@@ -74,7 +78,9 @@ export class AuthService {
       throw new BadRequestException('Invalid email or password');
     }
 
-    const account = user.accounts.find((a: account) => a.providerId === 'credentials');
+    const account = user.accounts.find(
+      (a: account) => a.providerId === 'credentials',
+    );
     if (!account || !account.password) {
       throw new BadRequestException('Invalid login method');
     }
@@ -90,9 +96,11 @@ export class AuthService {
   }
 
   async logout(sessionToken: string) {
-    await prisma.session.delete({
-      where: { token: sessionToken },
-    }).catch(() => {});
+    await prisma.session
+      .delete({
+        where: { token: sessionToken },
+      })
+      .catch(() => {});
     return { success: true };
   }
 
@@ -110,7 +118,7 @@ export class AuthService {
         identifier: 'password_reset',
         value: user.id,
         expiresAt: new Date(Date.now() + 1000 * 60 * 60), // 1 hour
-      }
+      },
     });
 
     // In a real app, send email here.
@@ -122,7 +130,11 @@ export class AuthService {
       where: { id: dto.token },
     });
 
-    if (!verification || verification.identifier !== 'password_reset' || verification.expiresAt < new Date()) {
+    if (
+      !verification ||
+      verification.identifier !== 'password_reset' ||
+      verification.expiresAt < new Date()
+    ) {
       throw new BadRequestException('Invalid or expired reset token');
     }
 
@@ -157,7 +169,11 @@ export class AuthService {
       where: { id: token },
     });
 
-    if (!verification || verification.identifier !== 'email_verification' || verification.expiresAt < new Date()) {
+    if (
+      !verification ||
+      verification.identifier !== 'email_verification' ||
+      verification.expiresAt < new Date()
+    ) {
       throw new BadRequestException('Invalid or expired verification token');
     }
 
@@ -182,12 +198,19 @@ export class AuthService {
     if (!user) throw new NotFoundException('User not found');
 
     if (dto.newPassword && dto.currentPassword) {
-      const account = user.accounts.find((a: account) => a.providerId === 'credentials');
+      const account = user.accounts.find(
+        (a: account) => a.providerId === 'credentials',
+      );
       if (!account || !account.password) {
-        throw new BadRequestException('Cannot change password for this account');
+        throw new BadRequestException(
+          'Cannot change password for this account',
+        );
       }
 
-      const isValid = await bcrypt.compare(dto.currentPassword, account.password);
+      const isValid = await bcrypt.compare(
+        dto.currentPassword,
+        account.password,
+      );
       if (!isValid) {
         throw new BadRequestException('Invalid current password');
       }
@@ -215,7 +238,9 @@ export class AuthService {
         id: crypto.randomUUID(),
         userId,
         token: crypto.randomUUID(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * this.SESSION_EXPIRY_DAYS),
+        expiresAt: new Date(
+          Date.now() + 1000 * 60 * 60 * 24 * this.SESSION_EXPIRY_DAYS,
+        ),
         updatedAt: new Date(),
       },
     });

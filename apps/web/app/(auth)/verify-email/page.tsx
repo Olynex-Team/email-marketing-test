@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle, XCircle, Loader } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import { Button } from "@repo/ui/components/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -42,28 +44,29 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="auth-container">
-      <div className="auth-card" style={{ textAlign: "center" }}>
-        <div className="auth-header" style={{ marginBottom: "1rem" }}>
-          <h1>Email Verification</h1>
-        </div>
+    <div className="flex min-h-screen w-full items-center justify-center p-4">
+      <Card className="w-full max-w-md text-center">
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold">Email Verification</CardTitle>
+          <CardDescription>
+            {status === "loading" ? "Verifying your email..." : message}
+          </CardDescription>
+        </CardHeader>
 
-        <div style={{ margin: "2rem 0", display: "flex", justifyContent: "center" }}>
-          {status === "loading" && <Loader size={48} className="animate-spin" color="var(--primary)" />}
-          {status === "success" && <CheckCircle size={48} color="var(--success)" />}
-          {status === "error" && <XCircle size={48} color="var(--danger)" />}
-        </div>
+        <CardContent className="flex flex-col items-center">
+          <div className="mb-6 flex justify-center">
+            {status === "loading" && <Loader className="h-12 w-12 animate-spin text-primary" />}
+            {status === "success" && <CheckCircle className="h-12 w-12 text-green-500" />}
+            {status === "error" && <XCircle className="h-12 w-12 text-destructive" />}
+          </div>
 
-        <p style={{ marginBottom: "2rem", color: "var(--text-secondary)" }}>
-          {status === "loading" ? "Verifying your email..." : message}
-        </p>
-
-        {status !== "loading" && (
-          <Link href="/login" className="btn btn-primary" style={{ textDecoration: "none" }}>
-            Continue to Login
-          </Link>
-        )}
-      </div>
+          {status !== "loading" && (
+            <Link href="/login" passHref className="w-full">
+              <Button className="w-full">Continue to Login</Button>
+            </Link>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -71,11 +74,11 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
-      <div className="auth-container">
-        <div className="auth-card" style={{ textAlign: "center" }}>
-          <Loader size={48} className="animate-spin" color="var(--primary)" />
+      <div className="flex min-h-screen w-full items-center justify-center p-4">
+        <Card className="flex w-full max-w-md flex-col items-center p-6 text-muted-foreground">
+          <Loader className="mb-4 h-12 w-12 animate-spin text-primary" />
           <p>Loading...</p>
-        </div>
+        </Card>
       </div>
     }>
       <VerifyEmailContent />

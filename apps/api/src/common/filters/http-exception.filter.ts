@@ -27,7 +27,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         exceptionResponse !== null
       ) {
         message =
-          (exceptionResponse as Record<string, unknown>).message as string ||
+          ((exceptionResponse as Record<string, unknown>).message as string) ||
           exception.message;
       }
     }

@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { prisma } from '@repo/database';
 
@@ -6,19 +11,23 @@ import { prisma } from '@repo/database';
 export class AuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    
+
     let token = this.extractTokenFromHeader(request);
-    
+
     if (!token && request.headers.cookie) {
-      const cookies = request.headers.cookie.split(';').reduce((res: Record<string, string>, item) => {
-        const parts = item.split('=');
+      const cookies = request.headers.cookie
+        .split(';')
+        .reduce((res: Record<string, string>, item) => {
+          const parts = item.split('=');
           if (parts[0] && parts[1]) {
             res[parts[0].trim()] = parts[1].trim();
           }
-        return res;
-      }, {});
+          return res;
+        }, {});
       // Support both manual cookie and potential better-auth cookie
-      token = cookies['email_marketing_session'] || cookies['email_marketing.session_token'];
+      token =
+        cookies['email_marketing_session'] ||
+        cookies['email_marketing.session_token'];
     }
 
     if (!token) {
@@ -33,7 +42,9 @@ export class AuthGuard implements CanActivate {
     if (!session || session.expiresAt < new Date()) {
       if (session) {
         // cleanup expired session
-        await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+        await prisma.session
+          .delete({ where: { id: session.id } })
+          .catch(() => {});
       }
       throw new UnauthorizedException('Session expired');
     }

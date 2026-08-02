@@ -1,17 +1,27 @@
-import { Controller, Post, Body, Res, Req, UsePipes, Get, UseGuards, Patch } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Res,
+  Req,
+  UsePipes,
+  Get,
+  UseGuards,
+  Patch,
+} from '@nestjs/common';
 import type { Response, Request } from 'express';
 import { AuthService } from './auth.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { AuthGuard } from './guards/auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { User } from '@repo/database';
-import { 
-  loginSchema, 
-  registerSchema, 
-  forgotPasswordSchema, 
-  resetPasswordSchema, 
-  verifyEmailSchema, 
-  updateProfileSchema
+import {
+  loginSchema,
+  registerSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  verifyEmailSchema,
+  updateProfileSchema,
 } from '@repo/validation';
 import type {
   LoginInput,
@@ -19,7 +29,7 @@ import type {
   ForgotPasswordInput,
   ResetPasswordInput,
   VerifyEmailInput,
-  UpdateProfileInput
+  UpdateProfileInput,
 } from '@repo/validation';
 
 @Controller('auth')
@@ -28,7 +38,10 @@ export class AuthController {
 
   @Post('register')
   @UsePipes(new ZodValidationPipe(registerSchema))
-  async register(@Body() dto: RegisterInput, @Res({ passthrough: true }) res: any) {
+  async register(
+    @Body() dto: RegisterInput,
+    @Res({ passthrough: true }) res: any,
+  ) {
     const { user, sessionToken } = await this.authService.register(dto);
     setSessionCookie(res, sessionToken);
     return user;
@@ -45,7 +58,7 @@ export class AuthController {
   @Post('logout')
   @UseGuards(AuthGuard)
   async logout(@Req() req: any, @Res({ passthrough: true }) res: any) {
-    const token = (req as any).sessionToken;
+    const token = req.sessionToken;
     await this.authService.logout(token);
     res.clearCookie('email_marketing_session');
     return { success: true };
@@ -83,7 +96,10 @@ export class UsersController {
   @Patch('profile')
   @UseGuards(AuthGuard)
   @UsePipes(new ZodValidationPipe(updateProfileSchema))
-  async updateProfile(@CurrentUser() user: any, @Body() dto: UpdateProfileInput) {
+  async updateProfile(
+    @CurrentUser() user: any,
+    @Body() dto: UpdateProfileInput,
+  ) {
     return this.authService.updateProfile(user.id, dto);
   }
 }
