@@ -26,3 +26,8 @@ enum SegmentStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum FormStatus {
+  ACTIVE
+  ARCHIVED
+}

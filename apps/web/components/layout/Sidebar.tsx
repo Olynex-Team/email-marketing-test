@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
   Users, 
+  FormInput,
   Megaphone, 
   LayoutTemplate, 
   PenTool, 
@@ -29,6 +30,7 @@ const navigation = [
       { name: 'Tags', href: '/audience/tags' },
     ]
   },
+  { name: 'Web Forms', href: '/forms', icon: FormInput },
   { name: 'Campaigns', href: '/campaigns', icon: Megaphone },
   { name: 'Templates', href: '/templates', icon: LayoutTemplate },
   { name: 'Email Editor', href: '/editor', icon: PenTool },

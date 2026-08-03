@@ -9,6 +9,7 @@ model List {
   deletedAt   DateTime?
 
   contacts    ContactList[]
+  forms       Form[]
 
   @@unique([accountId, name], name: "account_list_name_unique")
   @@index([accountId])
