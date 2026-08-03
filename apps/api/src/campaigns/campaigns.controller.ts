@@ -1,0 +1,79 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { CampaignsService } from './campaigns.service';
+import type {
+  CreateCampaignDto,
+  UpdateCampaignDto,
+  QueryCampaignsDto,
+} from './dto/campaigns.dto';
+import {
+  createCampaignSchema,
+  updateCampaignSchema,
+  queryCampaignsSchema,
+} from './dto/campaigns.dto';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+
+@Controller('campaigns')
+@UseGuards(AuthGuard)
+export class CampaignsController {
+  constructor(private readonly campaignsService: CampaignsService) {}
+
+  @Post()
+  create(
+    @CurrentUser() user: { id: string },
+    @Body(new ZodValidationPipe(createCampaignSchema))
+    createCampaignDto: CreateCampaignDto,
+  ) {
+    return this.campaignsService.create(user.id, createCampaignDto);
+  }
+
+  @Get()
+  findAll(
+    @CurrentUser() user: { id: string },
+    @Query(new ZodValidationPipe(queryCampaignsSchema))
+    query: QueryCampaignsDto,
+  ) {
+    return this.campaignsService.findAll(user.id, query);
+  }
+
+  @Get(':id')
+  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.findOne(user.id, id);
+  }
+
+  @Patch(':id')
+  update(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateCampaignSchema))
+    updateCampaignDto: UpdateCampaignDto,
+  ) {
+    return this.campaignsService.update(user.id, id, updateCampaignDto);
+  }
+
+  @Delete(':id')
+  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.remove(user.id, id);
+  }
+
+  @Post(':id/duplicate')
+  duplicate(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.duplicate(user.id, id);
+  }
+
+  @Post(':id/archive')
+  archive(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.archive(user.id, id);
+  }
+}

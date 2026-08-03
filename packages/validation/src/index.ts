@@ -6,3 +6,4 @@ export * from "./segments";
 export * from "./forms";
 export * from "./templates";
 export * from "./builder";
+export * from "./campaigns";

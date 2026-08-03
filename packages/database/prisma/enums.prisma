@@ -42,3 +42,16 @@ enum TemplateStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum CampaignStatus {
+  DRAFT
+  READY
+  SCHEDULED
+  QUEUED
+  SENDING
+  SENT
+  COMPLETED
+  FAILED
+  CANCELLED
+  ARCHIVED
+}

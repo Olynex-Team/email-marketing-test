@@ -1,0 +1,24 @@
+model Campaign {
+  id               String         @id @default(cuid())
+  accountId        String
+  name             String
+  description      String?
+  subject          String?
+  previewText      String?
+  templateId       String?
+  templateSnapshot Json?
+  builderContent   Json?
+  content          String?
+  audience         Json?
+  status           CampaignStatus @default(DRAFT)
+  scheduledAt      DateTime?
+  sentAt           DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+
+  @@unique([accountId, name], name: "account_campaign_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+  @@index([status])
+}
