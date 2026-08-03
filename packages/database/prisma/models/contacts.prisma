@@ -12,6 +12,7 @@ model Contact {
   deletedAt DateTime?
 
   lists     ContactList[]
+  tags      ContactTag[]
 
   // A user could have multiple contacts in the same account? Wait, the rule is unique email per account.
   @@unique([accountId, email], name: "account_email_unique")
@@ -48,4 +49,3 @@ model ExportJob {
 
   @@index([accountId])
 }
-

@@ -16,3 +16,8 @@ enum ListStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum TagStatus {
+  ACTIVE
+  ARCHIVED
+}
