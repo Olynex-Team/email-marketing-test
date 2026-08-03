@@ -16,6 +16,8 @@ import type {
   QueryCampaignsDto,
   UpdateCampaignAudienceDto,
   PreviewCampaignAudienceDto,
+  UpdateCampaignContentDto,
+  SelectCampaignTemplateDto,
 } from './dto/campaigns.dto';
 import {
   createCampaignSchema,
@@ -23,6 +25,8 @@ import {
   queryCampaignsSchema,
   updateCampaignAudienceSchema,
   previewCampaignAudienceSchema,
+  updateCampaignContentSchema,
+  selectCampaignTemplateSchema,
 } from './dto/campaigns.dto';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -113,5 +117,36 @@ export class CampaignsController {
   ) {
     return this.campaignsService.refreshAudience(user.id, id);
   }
+
+  @Get(':id/content')
+  getContent(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.getContent(user.id, id);
+  }
+
+  @Patch(':id/content')
+  updateContent(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateCampaignContentSchema))
+    dto: UpdateCampaignContentDto,
+  ) {
+    return this.campaignsService.updateContent(user.id, id, dto);
+  }
+
+  @Post(':id/content/template')
+  selectTemplate(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(selectCampaignTemplateSchema))
+    dto: SelectCampaignTemplateDto,
+  ) {
+    return this.campaignsService.selectTemplate(user.id, id, dto);
+  }
+
+  @Post(':id/content/reset')
+  resetContent(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.resetContent(user.id, id);
+  }
 }
+
 

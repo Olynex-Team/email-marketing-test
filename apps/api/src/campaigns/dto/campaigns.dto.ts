@@ -7,6 +7,8 @@ import {
   audienceDefinitionSchema,
   updateCampaignAudienceSchema,
   previewCampaignAudienceSchema,
+  updateCampaignContentSchema,
+  selectCampaignTemplateSchema,
   type CreateCampaignInput,
   type UpdateCampaignInput,
   type QueryCampaignsInput,
@@ -16,6 +18,8 @@ import {
   type UpdateCampaignAudienceInput,
   type PreviewCampaignAudienceInput,
   type AudienceSnapshot,
+  type UpdateCampaignContentInput,
+  type SelectCampaignTemplateInput,
 } from '@repo/validation';
 
 export {
@@ -27,6 +31,8 @@ export {
   audienceDefinitionSchema,
   updateCampaignAudienceSchema,
   previewCampaignAudienceSchema,
+  updateCampaignContentSchema,
+  selectCampaignTemplateSchema,
 };
 
 export type CreateCampaignDto = CreateCampaignInput;
@@ -38,3 +44,6 @@ export type AudienceDefinitionDto = AudienceDefinition;
 export type UpdateCampaignAudienceDto = UpdateCampaignAudienceInput;
 export type PreviewCampaignAudienceDto = PreviewCampaignAudienceInput;
 export type AudienceSnapshotDto = AudienceSnapshot;
+export type UpdateCampaignContentDto = UpdateCampaignContentInput;
+export type SelectCampaignTemplateDto = SelectCampaignTemplateInput;
+

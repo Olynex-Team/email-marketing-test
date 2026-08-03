@@ -8,8 +8,14 @@ import type {
   CampaignAudienceData,
   AudienceDefinition,
   AudiencePreviewResponse,
+  CampaignContentData,
+  CampaignContent,
 } from '../../app/(dashboard)/campaigns/types';
-import type { PreviewCampaignAudienceInput } from '@repo/validation';
+import type {
+  PreviewCampaignAudienceInput,
+  UpdateCampaignContentInput,
+  SelectCampaignTemplateInput,
+} from '@repo/validation';
 
 export async function createCampaign(data: {
   name: string;
@@ -172,4 +178,86 @@ export async function refreshCampaignAudience(id: string) {
     return { success: false, error: message };
   }
 }
+
+export async function getCampaignContent(id: string) {
+  try {
+    const result = await serverFetch<CampaignContentData>(
+      `/campaigns/${id}/content`,
+    );
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to load campaign content';
+    return { success: false, error: message };
+  }
+}
+
+export async function updateCampaignContent(
+  id: string,
+  data: UpdateCampaignContentInput,
+) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      content: CampaignContent;
+    }>(`/campaigns/${id}/content`, {
+      method: 'PATCH',
+      body: data,
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    revalidatePath(`/campaigns/${id}/builder`);
+    return { success: true, data: result.content };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to update campaign content';
+    return { success: false, error: message };
+  }
+}
+
+export async function selectCampaignTemplate(
+  id: string,
+  data: SelectCampaignTemplateInput,
+) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      content: CampaignContent;
+    }>(`/campaigns/${id}/content/template`, {
+      method: 'POST',
+      body: data,
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    revalidatePath(`/campaigns/${id}/builder`);
+    return { success: true, data: result.content };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to apply template';
+    return { success: false, error: message };
+  }
+}
+
+export async function resetCampaignContent(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      content: CampaignContent;
+    }>(`/campaigns/${id}/content/reset`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    revalidatePath(`/campaigns/${id}/builder`);
+    return { success: true, data: result.content };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to reset campaign content';
+    return { success: false, error: message };
+  }
+}
+
 

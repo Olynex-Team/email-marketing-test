@@ -3,9 +3,53 @@ import type {
   DeliveryStatus,
   AudienceDefinition,
   AudienceSnapshot,
+  BuilderContent,
+  TemplateType,
+  TemplateStatus,
 } from '@repo/validation';
 
-export type { CampaignStatus, DeliveryStatus, AudienceDefinition, AudienceSnapshot };
+export type {
+  CampaignStatus,
+  DeliveryStatus,
+  AudienceDefinition,
+  AudienceSnapshot,
+  BuilderContent,
+  TemplateType,
+  TemplateStatus,
+};
+
+export interface CampaignContent {
+  id: string;
+  templateId?: string | null;
+  templateVersion?: number;
+  subject?: string | null;
+  previewText?: string | null;
+  builderContent?: BuilderContent | null;
+  htmlContent?: string | null;
+  editorMode: TemplateType;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AvailableTemplateOption {
+  id: string;
+  name: string;
+  subject: string;
+  previewText?: string | null;
+  type: TemplateType;
+  status: TemplateStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignContentData {
+  campaignId: string;
+  campaignName: string;
+  status: CampaignStatus;
+  content: CampaignContent | null;
+  templates: AvailableTemplateOption[];
+}
+
 
 export interface Campaign {
   id: string;
@@ -19,6 +63,7 @@ export interface Campaign {
   content?: string | null;
   audience?: AudienceDefinition | null;
   audienceSnapshot?: AudienceSnapshot | null;
+  campaignContent?: CampaignContent | null;
   status: CampaignStatus;
   scheduledAt?: string | null;
   sentAt?: string | null;

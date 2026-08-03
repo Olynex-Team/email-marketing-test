@@ -19,12 +19,35 @@ model Campaign {
   deletedAt        DateTime?
 
   recipients       CampaignRecipient[]
+  campaignContent  CampaignContent?
 
   @@unique([accountId, name], name: "account_campaign_name_unique")
   @@index([accountId])
   @@index([deletedAt])
   @@index([status])
 }
+
+model CampaignContent {
+  id              String       @id @default(cuid())
+  accountId       String
+  campaignId      String       @unique
+  templateId      String?
+  templateVersion Int          @default(1)
+  subject         String?
+  previewText     String?
+  builderContent  Json?
+  htmlContent     String?
+  editorMode      TemplateType @default(BUILDER)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  campaign        Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([templateId])
+}
+
 
 model CampaignRecipient {
   id             String         @id @default(cuid())

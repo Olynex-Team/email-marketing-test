@@ -249,15 +249,39 @@ export default async function CampaignDetailPage({
 
                 {/* Step 3 */}
                 <div className="relative flex items-start gap-3">
-                  <div className="absolute -left-6 top-0.5 rounded-full bg-muted border text-muted-foreground p-0.5">
-                    <LayoutTemplate className="h-3.5 w-3.5" />
+                  <div
+                    className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
+                      campaign.campaignContent
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-muted border text-muted-foreground'
+                    }`}
+                  >
+                    {campaign.campaignContent ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <LayoutTemplate className="h-3.5 w-3.5" />
+                    )}
                   </div>
                   <div>
-                    <span className="text-xs font-medium block text-muted-foreground">
+                    <span
+                      className={`text-xs font-medium block ${
+                        campaign.campaignContent
+                          ? 'text-foreground font-semibold'
+                          : 'text-muted-foreground'
+                      }`}
+                    >
                       3. Template &amp; Design
                     </span>
-                    <span className="text-[11px] text-muted-foreground/70">
-                      Pending
+                    <span
+                      className={`text-[11px] ${
+                        campaign.campaignContent
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-muted-foreground/70'
+                      }`}
+                    >
+                      {campaign.campaignContent
+                        ? `${campaign.campaignContent.editorMode === 'BUILDER' ? 'Visual Builder' : 'HTML Code'} (v${campaign.campaignContent.templateVersion})`
+                        : 'Pending'}
                     </span>
                   </div>
                 </div>

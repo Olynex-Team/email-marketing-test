@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { templateTypeSchema } from './templates';
+import { builderContentSchema } from './builder';
 
 export const campaignStatusSchema = z.enum([
   'DRAFT',
@@ -90,6 +92,30 @@ export const previewCampaignAudienceSchema = z.object({
   search: z.string().optional(),
 });
 
+export const updateCampaignContentSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1, 'Subject line is required')
+    .max(998, 'Subject must be less than 998 characters')
+    .optional()
+    .nullable(),
+  previewText: z
+    .string()
+    .trim()
+    .max(200, 'Preview text must be less than 200 characters')
+    .optional()
+    .nullable(),
+  builderContent: builderContentSchema.optional().nullable(),
+  htmlContent: z.string().max(500_000).optional().nullable(),
+  editorMode: templateTypeSchema.optional(),
+});
+
+export const selectCampaignTemplateSchema = z.object({
+  templateId: z.string().optional().nullable(),
+  isBlank: z.boolean().optional(),
+});
+
 export interface AudienceSnapshot {
   recipientCount: number;
   resolvedAt: string;
@@ -110,3 +136,10 @@ export type UpdateCampaignAudienceInput = z.infer<
 export type PreviewCampaignAudienceInput = z.infer<
   typeof previewCampaignAudienceSchema
 >;
+export type UpdateCampaignContentInput = z.infer<
+  typeof updateCampaignContentSchema
+>;
+export type SelectCampaignTemplateInput = z.infer<
+  typeof selectCampaignTemplateSchema
+>;
+

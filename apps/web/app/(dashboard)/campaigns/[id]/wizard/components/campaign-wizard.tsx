@@ -25,6 +25,7 @@ import { toast } from '@repo/ui/hooks/use-toast';
 import { updateCampaign } from '../../../../../../lib/actions/campaigns';
 import type { Campaign } from '../../../types';
 import { AudienceStep } from './audience-step';
+import { ContentStep } from './content-step';
 
 interface CampaignWizardProps {
   campaign: Campaign;
@@ -300,62 +301,13 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
         )}
 
 
-        {/* STEP 3: CONTENT (PLACEHOLDER FOR PHASE B) */}
+        {/* STEP 3: CONTENT */}
         {currentStep === 3 && (
-          <Card className="border shadow-xs">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <LayoutTemplate className="h-5 w-5 text-primary" />
-                <div>
-                  <CardTitle className="text-lg">Step 3: Email Content &amp; Template</CardTitle>
-                  <CardDescription className="text-xs">
-                    Design or select the email template to send.
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6 pt-2">
-              <div className="rounded-xl border border-dashed p-8 text-center bg-muted/20">
-                <div className="p-3 rounded-full bg-primary/10 text-primary inline-flex mb-3">
-                  <Sparkles className="h-7 w-7" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Template Snapshot &amp; Visual Builder (Phase B)
-                </h3>
-                <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1.5 mb-4">
-                  In Phase B, you will choose from your saved Templates library or start fresh in the Visual Email Builder. A persistent template snapshot will ensure future template changes do not affect this campaign.
-                </p>
-                <Button variant="outline" size="sm" asChild className="text-xs">
-                  <Link href="/templates" target="_blank">
-                    Manage Templates
-                    <ExternalLink className="h-3 w-3 ml-1" />
-                  </Link>
-                </Button>
-              </div>
-
-              {/* Navigation Actions */}
-              <div className="flex items-center justify-between pt-4 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentStep(2)}
-                  className="text-xs"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-                  Previous: Audience
-                </Button>
-
-                <Button
-                  size="sm"
-                  onClick={() => setCurrentStep(4)}
-                  className="text-xs"
-                >
-                  Next: Review
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <ContentStep
+            campaign={campaign}
+            onNextStep={() => setCurrentStep(4)}
+            onPrevStep={() => setCurrentStep(2)}
+          />
         )}
 
         {/* STEP 4: REVIEW (PLACEHOLDER FOR PHASE B) */}

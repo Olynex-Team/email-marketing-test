@@ -5,6 +5,11 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { prisma, Prisma, ContactStatus } from '@repo/database';
+import {
+  type BuilderContent,
+  generateEmailHtml,
+  getDefaultStarterBuilderContent,
+} from '@repo/validation';
 import { SegmentsService } from '../segments/segments.service';
 import type {
   CreateCampaignDto,
@@ -14,7 +19,10 @@ import type {
   UpdateCampaignAudienceDto,
   PreviewCampaignAudienceDto,
   AudienceSnapshotDto,
+  UpdateCampaignContentDto,
+  SelectCampaignTemplateDto,
 } from './dto/campaigns.dto';
+
 
 @Injectable()
 export class CampaignsService {
@@ -180,6 +188,9 @@ export class CampaignsService {
   async findOne(accountId: string, id: string) {
     const campaign = await prisma.campaign.findFirst({
       where: { id, accountId, deletedAt: null },
+      include: {
+        campaignContent: true,
+      },
     });
 
     if (!campaign) {
@@ -287,7 +298,7 @@ export class CampaignsService {
       );
     }
 
-    return prisma.campaign.create({
+    const newCampaign = await prisma.campaign.create({
       data: {
         accountId,
         name: copyName,
@@ -303,6 +314,28 @@ export class CampaignsService {
         status: 'DRAFT',
       },
     });
+
+    const sourceContent = await prisma.campaignContent.findUnique({
+      where: { campaignId: id },
+    });
+
+    if (sourceContent) {
+      await prisma.campaignContent.create({
+        data: {
+          accountId,
+          campaignId: newCampaign.id,
+          templateId: sourceContent.templateId,
+          templateVersion: sourceContent.templateVersion,
+          subject: sourceContent.subject,
+          previewText: sourceContent.previewText,
+          builderContent: sourceContent.builderContent ?? Prisma.DbNull,
+          htmlContent: sourceContent.htmlContent,
+          editorMode: sourceContent.editorMode,
+        },
+      });
+    }
+
+    return newCampaign;
   }
 
   async archive(accountId: string, id: string) {
@@ -675,4 +708,294 @@ export class CampaignsService {
 
     return this.updateAudience(accountId, campaignId, definition);
   }
+
+  async getContent(accountId: string, campaignId: string) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+      include: {
+        campaignContent: true,
+      },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    // Fetch active templates available for selection
+    const templates = await prisma.template.findMany({
+      where: {
+        accountId,
+        deletedAt: null,
+        status: { not: 'ARCHIVED' },
+      },
+      select: {
+        id: true,
+        name: true,
+        subject: true,
+        previewText: true,
+        type: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    return {
+      campaignId: campaign.id,
+      campaignName: campaign.name,
+      status: campaign.status,
+      content: campaign.campaignContent
+        ? {
+            id: campaign.campaignContent.id,
+            templateId: campaign.campaignContent.templateId,
+            templateVersion: campaign.campaignContent.templateVersion,
+            subject: campaign.campaignContent.subject || campaign.subject,
+            previewText:
+              campaign.campaignContent.previewText || campaign.previewText,
+            builderContent:
+              (campaign.campaignContent.builderContent as unknown as BuilderContent) ||
+              null,
+            htmlContent: campaign.campaignContent.htmlContent,
+            editorMode: campaign.campaignContent.editorMode,
+            createdAt: campaign.campaignContent.createdAt,
+            updatedAt: campaign.campaignContent.updatedAt,
+          }
+        : null,
+      templates,
+    };
+  }
+
+  async updateContent(
+    accountId: string,
+    campaignId: string,
+    dto: UpdateCampaignContentDto,
+  ) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+      include: { campaignContent: true },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    this.assertAudienceModifiable(campaign.status);
+
+    let htmlContent = dto.htmlContent;
+    if (dto.builderContent) {
+      htmlContent = generateEmailHtml(dto.builderContent);
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const content = await tx.campaignContent.upsert({
+        where: { campaignId },
+        create: {
+          accountId,
+          campaignId,
+          subject: dto.subject ?? campaign.subject ?? campaign.name,
+          previewText: dto.previewText ?? campaign.previewText ?? null,
+          builderContent:
+            (dto.builderContent as unknown as Prisma.InputJsonValue) ??
+            Prisma.DbNull,
+          htmlContent: htmlContent ?? '',
+          editorMode: dto.editorMode ?? 'BUILDER',
+        },
+        update: {
+          ...(dto.subject !== undefined ? { subject: dto.subject } : {}),
+          ...(dto.previewText !== undefined
+            ? { previewText: dto.previewText }
+            : {}),
+          ...(dto.builderContent !== undefined
+            ? {
+                builderContent:
+                  (dto.builderContent as unknown as Prisma.InputJsonValue) ??
+                  Prisma.DbNull,
+                htmlContent: htmlContent ?? '',
+              }
+            : dto.htmlContent !== undefined
+              ? { htmlContent: dto.htmlContent }
+              : {}),
+          ...(dto.editorMode !== undefined ? { editorMode: dto.editorMode } : {}),
+        },
+      });
+
+      // Keep top-level Campaign subject & previewText in sync for convenience
+      await tx.campaign.update({
+        where: { id: campaignId },
+        data: {
+          ...(dto.subject !== undefined ? { subject: dto.subject } : {}),
+          ...(dto.previewText !== undefined
+            ? { previewText: dto.previewText }
+            : {}),
+        },
+      });
+
+      return content;
+    });
+
+    return {
+      success: true,
+      content: {
+        id: updated.id,
+        templateId: updated.templateId,
+        templateVersion: updated.templateVersion,
+        subject: updated.subject,
+        previewText: updated.previewText,
+        builderContent: updated.builderContent as unknown as BuilderContent,
+        htmlContent: updated.htmlContent,
+        editorMode: updated.editorMode,
+        updatedAt: updated.updatedAt,
+      },
+    };
+  }
+
+  async selectTemplate(
+    accountId: string,
+    campaignId: string,
+    dto: SelectCampaignTemplateDto,
+  ) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    this.assertAudienceModifiable(campaign.status);
+
+    let templateId: string | null = null;
+    let subject = campaign.subject || campaign.name;
+    let previewText = campaign.previewText || null;
+    let builderContent: BuilderContent | null = null;
+    let htmlContent = '';
+    let editorMode: 'BUILDER' | 'HTML' = 'BUILDER';
+
+    if (dto.templateId && !dto.isBlank) {
+      const template = await prisma.template.findFirst({
+        where: { id: dto.templateId, accountId, deletedAt: null },
+      });
+
+      if (!template) {
+        throw new NotFoundException('Template not found.');
+      }
+
+      if (template.status === 'ARCHIVED') {
+        throw new BadRequestException(
+          'Archived templates cannot be selected for a campaign.',
+        );
+      }
+
+      templateId = template.id;
+      subject = template.subject || campaign.name;
+      previewText = template.previewText || null;
+      editorMode = template.type === 'HTML' ? 'HTML' : 'BUILDER';
+
+      if (template.type === 'BUILDER' || template.builderContent) {
+        builderContent =
+          (template.builderContent as unknown as BuilderContent) ||
+          getDefaultStarterBuilderContent();
+        htmlContent = template.content || generateEmailHtml(builderContent);
+      } else {
+        builderContent = null;
+        htmlContent = template.content;
+      }
+    } else {
+      // Blank template starter
+      templateId = null;
+      builderContent = getDefaultStarterBuilderContent();
+      htmlContent = generateEmailHtml(builderContent);
+      editorMode = 'BUILDER';
+    }
+
+    const content = await prisma.$transaction(async (tx) => {
+      const savedContent = await tx.campaignContent.upsert({
+        where: { campaignId },
+        create: {
+          accountId,
+          campaignId,
+          templateId,
+          templateVersion: 1,
+          subject,
+          previewText,
+          builderContent:
+            (builderContent as unknown as Prisma.InputJsonValue) ??
+            Prisma.DbNull,
+          htmlContent,
+          editorMode,
+        },
+        update: {
+          templateId,
+          templateVersion: { increment: 1 },
+          subject,
+          previewText,
+          builderContent:
+            (builderContent as unknown as Prisma.InputJsonValue) ??
+            Prisma.DbNull,
+          htmlContent,
+          editorMode,
+        },
+      });
+
+      await tx.campaign.update({
+        where: { id: campaignId },
+        data: {
+          subject,
+          previewText,
+          templateId,
+        },
+      });
+
+      return savedContent;
+    });
+
+    return {
+      success: true,
+      content: {
+        id: content.id,
+        templateId: content.templateId,
+        templateVersion: content.templateVersion,
+        subject: content.subject,
+        previewText: content.previewText,
+        builderContent: content.builderContent as unknown as BuilderContent,
+        htmlContent: content.htmlContent,
+        editorMode: content.editorMode,
+        updatedAt: content.updatedAt,
+      },
+    };
+  }
+
+  async resetContent(accountId: string, campaignId: string) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+      include: { campaignContent: true },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    this.assertAudienceModifiable(campaign.status);
+
+    if (campaign.campaignContent?.templateId) {
+      const template = await prisma.template.findFirst({
+        where: {
+          id: campaign.campaignContent.templateId,
+          accountId,
+          deletedAt: null,
+          status: { not: 'ARCHIVED' },
+        },
+      });
+
+      if (template) {
+        return this.selectTemplate(accountId, campaignId, {
+          templateId: template.id,
+        });
+      }
+    }
+
+    return this.selectTemplate(accountId, campaignId, { isBlank: true });
+  }
 }
+
