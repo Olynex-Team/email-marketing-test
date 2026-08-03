@@ -21,3 +21,8 @@ enum TagStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum SegmentStatus {
+  ACTIVE
+  ARCHIVED
+}
