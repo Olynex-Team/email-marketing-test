@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ContactsModule } from './contacts/contacts.module';
+import { ListsModule } from './lists/lists.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -11,6 +12,7 @@ import { QueueModule } from '@repo/queue';
     AuthModule,
     DashboardModule,
     ContactsModule,
+    ListsModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

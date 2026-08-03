@@ -130,6 +130,10 @@ export class ContactsService {
   async remove(accountId: string, id: string) {
     const contact = await this.findOne(accountId, id);
 
+    await prisma.contactList.deleteMany({
+      where: { contactId: contact.id },
+    });
+
     return prisma.contact.update({
       where: { id: contact.id },
       data: { deletedAt: new Date() },
@@ -137,7 +141,14 @@ export class ContactsService {
   }
 
   async bulkDelete(accountId: string, ids: string[]) {
-    // Only delete contacts that belong to this account
+    // Only delete contacts and list associations that belong to this account
+    await prisma.contactList.deleteMany({
+      where: {
+        contactId: { in: ids },
+        contact: { accountId },
+      },
+    });
+
     const result = await prisma.contact.updateMany({
       where: {
         id: { in: ids },

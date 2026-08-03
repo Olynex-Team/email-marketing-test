@@ -11,6 +11,8 @@ model Contact {
   updatedAt DateTime      @updatedAt
   deletedAt DateTime?
 
+  lists     ContactList[]
+
   // A user could have multiple contacts in the same account? Wait, the rule is unique email per account.
   @@unique([accountId, email], name: "account_email_unique")
   @@index([accountId])

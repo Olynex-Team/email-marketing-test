@@ -11,3 +11,8 @@ enum ContactStatus {
   COMPLAINED
   PENDING
 }
+
+enum ListStatus {
+  ACTIVE
+  ARCHIVED
+}
