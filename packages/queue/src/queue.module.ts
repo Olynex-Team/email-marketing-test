@@ -1,0 +1,65 @@
+import { DynamicModule, Module } from '@nestjs/common';
+import { BullModule } from '@nestjs/bullmq';
+import { EMAIL_QUEUE_NAME } from './queues/email.queue';
+import { CONTACTS_IMPORT_QUEUE_NAME } from './queues/contacts.queue';
+import { CONTACTS_EXPORT_QUEUE_NAME } from './queues/contacts-export.queue';
+
+@Module({})
+export class QueueModule {
+  static forRoot(redisUrl?: string): DynamicModule {
+    // If not provided, fallback to standard env vars or localhost
+    const host = process.env.REDIS_HOST || 'localhost';
+    const port = parseInt(process.env.REDIS_PORT || '6379', 10);
+    const password = process.env.REDIS_PASSWORD || undefined;
+
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.forRoot({
+          connection: {
+            host,
+            port,
+            password,
+          },
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerEmailQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: EMAIL_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerContactsQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: CONTACTS_IMPORT_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerContactsExportQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: CONTACTS_EXPORT_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+}

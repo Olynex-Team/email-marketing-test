@@ -3,3 +3,31 @@ enum Role {
   ADMIN
   MEMBER
 }
+
+enum ContactStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+  PENDING
+}
+
+enum ListStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum TagStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum SegmentStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum FormStatus {
+  ACTIVE
+  ARCHIVED
+}

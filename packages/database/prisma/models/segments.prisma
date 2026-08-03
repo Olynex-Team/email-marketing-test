@@ -1,0 +1,15 @@
+model Segment {
+  id          String        @id @default(cuid())
+  accountId   String
+  name        String
+  description String?
+  rules       Json
+  status      SegmentStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  @@unique([accountId, name], name: "account_segment_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+}

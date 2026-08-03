@@ -2,9 +2,25 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { ContactsModule } from './contacts/contacts.module';
+import { ListsModule } from './lists/lists.module';
+import { TagsModule } from './tags/tags.module';
+import { SegmentsModule } from './segments/segments.module';
+import { FormsModule } from './forms/forms.module';
+import { QueueModule } from '@repo/queue';
 
 @Module({
-  imports: [AuthModule],
+  imports: [
+    AuthModule,
+    DashboardModule,
+    ContactsModule,
+    ListsModule,
+    TagsModule,
+    SegmentsModule,
+    FormsModule,
+    QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

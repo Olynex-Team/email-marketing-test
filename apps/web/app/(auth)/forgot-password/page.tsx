@@ -4,6 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { Send } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@repo/ui/components/card";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -33,48 +37,50 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <div className="auth-header">
-          <h1>Forgot Password</h1>
-          <p>Enter your email to receive a password reset link</p>
-        </div>
-
-        {status === "error" && message && <div className="form-error">{message}</div>}
-        {status === "success" && message && <div className="form-success">{message}</div>}
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="email">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              className="form-input"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={status === "success"}
-            />
+    <div className="flex min-h-screen w-full items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl font-bold">Forgot Password</CardTitle>
+          <CardDescription>Enter your email to receive a password reset link</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {status === "error" && message && (
+            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+              {message}
+            </div>
+          )}
+          {status === "success" && message && (
+            <div className="mb-4 rounded-md bg-green-500/15 p-3 text-sm text-green-600 dark:text-green-400">
+              {message}
+            </div>
+          )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={status === "success"}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={status === "loading" || status === "success"}>
+              <Send className="mr-2 h-4 w-4" />
+              {status === "loading" ? "Sending..." : "Send Reset Link"}
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-2 text-sm text-muted-foreground">
+          <div className="text-center">
+            Remembered your password?{" "}
+            <Link href="/login" className="text-primary hover:underline font-medium">
+              Log in
+            </Link>
           </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={status === "loading" || status === "success"}
-          >
-            <Send size={20} />
-            {status === "loading" ? "Sending..." : "Send Reset Link"}
-          </button>
-        </form>
-
-        <div className="auth-footer">
-          <p>
-            Remembered your password? <Link href="/login">Log in</Link>
-          </p>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
     </div>
   );
 }

@@ -20,6 +20,7 @@ Always read:
 - specs/ARCHITECTURE.md
 - specs/STYLE_GUIDE.md
 - specs/IMPLEMENTATION_RULES.md
+- specs/NEXTJS_STANDARDS.md
 - The requested module specification
 
 Inspect the existing project before making changes.

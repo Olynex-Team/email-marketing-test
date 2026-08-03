@@ -1,0 +1,29 @@
+model Tag {
+  id          String        @id @default(cuid())
+  accountId   String
+  name        String
+  color       String        @default("#3B82F6")
+  status      TagStatus     @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  contacts    ContactTag[]
+
+  @@unique([accountId, name], name: "account_tag_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+}
+
+model ContactTag {
+  contactId   String
+  tagId       String
+  createdAt   DateTime      @default(now())
+
+  contact     Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  tag         Tag           @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([contactId, tagId])
+  @@index([tagId])
+  @@index([contactId])
+}
