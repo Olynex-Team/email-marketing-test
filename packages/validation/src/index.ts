@@ -4,3 +4,5 @@ export * from "./lists";
 export * from "./tags";
 export * from "./segments";
 export * from "./forms";
+export * from "./templates";
+

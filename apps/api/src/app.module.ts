@@ -8,6 +8,7 @@ import { ListsModule } from './lists/lists.module';
 import { TagsModule } from './tags/tags.module';
 import { SegmentsModule } from './segments/segments.module';
 import { FormsModule } from './forms/forms.module';
+import { TemplatesModule } from './templates/templates.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -19,6 +20,7 @@ import { QueueModule } from '@repo/queue';
     TagsModule,
     SegmentsModule,
     FormsModule,
+    TemplatesModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],
