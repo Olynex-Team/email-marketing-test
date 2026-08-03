@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Save,
@@ -225,6 +226,37 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
           </div>
         </div>
       )}
+
+      {/* Visual Email Builder Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-primary/20 bg-primary/5 text-xs text-foreground">
+        <div className="flex items-start gap-2.5">
+          <div className="p-1.5 rounded-md bg-primary/10 text-primary mt-0.5 shrink-0">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <span className="font-semibold text-foreground">
+              {template.type === 'BUILDER'
+                ? 'Visual Email Builder Template'
+                : 'Want a visual drag-free email builder?'}
+            </span>
+            <p className="text-muted-foreground text-[11px] mt-0.5">
+              {template.type === 'BUILDER'
+                ? 'This template is powered by structured sections. Edit hero, heading, buttons, images, and footer visually with live preview.'
+                : 'You can design and customize this email using structured blocks (hero, buttons, text, image, divider, and footer) in the Visual Email Builder.'}
+            </p>
+          </div>
+        </div>
+        <Button
+          asChild
+          size="sm"
+          className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 self-start sm:self-center"
+        >
+          <Link href={`/templates/${template.id}/builder`}>
+            <Sparkles className="h-3.5 w-3.5" />
+            Open Visual Builder
+          </Link>
+        </Button>
+      </div>
 
       {/* Editor Controls & Metadata Card */}
       <Card className="shadow-xs border bg-card">

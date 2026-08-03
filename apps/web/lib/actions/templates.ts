@@ -3,6 +3,7 @@
 import { serverFetch } from '../api/server';
 import { revalidatePath } from 'next/cache';
 import type { Template } from '../../app/(dashboard)/templates/types';
+import type { BuilderContent } from '@repo/validation';
 
 export async function createTemplate(data: {
   name: string;
@@ -68,6 +69,22 @@ export async function duplicateTemplate(id: string) {
     return { success: true, data: result };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to duplicate template';
+    return { success: false, error: message };
+  }
+}
+
+export async function updateTemplateBuilder(id: string, builderContent: BuilderContent) {
+  try {
+    const result = await serverFetch<Template>(`/templates/${id}/builder`, {
+      method: 'PATCH',
+      body: { builderContent },
+    });
+    revalidatePath('/templates');
+    revalidatePath(`/templates/${id}`);
+    revalidatePath(`/templates/${id}/builder`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to save builder template';
     return { success: false, error: message };
   }
 }

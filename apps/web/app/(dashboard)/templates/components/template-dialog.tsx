@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Loader2, FileText, LayoutTemplate } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Loader2, FileText, LayoutTemplate, Sparkles } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
@@ -14,6 +15,10 @@ import {
   DialogDescription,
 } from '@repo/ui/components/dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
+import {
+  generateEmailHtml,
+  getDefaultStarterBuilderContent,
+} from '@repo/validation';
 import { createTemplate, updateTemplate } from '../../../../lib/actions/templates';
 import type { TemplateSummary, Template } from '../types';
 
@@ -64,12 +69,14 @@ export function TemplateDialog({
   template = null,
   onSuccess,
 }: TemplateDialogProps) {
+  const router = useRouter();
   const isEditing = !!template;
 
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
   const [previewText, setPreviewText] = useState('');
   const [content, setContent] = useState('');
+  const [templateType, setTemplateType] = useState<'BUILDER' | 'HTML'>('BUILDER');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -80,11 +87,13 @@ export function TemplateDialog({
         setSubject(template.subject);
         setPreviewText(template.previewText || '');
         setContent('content' in template ? template.content : '');
+        setTemplateType(template.type);
       } else {
         setName('');
         setSubject('');
         setPreviewText('');
-        setContent(STARTER_HTML);
+        setTemplateType('BUILDER');
+        setContent(generateEmailHtml(getDefaultStarterBuilderContent()));
       }
       setErrors({});
     }
@@ -118,7 +127,7 @@ export function TemplateDialog({
         subject: subject.trim(),
         previewText: previewText.trim() || null,
         content: content,
-        type: 'HTML' as const,
+        type: templateType,
       };
 
       const res = isEditing
@@ -137,6 +146,14 @@ export function TemplateDialog({
       );
       onOpenChange(false);
       onSuccess?.();
+
+      if (!isEditing && res.data?.id) {
+        if (templateType === 'BUILDER') {
+          router.push(`/templates/${res.data.id}/builder`);
+        } else {
+          router.push(`/templates/${res.data.id}`);
+        }
+      }
     } catch {
       toast.error('An unexpected error occurred. Please try again.');
     } finally {
@@ -150,7 +167,9 @@ export function TemplateDialog({
         <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              {isEditing ? (
+              {templateType === 'BUILDER' ? (
+                <Sparkles className="h-5 w-5" />
+              ) : isEditing ? (
                 <FileText className="h-5 w-5" />
               ) : (
                 <LayoutTemplate className="h-5 w-5" />
@@ -162,8 +181,8 @@ export function TemplateDialog({
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground mt-0.5">
                 {isEditing
-                  ? 'Update the template details and HTML content.'
-                  : 'Start with a blank HTML template or paste your own.'}
+                  ? 'Update the template details and configuration.'
+                  : 'Create a new email template using the visual builder or custom HTML.'}
               </DialogDescription>
             </div>
           </div>
@@ -171,6 +190,79 @@ export function TemplateDialog({
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+            {/* Template Type Choice (Create Mode Only) */}
+            {!isEditing && (
+              <div className="space-y-2">
+                <Label className="text-xs font-medium">Editor Mode</Label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTemplateType('BUILDER');
+                      setContent(generateEmailHtml(getDefaultStarterBuilderContent()));
+                    }}
+                    className={`p-3.5 rounded-lg border text-left flex items-start gap-3 transition-all ${
+                      templateType === 'BUILDER'
+                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                        : 'border-border hover:bg-muted/40'
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-md ${
+                        templateType === 'BUILDER'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                        <span>Visual Email Builder</span>
+                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.2 rounded font-normal">
+                          Recommended
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        Design emails visually using customizable blocks (Hero, Buttons, Text, Images).
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTemplateType('HTML');
+                      setContent(STARTER_HTML);
+                    }}
+                    className={`p-3.5 rounded-lg border text-left flex items-start gap-3 transition-all ${
+                      templateType === 'HTML'
+                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
+                        : 'border-border hover:bg-muted/40'
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-md ${
+                        templateType === 'HTML'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      <FileText className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold text-foreground">
+                        Custom HTML Source
+                      </div>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        Write or paste raw HTML email code with inline CSS.
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Name + Subject row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -184,7 +276,7 @@ export function TemplateDialog({
                     setName(e.target.value);
                     if (errors.name) setErrors((p) => ({ ...p, name: '' }));
                   }}
-                  placeholder="Welcome Email"
+                  placeholder="e.g. Monthly Newsletter"
                   className={`h-9 text-sm ${errors.name ? 'border-destructive' : ''}`}
                   disabled={isSubmitting}
                 />
@@ -204,7 +296,7 @@ export function TemplateDialog({
                     setSubject(e.target.value);
                     if (errors.subject) setErrors((p) => ({ ...p, subject: '' }));
                   }}
-                  placeholder="Welcome to Olynex!"
+                  placeholder="e.g. Welcome to our community!"
                   className={`h-9 text-sm ${errors.subject ? 'border-destructive' : ''}`}
                   disabled={isSubmitting}
                 />
@@ -239,32 +331,34 @@ export function TemplateDialog({
               </p>
             </div>
 
-            {/* HTML Content */}
-            <div className="space-y-1.5">
-              <Label htmlFor="tpl-content" className="text-xs font-medium">
-                HTML Content <span className="text-destructive">*</span>
-              </Label>
-              <textarea
-                id="tpl-content"
-                value={content}
-                onChange={(e) => {
-                  setContent(e.target.value);
-                  if (errors.content) setErrors((p) => ({ ...p, content: '' }));
-                }}
-                placeholder="Paste your email HTML here..."
-                rows={12}
-                disabled={isSubmitting}
-                className={`w-full resize-y rounded-md border bg-background px-3 py-2 text-xs font-mono shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[220px] ${
-                  errors.content ? 'border-destructive' : 'border-input'
-                }`}
-              />
-              {errors.content && (
-                <p className="text-[11px] font-medium text-destructive">{errors.content}</p>
-              )}
-              <p className="text-[11px] text-muted-foreground">
-                Paste full HTML email markup. You can use inline styles for email client compatibility.
-              </p>
-            </div>
+            {/* HTML Content (Only in HTML mode or editing) */}
+            {templateType === 'HTML' && (
+              <div className="space-y-1.5">
+                <Label htmlFor="tpl-content" className="text-xs font-medium">
+                  HTML Content <span className="text-destructive">*</span>
+                </Label>
+                <textarea
+                  id="tpl-content"
+                  value={content}
+                  onChange={(e) => {
+                    setContent(e.target.value);
+                    if (errors.content) setErrors((p) => ({ ...p, content: '' }));
+                  }}
+                  placeholder="Paste your email HTML here..."
+                  rows={10}
+                  disabled={isSubmitting}
+                  className={`w-full resize-y rounded-md border bg-background px-3 py-2 text-xs font-mono shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[180px] ${
+                    errors.content ? 'border-destructive' : 'border-input'
+                  }`}
+                />
+                {errors.content && (
+                  <p className="text-[11px] font-medium text-destructive">{errors.content}</p>
+                )}
+                <p className="text-[11px] text-muted-foreground">
+                  Paste full HTML email markup. You can use inline styles for email client compatibility.
+                </p>
+              </div>
+            )}
           </div>
 
           <DialogFooter className="px-6 py-4 border-t shrink-0 flex flex-row justify-end gap-2">
@@ -285,6 +379,8 @@ export function TemplateDialog({
                 </>
               ) : isEditing ? (
                 'Save Changes'
+              ) : templateType === 'BUILDER' ? (
+                'Create & Open Builder'
               ) : (
                 'Create Template'
               )}
