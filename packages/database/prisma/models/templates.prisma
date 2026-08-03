@@ -1,0 +1,18 @@
+model Template {
+  id          String           @id @default(cuid())
+  accountId   String
+  name        String
+  subject     String
+  previewText String?
+  content     String
+  type        TemplateType     @default(HTML)
+  status      TemplateStatus   @default(DRAFT)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  deletedAt   DateTime?
+
+  @@unique([accountId, name], name: "account_template_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+  @@index([status])
+}

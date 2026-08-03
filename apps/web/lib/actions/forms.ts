@@ -97,3 +97,58 @@ export async function getFormOptions() {
     };
   }
 }
+
+export interface PublicForm {
+  id: string;
+  name: string;
+  description: string | null;
+  fields: FormField[];
+  status: 'ACTIVE' | 'ARCHIVED';
+}
+
+export async function getPublicForm(formId: string) {
+  try {
+    const data = await serverFetch<PublicForm>(`/public/forms/${formId}`, {
+      cache: 'no-store',
+    });
+
+    return { success: true, data };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Form not found or inactive';
+    return {
+      success: false,
+      error: message,
+    };
+  }
+}
+
+export async function submitPublicFormAction(
+  formId: string,
+  payload: {
+    email: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    phone?: string | null;
+    company?: string | null;
+  },
+) {
+  try {
+    const data = await serverFetch<{ success: boolean; message: string }>(
+      `/public/forms/${formId}/submit`,
+      {
+        method: 'POST',
+        body: payload,
+      },
+    );
+
+    return { success: true, message: data.message || 'Thank you for subscribing!' };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to submit form';
+    return {
+      success: false,
+      error: message,
+    };
+  }
+}

@@ -131,8 +131,41 @@ export const queryFormsSchema = z.object({
   status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
 });
 
+export const submitFormSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Email is required')
+    .email('Please enter a valid email address'),
+  firstName: z
+    .string()
+    .trim()
+    .max(100, 'First name must be less than 100 characters')
+    .optional()
+    .nullable(),
+  lastName: z
+    .string()
+    .trim()
+    .max(100, 'Last name must be less than 100 characters')
+    .optional()
+    .nullable(),
+  phone: z
+    .string()
+    .trim()
+    .max(50, 'Phone number must be less than 50 characters')
+    .optional()
+    .nullable(),
+  company: z
+    .string()
+    .trim()
+    .max(100, 'Company name must be less than 100 characters')
+    .optional()
+    .nullable(),
+});
+
 export type FormFieldKey = z.infer<typeof formFieldKeySchema>;
 export type FormField = z.infer<typeof formFieldSchema>;
 export type CreateFormInput = z.infer<typeof createFormSchema>;
 export type UpdateFormInput = z.infer<typeof updateFormSchema>;
 export type QueryFormsInput = z.infer<typeof queryFormsSchema>;
+export type SubmitFormInput = z.infer<typeof submitFormSchema>;

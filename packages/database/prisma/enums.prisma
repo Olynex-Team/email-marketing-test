@@ -31,3 +31,14 @@ enum FormStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum TemplateType {
+  HTML
+  BUILDER
+}
+
+enum TemplateStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
