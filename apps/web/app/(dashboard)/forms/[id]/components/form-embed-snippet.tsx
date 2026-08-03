@@ -1,28 +1,55 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Copy, Check, Code, Globe } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Copy, Check, Code, Globe, ExternalLink, AlertTriangle } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/components/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
 import { toast } from '@repo/ui/hooks/use-toast';
 import type { Form } from '../../types';
 
 export function FormEmbedSnippet({ form }: { form: Form }) {
-  const [copied, setCopied] = useState(false);
+  const [copiedType, setCopiedType] = useState<string | null>(null);
+  const [origin, setOrigin] = useState('https://app.olynex.com');
 
-  const embedScript = `<!-- Olynex Web Form: ${form.name} -->
-<div id="olynex-form-${form.id}"></div>
-<script 
-  src="${typeof window !== 'undefined' ? window.location.origin : 'https://app.olynex.com'}/api/v1/forms/${form.id}/embed.js" 
-  async
-></script>`;
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(embedScript);
-    setCopied(true);
-    toast.success('Embed code copied to clipboard!');
-    setTimeout(() => setCopied(false), 2500);
+  const publicUrl = `${origin}/p/forms/${form.id}`;
+  const embedUrl = `${origin}/embed/forms/${form.id}`;
+
+  const iframeSnippet = `<!-- Olynex Web Form: ${form.name} -->
+<iframe
+  src="${embedUrl}"
+  width="100%"
+  height="480"
+  frameborder="0"
+  style="border: none; width: 100%; max-width: 500px; display: block; margin: 0 auto;"
+  title="${form.name}"
+></iframe>`;
+
+  const htmlEmbedSnippet = `<div id="olynex-form-${form.id}">
+  <iframe
+    src="${embedUrl}"
+    width="100%"
+    height="480"
+    frameborder="0"
+    style="border: none; width: 100%;"
+    title="${form.name}"
+  ></iframe>
+</div>`;
+
+  const copyToClipboard = (text: string, type: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedType(type);
+    toast.success('Copied to clipboard!');
+    setTimeout(() => setCopiedType(null), 2500);
   };
+
+  const isArchived = form.status === 'ARCHIVED';
 
   return (
     <Card className="shadow-xs border bg-card">
@@ -31,44 +58,142 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
           <div className="flex items-center gap-2">
             <Code className="h-4 w-4 text-primary" />
             <CardTitle className="text-base font-semibold">
-              Embed on your Website
+              Share & Embed Form
             </CardTitle>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleCopy}
-            className="h-8 text-xs gap-1.5"
+          <a
+            href={publicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
           >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy Code</span>
-              </>
-            )}
-          </Button>
+            <span>Open Public Page</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
         <CardDescription className="text-xs">
-          Paste this snippet into your website or landing page HTML where you
-          want the form to appear.
+          Use the embed code to display this form on your website, or share the direct link with subscribers.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-3">
-        <div className="relative rounded-lg bg-slate-950 p-4 font-mono text-xs text-slate-100 dark:bg-slate-900 border overflow-x-auto">
-          <pre className="whitespace-pre-wrap break-all">{embedScript}</pre>
-        </div>
+      <CardContent className="space-y-4">
+        {isArchived && (
+          <div className="flex items-center gap-2 p-2.5 rounded-md border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              This form is currently <strong>Archived</strong>. It will not accept submissions until reactivated.
+            </span>
+          </div>
+        )}
+
+        <Tabs defaultValue="iframe" className="w-full">
+          <TabsList className="grid grid-cols-3 h-8 w-full max-w-[360px] text-xs">
+            <TabsTrigger value="iframe" className="text-xs">
+              iFrame Embed
+            </TabsTrigger>
+            <TabsTrigger value="link" className="text-xs">
+              Direct Link
+            </TabsTrigger>
+            <TabsTrigger value="html" className="text-xs">
+              HTML Widget
+            </TabsTrigger>
+          </TabsList>
+
+          {/* iFrame Tab */}
+          <TabsContent value="iframe" className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                Embed directly into WordPress, Webflow, Shopify, or HTML:
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => copyToClipboard(iframeSnippet, 'iframe')}
+                className="h-7 text-xs gap-1.5"
+              >
+                {copiedType === 'iframe' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy Code</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-xs text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+              <pre className="whitespace-pre-wrap break-all">{iframeSnippet}</pre>
+            </div>
+          </TabsContent>
+
+          {/* Direct Link Tab */}
+          <TabsContent value="link" className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                Hosted standalone form page URL:
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => copyToClipboard(publicUrl, 'link')}
+                className="h-7 text-xs gap-1.5"
+              >
+                {copiedType === 'link' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy URL</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-xs text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+              <pre className="whitespace-pre-wrap break-all">{publicUrl}</pre>
+            </div>
+          </TabsContent>
+
+          {/* HTML Widget Tab */}
+          <TabsContent value="html" className="space-y-3 pt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">
+                Containerized HTML snippet:
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => copyToClipboard(htmlEmbedSnippet, 'html')}
+                className="h-7 text-xs gap-1.5"
+              >
+                {copiedType === 'html' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy HTML</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-xs text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+              <pre className="whitespace-pre-wrap break-all">{htmlEmbedSnippet}</pre>
+            </div>
+          </TabsContent>
+        </Tabs>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/40 p-2.5 rounded-md border">
           <Globe className="h-4 w-4 text-primary shrink-0" />
           <span>
-            This form is responsive and will automatically match the width of its
-            container.
+            Forms are mobile-responsive and automatically adapt to light and dark modes.
           </span>
         </div>
       </CardContent>

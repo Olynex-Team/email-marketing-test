@@ -2,12 +2,15 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { prisma, Prisma } from '@repo/database';
 import type {
   CreateFormDto,
   UpdateFormDto,
   QueryFormsDto,
+  SubmitFormDto,
+  FormFieldDto,
 } from './dto/forms.dto';
 
 @Injectable()
@@ -338,6 +341,162 @@ export class FormsService {
     return {
       lists,
       tags,
+    };
+  }
+
+  async getPublicForm(formId: string) {
+    const form = await prisma.form.findFirst({
+      where: {
+        id: formId,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        fields: true,
+        status: true,
+      },
+    });
+
+    if (!form) {
+      throw new NotFoundException('Form not found.');
+    }
+
+    if (form.status !== 'ACTIVE') {
+      throw new BadRequestException('This form is currently not active.');
+    }
+
+    return form;
+  }
+
+  async submitPublicForm(formId: string, dto: SubmitFormDto) {
+    const form = await prisma.form.findFirst({
+      where: {
+        id: formId,
+        deletedAt: null,
+      },
+    });
+
+    if (!form) {
+      throw new NotFoundException('Form not found.');
+    }
+
+    if (form.status !== 'ACTIVE') {
+      throw new BadRequestException(
+        'This form is currently not accepting submissions.',
+      );
+    }
+
+    const fields = (form.fields as unknown as FormFieldDto[]) || [];
+
+    // Validate required fields based on form configuration
+    for (const field of fields) {
+      if (field.enabled && field.required) {
+        const val = dto[field.fieldKey];
+        if (
+          val === undefined ||
+          val === null ||
+          (typeof val === 'string' && val.trim() === '')
+        ) {
+          throw new BadRequestException(
+            `${field.label || field.fieldKey} is required.`,
+          );
+        }
+      }
+    }
+
+    const normalizedEmail = dto.email.toLowerCase().trim();
+
+    // Check if contact already exists in this account
+    const existingContact = await prisma.contact.findFirst({
+      where: {
+        accountId: form.accountId,
+        email: normalizedEmail,
+        deletedAt: null,
+      },
+    });
+
+    let contactId: string;
+
+    if (existingContact) {
+      // Update existing contact with submitted non-empty fields
+      const updated = await prisma.contact.update({
+        where: { id: existingContact.id },
+        data: {
+          ...(dto.firstName?.trim() ? { firstName: dto.firstName.trim() } : {}),
+          ...(dto.lastName?.trim() ? { lastName: dto.lastName.trim() } : {}),
+          ...(dto.phone?.trim() ? { phone: dto.phone.trim() } : {}),
+          ...(dto.company?.trim() ? { company: dto.company.trim() } : {}),
+          status: 'SUBSCRIBED',
+        },
+      });
+      contactId = updated.id;
+    } else {
+      // Create new contact
+      const created = await prisma.contact.create({
+        data: {
+          accountId: form.accountId,
+          email: normalizedEmail,
+          firstName: dto.firstName?.trim() || null,
+          lastName: dto.lastName?.trim() || null,
+          phone: dto.phone?.trim() || null,
+          company: dto.company?.trim() || null,
+          status: 'SUBSCRIBED',
+        },
+      });
+      contactId = created.id;
+    }
+
+    // Assign to configured list if list exists in account
+    if (form.listId) {
+      const listExists = await prisma.list.findFirst({
+        where: {
+          id: form.listId,
+          accountId: form.accountId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+
+      if (listExists) {
+        await prisma.contactList.createMany({
+          data: [{ contactId, listId: form.listId }],
+          skipDuplicates: true,
+        });
+      }
+    }
+
+    // Assign configured tags if tags exist in account
+    if (form.tags && form.tags.length > 0) {
+      const validTags = await prisma.tag.findMany({
+        where: {
+          id: { in: form.tags },
+          accountId: form.accountId,
+          deletedAt: null,
+        },
+        select: { id: true },
+      });
+
+      if (validTags.length > 0) {
+        await prisma.contactTag.createMany({
+          data: validTags.map((t) => ({ contactId, tagId: t.id })),
+          skipDuplicates: true,
+        });
+      }
+    }
+
+    // Increment submissions counter atomically
+    await prisma.form.update({
+      where: { id: form.id },
+      data: {
+        submissions: { increment: 1 },
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Thank you for subscribing!',
     };
   }
 }
