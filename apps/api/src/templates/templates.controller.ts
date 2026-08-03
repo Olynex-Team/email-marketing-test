@@ -52,6 +52,11 @@ export class TemplatesController {
     return this.templatesService.findOne(user.id, id);
   }
 
+  @Get(':id/preview')
+  preview(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.templatesService.getPreview(user.id, id);
+  }
+
   @Patch(':id')
   update(
     @CurrentUser() user: { id: string },

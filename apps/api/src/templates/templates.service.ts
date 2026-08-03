@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { prisma, Prisma } from '@repo/database';
 import type {
@@ -101,6 +102,19 @@ export class TemplatesService {
     return template;
   }
 
+  async getPreview(accountId: string, id: string) {
+    const template = await this.findOne(accountId, id);
+    return {
+      id: template.id,
+      name: template.name,
+      subject: template.subject,
+      previewText: template.previewText,
+      content: template.content,
+      type: template.type,
+      status: template.status,
+    };
+  }
+
   async update(accountId: string, id: string, dto: UpdateTemplateDto) {
     const template = await prisma.template.findFirst({
       where: { id, accountId, deletedAt: null },
@@ -108,6 +122,16 @@ export class TemplatesService {
 
     if (!template) {
       throw new NotFoundException('Template not found.');
+    }
+
+    // Prevent editing archived templates unless unarchiving/restoring
+    if (
+      template.status === 'ARCHIVED' &&
+      (!dto.status || dto.status === 'ARCHIVED')
+    ) {
+      throw new BadRequestException(
+        'Archived templates cannot be edited. Restore the template to active status first.',
+      );
     }
 
     if (dto.name && dto.name !== template.name) {
