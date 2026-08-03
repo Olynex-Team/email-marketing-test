@@ -2,7 +2,14 @@
 
 import { serverFetch } from '../api/server';
 import { revalidatePath } from 'next/cache';
-import type { Campaign, CampaignStatus } from '../../app/(dashboard)/campaigns/types';
+import type {
+  Campaign,
+  CampaignStatus,
+  CampaignAudienceData,
+  AudienceDefinition,
+  AudiencePreviewResponse,
+} from '../../app/(dashboard)/campaigns/types';
+import type { PreviewCampaignAudienceInput } from '@repo/validation';
 
 export async function createCampaign(data: {
   name: string;
@@ -86,3 +93,83 @@ export async function archiveCampaign(id: string) {
     return { success: false, error: message };
   }
 }
+
+export async function getCampaignAudience(id: string) {
+  try {
+    const result = await serverFetch<CampaignAudienceData>(
+      `/campaigns/${id}/audience`,
+    );
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to load audience';
+    return { success: false, error: message };
+  }
+}
+
+export async function updateCampaignAudience(
+  id: string,
+  data: AudienceDefinition,
+) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      audience: AudienceDefinition;
+      audienceSnapshot: any;
+      recipientCount: number;
+    }>(`/campaigns/${id}/audience`, {
+      method: 'PATCH',
+      body: data,
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to update audience';
+    return { success: false, error: message };
+  }
+}
+
+export async function previewCampaignAudience(
+  id: string,
+  params: PreviewCampaignAudienceInput,
+) {
+  try {
+    const result = await serverFetch<AudiencePreviewResponse>(
+      `/campaigns/${id}/audience/preview`,
+      {
+        method: 'POST',
+        body: params,
+      },
+    );
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to preview audience';
+    return { success: false, error: message };
+  }
+}
+
+export async function refreshCampaignAudience(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      audience: AudienceDefinition;
+      audienceSnapshot: any;
+      recipientCount: number;
+    }>(`/campaigns/${id}/audience/refresh`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to refresh audience';
+    return { success: false, error: message };
+  }
+}
+

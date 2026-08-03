@@ -1,5 +1,5 @@
 model Campaign {
-  id               String         @id @default(cuid())
+  id               String              @id @default(cuid())
   accountId        String
   name             String
   description      String?
@@ -10,15 +10,41 @@ model Campaign {
   builderContent   Json?
   content          String?
   audience         Json?
-  status           CampaignStatus @default(DRAFT)
+  audienceSnapshot Json?
+  status           CampaignStatus      @default(DRAFT)
   scheduledAt      DateTime?
   sentAt           DateTime?
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
   deletedAt        DateTime?
+
+  recipients       CampaignRecipient[]
 
   @@unique([accountId, name], name: "account_campaign_name_unique")
   @@index([accountId])
   @@index([deletedAt])
   @@index([status])
 }
+
+model CampaignRecipient {
+  id             String         @id @default(cuid())
+  accountId      String
+  campaignId     String
+  contactId      String
+  deliveryStatus DeliveryStatus @default(PENDING)
+  queuedAt       DateTime?
+  sentAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  campaign       Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact        Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, contactId], name: "campaign_contact_unique")
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([contactId])
+  @@index([deliveryStatus])
+  @@index([campaignId, deliveryStatus])
+}
+

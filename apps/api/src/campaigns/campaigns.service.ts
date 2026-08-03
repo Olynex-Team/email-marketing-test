@@ -4,15 +4,101 @@ import {
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
-import { prisma, Prisma } from '@repo/database';
+import { prisma, Prisma, ContactStatus } from '@repo/database';
+import { SegmentsService } from '../segments/segments.service';
 import type {
   CreateCampaignDto,
   UpdateCampaignDto,
   QueryCampaignsDto,
+  AudienceDefinitionDto,
+  UpdateCampaignAudienceDto,
+  PreviewCampaignAudienceDto,
+  AudienceSnapshotDto,
 } from './dto/campaigns.dto';
 
 @Injectable()
 export class CampaignsService {
+  constructor(private readonly segmentsService: SegmentsService) {}
+
+  private assertAudienceModifiable(status: string) {
+    if (status !== 'DRAFT' && status !== 'READY') {
+      throw new BadRequestException(
+        `Campaign audience cannot be modified when status is ${status}. Only DRAFT and READY campaigns allow audience modifications.`,
+      );
+    }
+  }
+
+  private async buildAudienceWhereClause(
+    accountId: string,
+    definition: AudienceDefinitionDto,
+  ): Promise<Prisma.ContactWhereInput | null> {
+    const listIds = definition.listIds || [];
+    const tagIds = definition.tagIds || [];
+    const segmentIds = definition.segmentIds || [];
+
+    if (
+      listIds.length === 0 &&
+      tagIds.length === 0 &&
+      segmentIds.length === 0
+    ) {
+      return null;
+    }
+
+    const orConditions: Prisma.ContactWhereInput[] = [];
+
+    if (listIds.length > 0) {
+      orConditions.push({
+        lists: {
+          some: {
+            listId: { in: listIds },
+          },
+        },
+      });
+    }
+
+    if (tagIds.length > 0) {
+      orConditions.push({
+        tags: {
+          some: {
+            tagId: { in: tagIds },
+          },
+        },
+      });
+    }
+
+    if (segmentIds.length > 0) {
+      const activeSegments = await prisma.segment.findMany({
+        where: {
+          id: { in: segmentIds },
+          accountId,
+          deletedAt: null,
+          status: 'ACTIVE',
+        },
+      });
+
+      for (const segment of activeSegments) {
+        if (segment.rules) {
+          const segmentWhere = this.segmentsService.buildWhereClause(
+            accountId,
+            segment.rules as any,
+          );
+          orConditions.push(segmentWhere);
+        }
+      }
+    }
+
+    if (orConditions.length === 0) {
+      return null;
+    }
+
+    return {
+      accountId,
+      deletedAt: null,
+      status: ContactStatus.SUBSCRIBED,
+      OR: orConditions,
+    };
+  }
+
   async create(accountId: string, dto: CreateCampaignDto) {
     const existing = await prisma.campaign.findFirst({
       where: {
@@ -70,6 +156,8 @@ export class CampaignsService {
           subject: true,
           previewText: true,
           status: true,
+          audience: true,
+          audienceSnapshot: true,
           scheduledAt: true,
           sentAt: true,
           createdAt: true,
@@ -84,7 +172,7 @@ export class CampaignsService {
         total,
         page,
         limit,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / limit) || 1,
       },
     };
   }
@@ -211,6 +299,7 @@ export class CampaignsService {
         builderContent: campaign.builderContent ?? Prisma.DbNull,
         content: campaign.content,
         audience: campaign.audience ?? Prisma.DbNull,
+        audienceSnapshot: campaign.audienceSnapshot ?? Prisma.DbNull,
         status: 'DRAFT',
       },
     });
@@ -229,5 +318,361 @@ export class CampaignsService {
       where: { id },
       data: { status: 'ARCHIVED' },
     });
+  }
+
+  async getAudience(accountId: string, campaignId: string) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    const [recipientCount, lists, tags, segments] = await Promise.all([
+      prisma.campaignRecipient.count({
+        where: { campaignId, accountId },
+      }),
+      prisma.list.findMany({
+        where: { accountId, deletedAt: null, status: 'ACTIVE' },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          _count: {
+            select: {
+              contacts: {
+                where: {
+                  contact: {
+                    accountId,
+                    deletedAt: null,
+                    status: ContactStatus.SUBSCRIBED,
+                  },
+                },
+              },
+            },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      prisma.tag.findMany({
+        where: { accountId, deletedAt: null, status: 'ACTIVE' },
+        select: {
+          id: true,
+          name: true,
+          color: true,
+          _count: {
+            select: {
+              contacts: {
+                where: {
+                  contact: {
+                    accountId,
+                    deletedAt: null,
+                    status: ContactStatus.SUBSCRIBED,
+                  },
+                },
+              },
+            },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }),
+      prisma.segment.findMany({
+        where: { accountId, deletedAt: null, status: 'ACTIVE' },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+
+    const segmentsWithCounts = await Promise.all(
+      segments.map(async (segment) => {
+        const rules = segment.rules as any;
+        const segmentWhere = this.segmentsService.buildWhereClause(
+          accountId,
+          rules,
+        );
+        const contactWhere: Prisma.ContactWhereInput = {
+          AND: [
+            segmentWhere,
+            { deletedAt: null, status: ContactStatus.SUBSCRIBED },
+          ],
+        };
+        const totalContacts = await prisma.contact.count({
+          where: contactWhere,
+        });
+
+        return {
+          id: segment.id,
+          name: segment.name,
+          description: segment.description,
+          rules: segment.rules,
+          totalContacts,
+        };
+      }),
+    );
+
+    const formattedLists = lists.map((l) => ({
+      id: l.id,
+      name: l.name,
+      description: l.description,
+      totalContacts: l._count.contacts,
+    }));
+
+    const formattedTags = tags.map((t) => ({
+      id: t.id,
+      name: t.name,
+      color: t.color,
+      totalContacts: t._count.contacts,
+    }));
+
+    return {
+      campaignId: campaign.id,
+      status: campaign.status,
+      audience: campaign.audience || {
+        listIds: [],
+        tagIds: [],
+        segmentIds: [],
+      },
+      audienceSnapshot: campaign.audienceSnapshot || null,
+      recipientCount,
+      options: {
+        lists: formattedLists,
+        tags: formattedTags,
+        segments: segmentsWithCounts,
+      },
+    };
+  }
+
+  async updateAudience(
+    accountId: string,
+    campaignId: string,
+    dto: UpdateCampaignAudienceDto,
+  ) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    this.assertAudienceModifiable(campaign.status);
+
+    const where = await this.buildAudienceWhereClause(accountId, dto);
+
+    let contactIds: string[] = [];
+    if (where) {
+      const contacts = await prisma.contact.findMany({
+        where,
+        select: { id: true },
+      });
+      contactIds = Array.from(new Set(contacts.map((c) => c.id)));
+    }
+
+    const audienceSnapshot: AudienceSnapshotDto = {
+      recipientCount: contactIds.length,
+      resolvedAt: new Date().toISOString(),
+      selectedLists: dto.listIds || [],
+      selectedTags: dto.tagIds || [],
+      selectedSegments: dto.segmentIds || [],
+    };
+
+    await prisma.$transaction(async (tx) => {
+      // Remove prior recipient records for this campaign
+      await tx.campaignRecipient.deleteMany({
+        where: { campaignId, accountId },
+      });
+
+      // Insert new resolved recipients in batches
+      if (contactIds.length > 0) {
+        const BATCH_SIZE = 1000;
+        for (let i = 0; i < contactIds.length; i += BATCH_SIZE) {
+          const batch = contactIds.slice(i, i + BATCH_SIZE);
+          await tx.campaignRecipient.createMany({
+            data: batch.map((contactId) => ({
+              accountId,
+              campaignId,
+              contactId,
+              deliveryStatus: 'PENDING',
+            })),
+            skipDuplicates: true,
+          });
+        }
+      }
+
+      await tx.campaign.update({
+        where: { id: campaignId },
+        data: {
+          audience: dto as unknown as Prisma.InputJsonValue,
+          audienceSnapshot:
+            audienceSnapshot as unknown as Prisma.InputJsonValue,
+        },
+      });
+    });
+
+    return {
+      success: true,
+      audience: dto,
+      audienceSnapshot,
+      recipientCount: contactIds.length,
+    };
+  }
+
+  async previewAudience(
+    accountId: string,
+    campaignId: string,
+    dto: PreviewCampaignAudienceDto,
+  ) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    const hasExplicitDefinition =
+      (dto.listIds && dto.listIds.length > 0) ||
+      (dto.tagIds && dto.tagIds.length > 0) ||
+      (dto.segmentIds && dto.segmentIds.length > 0);
+
+    const definition: AudienceDefinitionDto = hasExplicitDefinition
+      ? {
+          listIds: dto.listIds || [],
+          tagIds: dto.tagIds || [],
+          segmentIds: dto.segmentIds || [],
+        }
+      : ((campaign.audience as unknown as AudienceDefinitionDto) || {
+          listIds: [],
+          tagIds: [],
+          segmentIds: [],
+        });
+
+    const baseWhere = await this.buildAudienceWhereClause(
+      accountId,
+      definition,
+    );
+
+    const { page = 1, limit = 10, search } = dto;
+    const skip = (page - 1) * limit;
+
+    if (!baseWhere) {
+      return {
+        data: [],
+        meta: {
+          total: 0,
+          page,
+          limit,
+          totalPages: 1,
+        },
+      };
+    }
+
+    const where: Prisma.ContactWhereInput = search
+      ? {
+          AND: [
+            baseWhere,
+            {
+              OR: [
+                { email: { contains: search, mode: 'insensitive' } },
+                { firstName: { contains: search, mode: 'insensitive' } },
+                { lastName: { contains: search, mode: 'insensitive' } },
+                { company: { contains: search, mode: 'insensitive' } },
+              ],
+            },
+          ],
+        }
+      : baseWhere;
+
+    const [total, contacts] = await Promise.all([
+      prisma.contact.count({ where }),
+      prisma.contact.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          lists: {
+            include: {
+              list: true,
+            },
+          },
+          tags: {
+            include: {
+              tag: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    const formattedContacts = contacts.map((contact) => {
+      const matchedLists = contact.lists
+        .filter((l) => (definition.listIds || []).includes(l.listId))
+        .map((l) => ({ type: 'LIST', name: l.list.name }));
+
+      const matchedTags = contact.tags
+        .filter((t) => (definition.tagIds || []).includes(t.tagId))
+        .map((t) => ({
+          type: 'TAG',
+          name: t.tag.name,
+          color: t.tag.color,
+        }));
+
+      const sources = [...matchedLists, ...matchedTags];
+      if (sources.length === 0 && (definition.segmentIds || []).length > 0) {
+        sources.push({ type: 'SEGMENT', name: 'Segment Rule' });
+      }
+
+      return {
+        id: contact.id,
+        email: contact.email,
+        firstName: contact.firstName,
+        lastName: contact.lastName,
+        company: contact.company,
+        status: contact.status,
+        createdAt: contact.createdAt,
+        sources,
+      };
+    });
+
+    return {
+      data: formattedContacts,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
+
+  async refreshAudience(accountId: string, campaignId: string) {
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    this.assertAudienceModifiable(campaign.status);
+
+    const definition = (campaign.audience as unknown as AudienceDefinitionDto) || {
+      listIds: [],
+      tagIds: [],
+      segmentIds: [],
+    };
+
+    if (
+      (!definition.listIds || definition.listIds.length === 0) &&
+      (!definition.tagIds || definition.tagIds.length === 0) &&
+      (!definition.segmentIds || definition.segmentIds.length === 0)
+    ) {
+      throw new BadRequestException(
+        'Campaign has no audience sources configured. Please configure an audience first.',
+      );
+    }
+
+    return this.updateAudience(accountId, campaignId, definition);
   }
 }

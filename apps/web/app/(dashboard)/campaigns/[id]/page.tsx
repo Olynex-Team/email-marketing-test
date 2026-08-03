@@ -153,7 +153,11 @@ export default async function CampaignDetailPage({
                 </div>
                 <div>
                   <span className="text-muted-foreground block mb-1">Target Audience</span>
-                  <span className="font-medium text-foreground">All Contacts (Default)</span>
+                  <span className="font-medium text-foreground">
+                    {campaign.audienceSnapshot
+                      ? `${campaign.audienceSnapshot.recipientCount} Recipients`
+                      : 'Not configured yet'}
+                  </span>
                 </div>
               </div>
             </CardContent>
@@ -206,15 +210,39 @@ export default async function CampaignDetailPage({
 
                 {/* Step 2 */}
                 <div className="relative flex items-start gap-3">
-                  <div className="absolute -left-6 top-0.5 rounded-full bg-muted border text-muted-foreground p-0.5">
-                    <Users className="h-3.5 w-3.5" />
+                  <div
+                    className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
+                      campaign.audienceSnapshot
+                        ? 'bg-emerald-500 text-white'
+                        : 'bg-muted border text-muted-foreground'
+                    }`}
+                  >
+                    {campaign.audienceSnapshot ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <Users className="h-3.5 w-3.5" />
+                    )}
                   </div>
                   <div>
-                    <span className="text-xs font-medium block text-muted-foreground">
+                    <span
+                      className={`text-xs font-medium block ${
+                        campaign.audienceSnapshot
+                          ? 'text-foreground font-semibold'
+                          : 'text-muted-foreground'
+                      }`}
+                    >
                       2. Audience Selection
                     </span>
-                    <span className="text-[11px] text-muted-foreground/70">
-                      Phase B
+                    <span
+                      className={`text-[11px] ${
+                        campaign.audienceSnapshot
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-muted-foreground/70'
+                      }`}
+                    >
+                      {campaign.audienceSnapshot
+                        ? `${campaign.audienceSnapshot.recipientCount} Recipients`
+                        : 'Pending'}
                     </span>
                   </div>
                 </div>
@@ -229,7 +257,7 @@ export default async function CampaignDetailPage({
                       3. Template &amp; Design
                     </span>
                     <span className="text-[11px] text-muted-foreground/70">
-                      Phase B
+                      Pending
                     </span>
                   </div>
                 </div>
@@ -244,7 +272,7 @@ export default async function CampaignDetailPage({
                       4. Pre-Flight Review
                     </span>
                     <span className="text-[11px] text-muted-foreground/70">
-                      Phase B
+                      Pending
                     </span>
                   </div>
                 </div>
@@ -259,7 +287,7 @@ export default async function CampaignDetailPage({
                       5. Delivery &amp; Scheduling
                     </span>
                     <span className="text-[11px] text-muted-foreground/70">
-                      Phase B
+                      Pending
                     </span>
                   </div>
                 </div>
@@ -268,12 +296,13 @@ export default async function CampaignDetailPage({
               <div className="pt-3 border-t">
                 <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Info className="h-3.5 w-3.5 text-primary" />
-                  <span>Phase A foundation active.</span>
+                  <span>Audience snapshotting active.</span>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
+
       </div>
     </div>
   );

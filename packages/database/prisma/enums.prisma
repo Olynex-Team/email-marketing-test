@@ -55,3 +55,15 @@ enum CampaignStatus {
   CANCELLED
   ARCHIVED
 }
+
+enum DeliveryStatus {
+  PENDING
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  FAILED
+  BOUNCED
+  COMPLAINED
+  UNSUBSCRIBED
+}

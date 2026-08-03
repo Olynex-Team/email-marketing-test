@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@repo
 import { toast } from '@repo/ui/hooks/use-toast';
 import { updateCampaign } from '../../../../../../lib/actions/campaigns';
 import type { Campaign } from '../../../types';
+import { AudienceStep } from './audience-step';
 
 interface CampaignWizardProps {
   campaign: Campaign;
@@ -289,61 +290,15 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
           </Card>
         )}
 
-        {/* STEP 2: AUDIENCE (PLACEHOLDER FOR PHASE B) */}
+        {/* STEP 2: AUDIENCE */}
         {currentStep === 2 && (
-          <Card className="border shadow-xs">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
-                <div>
-                  <CardTitle className="text-lg">Step 2: Audience Selection</CardTitle>
-                  <CardDescription className="text-xs">
-                    Choose who receives this email campaign.
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6 pt-2">
-              <div className="rounded-xl border border-dashed p-8 text-center bg-muted/20">
-                <div className="p-3 rounded-full bg-primary/10 text-primary inline-flex mb-3">
-                  <Users className="h-7 w-7" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Audience Targeting (Phase B)
-                </h3>
-                <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1.5 mb-4">
-                  In the upcoming phase, you will be able to target your contacts using static Lists, flexible Tags, or dynamic Segments with real-time recipient estimation.
-                </p>
-                <div className="inline-flex items-center gap-2 text-xs bg-card border px-3 py-1.5 rounded-full text-muted-foreground">
-                  <Info className="h-3.5 w-3.5 text-primary" />
-                  <span>Default: All active subscribed contacts</span>
-                </div>
-              </div>
-
-              {/* Navigation Actions */}
-              <div className="flex items-center justify-between pt-4 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentStep(1)}
-                  className="text-xs"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-                  Previous: Details
-                </Button>
-
-                <Button
-                  size="sm"
-                  onClick={() => setCurrentStep(3)}
-                  className="text-xs"
-                >
-                  Next: Content
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <AudienceStep
+            campaign={campaign}
+            onNextStep={() => setCurrentStep(3)}
+            onPrevStep={() => setCurrentStep(1)}
+          />
         )}
+
 
         {/* STEP 3: CONTENT (PLACEHOLDER FOR PHASE B) */}
         {currentStep === 3 && (

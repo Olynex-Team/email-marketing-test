@@ -14,11 +14,15 @@ import type {
   CreateCampaignDto,
   UpdateCampaignDto,
   QueryCampaignsDto,
+  UpdateCampaignAudienceDto,
+  PreviewCampaignAudienceDto,
 } from './dto/campaigns.dto';
 import {
   createCampaignSchema,
   updateCampaignSchema,
   queryCampaignsSchema,
+  updateCampaignAudienceSchema,
+  previewCampaignAudienceSchema,
 } from './dto/campaigns.dto';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -76,4 +80,38 @@ export class CampaignsController {
   archive(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.campaignsService.archive(user.id, id);
   }
+
+  @Get(':id/audience')
+  getAudience(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.getAudience(user.id, id);
+  }
+
+  @Patch(':id/audience')
+  updateAudience(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateCampaignAudienceSchema))
+    dto: UpdateCampaignAudienceDto,
+  ) {
+    return this.campaignsService.updateAudience(user.id, id, dto);
+  }
+
+  @Post(':id/audience/preview')
+  previewAudience(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(previewCampaignAudienceSchema))
+    dto: PreviewCampaignAudienceDto,
+  ) {
+    return this.campaignsService.previewAudience(user.id, id, dto);
+  }
+
+  @Post(':id/audience/refresh')
+  refreshAudience(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
+    return this.campaignsService.refreshAudience(user.id, id);
+  }
 }
+
