@@ -14,11 +14,13 @@ import type {
   CreateTemplateDto,
   UpdateTemplateDto,
   QueryTemplatesDto,
+  UpdateTemplateBuilderDto,
 } from './dto/templates.dto';
 import {
   createTemplateSchema,
   updateTemplateSchema,
   queryTemplatesSchema,
+  updateTemplateBuilderSchema,
 } from './dto/templates.dto';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -55,6 +57,21 @@ export class TemplatesController {
   @Get(':id/preview')
   preview(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.templatesService.getPreview(user.id, id);
+  }
+
+  @Get(':id/builder')
+  getBuilder(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.templatesService.getBuilder(user.id, id);
+  }
+
+  @Patch(':id/builder')
+  updateBuilder(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateTemplateBuilderSchema))
+    dto: UpdateTemplateBuilderDto,
+  ) {
+    return this.templatesService.updateBuilder(user.id, id, dto);
   }
 
   @Patch(':id')

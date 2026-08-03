@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Edit2,
@@ -10,6 +11,7 @@ import {
   CheckCircle2,
   FileEdit,
   MoreHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import {
@@ -127,13 +129,24 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
     <>
       <div className="flex items-center gap-2">
         <Button
+          asChild
+          size="sm"
+          className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
+        >
+          <Link href={`/templates/${template.id}/builder`}>
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Email Builder</span>
+          </Link>
+        </Button>
+
+        <Button
           variant="outline"
           size="sm"
           className="gap-1.5 text-xs"
           onClick={() => setEditOpen(true)}
         >
           <Edit2 className="h-3.5 w-3.5" />
-          Edit
+          Edit Details
         </Button>
 
         <DropdownMenu>
@@ -142,7 +155,14 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem asChild className="flex items-center gap-2 cursor-pointer">
+              <Link href={`/templates/${template.id}/builder`}>
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <span>Visual Email Builder</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={handleDuplicate}
               disabled={isDuplicating}

@@ -5,10 +5,16 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { prisma, Prisma } from '@repo/database';
+import {
+  generateEmailHtml,
+  getDefaultStarterBuilderContent,
+  type BuilderContent,
+} from '@repo/validation';
 import type {
   CreateTemplateDto,
   UpdateTemplateDto,
   QueryTemplatesDto,
+  UpdateTemplateBuilderDto,
 } from './dto/templates.dto';
 
 @Injectable()
@@ -112,6 +118,69 @@ export class TemplatesService {
       content: template.content,
       type: template.type,
       status: template.status,
+    };
+  }
+
+  async getBuilder(accountId: string, id: string) {
+    const template = await this.findOne(accountId, id);
+    const builderContent =
+      (template.builderContent as unknown as BuilderContent) ||
+      getDefaultStarterBuilderContent();
+    return {
+      id: template.id,
+      name: template.name,
+      subject: template.subject,
+      previewText: template.previewText,
+      content: template.content,
+      builderContent,
+      type: template.type,
+      status: template.status,
+      createdAt: template.createdAt,
+      updatedAt: template.updatedAt,
+    };
+  }
+
+  async updateBuilder(
+    accountId: string,
+    id: string,
+    dto: UpdateTemplateBuilderDto,
+  ) {
+    const template = await prisma.template.findFirst({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!template) {
+      throw new NotFoundException('Template not found.');
+    }
+
+    if (template.status === 'ARCHIVED') {
+      throw new BadRequestException(
+        'Archived templates cannot be edited. Restore the template to active status first.',
+      );
+    }
+
+    // Generate responsive HTML from builder JSON
+    const generatedHtml = generateEmailHtml(dto.builderContent);
+
+    const updated = await prisma.template.update({
+      where: { id },
+      data: {
+        builderContent: dto.builderContent as unknown as Prisma.InputJsonValue,
+        content: generatedHtml,
+        type: 'BUILDER',
+      },
+    });
+
+    return {
+      id: updated.id,
+      name: updated.name,
+      subject: updated.subject,
+      previewText: updated.previewText,
+      content: updated.content,
+      builderContent: updated.builderContent as unknown as BuilderContent,
+      type: updated.type,
+      status: updated.status,
+      updatedAt: updated.updatedAt,
     };
   }
 

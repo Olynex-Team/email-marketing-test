@@ -1,3 +1,5 @@
+import type { BuilderContent } from '@repo/validation';
+
 export type TemplateType = 'HTML' | 'BUILDER';
 export type TemplateStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
 
@@ -8,6 +10,7 @@ export interface Template {
   subject: string;
   previewText: string | null;
   content: string;
+  builderContent?: BuilderContent | null;
   type: TemplateType;
   status: TemplateStatus;
   createdAt: string;

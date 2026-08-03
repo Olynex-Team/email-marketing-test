@@ -14,6 +14,7 @@ import {
   Archive,
   LayoutTemplate,
   FileText,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
@@ -309,7 +310,16 @@ export function TemplatesTable({
                           <span className="sr-only">Open menu</span>
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-40">
+                      <DropdownMenuContent align="end" className="w-44">
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href={`/templates/${tpl.id}/builder`}
+                            className="flex items-center gap-2 cursor-pointer font-medium text-primary"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-primary" />
+                            <span>Email Builder</span>
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem asChild>
                           <Link
                             href={`/templates/${tpl.id}`}

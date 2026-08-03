@@ -4,8 +4,9 @@ model Template {
   name        String
   subject     String
   previewText String?
-  content     String
-  type        TemplateType     @default(HTML)
+  content        String
+  builderContent Json?
+  type           TemplateType     @default(HTML)
   status      TemplateStatus   @default(DRAFT)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
