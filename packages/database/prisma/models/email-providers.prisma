@@ -14,6 +14,7 @@ model EmailProvider {
   deletedAt        DateTime?
 
   senderIdentities SenderIdentity[]
+  trackingEvents   TrackingEvent[]
 
   @@unique([accountId, name], name: "account_provider_name_unique")
   @@index([accountId])

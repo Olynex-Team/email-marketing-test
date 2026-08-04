@@ -72,7 +72,8 @@ export const testSenderIdentitySchema = z.object({
 });
 
 export type SenderIdentityStatus = z.infer<typeof senderIdentityStatusEnum>;
-export type CreateSenderIdentityDto = z.infer<typeof createSenderIdentitySchema>;
-export type UpdateSenderIdentityDto = z.infer<typeof updateSenderIdentitySchema>;
-export type QuerySenderIdentitiesDto = z.infer<typeof querySenderIdentitiesSchema>;
-export type TestSenderIdentityDto = z.infer<typeof testSenderIdentitySchema>;
+export type CreateSenderIdentityDto = z.input<typeof createSenderIdentitySchema>;
+export type UpdateSenderIdentityDto = z.input<typeof updateSenderIdentitySchema>;
+export type QuerySenderIdentitiesDto = z.input<typeof querySenderIdentitiesSchema>;
+export type TestSenderIdentityDto = z.input<typeof testSenderIdentitySchema>;
+

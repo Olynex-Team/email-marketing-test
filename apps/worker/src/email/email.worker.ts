@@ -19,6 +19,8 @@ interface ResolvedSenderContext {
   emailProvider: EmailProvider;
   from: string;
   replyTo?: string;
+  senderIdentityId?: string | null;
+  providerId?: string | null;
 }
 
 @Processor(EMAIL_QUEUE_NAME)
@@ -116,6 +118,8 @@ export class EmailWorker extends WorkerHost {
         emailProvider,
         from: `"${senderRecord.name}" <${senderRecord.email}>`,
         replyTo: senderRecord.replyTo || undefined,
+        senderIdentityId: senderRecord.id,
+        providerId: provider.id,
       };
     }
 
@@ -148,6 +152,8 @@ export class EmailWorker extends WorkerHost {
     return {
       emailProvider,
       from: "noreply@example.com",
+      senderIdentityId: null,
+      providerId: fallbackProvider.id,
     };
   }
 
@@ -164,19 +170,18 @@ export class EmailWorker extends WorkerHost {
       !campaign.campaignContent?.subject ||
       !campaign.campaignContent?.htmlContent
     ) {
-      this.logger.warn(
+      this.logger.error(
         `Missing campaign or content for test email. Campaign ID: ${campaignId}`,
       );
       return;
     }
 
     try {
-      const { emailProvider, from, replyTo } = await this.resolveSenderContext(
-        accountId,
-        campaign,
-      );
+      const senderContext = await this.resolveSenderContext(accountId, campaign);
+      const from = senderContext.from;
+      const replyTo = senderContext.replyTo;
 
-      const result = await emailProvider.sendEmail({
+      const result = await senderContext.emailProvider.sendEmail({
         to: testEmail,
         from,
         replyTo,
@@ -261,6 +266,24 @@ export class EmailWorker extends WorkerHost {
         },
       });
 
+      // Emit immutable TrackingEvent records for failed chunk
+      const failureEvents = recipients.map((recipient) => ({
+        accountId,
+        campaignId,
+        campaignRecipientId: recipient.id,
+        contactId: recipient.contactId,
+        senderIdentityId: campaign.senderIdentityId || null,
+        providerId: null,
+        type: "FAILED" as const,
+        source: "WORKER" as const,
+        metadata: { error: errorMsg },
+        occurredAt: now,
+      }));
+
+      await prisma.trackingEvent.createMany({
+        data: failureEvents,
+      });
+
       await this.checkCampaignCompletion(campaignId, accountId);
       return;
     }
@@ -275,9 +298,23 @@ export class EmailWorker extends WorkerHost {
 
     const sentRecipientIds: string[] = [];
     const failedRecipients: { id: string; error?: string }[] = [];
+    const trackingEvents: Array<{
+      accountId: string;
+      campaignId: string;
+      campaignRecipientId: string;
+      contactId: string;
+      senderIdentityId: string | null;
+      providerId: string | null;
+      type: "DELIVERED" | "FAILED";
+      source: "WORKER";
+      providerMessageId: string | null;
+      metadata?: any;
+      occurredAt: Date;
+    }> = [];
 
     // Send emails with dynamic SenderIdentity From & Reply-To headers
     for (const recipient of recipients) {
+      const sendTime = new Date();
       const result = await senderContext.emailProvider.sendEmail({
         from: senderContext.from,
         replyTo: senderContext.replyTo,
@@ -289,10 +326,36 @@ export class EmailWorker extends WorkerHost {
 
       if (result.success) {
         sentRecipientIds.push(recipient.id);
+        trackingEvents.push({
+          accountId,
+          campaignId,
+          campaignRecipientId: recipient.id,
+          contactId: recipient.contactId,
+          senderIdentityId: senderContext.senderIdentityId || null,
+          providerId: senderContext.providerId || null,
+          type: "DELIVERED",
+          source: "WORKER",
+          providerMessageId: result.messageId || null,
+          metadata: { from: senderContext.from },
+          occurredAt: sendTime,
+        });
       } else {
         failedRecipients.push({
           id: recipient.id,
           error: result.error || "Email delivery failed",
+        });
+        trackingEvents.push({
+          accountId,
+          campaignId,
+          campaignRecipientId: recipient.id,
+          contactId: recipient.contactId,
+          senderIdentityId: senderContext.senderIdentityId || null,
+          providerId: senderContext.providerId || null,
+          type: "FAILED",
+          source: "WORKER",
+          providerMessageId: null,
+          metadata: { error: result.error || "Email delivery failed" },
+          occurredAt: sendTime,
         });
       }
     }
@@ -322,6 +385,13 @@ export class EmailWorker extends WorkerHost {
           },
         });
       }
+    }
+
+    // Batch append tracking events
+    if (trackingEvents.length > 0) {
+      await prisma.trackingEvent.createMany({
+        data: trackingEvents,
+      });
     }
 
     await this.checkCampaignCompletion(campaignId, accountId);

@@ -1,0 +1,60 @@
+enum TrackingEventType {
+  DELIVERED
+  FAILED
+  BOUNCED
+  COMPLAINED
+  UNSUBSCRIBED
+  OPENED
+  CLICKED
+  HARD_BOUNCE
+  SOFT_BOUNCE
+  DEFERRED
+  DROPPED
+  SPAM
+  REPLIED
+}
+
+enum TrackingSource {
+  WORKER
+  WEBHOOK
+  SYSTEM
+}
+
+model TrackingEvent {
+  id                  String            @id @default(cuid())
+  accountId           String
+  campaignId          String?
+  campaignRecipientId String?
+  contactId           String
+  senderIdentityId    String?
+  providerId          String?
+  type                TrackingEventType
+  source              TrackingSource    @default(WORKER)
+  providerMessageId   String?
+  metadata            Json?
+  occurredAt          DateTime          @default(now())
+  createdAt           DateTime          @default(now())
+
+  campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRecipient   CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
+  contact             Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  senderIdentity      SenderIdentity?   @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
+  provider            EmailProvider?    @relation(fields: [providerId], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([campaignRecipientId])
+  @@index([contactId])
+  @@index([senderIdentityId])
+  @@index([providerId])
+  @@index([type])
+  @@index([source])
+  @@index([providerMessageId])
+  @@index([occurredAt])
+  @@index([createdAt])
+  @@index([accountId, campaignId])
+  @@index([accountId, contactId])
+  @@index([accountId, type])
+  @@index([campaignId, type])
+  @@index([campaignRecipientId, type])
+}
