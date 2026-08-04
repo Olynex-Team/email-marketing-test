@@ -10,6 +10,7 @@ import { SegmentsModule } from './segments/segments.module';
 import { FormsModule } from './forms/forms.module';
 import { TemplatesModule } from './templates/templates.module';
 import { CampaignsModule } from './campaigns/campaigns.module';
+import { EmailProvidersModule } from './email-providers/email-providers.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -23,6 +24,7 @@ import { QueueModule } from '@repo/queue';
     FormsModule,
     TemplatesModule,
     CampaignsModule,
+    EmailProvidersModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

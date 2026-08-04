@@ -1,48 +1,28 @@
-/**
- * EmailProvider Interface
- *
- * All email sending in the platform routes through this abstraction.
- * Business modules never depend on a concrete provider.
- *
- * Future providers: Resend, SES, SMTP, Postmark
- */
+import type {
+  EmailSendOptions,
+  EmailSendResult,
+  TestConnectionResult,
+} from '../types';
 
-export interface EmailSendOptions {
-  /** Recipient email address */
-  to: string;
-  /** Email subject line */
-  subject: string;
-  /** Compiled HTML email body */
-  html: string;
-  /** Preview/preheader text */
-  previewText?: string;
-  /** Sender email address (e.g. noreply@example.com) */
-  from?: string;
-  /** Reply-to address */
-  replyTo?: string;
-  /** Unique message identifier for tracking */
-  messageId?: string;
-}
-
-export interface EmailSendResult {
-  /** Whether the send was accepted by the provider */
-  success: boolean;
-  /** Provider-assigned message ID */
-  messageId?: string;
-  /** Error description if sending failed */
-  error?: string;
-}
+export { EmailSendOptions, EmailSendResult, TestConnectionResult };
 
 /**
- * Injection token for the email provider.
- * Used with NestJS DI to swap implementations.
+ * Injection token for the email provider in NestJS DI.
  */
 export const EMAIL_PROVIDER = Symbol('EMAIL_PROVIDER');
 
 /**
  * Email provider contract.
- * Implement this interface for each email provider.
+ * All concrete providers (AWS SES, SMTP, Resend, Postmark) implement this interface.
  */
 export interface EmailProvider {
+  /**
+   * Sends a single email using the configured provider transport.
+   */
   sendEmail(options: EmailSendOptions): Promise<EmailSendResult>;
+
+  /**
+   * Verifies transport connectivity, credentials, and handshake.
+   */
+  testConnection(): Promise<TestConnectionResult>;
 }

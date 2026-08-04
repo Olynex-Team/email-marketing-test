@@ -89,3 +89,14 @@ enum CampaignEventType {
   CANCELLED
   RETRIED
 }
+
+enum EmailProviderType {
+  AWS_SES
+  SMTP
+}
+
+enum EmailProviderStatus {
+  ACTIVE
+  DISABLED
+  ERROR
+}

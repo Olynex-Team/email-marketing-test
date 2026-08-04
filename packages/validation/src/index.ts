@@ -7,3 +7,4 @@ export * from "./forms";
 export * from "./templates";
 export * from "./builder";
 export * from "./campaigns";
+export * from "./email-providers";
