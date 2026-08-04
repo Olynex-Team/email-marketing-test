@@ -4,6 +4,7 @@ import type {
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
+  VerifySenderIdentityResult,
 } from '../email-provider.interface';
 import type { SmtpCredentials } from '../../types';
 
@@ -80,6 +81,26 @@ export class SmtpProvider implements EmailProvider {
         success: false,
         message: 'SMTP connection test failed',
         error: errorMessage,
+      };
+    }
+  }
+
+  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+    try {
+      await this.transporter.verify();
+      return {
+        success: true,
+        status: 'VERIFIED',
+        message: `SMTP transport verified for sender address ${email}.`,
+      };
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'SMTP verification failed';
+      return {
+        success: false,
+        status: 'FAILED',
+        error: errorMessage,
+        message: 'Failed to verify SMTP sender identity.',
       };
     }
   }

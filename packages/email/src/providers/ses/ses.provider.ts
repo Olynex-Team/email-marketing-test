@@ -2,12 +2,15 @@ import {
   SESv2Client,
   SendEmailCommand,
   GetAccountCommand,
+  CreateEmailIdentityCommand,
+  GetEmailIdentityCommand,
 } from '@aws-sdk/client-sesv2';
 import type {
   EmailProvider,
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
+  VerifySenderIdentityResult,
 } from '../email-provider.interface';
 import type { AwsSesCredentials } from '../../types';
 
@@ -92,6 +95,65 @@ export class AwsSesProvider implements EmailProvider {
         success: false,
         message: 'AWS SES connection test failed',
         error: errorMessage,
+      };
+    }
+  }
+
+  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+    try {
+      // 1. Check if the identity already exists and check its status
+      try {
+        const getCommand = new GetEmailIdentityCommand({
+          EmailIdentity: email,
+        });
+        const identity = await this.client.send(getCommand);
+
+        if (identity.VerificationStatus === 'SUCCESS') {
+          return {
+            success: true,
+            status: 'VERIFIED',
+            message: 'Email identity is verified in AWS SES.',
+          };
+        }
+
+        if (identity.VerificationStatus === 'FAILED') {
+          return {
+            success: false,
+            status: 'FAILED',
+            message: 'AWS SES verification failed for this email address.',
+          };
+        }
+
+        return {
+          success: true,
+          status: 'PENDING',
+          message: 'Verification is pending. AWS SES sent a confirmation email to this address.',
+        };
+      } catch (getErr: any) {
+        // If identity does not exist in SES, create it to trigger verification email
+        if (getErr.name === 'NotFoundException' || getErr.$metadata?.httpStatusCode === 404) {
+          const createCommand = new CreateEmailIdentityCommand({
+            EmailIdentity: email,
+          });
+          await this.client.send(createCommand);
+
+          return {
+            success: true,
+            status: 'PENDING',
+            message: 'Verification initiated. AWS SES has dispatched a confirmation email to this address.',
+          };
+        }
+
+        throw getErr;
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'AWS SES sender verification failed';
+      return {
+        success: false,
+        status: 'FAILED',
+        error: errorMessage,
+        message: 'Failed to verify sender identity with AWS SES.',
       };
     }
   }

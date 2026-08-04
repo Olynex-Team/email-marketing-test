@@ -4,6 +4,7 @@ import type {
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
+  VerifySenderIdentityResult,
 } from './email-provider.interface';
 
 /**
@@ -32,6 +33,15 @@ export class StubEmailProvider implements EmailProvider {
       success: true,
       message: 'Stub email provider connection is healthy',
       latencyMs: 1,
+    };
+  }
+
+  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+    this.logger.log(`[STUB EMAIL] Verifying sender identity: ${email}`);
+    return {
+      success: true,
+      status: 'VERIFIED',
+      message: `Stub sender identity verified for ${email}`,
     };
   }
 }

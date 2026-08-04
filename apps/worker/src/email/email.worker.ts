@@ -15,6 +15,12 @@ import {
 import { prisma } from "@repo/database";
 import { Logger } from "@nestjs/common";
 
+interface ResolvedSenderContext {
+  emailProvider: EmailProvider;
+  from: string;
+  replyTo?: string;
+}
+
 @Processor(EMAIL_QUEUE_NAME)
 export class EmailWorker extends WorkerHost {
   private readonly logger = new Logger(EmailWorker.name);
@@ -37,21 +43,85 @@ export class EmailWorker extends WorkerHost {
   }
 
   /**
-   * Resolves the appropriate EmailProvider for an account / campaign.
+   * Resolves the appropriate Sender Identity and EmailProvider for an account / campaign.
    *
    * ARCHITECTURE:
-   * 1. When Sender Identities are implemented, resolves Campaign -> Sender Identity -> Email Provider.
-   * 2. Until then, falls back to the account's active default Email Provider.
-   * 3. If no active provider exists, throws a descriptive error.
+   * 1. Resolves Campaign -> Sender Identity (single source of truth for from/replyTo) -> Email Provider -> EmailProviderFactory -> Provider.
+   * 2. If Campaign has no explicit senderIdentityId, falls back to the account's active default Sender Identity.
+   * 3. If no sender identity exists yet (backward compatibility for legacy campaigns), falls back to the account's active default Email Provider.
+   * 4. Sender details (name, email, replyTo) are resolved dynamically so future changes automatically apply.
    */
-  private async resolveEmailProvider(
+  private async resolveSenderContext(
     accountId: string,
-    _campaign?: { id: string } | null,
-  ): Promise<EmailProvider> {
-    // 1. Future hook: Check campaign.senderIdentityId -> senderIdentity.emailProviderId
+    campaign?: { id: string; senderIdentityId?: string | null } | null,
+  ): Promise<ResolvedSenderContext> {
+    // 1. Try resolving specific sender identity from campaign
+    let senderRecord = campaign?.senderIdentityId
+      ? await prisma.senderIdentity.findFirst({
+          where: {
+            id: campaign.senderIdentityId,
+            accountId,
+            status: "VERIFIED",
+            deletedAt: null,
+          },
+          include: { provider: true },
+        })
+      : null;
 
-    // 2. Query account's active default EmailProvider (or first active)
-    const providerRecord = await prisma.emailProvider.findFirst({
+    // 2. If not specified or not verified, resolve account default Sender Identity
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          isDefault: true,
+          status: "VERIFIED",
+          deletedAt: null,
+        },
+        include: { provider: true },
+      });
+    }
+
+    // 3. If no default sender identity, resolve any active verified sender identity
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          status: "VERIFIED",
+          deletedAt: null,
+        },
+        orderBy: { createdAt: "asc" },
+        include: { provider: true },
+      });
+    }
+
+    // 4. If a verified Sender Identity was found, resolve its EmailProvider
+    if (senderRecord) {
+      const provider = senderRecord.provider;
+      if (!provider || provider.status !== "ACTIVE" || provider.deletedAt !== null) {
+        throw new Error(
+          `Email provider associated with verified sender "${senderRecord.email}" is inactive or deleted.`,
+        );
+      }
+
+      const credentials = decryptCredentials<Record<string, unknown>>(
+        provider.credentials,
+      );
+
+      const emailProvider = EmailProviderFactory.create(
+        provider.type as EmailProviderType,
+        credentials,
+      );
+
+      return {
+        emailProvider,
+        from: `"${senderRecord.name}" <${senderRecord.email}>`,
+        replyTo: senderRecord.replyTo || undefined,
+      };
+    }
+
+    // 5. Fallback for legacy campaigns before Sender Identities were configured:
+    //    Resolve account's active default EmailProvider directly.
+    const fallbackProvider = await prisma.emailProvider.findFirst({
       where: {
         accountId,
         status: "ACTIVE",
@@ -60,21 +130,25 @@ export class EmailWorker extends WorkerHost {
       orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
     });
 
-    if (!providerRecord) {
+    if (!fallbackProvider) {
       throw new Error(
-        `No active email provider configured for account ${accountId}. Please configure an email provider in Settings.`,
+        `No active email provider or verified sender identity configured for account ${accountId}. Please configure a sender identity in Settings.`,
       );
     }
 
-    // 3. Decrypt credentials & instantiate provider
     const credentials = decryptCredentials<Record<string, unknown>>(
-      providerRecord.credentials,
+      fallbackProvider.credentials,
     );
 
-    return EmailProviderFactory.create(
-      providerRecord.type as EmailProviderType,
+    const emailProvider = EmailProviderFactory.create(
+      fallbackProvider.type as EmailProviderType,
       credentials,
     );
+
+    return {
+      emailProvider,
+      from: "noreply@example.com",
+    };
   }
 
   private async handleTestEmail(payload: SendTestEmailPayload) {
@@ -97,10 +171,15 @@ export class EmailWorker extends WorkerHost {
     }
 
     try {
-      const emailProvider = await this.resolveEmailProvider(accountId, campaign);
+      const { emailProvider, from, replyTo } = await this.resolveSenderContext(
+        accountId,
+        campaign,
+      );
 
       const result = await emailProvider.sendEmail({
         to: testEmail,
+        from,
+        replyTo,
         subject: `[TEST] ${campaign.campaignContent.subject}`,
         html: campaign.campaignContent.htmlContent,
         previewText: campaign.campaignContent.previewText || undefined,
@@ -159,15 +238,15 @@ export class EmailWorker extends WorkerHost {
       return;
     }
 
-    // Resolve email provider
-    let emailProvider: EmailProvider;
+    // Resolve sender identity & email provider dynamically
+    let senderContext: ResolvedSenderContext;
     try {
-      emailProvider = await this.resolveEmailProvider(accountId, campaign);
+      senderContext = await this.resolveSenderContext(accountId, campaign);
     } catch (error) {
       const errorMsg =
         error instanceof Error
           ? error.message
-          : "Failed to resolve active email provider";
+          : "Failed to resolve active email provider and sender identity";
       this.logger.error(
         `Cannot deliver chunk ${chunkIndex} for campaign ${campaignId}: ${errorMsg}`,
       );
@@ -197,9 +276,11 @@ export class EmailWorker extends WorkerHost {
     const sentRecipientIds: string[] = [];
     const failedRecipients: { id: string; error?: string }[] = [];
 
-    // Send emails
+    // Send emails with dynamic SenderIdentity From & Reply-To headers
     for (const recipient of recipients) {
-      const result = await emailProvider.sendEmail({
+      const result = await senderContext.emailProvider.sendEmail({
+        from: senderContext.from,
+        replyTo: senderContext.replyTo,
         to: recipient.contact.email,
         subject: campaign.campaignContent.subject,
         html: campaign.campaignContent.htmlContent, // TODO: Token replacement (e.g. {{firstName}})

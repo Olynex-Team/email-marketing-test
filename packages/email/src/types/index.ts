@@ -2,6 +2,8 @@ export type EmailProviderType = 'AWS_SES' | 'SMTP';
 
 export type EmailProviderStatus = 'ACTIVE' | 'DISABLED' | 'ERROR';
 
+export type SenderIdentityStatus = 'PENDING' | 'VERIFIED' | 'FAILED' | 'DISABLED';
+
 export interface AwsSesCredentials {
   region: string;
   accessKeyId: string;
@@ -48,6 +50,13 @@ export interface TestConnectionResult {
   success: boolean;
   message: string;
   latencyMs?: number;
+  error?: string;
+}
+
+export interface VerifySenderIdentityResult {
+  success: boolean;
+  status: SenderIdentityStatus;
+  message?: string;
   error?: string;
 }
 

@@ -1,0 +1,27 @@
+model SenderIdentity {
+  id                      String               @id @default(cuid())
+  accountId               String
+  providerId              String
+  name                    String
+  email                   String
+  replyTo                 String?
+  isDefault               Boolean              @default(false)
+  status                  SenderIdentityStatus @default(PENDING)
+  verifiedAt              DateTime?
+  verificationToken       String?
+  lastVerificationAttempt DateTime?
+  lastError               String?
+  createdAt               DateTime             @default(now())
+  updatedAt               DateTime             @updatedAt
+  deletedAt               DateTime?
+
+  provider                EmailProvider        @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  campaigns               Campaign[]
+
+  @@unique([accountId, email], name: "account_sender_email_unique")
+  @@index([accountId])
+  @@index([accountId, isDefault])
+  @@index([accountId, status])
+  @@index([providerId])
+  @@index([deletedAt])
+}

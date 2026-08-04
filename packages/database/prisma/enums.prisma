@@ -100,3 +100,10 @@ enum EmailProviderStatus {
   DISABLED
   ERROR
 }
+
+enum SenderIdentityStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  DISABLED
+}

@@ -14,7 +14,7 @@ import type {
   TestEmailProviderDto,
 } from '@repo/validation';
 
-export async function getEmailProviders(query?: QueryEmailProvidersDto) {
+export async function getEmailProviders(query?: Partial<QueryEmailProvidersDto>) {
   try {
     const params = new URLSearchParams();
     if (query?.page) params.append('page', String(query.page));

@@ -1,0 +1,50 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@repo/ui/lib/utils';
+import { Server, UserCheck } from 'lucide-react';
+
+export function SettingsNavTabs() {
+  const pathname = usePathname();
+
+  const tabs = [
+    {
+      name: 'Email Providers',
+      href: '/settings/email-providers',
+      icon: Server,
+      active: pathname.startsWith('/settings/email-providers'),
+    },
+    {
+      name: 'Sender Identities',
+      href: '/settings/sender-identities',
+      icon: UserCheck,
+      active: pathname.startsWith('/settings/sender-identities'),
+    },
+  ];
+
+  return (
+    <div className="flex border-b border-border mb-6">
+      <div className="flex space-x-2">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.name}
+              href={tab.href}
+              className={cn(
+                'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px',
+                tab.active
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {tab.name}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
