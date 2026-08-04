@@ -124,6 +124,23 @@ export interface AudienceSnapshot {
   selectedSegments: string[];
 }
 
+export const sendTestEmailSchema = z.object({
+  email: z.string().email('Valid email address is required'),
+});
+
+export const scheduleCampaignSchema = z.object({
+  scheduledAt: z.string().datetime(),
+  timezone: z.string().optional(),
+});
+
+export interface CampaignProgress {
+  total: number;
+  sent: number;
+  failed: number;
+  pending: number;
+  percentage: number;
+}
+
 export type CampaignStatus = z.infer<typeof campaignStatusSchema>;
 export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
 export type CreateCampaignInput = z.infer<typeof createCampaignSchema>;
@@ -142,4 +159,7 @@ export type UpdateCampaignContentInput = z.infer<
 export type SelectCampaignTemplateInput = z.infer<
   typeof selectCampaignTemplateSchema
 >;
+export type SendTestEmailInput = z.infer<typeof sendTestEmailSchema>;
+export type ScheduleCampaignInput = z.infer<typeof scheduleCampaignSchema>;
+
 

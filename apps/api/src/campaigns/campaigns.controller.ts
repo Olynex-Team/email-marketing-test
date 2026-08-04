@@ -10,15 +10,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CampaignsService } from './campaigns.service';
-import type {
-  CreateCampaignDto,
-  UpdateCampaignDto,
-  QueryCampaignsDto,
-  UpdateCampaignAudienceDto,
-  PreviewCampaignAudienceDto,
-  UpdateCampaignContentDto,
-  SelectCampaignTemplateDto,
-} from './dto/campaigns.dto';
 import {
   createCampaignSchema,
   updateCampaignSchema,
@@ -27,6 +18,19 @@ import {
   previewCampaignAudienceSchema,
   updateCampaignContentSchema,
   selectCampaignTemplateSchema,
+  sendTestEmailSchema,
+  scheduleCampaignSchema,
+} from './dto/campaigns.dto';
+import type {
+  CreateCampaignDto,
+  UpdateCampaignDto,
+  QueryCampaignsDto,
+  UpdateCampaignAudienceDto,
+  PreviewCampaignAudienceDto,
+  UpdateCampaignContentDto,
+  SelectCampaignTemplateDto,
+  SendTestEmailDto,
+  ScheduleCampaignDto,
 } from './dto/campaigns.dto';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -147,6 +151,41 @@ export class CampaignsController {
   resetContent(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.campaignsService.resetContent(user.id, id);
   }
+
+  @Post(':id/test')
+  sendTestEmail(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(sendTestEmailSchema)) dto: SendTestEmailDto,
+  ) {
+    return this.campaignsService.sendTestEmail(user.id, id, dto);
+  }
+
+  @Post(':id/send')
+  sendCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.sendCampaign(user.id, id);
+  }
+
+  @Post(':id/schedule')
+  scheduleCampaign(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(scheduleCampaignSchema))
+    dto: ScheduleCampaignDto,
+  ) {
+    return this.campaignsService.scheduleCampaign(user.id, id, dto);
+  }
+
+  @Post(':id/cancel')
+  cancelCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.cancelCampaign(user.id, id);
+  }
+
+  @Get(':id/progress')
+  getCampaignProgress(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
+    return this.campaignsService.getCampaignProgress(user.id, id);
+  }
 }
-
-

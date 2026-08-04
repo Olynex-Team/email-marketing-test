@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { EMAIL_QUEUE_NAME } from './queues/email.queue';
 import { CONTACTS_IMPORT_QUEUE_NAME } from './queues/contacts.queue';
 import { CONTACTS_EXPORT_QUEUE_NAME } from './queues/contacts-export.queue';
+import { CAMPAIGN_QUEUE_NAME } from './queues/campaign.queue';
 
 @Module({})
 export class QueueModule {
@@ -57,6 +58,18 @@ export class QueueModule {
       imports: [
         BullModule.registerQueue({
           name: CONTACTS_EXPORT_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerCampaignQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: CAMPAIGN_QUEUE_NAME,
         }),
       ],
       exports: [BullModule],

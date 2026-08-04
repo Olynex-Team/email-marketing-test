@@ -15,6 +15,10 @@ import type {
   PreviewCampaignAudienceInput,
   UpdateCampaignContentInput,
   SelectCampaignTemplateInput,
+  SendTestEmailInput,
+  ScheduleCampaignInput,
+  CampaignProgress,
+  AudienceSnapshot,
 } from '@repo/validation';
 
 export async function createCampaign(data: {
@@ -121,7 +125,7 @@ export async function updateCampaignAudience(
     const result = await serverFetch<{
       success: boolean;
       audience: AudienceDefinition;
-      audienceSnapshot: any;
+      audienceSnapshot: AudienceSnapshot | null;
       recipientCount: number;
     }>(`/campaigns/${id}/audience`, {
       method: 'PATCH',
@@ -163,7 +167,7 @@ export async function refreshCampaignAudience(id: string) {
     const result = await serverFetch<{
       success: boolean;
       audience: AudienceDefinition;
-      audienceSnapshot: any;
+      audienceSnapshot: AudienceSnapshot | null;
       recipientCount: number;
     }>(`/campaigns/${id}/audience/refresh`, {
       method: 'POST',
@@ -260,4 +264,74 @@ export async function resetCampaignContent(id: string) {
   }
 }
 
+export async function sendTestEmail(id: string, data: SendTestEmailInput) {
+  try {
+    const result = await serverFetch<{ success: boolean; message: string }>(
+      `/campaigns/${id}/test`,
+      {
+        method: 'POST',
+        body: data,
+      },
+    );
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to send test email';
+    return { success: false, error: message };
+  }
+}
 
+export async function sendCampaign(id: string) {
+  try {
+    const result = await serverFetch<Campaign>(`/campaigns/${id}/send`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to send campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function scheduleCampaign(id: string, data: ScheduleCampaignInput) {
+  try {
+    const result = await serverFetch<Campaign>(`/campaigns/${id}/schedule`, {
+      method: 'POST',
+      body: data,
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to schedule campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function cancelCampaign(id: string) {
+  try {
+    const result = await serverFetch<Campaign>(`/campaigns/${id}/cancel`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to cancel campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function getCampaignProgress(id: string) {
+  try {
+    const result = await serverFetch<CampaignProgress>(`/campaigns/${id}/progress`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to get progress';
+    return { success: false, error: message };
+  }
+}

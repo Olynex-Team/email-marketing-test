@@ -1,16 +1,25 @@
 import { Module } from "@nestjs/common";
 import { QueueModule } from "@repo/queue";
+import { EmailModule } from "@repo/email";
 import { EmailWorker } from "./email/email.worker";
 import { ContactsWorker } from "./contacts/contacts.worker";
 import { ContactsExportWorker } from "./contacts/contacts-export.worker";
+import { CampaignWorker } from "./campaign/campaign.worker";
 
 @Module({
   imports: [
     QueueModule.forRoot(), // Initializes BullMQ with Redis
     QueueModule.registerEmailQueue(),
+    QueueModule.registerCampaignQueue(),
     QueueModule.registerContactsQueue(),
     QueueModule.registerContactsExportQueue(),
+    EmailModule.forRoot(), // Initializes email service with stub provider
   ],
-  providers: [EmailWorker, ContactsWorker, ContactsExportWorker],
+  providers: [
+    EmailWorker,
+    ContactsWorker,
+    ContactsExportWorker,
+    CampaignWorker,
+  ],
 })
 export class AppModule {}

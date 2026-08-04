@@ -20,6 +20,10 @@ import {
   type AudienceSnapshot,
   type UpdateCampaignContentInput,
   type SelectCampaignTemplateInput,
+  type SendTestEmailInput,
+  type ScheduleCampaignInput,
+  sendTestEmailSchema,
+  scheduleCampaignSchema,
 } from '@repo/validation';
 
 export {
@@ -33,6 +37,8 @@ export {
   previewCampaignAudienceSchema,
   updateCampaignContentSchema,
   selectCampaignTemplateSchema,
+  sendTestEmailSchema,
+  scheduleCampaignSchema,
 };
 
 export type CreateCampaignDto = CreateCampaignInput;
@@ -46,4 +52,5 @@ export type PreviewCampaignAudienceDto = PreviewCampaignAudienceInput;
 export type AudienceSnapshotDto = AudienceSnapshot;
 export type UpdateCampaignContentDto = UpdateCampaignContentInput;
 export type SelectCampaignTemplateDto = SelectCampaignTemplateInput;
-
+export type SendTestEmailDto = SendTestEmailInput;
+export type ScheduleCampaignDto = ScheduleCampaignInput;

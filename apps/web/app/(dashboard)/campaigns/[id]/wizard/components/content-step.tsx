@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   LayoutTemplate,
-  FileCode,
   Sparkles,
   ArrowLeft,
   ArrowRight,
@@ -20,13 +18,9 @@ import {
   AlertCircle,
   ExternalLink,
   Plus,
-  RefreshCw,
   Eye,
-  Layers,
-  FileText,
   Mail,
   Save,
-  CheckCircle2,
 } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
@@ -58,8 +52,6 @@ import {
 import type {
   Campaign,
   CampaignContentData,
-  CampaignContent,
-  AvailableTemplateOption,
 } from '../../../types';
 
 interface ContentStepProps {
@@ -73,7 +65,6 @@ export function ContentStep({
   onNextStep,
   onPrevStep,
 }: ContentStepProps) {
-  const router = useRouter();
   const [data, setData] = useState<CampaignContentData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -108,7 +99,7 @@ export function ContentStep({
   const isLocked = campaign.status !== 'DRAFT' && campaign.status !== 'READY';
 
   // Fetch campaign content on mount
-  const fetchContent = async () => {
+  const fetchContent = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await getCampaignContent(campaign.id);
@@ -129,11 +120,11 @@ export function ContentStep({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [campaign.id, campaign.name]);
 
   useEffect(() => {
     fetchContent();
-  }, [campaign.id]);
+  }, [fetchContent]);
 
   // Handle template selection execution
   const handleApplyTemplate = async (templateId: string | null, isBlank = false) => {

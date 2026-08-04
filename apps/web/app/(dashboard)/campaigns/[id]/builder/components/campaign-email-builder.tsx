@@ -918,7 +918,7 @@ export function CampaignEmailBuilder({
                         disabled={isLocked}
                       />
                       <p className="text-[11px] text-muted-foreground">
-                        Shown in recipients' inbox overview.
+                        Shown in recipients&apos; inbox overview.
                       </p>
                     </div>
 
@@ -1453,7 +1453,7 @@ function SectionPropertiesEditor({
   onUpdate: (updated: BuilderSection) => void;
   isLocked: boolean;
 }) {
-  const handleChange = (key: string, value: any) => {
+  const handleChange = (key: string, value: unknown) => {
     onUpdate({ ...section, [key]: value });
   };
 

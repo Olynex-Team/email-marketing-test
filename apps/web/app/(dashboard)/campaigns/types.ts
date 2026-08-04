@@ -6,16 +6,30 @@ import type {
   BuilderContent,
   TemplateType,
   TemplateStatus,
+  SendTestEmailInput,
+  ScheduleCampaignInput,
+  CampaignProgress,
+  UpdateCampaignAudienceInput,
+  PreviewCampaignAudienceInput,
+  UpdateCampaignContentInput,
+  SelectCampaignTemplateInput,
 } from '@repo/validation';
 
 export type {
   CampaignStatus,
   DeliveryStatus,
   AudienceDefinition,
+  UpdateCampaignAudienceInput,
+  PreviewCampaignAudienceInput,
   AudienceSnapshot,
+  UpdateCampaignContentInput,
+  SelectCampaignTemplateInput,
   BuilderContent,
   TemplateType,
   TemplateStatus,
+  SendTestEmailInput,
+  ScheduleCampaignInput,
+  CampaignProgress,
 };
 
 export interface CampaignContent {
@@ -99,7 +113,7 @@ export interface AudienceSegmentOption {
   id: string;
   name: string;
   description?: string | null;
-  rules?: any;
+  rules?: Record<string, unknown> | null;
   totalContacts: number;
 }
 
