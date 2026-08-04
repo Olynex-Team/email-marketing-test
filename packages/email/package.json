@@ -1,0 +1,35 @@
+{
+  "name": "@repo/email",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rimraf dist",
+    "lint": "eslint . --max-warnings 0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sesv2": "^3.750.0",
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "nodemailer": "^6.10.0",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^20.19.25",
+    "@types/nodemailer": "^6.4.17",
+    "eslint": "^9.39.1",
+    "rimraf": "^6.1.2",
+    "typescript": "5.9.2"
+  }
+}

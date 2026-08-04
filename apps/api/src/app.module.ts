@@ -9,6 +9,11 @@ import { TagsModule } from './tags/tags.module';
 import { SegmentsModule } from './segments/segments.module';
 import { FormsModule } from './forms/forms.module';
 import { TemplatesModule } from './templates/templates.module';
+import { CampaignsModule } from './campaigns/campaigns.module';
+import { EmailProvidersModule } from './email-providers/email-providers.module';
+import { SenderIdentitiesModule } from './sender-identities/sender-identities.module';
+import { TrackingModule } from './tracking/tracking.module';
+import { ReportsModule } from './reports/reports.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -21,6 +26,11 @@ import { QueueModule } from '@repo/queue';
     SegmentsModule,
     FormsModule,
     TemplatesModule,
+    CampaignsModule,
+    EmailProvidersModule,
+    SenderIdentitiesModule,
+    TrackingModule,
+    ReportsModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

@@ -1,0 +1,18 @@
+export {
+  createEmailProviderSchema,
+  updateEmailProviderSchema,
+  queryEmailProvidersSchema,
+  testEmailProviderSchema,
+  awsSesCredentialsSchema,
+  smtpCredentialsSchema,
+  emailProviderTypeSchema,
+  emailProviderStatusSchema,
+  type CreateEmailProviderDto,
+  type UpdateEmailProviderDto,
+  type QueryEmailProvidersDto,
+  type TestEmailProviderDto,
+  type AwsSesCredentialsDto,
+  type SmtpCredentialsDto,
+  type EmailProviderTypeDto,
+  type EmailProviderStatusDto,
+} from '@repo/validation';

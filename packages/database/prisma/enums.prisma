@@ -42,3 +42,68 @@ enum TemplateStatus {
   ACTIVE
   ARCHIVED
 }
+
+enum CampaignStatus {
+  DRAFT
+  READY
+  SCHEDULED
+  QUEUED
+  SENDING
+  PAUSED
+  SENT
+  COMPLETED
+  FAILED
+  CANCELLED
+  ARCHIVED
+}
+
+enum DeliveryStatus {
+  PENDING
+  QUEUED
+  SENDING
+  SENT
+  DELIVERED
+  FAILED
+  BOUNCED
+  COMPLAINED
+  UNSUBSCRIBED
+}
+
+enum CampaignEventActorType {
+  USER
+  SYSTEM
+  WORKER
+}
+
+enum CampaignEventType {
+  CREATED
+  AUDIENCE_UPDATED
+  CONTENT_UPDATED
+  READY_FOR_DELIVERY
+  SCHEDULED
+  STARTED
+  PAUSED
+  RESUMED
+  COMPLETED
+  FAILED
+  CANCELLED
+  RETRIED
+}
+
+enum EmailProviderType {
+  AWS_SES
+  SMTP
+}
+
+enum EmailProviderStatus {
+  ACTIVE
+  DISABLED
+  ERROR
+}
+
+enum SenderIdentityStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  DISABLED
+}

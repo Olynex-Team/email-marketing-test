@@ -1,7 +1,27 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job } from "bullmq";
-import { EMAIL_QUEUE_NAME, EmailJobActions } from "@repo/queue";
+import {
+  EMAIL_QUEUE_NAME,
+  EmailJobActions,
+  type SendCampaignChunkPayload,
+  type SendTestEmailPayload,
+} from "@repo/queue";
+import {
+  EmailProviderFactory,
+  decryptCredentials,
+  type EmailProvider,
+  type EmailProviderType,
+} from "@repo/email";
+import { prisma } from "@repo/database";
 import { Logger } from "@nestjs/common";
+
+interface ResolvedSenderContext {
+  emailProvider: EmailProvider;
+  from: string;
+  replyTo?: string;
+  senderIdentityId?: string | null;
+  providerId?: string | null;
+}
 
 @Processor(EMAIL_QUEUE_NAME)
 export class EmailWorker extends WorkerHost {
@@ -10,25 +30,416 @@ export class EmailWorker extends WorkerHost {
   async process(job: Job<any, any, string>): Promise<any> {
     this.logger.log(`Received job ${job.id} of type ${job.name}`);
 
-    // Await added to satisfy require-await lint rule
-    await Promise.resolve();
-
     switch (job.name) {
-      case EmailJobActions.SEND_CAMPAIGN as string:
-        this.logger.log(`Processing campaign send for job ${job.id}`, job.data);
-        // TODO: Implement campaign sending logic later
+      case EmailJobActions.SEND_CAMPAIGN_CHUNK as string:
+        await this.handleCampaignChunk(job.data as SendCampaignChunkPayload);
         break;
-      case EmailJobActions.SEND_TRANSACTIONAL as string:
-        this.logger.log(
-          `Processing transactional email for job ${job.id}`,
-          job.data,
-        );
-        // TODO: Implement transactional sending logic later
+      case EmailJobActions.SEND_TEST_EMAIL as string:
+        await this.handleTestEmail(job.data as SendTestEmailPayload);
         break;
       default:
         this.logger.warn(`Unknown job name: ${job.name}`);
     }
 
     return { status: "success" };
+  }
+
+  /**
+   * Resolves the appropriate Sender Identity and EmailProvider for an account / campaign.
+   *
+   * ARCHITECTURE:
+   * 1. Resolves Campaign -> Sender Identity (single source of truth for from/replyTo) -> Email Provider -> EmailProviderFactory -> Provider.
+   * 2. If Campaign has no explicit senderIdentityId, falls back to the account's active default Sender Identity.
+   * 3. If no sender identity exists yet (backward compatibility for legacy campaigns), falls back to the account's active default Email Provider.
+   * 4. Sender details (name, email, replyTo) are resolved dynamically so future changes automatically apply.
+   */
+  private async resolveSenderContext(
+    accountId: string,
+    campaign?: { id: string; senderIdentityId?: string | null } | null,
+  ): Promise<ResolvedSenderContext> {
+    // 1. Try resolving specific sender identity from campaign
+    let senderRecord = campaign?.senderIdentityId
+      ? await prisma.senderIdentity.findFirst({
+          where: {
+            id: campaign.senderIdentityId,
+            accountId,
+            status: "VERIFIED",
+            deletedAt: null,
+          },
+          include: { provider: true },
+        })
+      : null;
+
+    // 2. If not specified or not verified, resolve account default Sender Identity
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          isDefault: true,
+          status: "VERIFIED",
+          deletedAt: null,
+        },
+        include: { provider: true },
+      });
+    }
+
+    // 3. If no default sender identity, resolve any active verified sender identity
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          status: "VERIFIED",
+          deletedAt: null,
+        },
+        orderBy: { createdAt: "asc" },
+        include: { provider: true },
+      });
+    }
+
+    // 4. If a verified Sender Identity was found, resolve its EmailProvider
+    if (senderRecord) {
+      const provider = senderRecord.provider;
+      if (!provider || provider.status !== "ACTIVE" || provider.deletedAt !== null) {
+        throw new Error(
+          `Email provider associated with verified sender "${senderRecord.email}" is inactive or deleted.`,
+        );
+      }
+
+      const credentials = decryptCredentials<Record<string, unknown>>(
+        provider.credentials,
+      );
+
+      const emailProvider = EmailProviderFactory.create(
+        provider.type as EmailProviderType,
+        credentials,
+      );
+
+      return {
+        emailProvider,
+        from: `"${senderRecord.name}" <${senderRecord.email}>`,
+        replyTo: senderRecord.replyTo || undefined,
+        senderIdentityId: senderRecord.id,
+        providerId: provider.id,
+      };
+    }
+
+    // 5. Fallback for legacy campaigns before Sender Identities were configured:
+    //    Resolve account's active default EmailProvider directly.
+    const fallbackProvider = await prisma.emailProvider.findFirst({
+      where: {
+        accountId,
+        status: "ACTIVE",
+        deletedAt: null,
+      },
+      orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+    });
+
+    if (!fallbackProvider) {
+      throw new Error(
+        `No active email provider or verified sender identity configured for account ${accountId}. Please configure a sender identity in Settings.`,
+      );
+    }
+
+    const credentials = decryptCredentials<Record<string, unknown>>(
+      fallbackProvider.credentials,
+    );
+
+    const emailProvider = EmailProviderFactory.create(
+      fallbackProvider.type as EmailProviderType,
+      credentials,
+    );
+
+    return {
+      emailProvider,
+      from: "noreply@example.com",
+      senderIdentityId: null,
+      providerId: fallbackProvider.id,
+    };
+  }
+
+  private async handleTestEmail(payload: SendTestEmailPayload) {
+    const { campaignId, accountId, testEmail } = payload;
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { id: campaignId, accountId },
+      include: { campaignContent: true },
+    });
+
+    if (
+      !campaign ||
+      !campaign.campaignContent?.subject ||
+      !campaign.campaignContent?.htmlContent
+    ) {
+      this.logger.error(
+        `Missing campaign or content for test email. Campaign ID: ${campaignId}`,
+      );
+      return;
+    }
+
+    try {
+      const senderContext = await this.resolveSenderContext(accountId, campaign);
+      const from = senderContext.from;
+      const replyTo = senderContext.replyTo;
+
+      const result = await senderContext.emailProvider.sendEmail({
+        to: testEmail,
+        from,
+        replyTo,
+        subject: `[TEST] ${campaign.campaignContent.subject}`,
+        html: campaign.campaignContent.htmlContent,
+        previewText: campaign.campaignContent.previewText || undefined,
+      });
+
+      if (!result.success) {
+        this.logger.warn(
+          `Test email delivery failed for ${testEmail}: ${result.error}`,
+        );
+      }
+    } catch (error) {
+      const errorMsg =
+        error instanceof Error ? error.message : "Test email sending failed";
+      this.logger.error(`Error in handleTestEmail: ${errorMsg}`);
+    }
+  }
+
+  private async handleCampaignChunk(payload: SendCampaignChunkPayload) {
+    const { campaignId, accountId, chunkIndex, recipientIds } = payload;
+    this.logger.log(
+      `Processing chunk ${chunkIndex} for campaign ${campaignId} with ${recipientIds?.length || 0} recipients`,
+    );
+
+    if (!recipientIds || recipientIds.length === 0) {
+      this.logger.warn(`No recipientIds provided for chunk ${chunkIndex}`);
+      return;
+    }
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { id: campaignId, accountId },
+      include: { campaignContent: true },
+    });
+
+    if (
+      !campaign ||
+      !campaign.campaignContent?.subject ||
+      !campaign.campaignContent?.htmlContent
+    ) {
+      this.logger.error(
+        `Missing campaign or content for send chunk. Campaign ID: ${campaignId}`,
+      );
+      return;
+    }
+
+    const recipients = await prisma.campaignRecipient.findMany({
+      where: {
+        id: { in: recipientIds },
+        campaignId,
+        accountId,
+      },
+      include: { contact: true },
+    });
+
+    if (recipients.length === 0) {
+      this.logger.log(`No recipients found for chunk ${chunkIndex}`);
+      return;
+    }
+
+    // Resolve sender identity & email provider dynamically
+    let senderContext: ResolvedSenderContext;
+    try {
+      senderContext = await this.resolveSenderContext(accountId, campaign);
+    } catch (error) {
+      const errorMsg =
+        error instanceof Error
+          ? error.message
+          : "Failed to resolve active email provider and sender identity";
+      this.logger.error(
+        `Cannot deliver chunk ${chunkIndex} for campaign ${campaignId}: ${errorMsg}`,
+      );
+
+      const now = new Date();
+      await prisma.campaignRecipient.updateMany({
+        where: { id: { in: recipients.map((r) => r.id) } },
+        data: {
+          deliveryStatus: "FAILED",
+          failedAt: now,
+          failureReason: errorMsg,
+        },
+      });
+
+      // Emit immutable TrackingEvent records for failed chunk
+      const failureEvents = recipients.map((recipient) => ({
+        accountId,
+        campaignId,
+        campaignRecipientId: recipient.id,
+        contactId: recipient.contactId,
+        senderIdentityId: campaign.senderIdentityId || null,
+        providerId: null,
+        type: "FAILED" as const,
+        source: "WORKER" as const,
+        metadata: { error: errorMsg },
+        occurredAt: now,
+      }));
+
+      await prisma.trackingEvent.createMany({
+        data: failureEvents,
+      });
+
+      await this.checkCampaignCompletion(campaignId, accountId);
+      return;
+    }
+
+    // Mark as sending
+    await prisma.campaignRecipient.updateMany({
+      where: {
+        id: { in: recipients.map((r) => r.id) },
+      },
+      data: { deliveryStatus: "SENDING" },
+    });
+
+    const sentRecipientIds: string[] = [];
+    const failedRecipients: { id: string; error?: string }[] = [];
+    const trackingEvents: Array<{
+      accountId: string;
+      campaignId: string;
+      campaignRecipientId: string;
+      contactId: string;
+      senderIdentityId: string | null;
+      providerId: string | null;
+      type: "DELIVERED" | "FAILED";
+      source: "WORKER";
+      providerMessageId: string | null;
+      metadata?: any;
+      occurredAt: Date;
+    }> = [];
+
+    // Send emails with dynamic SenderIdentity From & Reply-To headers
+    for (const recipient of recipients) {
+      const sendTime = new Date();
+      const result = await senderContext.emailProvider.sendEmail({
+        from: senderContext.from,
+        replyTo: senderContext.replyTo,
+        to: recipient.contact.email,
+        subject: campaign.campaignContent.subject,
+        html: campaign.campaignContent.htmlContent, // TODO: Token replacement (e.g. {{firstName}})
+        previewText: campaign.campaignContent.previewText || undefined,
+      });
+
+      if (result.success) {
+        sentRecipientIds.push(recipient.id);
+        trackingEvents.push({
+          accountId,
+          campaignId,
+          campaignRecipientId: recipient.id,
+          contactId: recipient.contactId,
+          senderIdentityId: senderContext.senderIdentityId || null,
+          providerId: senderContext.providerId || null,
+          type: "DELIVERED",
+          source: "WORKER",
+          providerMessageId: result.messageId || null,
+          metadata: { from: senderContext.from },
+          occurredAt: sendTime,
+        });
+      } else {
+        failedRecipients.push({
+          id: recipient.id,
+          error: result.error || "Email delivery failed",
+        });
+        trackingEvents.push({
+          accountId,
+          campaignId,
+          campaignRecipientId: recipient.id,
+          contactId: recipient.contactId,
+          senderIdentityId: senderContext.senderIdentityId || null,
+          providerId: senderContext.providerId || null,
+          type: "FAILED",
+          source: "WORKER",
+          providerMessageId: null,
+          metadata: { error: result.error || "Email delivery failed" },
+          occurredAt: sendTime,
+        });
+      }
+    }
+
+    const now = new Date();
+
+    // Bulk update sent recipients
+    if (sentRecipientIds.length > 0) {
+      await prisma.campaignRecipient.updateMany({
+        where: { id: { in: sentRecipientIds } },
+        data: {
+          deliveryStatus: "SENT",
+          sentAt: now,
+        },
+      });
+    }
+
+    // Update failed recipients with failureReason and failedAt
+    if (failedRecipients.length > 0) {
+      for (const failed of failedRecipients) {
+        await prisma.campaignRecipient.update({
+          where: { id: failed.id },
+          data: {
+            deliveryStatus: "FAILED",
+            failedAt: now,
+            failureReason: failed.error,
+          },
+        });
+      }
+    }
+
+    // Batch append tracking events
+    if (trackingEvents.length > 0) {
+      await prisma.trackingEvent.createMany({
+        data: trackingEvents,
+      });
+    }
+
+    await this.checkCampaignCompletion(campaignId, accountId);
+  }
+
+  private async checkCampaignCompletion(campaignId: string, accountId: string) {
+    const remainingCount = await prisma.campaignRecipient.count({
+      where: {
+        campaignId,
+        deliveryStatus: { in: ["PENDING", "QUEUED", "SENDING"] },
+      },
+    });
+
+    if (remainingCount === 0) {
+      const now = new Date();
+      this.logger.log(
+        `Campaign ${campaignId} finished all recipients. Determining final status.`,
+      );
+
+      const sentCount = await prisma.campaignRecipient.count({
+        where: { campaignId, deliveryStatus: "SENT" },
+      });
+
+      const failedCount = await prisma.campaignRecipient.count({
+        where: { campaignId, deliveryStatus: "FAILED" },
+      });
+
+      const isAllFailed = sentCount === 0 && failedCount > 0;
+      const finalStatus = isAllFailed ? "FAILED" : "COMPLETED";
+
+      await prisma.campaign.update({
+        where: { id: campaignId },
+        data: {
+          status: finalStatus,
+          sentAt: now,
+        },
+      });
+
+      // Record COMPLETED or FAILED event by Worker
+      await prisma.campaignEvent.create({
+        data: {
+          accountId,
+          campaignId,
+          type: finalStatus,
+          actorType: "WORKER",
+          metadata: { sentCount, failedCount },
+        },
+      });
+    }
   }
 }

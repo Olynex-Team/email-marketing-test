@@ -1,0 +1,19 @@
+export { EmailModule } from './email.module';
+export { EmailService } from './email.service';
+export {
+  EMAIL_PROVIDER,
+  type EmailProvider,
+  type EmailSendOptions,
+  type EmailSendResult,
+  type TestConnectionResult,
+} from './providers/email-provider.interface';
+export { EmailProviderFactory } from './providers/provider-factory';
+export { AwsSesProvider } from './providers/ses/ses.provider';
+export { SmtpProvider } from './providers/smtp/smtp.provider';
+export { StubEmailProvider } from './providers/stub-email-provider';
+export {
+  encryptCredentials,
+  decryptCredentials,
+  maskCredentials,
+} from './crypto/encryption';
+export * from './types';

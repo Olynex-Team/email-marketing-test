@@ -1,0 +1,102 @@
+model Campaign {
+  id               String              @id @default(cuid())
+  accountId        String
+  name             String
+  description      String?
+  subject          String?
+  previewText      String?
+  templateId       String?
+  templateSnapshot Json?
+  builderContent   Json?
+  content          String?
+  audience         Json?
+  audienceSnapshot Json?
+  status           CampaignStatus      @default(DRAFT)
+  scheduledAt      DateTime?
+  sentAt           DateTime?
+  senderIdentityId String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  deletedAt        DateTime?
+
+  recipients       CampaignRecipient[]
+  campaignContent  CampaignContent?
+  events           CampaignEvent[]
+  trackingEvents   TrackingEvent[]
+  senderIdentity   SenderIdentity?     @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
+
+  @@unique([accountId, name], name: "account_campaign_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+  @@index([status])
+  @@index([senderIdentityId])
+}
+
+model CampaignContent {
+  id              String       @id @default(cuid())
+  accountId       String
+  campaignId      String       @unique
+  templateId      String?
+  templateVersion Int          @default(1)
+  subject         String?
+  previewText     String?
+  builderContent  Json?
+  htmlContent     String?
+  editorMode      TemplateType @default(BUILDER)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  campaign        Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([templateId])
+}
+
+
+model CampaignRecipient {
+  id             String         @id @default(cuid())
+  accountId      String
+  campaignId     String
+  contactId      String
+  deliveryStatus DeliveryStatus @default(PENDING)
+  failureReason  String?
+  retryCount     Int            @default(0)
+  queuedAt       DateTime?
+  sentAt         DateTime?
+  failedAt       DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  campaign       Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact        Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  trackingEvents TrackingEvent[]
+
+  @@unique([campaignId, contactId], name: "campaign_contact_unique")
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([contactId])
+  @@index([deliveryStatus])
+  @@index([campaignId, deliveryStatus])
+}
+
+model CampaignEvent {
+  id         String                 @id @default(cuid())
+  accountId  String
+  campaignId String
+  type       CampaignEventType
+  actorType  CampaignEventActorType @default(USER)
+  actorId    String?
+  metadata   Json?
+  createdAt  DateTime               @default(now())
+
+  campaign   Campaign               @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([type])
+  @@index([campaignId, createdAt])
+  @@index([campaignId, type])
+}
+
+
