@@ -8,6 +8,7 @@ export const campaignStatusSchema = z.enum([
   'SCHEDULED',
   'QUEUED',
   'SENDING',
+  'PAUSED',
   'SENT',
   'COMPLETED',
   'FAILED',
@@ -63,6 +64,17 @@ export const deliveryStatusSchema = z.enum([
   'COMPLAINED',
   'UNSUBSCRIBED',
 ]);
+
+export const queryCampaignRecipientsSchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  status: z.union([deliveryStatusSchema, z.literal('ALL')]).optional(),
+  search: z.string().optional(),
+});
+
+export const retryCampaignSchema = z.object({
+  recipientIds: z.array(z.string()).optional(),
+});
 
 export const audienceDefinitionSchema = z
   .object({
@@ -141,11 +153,51 @@ export interface CampaignProgress {
   percentage: number;
 }
 
+export type CampaignEventActorType = 'USER' | 'SYSTEM' | 'WORKER';
+export type CampaignEventType =
+  | 'CREATED'
+  | 'AUDIENCE_UPDATED'
+  | 'CONTENT_UPDATED'
+  | 'READY_FOR_DELIVERY'
+  | 'SCHEDULED'
+  | 'STARTED'
+  | 'PAUSED'
+  | 'RESUMED'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'RETRIED';
+
+export interface CampaignReadinessError {
+  field: 'details' | 'audience' | 'content';
+  message: string;
+}
+
+export interface CampaignReadinessChecks {
+  detailsComplete: boolean;
+  audienceSelected: boolean;
+  audienceSnapshotCreated: boolean;
+  subjectPresent: boolean;
+  htmlGenerated: boolean;
+  templateSnapshotAttached: boolean;
+}
+
+export interface CampaignReadinessResponse {
+  ready: boolean;
+  status: CampaignStatus;
+  errors: CampaignReadinessError[];
+  checks: CampaignReadinessChecks;
+}
+
 export type CampaignStatus = z.infer<typeof campaignStatusSchema>;
 export type DeliveryStatus = z.infer<typeof deliveryStatusSchema>;
 export type CreateCampaignInput = z.infer<typeof createCampaignSchema>;
 export type UpdateCampaignInput = z.infer<typeof updateCampaignSchema>;
 export type QueryCampaignsInput = z.infer<typeof queryCampaignsSchema>;
+export type QueryCampaignRecipientsInput = z.infer<
+  typeof queryCampaignRecipientsSchema
+>;
+export type RetryCampaignInput = z.infer<typeof retryCampaignSchema>;
 export type AudienceDefinition = z.infer<typeof audienceDefinitionSchema>;
 export type UpdateCampaignAudienceInput = z.infer<
   typeof updateCampaignAudienceSchema
@@ -161,5 +213,3 @@ export type SelectCampaignTemplateInput = z.infer<
 >;
 export type SendTestEmailInput = z.infer<typeof sendTestEmailSchema>;
 export type ScheduleCampaignInput = z.infer<typeof scheduleCampaignSchema>;
-
-

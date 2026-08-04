@@ -49,6 +49,7 @@ enum CampaignStatus {
   SCHEDULED
   QUEUED
   SENDING
+  PAUSED
   SENT
   COMPLETED
   FAILED
@@ -66,4 +67,25 @@ enum DeliveryStatus {
   BOUNCED
   COMPLAINED
   UNSUBSCRIBED
+}
+
+enum CampaignEventActorType {
+  USER
+  SYSTEM
+  WORKER
+}
+
+enum CampaignEventType {
+  CREATED
+  AUDIENCE_UPDATED
+  CONTENT_UPDATED
+  READY_FOR_DELIVERY
+  SCHEDULED
+  STARTED
+  PAUSED
+  RESUMED
+  COMPLETED
+  FAILED
+  CANCELLED
+  RETRIED
 }

@@ -14,10 +14,22 @@ import {
   type SendTestEmailPayload,
   type InitiateCampaignSendPayload,
   type ScheduleCampaignPayload,
+  type RetryCampaignPayload,
+  type ResumeCampaignPayload,
 } from '@repo/queue';
-import { prisma, Prisma, ContactStatus } from '@repo/database';
+import {
+  prisma,
+  Prisma,
+  ContactStatus,
+  CampaignEventType,
+  CampaignEventActorType,
+} from '@repo/database';
 import {
   type BuilderContent,
+  type CampaignReadinessResponse,
+  type CampaignReadinessError,
+  type CampaignReadinessChecks,
+  type CampaignStatus,
   generateEmailHtml,
   getDefaultStarterBuilderContent,
 } from '@repo/validation';
@@ -26,6 +38,8 @@ import type {
   CreateCampaignDto,
   UpdateCampaignDto,
   QueryCampaignsDto,
+  QueryCampaignRecipientsDto,
+  RetryCampaignDto,
   AudienceDefinitionDto,
   UpdateCampaignAudienceDto,
   PreviewCampaignAudienceDto,
@@ -43,6 +57,31 @@ export class CampaignsService {
     @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
     @InjectQueue(CAMPAIGN_QUEUE_NAME) private readonly campaignQueue: Queue,
   ) {}
+
+  /**
+   * Append-only audit logger for campaign events
+   */
+  async recordEvent(
+    accountId: string,
+    campaignId: string,
+    type: CampaignEventType,
+    actorType: CampaignEventActorType = 'USER',
+    actorId?: string | null,
+    metadata?: Record<string, any>,
+  ) {
+    return prisma.campaignEvent.create({
+      data: {
+        accountId,
+        campaignId,
+        type,
+        actorType,
+        actorId: actorId || null,
+        metadata: metadata
+          ? (metadata as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
+      },
+    });
+  }
 
   private assertAudienceModifiable(status: string) {
     if (status !== 'DRAFT' && status !== 'READY') {
@@ -123,7 +162,7 @@ export class CampaignsService {
     };
   }
 
-  async create(accountId: string, dto: CreateCampaignDto) {
+  async create(accountId: string, dto: CreateCampaignDto, userId?: string) {
     const existing = await prisma.campaign.findFirst({
       where: {
         accountId,
@@ -138,7 +177,7 @@ export class CampaignsService {
       );
     }
 
-    return prisma.campaign.create({
+    const campaign = await prisma.campaign.create({
       data: {
         accountId,
         name: dto.name,
@@ -146,6 +185,12 @@ export class CampaignsService {
         status: 'DRAFT',
       },
     });
+
+    await this.recordEvent(accountId, campaign.id, 'CREATED', 'USER', userId, {
+      name: campaign.name,
+    });
+
+    return campaign;
   }
 
   async findAll(accountId: string, query: QueryCampaignsDto) {
@@ -495,6 +540,7 @@ export class CampaignsService {
     accountId: string,
     campaignId: string,
     dto: UpdateCampaignAudienceDto,
+    userId?: string,
   ) {
     const campaign = await prisma.campaign.findFirst({
       where: { id: campaignId, accountId, deletedAt: null },
@@ -557,6 +603,15 @@ export class CampaignsService {
         },
       });
     });
+
+    await this.recordEvent(
+      accountId,
+      campaignId,
+      'AUDIENCE_UPDATED',
+      'USER',
+      userId,
+      { recipientCount: contactIds.length },
+    );
 
     return {
       success: true,
@@ -787,6 +842,7 @@ export class CampaignsService {
     accountId: string,
     campaignId: string,
     dto: UpdateCampaignContentDto,
+    userId?: string,
   ) {
     const campaign = await prisma.campaign.findFirst({
       where: { id: campaignId, accountId, deletedAt: null },
@@ -853,6 +909,15 @@ export class CampaignsService {
       return content;
     });
 
+    await this.recordEvent(
+      accountId,
+      campaignId,
+      'CONTENT_UPDATED',
+      'USER',
+      userId,
+      { editorMode: updated.editorMode },
+    );
+
     return {
       success: true,
       content: {
@@ -873,6 +938,7 @@ export class CampaignsService {
     accountId: string,
     campaignId: string,
     dto: SelectCampaignTemplateDto,
+    userId?: string,
   ) {
     const campaign = await prisma.campaign.findFirst({
       where: { id: campaignId, accountId, deletedAt: null },
@@ -968,6 +1034,15 @@ export class CampaignsService {
 
       return savedContent;
     });
+
+    await this.recordEvent(
+      accountId,
+      campaignId,
+      'CONTENT_UPDATED',
+      'USER',
+      userId,
+      { templateId: content.templateId, isBlank: dto.isBlank },
+    );
 
     return {
       success: true,
@@ -1099,6 +1174,7 @@ export class CampaignsService {
     accountId: string,
     id: string,
     dto: ScheduleCampaignDto,
+    userId?: string,
   ) {
     const campaign = await prisma.campaign.findUnique({
       where: { id, accountId },
@@ -1145,6 +1221,10 @@ export class CampaignsService {
       },
     });
 
+    await this.recordEvent(accountId, id, 'SCHEDULED', 'USER', userId, {
+      scheduledAt: scheduledDate.toISOString(),
+    });
+
     const payload: ScheduleCampaignPayload = {
       campaignId: id,
       accountId,
@@ -1160,7 +1240,7 @@ export class CampaignsService {
     return updated;
   }
 
-  async cancelCampaign(accountId: string, id: string) {
+  async cancelCampaign(accountId: string, id: string, userId?: string) {
     const campaign = await prisma.campaign.findUnique({
       where: { id, accountId },
     });
@@ -1175,14 +1255,12 @@ export class CampaignsService {
       );
     }
 
-    // Since BullMQ delayed jobs are somewhat tricky to find by payload without a job ID,
-    // the worker processor will check the campaign status. If it's CANCELLED, it will abort.
-    // For now, we simply update the status in the DB.
-
     const updated = await prisma.campaign.update({
       where: { id },
       data: { status: 'CANCELLED' },
     });
+
+    await this.recordEvent(accountId, id, 'CANCELLED', 'USER', userId);
 
     return updated;
   }
@@ -1230,6 +1308,494 @@ export class CampaignsService {
       failed,
       pending,
       percentage,
+    };
+  }
+
+  async getOverview(accountId: string, id: string) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+      include: {
+        campaignContent: true,
+      },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    const counts = await prisma.campaignRecipient.groupBy({
+      by: ['deliveryStatus'],
+      where: { campaignId: id, accountId },
+      _count: { deliveryStatus: true },
+    });
+
+    let total = 0;
+    let sent = 0;
+    let failed = 0;
+    let pending = 0;
+    let queued = 0;
+    let sending = 0;
+
+    counts.forEach((c) => {
+      const count = c._count.deliveryStatus;
+      total += count;
+      if (c.deliveryStatus === 'SENT' || c.deliveryStatus === 'DELIVERED') {
+        sent += count;
+      } else if (
+        c.deliveryStatus === 'FAILED' ||
+        c.deliveryStatus === 'BOUNCED'
+      ) {
+        failed += count;
+      } else if (c.deliveryStatus === 'QUEUED') {
+        queued += count;
+      } else if (c.deliveryStatus === 'SENDING') {
+        sending += count;
+      } else {
+        pending += count;
+      }
+    });
+
+    const percentage = total > 0 ? Math.round((sent / total) * 100) : 0;
+    const processed = sent + failed;
+    const successRate =
+      processed > 0 ? Math.round((sent / processed) * 100) : 0;
+
+    return {
+      id: campaign.id,
+      name: campaign.name,
+      description: campaign.description,
+      status: campaign.status,
+      scheduledAt: campaign.scheduledAt,
+      sentAt: campaign.sentAt,
+      createdAt: campaign.createdAt,
+      updatedAt: campaign.updatedAt,
+      audience: campaign.audience,
+      audienceSnapshot: campaign.audienceSnapshot,
+      content: campaign.campaignContent
+        ? {
+            subject: campaign.campaignContent.subject,
+            previewText: campaign.campaignContent.previewText,
+            editorMode: campaign.campaignContent.editorMode,
+            templateId: campaign.campaignContent.templateId,
+            templateVersion: campaign.campaignContent.templateVersion,
+          }
+        : null,
+      stats: {
+        total,
+        sent,
+        failed,
+        pending,
+        queued,
+        sending,
+        percentage,
+        successRate,
+      },
+    };
+  }
+
+  async getRecipients(
+    accountId: string,
+    id: string,
+    query: QueryCampaignRecipientsDto,
+  ) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    const { page = 1, limit = 20, status, search } = query;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.CampaignRecipientWhereInput = {
+      campaignId: id,
+      accountId,
+      ...(status && status !== 'ALL'
+        ? { deliveryStatus: status as Prisma.EnumDeliveryStatusFilter }
+        : {}),
+      ...(search
+        ? {
+            contact: {
+              OR: [
+                { email: { contains: search, mode: 'insensitive' } },
+                { firstName: { contains: search, mode: 'insensitive' } },
+                { lastName: { contains: search, mode: 'insensitive' } },
+              ],
+            },
+          }
+        : {}),
+    };
+
+    const [recipients, total] = await Promise.all([
+      prisma.campaignRecipient.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ sentAt: 'desc' }, { createdAt: 'desc' }],
+        include: {
+          contact: {
+            select: {
+              id: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+              company: true,
+            },
+          },
+        },
+      }),
+      prisma.campaignRecipient.count({ where }),
+    ]);
+
+    return {
+      data: recipients.map((r) => ({
+        id: r.id,
+        contactId: r.contactId,
+        email: r.contact.email,
+        name:
+          [r.contact.firstName, r.contact.lastName].filter(Boolean).join(' ') ||
+          null,
+        company: r.contact.company,
+        deliveryStatus: r.deliveryStatus,
+        failureReason: r.failureReason,
+        retryCount: r.retryCount,
+        queuedAt: r.queuedAt,
+        sentAt: r.sentAt,
+        failedAt: r.failedAt,
+        createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
+      })),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  async getEvents(accountId: string, id: string) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    const events = await prisma.campaignEvent.findMany({
+      where: { campaignId: id, accountId },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return {
+      data: events,
+      total: events.length,
+    };
+  }
+
+  async retryFailed(
+    accountId: string,
+    id: string,
+    userId?: string,
+    dto?: RetryCampaignDto,
+  ) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    const eligibleFailed = await prisma.campaignRecipient.findMany({
+      where: {
+        campaignId: id,
+        accountId,
+        deliveryStatus: 'FAILED',
+        retryCount: { lt: 3 },
+        ...(dto?.recipientIds?.length ? { id: { in: dto.recipientIds } } : {}),
+      },
+      select: { id: true },
+    });
+
+    if (eligibleFailed.length === 0) {
+      throw new BadRequestException(
+        'No eligible failed recipients found under maximum retry limit (3).',
+      );
+    }
+
+    const recipientIds = eligibleFailed.map((r) => r.id);
+
+    // Update campaign status to SENDING if needed
+    if (campaign.status === 'COMPLETED' || campaign.status === 'FAILED') {
+      await prisma.campaign.update({
+        where: { id },
+        data: { status: 'SENDING' },
+      });
+    }
+
+    // Record RETRIED event from API
+    await this.recordEvent(accountId, id, 'RETRIED', 'USER', userId, {
+      retriedCount: recipientIds.length,
+      recipientIds: dto?.recipientIds?.length ? recipientIds : undefined,
+    });
+
+    // Dispatch job to Campaign Queue -> Campaign Worker -> Email Queue
+    const payload: RetryCampaignPayload = {
+      campaignId: id,
+      accountId,
+      recipientIds,
+      maxRetries: 3,
+    };
+
+    await this.campaignQueue.add(CampaignJobActions.RETRY_FAILED, payload);
+
+    return {
+      success: true,
+      message: `Enqueued retry for ${recipientIds.length} failed recipients.`,
+      retriedCount: recipientIds.length,
+    };
+  }
+
+  async pauseCampaign(accountId: string, id: string, userId?: string) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    if (campaign.status !== 'SENDING' && campaign.status !== 'QUEUED') {
+      throw new BadRequestException(
+        `Only SENDING or QUEUED campaigns can be paused. Current status: ${campaign.status}`,
+      );
+    }
+
+    const updated = await prisma.campaign.update({
+      where: { id },
+      data: { status: 'PAUSED' },
+    });
+
+    await this.recordEvent(accountId, id, 'PAUSED', 'USER', userId);
+
+    return {
+      success: true,
+      status: updated.status,
+      message: 'Campaign paused successfully.',
+    };
+  }
+
+  async resumeCampaign(accountId: string, id: string, userId?: string) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    if (campaign.status !== 'PAUSED') {
+      throw new BadRequestException(
+        `Only PAUSED campaigns can be resumed. Current status: ${campaign.status}`,
+      );
+    }
+
+    const updated = await prisma.campaign.update({
+      where: { id },
+      data: { status: 'SENDING' },
+    });
+
+    await this.recordEvent(accountId, id, 'RESUMED', 'USER', userId);
+
+    const payload: ResumeCampaignPayload = {
+      campaignId: id,
+      accountId,
+    };
+
+    await this.campaignQueue.add(CampaignJobActions.RESUME_SEND, payload);
+
+    return {
+      success: true,
+      status: updated.status,
+      message: 'Campaign resumed successfully.',
+    };
+  }
+
+  async checkReadiness(
+    accountId: string,
+    id: string,
+  ): Promise<CampaignReadinessResponse> {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+      include: {
+        campaignContent: true,
+      },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    const errors: CampaignReadinessError[] = [];
+
+    const hasName = Boolean(campaign.name && campaign.name.trim().length > 0);
+    if (!hasName) {
+      errors.push({
+        field: 'details',
+        message: 'Campaign name is required.',
+      });
+    }
+
+    const audienceDef = campaign.audience as any;
+    const hasAudienceSelected = Boolean(
+      audienceDef &&
+      ((audienceDef.listIds && audienceDef.listIds.length > 0) ||
+        (audienceDef.tagIds && audienceDef.tagIds.length > 0) ||
+        (audienceDef.segmentIds && audienceDef.segmentIds.length > 0)),
+    );
+    if (!hasAudienceSelected) {
+      errors.push({
+        field: 'audience',
+        message: 'No audience source (lists, tags, or segments) selected.',
+      });
+    }
+
+    const audienceSnapshot = campaign.audienceSnapshot as any;
+    const hasSnapshot = Boolean(
+      audienceSnapshot && typeof audienceSnapshot.recipientCount === 'number',
+    );
+    const hasRecipients = Boolean(
+      hasSnapshot && audienceSnapshot.recipientCount > 0,
+    );
+    if (!hasSnapshot) {
+      errors.push({
+        field: 'audience',
+        message:
+          'Audience snapshot has not been generated. Please refresh audience in Step 2.',
+      });
+    } else if (!hasRecipients) {
+      errors.push({
+        field: 'audience',
+        message: 'Target audience resolved to 0 recipients.',
+      });
+    }
+
+    const content = campaign.campaignContent;
+    const hasSubject = Boolean(
+      content?.subject && content.subject.trim().length > 0,
+    );
+    if (!hasSubject) {
+      errors.push({
+        field: 'content',
+        message: 'Email subject line is missing.',
+      });
+    }
+
+    const hasHtml = Boolean(
+      content?.htmlContent && content.htmlContent.trim().length > 0,
+    );
+    if (!hasHtml) {
+      errors.push({
+        field: 'content',
+        message: 'Email HTML content is missing.',
+      });
+    }
+
+    const hasTemplateSnapshot = Boolean(
+      content?.templateId || content?.builderContent || content?.htmlContent,
+    );
+
+    const checks: CampaignReadinessChecks = {
+      detailsComplete: hasName,
+      audienceSelected: hasAudienceSelected,
+      audienceSnapshotCreated: hasRecipients,
+      subjectPresent: hasSubject,
+      htmlGenerated: hasHtml,
+      templateSnapshotAttached: hasTemplateSnapshot,
+    };
+
+    const isReady = errors.length === 0;
+
+    return {
+      ready: isReady,
+      status: campaign.status as CampaignStatus,
+      errors,
+      checks,
+    };
+  }
+
+  async prepareForDelivery(accountId: string, id: string, userId?: string) {
+    const readiness = await this.checkReadiness(accountId, id);
+
+    if (!readiness.ready) {
+      return {
+        success: false,
+        ready: false,
+        status: readiness.status,
+        errors: readiness.errors,
+        checks: readiness.checks,
+      };
+    }
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId, deletedAt: null },
+      include: {
+        campaignContent: true,
+      },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    let updated = campaign;
+    if (campaign.status === 'DRAFT') {
+      updated = await prisma.campaign.update({
+        where: { id },
+        data: { status: 'READY' },
+        include: {
+          campaignContent: true,
+        },
+      });
+
+      await this.recordEvent(
+        accountId,
+        id,
+        'READY_FOR_DELIVERY',
+        'USER',
+        userId,
+        {
+          recipientCount:
+            (campaign.audienceSnapshot as any)?.recipientCount || 0,
+          subject: campaign.campaignContent?.subject,
+          editorMode: campaign.campaignContent?.editorMode,
+        },
+      );
+    }
+
+    return {
+      success: true,
+      ready: true,
+      status: updated.status,
+      errors: [],
+      checks: readiness.checks,
+      campaign: {
+        id: updated.id,
+        name: updated.name,
+        description: updated.description,
+        status: updated.status,
+        scheduledAt: updated.scheduledAt,
+        sentAt: updated.sentAt,
+        createdAt: updated.createdAt,
+        updatedAt: updated.updatedAt,
+        audience: updated.audience,
+        audienceSnapshot: updated.audienceSnapshot,
+        campaignContent: updated.campaignContent,
+      },
     };
   }
 }

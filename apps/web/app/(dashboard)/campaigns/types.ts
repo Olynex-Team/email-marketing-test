@@ -13,6 +13,13 @@ import type {
   PreviewCampaignAudienceInput,
   UpdateCampaignContentInput,
   SelectCampaignTemplateInput,
+  CampaignEventType,
+  CampaignEventActorType,
+  QueryCampaignRecipientsInput,
+  RetryCampaignInput,
+  CampaignReadinessError,
+  CampaignReadinessChecks,
+  CampaignReadinessResponse,
 } from '@repo/validation';
 
 export type {
@@ -30,6 +37,13 @@ export type {
   SendTestEmailInput,
   ScheduleCampaignInput,
   CampaignProgress,
+  CampaignEventType,
+  CampaignEventActorType,
+  QueryCampaignRecipientsInput,
+  RetryCampaignInput,
+  CampaignReadinessError,
+  CampaignReadinessChecks,
+  CampaignReadinessResponse,
 };
 
 export interface CampaignContent {
@@ -63,7 +77,6 @@ export interface CampaignContentData {
   content: CampaignContent | null;
   templates: AvailableTemplateOption[];
 }
-
 
 export interface Campaign {
   id: string;
@@ -156,4 +169,76 @@ export interface AudiencePreviewResponse {
     totalPages: number;
   };
 }
+
+export interface CampaignOverviewData {
+  id: string;
+  name: string;
+  description?: string | null;
+  status: CampaignStatus;
+  scheduledAt?: string | null;
+  sentAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  audience?: AudienceDefinition | null;
+  audienceSnapshot?: AudienceSnapshot | null;
+  content?: {
+    subject?: string | null;
+    previewText?: string | null;
+    editorMode: TemplateType;
+    templateId?: string | null;
+    templateVersion?: number;
+  } | null;
+  stats: {
+    total: number;
+    sent: number;
+    failed: number;
+    pending: number;
+    queued: number;
+    sending: number;
+    percentage: number;
+    successRate: number;
+  };
+}
+
+export interface CampaignRecipientItem {
+  id: string;
+  contactId: string;
+  email: string;
+  name?: string | null;
+  company?: string | null;
+  deliveryStatus: DeliveryStatus;
+  failureReason?: string | null;
+  retryCount: number;
+  queuedAt?: string | null;
+  sentAt?: string | null;
+  failedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CampaignRecipientsResponse {
+  data: CampaignRecipientItem[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface CampaignEventItem {
+  id: string;
+  campaignId: string;
+  type: CampaignEventType;
+  actorType: CampaignEventActorType;
+  actorId?: string | null;
+  metadata?: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface CampaignEventsResponse {
+  data: CampaignEventItem[];
+  total: number;
+}
+
 

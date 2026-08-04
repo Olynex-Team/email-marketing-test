@@ -112,7 +112,7 @@ export class EmailWorker extends WorkerHost {
     });
 
     const sentRecipientIds: string[] = [];
-    const failedRecipientIds: string[] = [];
+    const failedRecipients: { id: string; error?: string }[] = [];
 
     // Send emails
     for (const recipient of recipients) {
@@ -126,7 +126,10 @@ export class EmailWorker extends WorkerHost {
       if (result.success) {
         sentRecipientIds.push(recipient.id);
       } else {
-        failedRecipientIds.push(recipient.id);
+        failedRecipients.push({
+          id: recipient.id,
+          error: result.error || "Email delivery failed",
+        });
       }
     }
 
@@ -143,14 +146,18 @@ export class EmailWorker extends WorkerHost {
       });
     }
 
-    // Bulk update failed recipients
-    if (failedRecipientIds.length > 0) {
-      await prisma.campaignRecipient.updateMany({
-        where: { id: { in: failedRecipientIds } },
-        data: {
-          deliveryStatus: "FAILED",
-        },
-      });
+    // Update failed recipients with failureReason and failedAt
+    if (failedRecipients.length > 0) {
+      for (const failed of failedRecipients) {
+        await prisma.campaignRecipient.update({
+          where: { id: failed.id },
+          data: {
+            deliveryStatus: "FAILED",
+            failedAt: now,
+            failureReason: failed.error,
+          },
+        });
+      }
     }
 
     // Check if campaign is completed (no more pending/queued/sending recipients)
@@ -175,12 +182,24 @@ export class EmailWorker extends WorkerHost {
       });
 
       const isAllFailed = sentCount === 0 && failedCount > 0;
+      const finalStatus = isAllFailed ? "FAILED" : "COMPLETED";
 
       await prisma.campaign.update({
         where: { id: campaignId },
         data: {
-          status: isAllFailed ? "FAILED" : "COMPLETED",
+          status: finalStatus,
           sentAt: now,
+        },
+      });
+
+      // Record COMPLETED or FAILED event by Worker
+      await prisma.campaignEvent.create({
+        data: {
+          accountId,
+          campaignId,
+          type: finalStatus,
+          actorType: "WORKER",
+          metadata: { sentCount, failedCount },
         },
       });
     }

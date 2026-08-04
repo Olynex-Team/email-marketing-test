@@ -20,6 +20,7 @@ model Campaign {
 
   recipients       CampaignRecipient[]
   campaignContent  CampaignContent?
+  events           CampaignEvent[]
 
   @@unique([accountId, name], name: "account_campaign_name_unique")
   @@index([accountId])
@@ -55,8 +56,11 @@ model CampaignRecipient {
   campaignId     String
   contactId      String
   deliveryStatus DeliveryStatus @default(PENDING)
+  failureReason  String?
+  retryCount     Int            @default(0)
   queuedAt       DateTime?
   sentAt         DateTime?
+  failedAt       DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
@@ -70,4 +74,24 @@ model CampaignRecipient {
   @@index([deliveryStatus])
   @@index([campaignId, deliveryStatus])
 }
+
+model CampaignEvent {
+  id         String                 @id @default(cuid())
+  accountId  String
+  campaignId String
+  type       CampaignEventType
+  actorType  CampaignEventActorType @default(USER)
+  actorId    String?
+  metadata   Json?
+  createdAt  DateTime               @default(now())
+
+  campaign   Campaign               @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([type])
+  @@index([campaignId, createdAt])
+  @@index([campaignId, type])
+}
+
 

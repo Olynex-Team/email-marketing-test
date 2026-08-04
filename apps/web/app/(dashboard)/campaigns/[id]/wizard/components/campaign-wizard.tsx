@@ -28,6 +28,7 @@ import { updateCampaign } from '../../../../../../lib/actions/campaigns';
 import type { Campaign } from '../../../types';
 import { AudienceStep } from './audience-step';
 import { ContentStep } from './content-step';
+import { ReviewStep } from './review-step';
 import { DeliveryStep } from './delivery-step';
 
 interface CampaignWizardProps {
@@ -53,6 +54,7 @@ const WIZARD_STEPS = [
 ];
 
 export function CampaignWizard({ campaign }: CampaignWizardProps) {
+  const [currentCampaign, setCurrentCampaign] = useState<Campaign>(campaign);
   const [currentStep, setCurrentStep] = useState(1);
 
   // Step 1 Form state
@@ -92,6 +94,12 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
         toast.error(res.error || 'Failed to save campaign details.');
         return false;
       }
+
+      setCurrentCampaign((prev) => ({
+        ...prev,
+        name: name.trim(),
+        description: description.trim() || null,
+      }));
 
       setHasChanges(false);
       if (showToast) {
@@ -319,7 +327,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
         {/* STEP 2: AUDIENCE */}
         {currentStep === 2 && (
           <AudienceStep
-            campaign={campaign}
+            campaign={currentCampaign}
             onNextStep={() => setCurrentStep(3)}
             onPrevStep={() => setCurrentStep(1)}
           />
@@ -328,75 +336,27 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
         {/* STEP 3: CONTENT */}
         {currentStep === 3 && (
           <ContentStep
-            campaign={campaign}
+            campaign={currentCampaign}
             onNextStep={() => setCurrentStep(4)}
             onPrevStep={() => setCurrentStep(2)}
           />
         )}
 
-        {/* STEP 4: REVIEW (PLACEHOLDER FOR PHASE B) */}
+        {/* STEP 4: PRE-FLIGHT REVIEW */}
         {currentStep === 4 && (
-          <Card className="border shadow-xs">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-primary" />
-                <div>
-                  <CardTitle className="text-lg">
-                    Step 4: Pre-flight Review
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Inspect your campaign parameters and send a test email.
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6 pt-2">
-              <div className="rounded-xl border border-dashed p-8 text-center bg-muted/20">
-                <div className="p-3 rounded-full bg-primary/10 text-primary inline-flex mb-3">
-                  <CheckCircle2 className="h-7 w-7" />
-                </div>
-                <h3 className="text-sm font-semibold text-foreground">
-                  Campaign Pre-Flight &amp; Test Sending (Phase B)
-                </h3>
-                <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1.5 mb-4">
-                  Review audience counts, subject lines, spam score checks, and
-                  dispatch real test emails to your inbox before publishing.
-                </p>
-                <div className="text-xs text-muted-foreground">
-                  Current Campaign Name:{' '}
-                  <span className="font-semibold text-foreground">{name}</span>
-                </div>
-              </div>
-
-              {/* Navigation Actions */}
-              <div className="flex items-center justify-between pt-4 border-t">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentStep(3)}
-                  className="text-xs"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 mr-1" />
-                  Previous: Content
-                </Button>
-
-                <Button
-                  size="sm"
-                  onClick={() => setCurrentStep(5)}
-                  className="text-xs"
-                >
-                  Next: Delivery
-                  <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          <ReviewStep
+            campaign={currentCampaign}
+            onCampaignUpdated={setCurrentCampaign}
+            onNextStep={() => setCurrentStep(5)}
+            onPrevStep={() => setCurrentStep(3)}
+            onGoToStep={(step) => setCurrentStep(step)}
+          />
         )}
 
         {/* STEP 5: DELIVERY */}
         {currentStep === 5 && (
           <DeliveryStep
-            campaign={campaign}
+            campaign={currentCampaign}
             onPrevStep={() => setCurrentStep(4)}
           />
         )}

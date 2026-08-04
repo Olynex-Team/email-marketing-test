@@ -14,6 +14,8 @@ import {
   createCampaignSchema,
   updateCampaignSchema,
   queryCampaignsSchema,
+  queryCampaignRecipientsSchema,
+  retryCampaignSchema,
   updateCampaignAudienceSchema,
   previewCampaignAudienceSchema,
   updateCampaignContentSchema,
@@ -25,6 +27,8 @@ import type {
   CreateCampaignDto,
   UpdateCampaignDto,
   QueryCampaignsDto,
+  QueryCampaignRecipientsDto,
+  RetryCampaignDto,
   UpdateCampaignAudienceDto,
   PreviewCampaignAudienceDto,
   UpdateCampaignContentDto,
@@ -47,7 +51,7 @@ export class CampaignsController {
     @Body(new ZodValidationPipe(createCampaignSchema))
     createCampaignDto: CreateCampaignDto,
   ) {
-    return this.campaignsService.create(user.id, createCampaignDto);
+    return this.campaignsService.create(user.id, createCampaignDto, user.id);
   }
 
   @Get()
@@ -101,7 +105,7 @@ export class CampaignsController {
     @Body(new ZodValidationPipe(updateCampaignAudienceSchema))
     dto: UpdateCampaignAudienceDto,
   ) {
-    return this.campaignsService.updateAudience(user.id, id, dto);
+    return this.campaignsService.updateAudience(user.id, id, dto, user.id);
   }
 
   @Post(':id/audience/preview')
@@ -134,7 +138,7 @@ export class CampaignsController {
     @Body(new ZodValidationPipe(updateCampaignContentSchema))
     dto: UpdateCampaignContentDto,
   ) {
-    return this.campaignsService.updateContent(user.id, id, dto);
+    return this.campaignsService.updateContent(user.id, id, dto, user.id);
   }
 
   @Post(':id/content/template')
@@ -144,7 +148,7 @@ export class CampaignsController {
     @Body(new ZodValidationPipe(selectCampaignTemplateSchema))
     dto: SelectCampaignTemplateDto,
   ) {
-    return this.campaignsService.selectTemplate(user.id, id, dto);
+    return this.campaignsService.selectTemplate(user.id, id, dto, user.id);
   }
 
   @Post(':id/content/reset')
@@ -161,6 +165,19 @@ export class CampaignsController {
     return this.campaignsService.sendTestEmail(user.id, id, dto);
   }
 
+  @Get(':id/readiness')
+  getReadiness(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.checkReadiness(user.id, id);
+  }
+
+  @Post(':id/prepare')
+  prepareForDelivery(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
+    return this.campaignsService.prepareForDelivery(user.id, id, user.id);
+  }
+
   @Post(':id/send')
   sendCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.campaignsService.sendCampaign(user.id, id);
@@ -173,12 +190,12 @@ export class CampaignsController {
     @Body(new ZodValidationPipe(scheduleCampaignSchema))
     dto: ScheduleCampaignDto,
   ) {
-    return this.campaignsService.scheduleCampaign(user.id, id, dto);
+    return this.campaignsService.scheduleCampaign(user.id, id, dto, user.id);
   }
 
   @Post(':id/cancel')
   cancelCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.cancelCampaign(user.id, id);
+    return this.campaignsService.cancelCampaign(user.id, id, user.id);
   }
 
   @Get(':id/progress')
@@ -187,5 +204,45 @@ export class CampaignsController {
     @Param('id') id: string,
   ) {
     return this.campaignsService.getCampaignProgress(user.id, id);
+  }
+
+  @Get(':id/overview')
+  getOverview(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.getOverview(user.id, id);
+  }
+
+  @Get(':id/recipients')
+  getRecipients(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(queryCampaignRecipientsSchema))
+    query: QueryCampaignRecipientsDto,
+  ) {
+    return this.campaignsService.getRecipients(user.id, id, query);
+  }
+
+  @Get(':id/events')
+  getEvents(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.getEvents(user.id, id);
+  }
+
+  @Post(':id/retry')
+  retryFailed(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(retryCampaignSchema))
+    dto: RetryCampaignDto,
+  ) {
+    return this.campaignsService.retryFailed(user.id, id, user.id, dto);
+  }
+
+  @Post(':id/pause')
+  pauseCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.pauseCampaign(user.id, id, user.id);
+  }
+
+  @Post(':id/resume')
+  resumeCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+    return this.campaignsService.resumeCampaign(user.id, id, user.id);
   }
 }

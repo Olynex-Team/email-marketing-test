@@ -2,6 +2,8 @@ import {
   createCampaignSchema,
   updateCampaignSchema,
   queryCampaignsSchema,
+  queryCampaignRecipientsSchema,
+  retryCampaignSchema,
   campaignStatusSchema,
   deliveryStatusSchema,
   audienceDefinitionSchema,
@@ -12,6 +14,8 @@ import {
   type CreateCampaignInput,
   type UpdateCampaignInput,
   type QueryCampaignsInput,
+  type QueryCampaignRecipientsInput,
+  type RetryCampaignInput,
   type CampaignStatus,
   type DeliveryStatus,
   type AudienceDefinition,
@@ -30,6 +34,8 @@ export {
   createCampaignSchema,
   updateCampaignSchema,
   queryCampaignsSchema,
+  queryCampaignRecipientsSchema,
+  retryCampaignSchema,
   campaignStatusSchema,
   deliveryStatusSchema,
   audienceDefinitionSchema,
@@ -44,6 +50,8 @@ export {
 export type CreateCampaignDto = CreateCampaignInput;
 export type UpdateCampaignDto = UpdateCampaignInput;
 export type QueryCampaignsDto = QueryCampaignsInput;
+export type QueryCampaignRecipientsDto = QueryCampaignRecipientsInput;
+export type RetryCampaignDto = RetryCampaignInput;
 export type CampaignStatusDto = CampaignStatus;
 export type DeliveryStatusDto = DeliveryStatus;
 export type AudienceDefinitionDto = AudienceDefinition;

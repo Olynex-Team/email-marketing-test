@@ -271,11 +271,48 @@ Provides
 - Import Queue
 - Export Queue
 
+Campaign Queues
+
+- Campaign Scheduling
+- Campaign Orchestration
+- Email Delivery Jobs
+
 Used By
 
 - Contacts
 - Campaigns
 - Reports
+- Automation
+
+---
+
+## Email Provider
+
+Responsible for
+
+- Email Transport Abstraction
+- Provider Communication
+- Sending Interface
+
+Provides
+
+- EmailService
+- EmailProvider Interface
+
+Future Providers
+
+- Resend
+- Amazon SES
+- SMTP
+- Postmark
+
+Depends On
+
+- Settings
+
+Used By
+
+- Campaigns
 - Automation
 
 ---
@@ -286,8 +323,10 @@ Responsible for
 
 - Campaign Lifecycle
 - Audience Selection
+- Audience Snapshotting
+- Content Snapshotting
 - Scheduling
-- Sending
+- Delivery Orchestration
 
 Depends On
 
@@ -298,11 +337,20 @@ Depends On
 - Templates
 - Email Builder
 - Queue Infrastructure
+- Email Provider
+
+Owns
+
+- Campaign
+- CampaignContent
+- CampaignRecipient
 
 Provides
 
-- Campaign Snapshot
+- Audience Snapshot
+- Content Snapshot
 - Delivery Jobs
+- Campaign Delivery State
 
 Used By
 
@@ -437,11 +485,33 @@ Automation
 
 # Campaign Data Flow
 
+Audience Flow
+
+Lists / Tags / Segments
+
+↓
+
+Audience Resolution
+
+↓
+
+CampaignRecipient
+
+↓
+
+Delivery Queue
+
+Content Flow
+
 Template
 
 ↓
 
 Template Snapshot
+
+↓
+
+CampaignContent
 
 ↓
 
@@ -451,13 +521,17 @@ Builder Content
 
 Generated HTML
 
-↓
+Sending Flow
 
 Campaign
 
 ↓
 
-Queue
+Campaign Queue
+
+↓
+
+Email Queue
 
 ↓
 
@@ -469,7 +543,35 @@ Email Provider
 
 ↓
 
+Recipient
+
+↓
+
 Tracking
+
+↓
+
+Reports
+
+---
+
+## CampaignRecipient
+
+Responsible for
+
+- Recipient delivery state
+- Sending progress
+- Delivery history
+
+Owned By
+
+- Campaigns
+
+Provides Data For
+
+- Reports
+- Analytics
+- Automation
 
 ---
 
@@ -525,3 +627,24 @@ Automation
 - Integrations
 - API Keys
 - Marketplace
+
+# Campaign Operations
+
+Phase E introduces:
+
+Depends On
+
+- Campaign
+- CampaignRecipient
+- Queue Infrastructure
+
+Provides
+
+- Delivery Monitoring
+- Retry Management
+- Activity Timeline
+
+Used By
+
+- Reports
+- Support Tools

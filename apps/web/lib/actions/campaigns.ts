@@ -10,6 +10,12 @@ import type {
   AudiencePreviewResponse,
   CampaignContentData,
   CampaignContent,
+  CampaignOverviewData,
+  CampaignRecipientsResponse,
+  CampaignEventsResponse,
+  CampaignReadinessResponse,
+  CampaignReadinessError,
+  CampaignReadinessChecks,
 } from '../../app/(dashboard)/campaigns/types';
 import type {
   PreviewCampaignAudienceInput,
@@ -19,6 +25,8 @@ import type {
   ScheduleCampaignInput,
   CampaignProgress,
   AudienceSnapshot,
+  QueryCampaignRecipientsInput,
+  RetryCampaignInput,
 } from '@repo/validation';
 
 export async function createCampaign(data: {
@@ -335,3 +343,153 @@ export async function getCampaignProgress(id: string) {
     return { success: false, error: message };
   }
 }
+
+export async function getCampaignOverview(id: string) {
+  try {
+    const result = await serverFetch<CampaignOverviewData>(`/campaigns/${id}/overview`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to get campaign overview';
+    return { success: false, error: message };
+  }
+}
+
+export async function getCampaignRecipients(
+  id: string,
+  params?: QueryCampaignRecipientsInput,
+) {
+  try {
+    const query = new URLSearchParams();
+    if (params?.page) query.set('page', params.page.toString());
+    if (params?.limit) query.set('limit', params.limit.toString());
+    if (params?.status) query.set('status', params.status);
+    if (params?.search) query.set('search', params.search);
+
+    const queryString = query.toString();
+    const endpoint = `/campaigns/${id}/recipients${queryString ? `?${queryString}` : ''}`;
+    const result = await serverFetch<CampaignRecipientsResponse>(endpoint);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to get campaign recipients';
+    return { success: false, error: message };
+  }
+}
+
+export async function getCampaignEvents(id: string) {
+  try {
+    const result = await serverFetch<CampaignEventsResponse>(`/campaigns/${id}/events`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to get campaign events';
+    return { success: false, error: message };
+  }
+}
+
+export async function retryCampaign(id: string, data?: RetryCampaignInput) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      message: string;
+      retriedCount: number;
+    }>(`/campaigns/${id}/retry`, {
+      method: 'POST',
+      body: data || {},
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to retry campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function pauseCampaign(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      status: CampaignStatus;
+      message: string;
+    }>(`/campaigns/${id}/pause`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to pause campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function resumeCampaign(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      status: CampaignStatus;
+      message: string;
+    }>(`/campaigns/${id}/resume`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to resume campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function getCampaign(id: string) {
+  try {
+    const result = await serverFetch<Campaign>(`/campaigns/${id}`, {
+      cache: 'no-store',
+    });
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to get campaign';
+    return { success: false, error: message };
+  }
+}
+
+export async function getCampaignReadiness(id: string) {
+  try {
+    const result = await serverFetch<CampaignReadinessResponse>(
+      `/campaigns/${id}/readiness`,
+      {
+        cache: 'no-store',
+      },
+    );
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to check campaign readiness';
+    return { success: false, error: message };
+  }
+}
+
+export async function prepareCampaignForDelivery(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      ready: boolean;
+      status: CampaignStatus;
+      errors: CampaignReadinessError[];
+      checks: CampaignReadinessChecks;
+      campaign?: Campaign;
+    }>(`/campaigns/${id}/prepare`, {
+      method: 'POST',
+    });
+    revalidatePath('/campaigns');
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Failed to prepare campaign for delivery';
+    return { success: false, error: message };
+  }
+}
+
