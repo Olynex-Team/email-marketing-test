@@ -11,6 +11,7 @@ import {
   decryptCredentials,
   LinkRewriteService,
   TrackingTokenGenerator,
+  DatabaseSuppressionEngine,
   type EmailProvider,
   type EmailProviderType,
 } from "@repo/email";
@@ -30,6 +31,7 @@ export class EmailWorker extends WorkerHost {
   private readonly logger = new Logger(EmailWorker.name);
   private readonly tokenGenerator = new TrackingTokenGenerator();
   private readonly linkRewriter = new LinkRewriteService(prisma, this.tokenGenerator);
+  private readonly suppressionEngine = new DatabaseSuppressionEngine(prisma as any);
 
   async process(job: Job<any, any, string>): Promise<any> {
     this.logger.log(`Received job ${job.id} of type ${job.name}`);
@@ -320,8 +322,14 @@ export class EmailWorker extends WorkerHost {
       data: { deliveryStatus: "SENDING" },
     });
 
+    const suppressedEmails = await this.suppressionEngine.getSuppressedEmails(
+      accountId,
+      recipients.map((r) => r.contact.email)
+    );
+
     const sentRecipientIds: string[] = [];
     const failedRecipients: { id: string; error?: string }[] = [];
+    const suppressedRecipients: { id: string; email: string }[] = [];
     const trackingEvents: Array<{
       accountId: string;
       campaignId: string;
@@ -338,6 +346,11 @@ export class EmailWorker extends WorkerHost {
 
     // Send emails with dynamic SenderIdentity From & Reply-To headers
     for (const recipient of recipients) {
+      if (suppressedEmails.has(recipient.contact.email)) {
+        suppressedRecipients.push({ id: recipient.id, email: recipient.contact.email });
+        continue;
+      }
+
       const sendTime = new Date();
       
       let htmlContent = campaign.campaignContent.htmlContent;
@@ -416,6 +429,34 @@ export class EmailWorker extends WorkerHost {
           deliveryStatus: "SENT",
           sentAt: now,
         },
+      });
+    }
+
+    if (suppressedRecipients.length > 0) {
+      await prisma.campaignRecipient.updateMany({
+        where: { id: { in: suppressedRecipients.map((r) => r.id) } },
+        data: {
+          deliveryStatus: "SUPPRESSED",
+          failedAt: now,
+          failureReason: "SUPPRESSED",
+        },
+      });
+
+      const suppressedEvents = suppressedRecipients.map((recipient) => ({
+        accountId,
+        campaignId,
+        campaignRecipientId: recipient.id,
+        contactId: recipients.find(r => r.id === recipient.id)!.contactId,
+        senderIdentityId: senderContext.senderIdentityId || null,
+        providerId: senderContext.providerId || null,
+        type: "SUPPRESSED" as const,
+        source: "WORKER" as const,
+        metadata: { reason: "SUPPRESSED" },
+        occurredAt: now,
+      }));
+
+      await prisma.trackingEvent.createMany({
+        data: suppressedEvents,
       });
     }
 

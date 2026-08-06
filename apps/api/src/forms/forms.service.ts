@@ -448,6 +448,28 @@ export class FormsService {
       contactId = created.id;
     }
 
+    // Reactivate suppressed contact based on settings
+    const settings = await prisma.accountSettings.findUnique({
+      where: { accountId: form.accountId },
+    });
+    
+    // Default to true for explicit opt-ins if undefined
+    const reactivate = settings?.reactivateSuppressedContactsOnOptIn ?? true;
+    if (reactivate) {
+      await prisma.suppressionRecord.updateMany({
+        where: {
+          accountId: form.accountId,
+          email: normalizedEmail,
+          active: true,
+        },
+        data: {
+          active: false,
+          restoredAt: new Date(),
+          restoredBy: 'WEB_FORM',
+        },
+      });
+    }
+
     // Assign to configured list if list exists in account
     if (form.listId) {
       const listExists = await prisma.list.findFirst({

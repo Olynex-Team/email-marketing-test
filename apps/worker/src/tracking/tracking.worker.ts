@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Processor, WorkerHost, InjectQueue } from '@nestjs/bullmq';
 import { Job, Queue } from 'bullmq';
-import { prisma, TrackingEventType } from '@repo/database';
+import { prisma, TrackingEventType, SuppressionReason, SuppressionSource } from '@repo/database';
 import {
   TRACKING_QUEUE_NAME,
   TRACKING_DLQ_NAME,
@@ -82,11 +82,13 @@ export class TrackingWorker extends WorkerHost {
           },
         });
 
-        // The API already incremented openCount/clickCount in TrackingToken if needed,
-        // or we removed aggregate counts from TrackingToken entirely as per the refined plan!
-        // Yes, the refined plan explicitly said: 
-        // "Remove aggregate fields such as openCount, clickCount... TrackingEvent remains the single source of truth"
-        // So we only create the TrackingEvent.
+        // Automatic suppression
+        if (['HARD_BOUNCE', 'COMPLAINT', 'UNSUBSCRIBED'].includes(rawEvent.type)) {
+          const email = await this.resolveContactEmail(contactId!);
+          if (email) {
+            await this.upsertSuppression(accountId!, email, contactId!, rawEvent.type as SuppressionReason);
+          }
+        }
 
         processedCount++;
       } catch (err) {
@@ -102,6 +104,35 @@ export class TrackingWorker extends WorkerHost {
       }
     }
 
-    return { processedCount, dlqCount };
+    return { processed: processedCount, dlq: dlqCount };
+  }
+
+  private async resolveContactEmail(contactId: string): Promise<string | null> {
+    const contact = await prisma.contact.findUnique({
+      where: { id: contactId },
+      select: { email: true },
+    });
+    return contact?.email || null;
+  }
+
+  private async upsertSuppression(accountId: string, email: string, contactId: string, reason: SuppressionReason) {
+    const normalizedEmail = email.toLowerCase().trim();
+    const existing = await prisma.suppressionRecord.findFirst({
+      where: { accountId, email: normalizedEmail, active: true },
+    });
+    
+    if (!existing) {
+      await prisma.suppressionRecord.create({
+        data: {
+          accountId,
+          email: normalizedEmail,
+          contactId,
+          reason,
+          source: SuppressionSource.WORKER,
+          active: true,
+        },
+      });
+      this.logger.log(`Automatically suppressed ${email} due to ${reason}`);
+    }
   }
 }

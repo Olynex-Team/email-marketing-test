@@ -18,6 +18,7 @@ import { AutomationModule } from './automation/automation.module';
 import { SettingsModule } from './settings/settings.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { InboxTrackingModule } from './inbox-tracking/inbox-tracking.module';
+import { SuppressionsModule } from './suppressions/suppressions.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -39,6 +40,7 @@ import { QueueModule } from '@repo/queue';
     SettingsModule,
     WebhooksModule,
     InboxTrackingModule,
+    SuppressionsModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

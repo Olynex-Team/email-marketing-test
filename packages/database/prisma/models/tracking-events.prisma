@@ -12,6 +12,7 @@ enum TrackingEventType {
   DROPPED
   SPAM
   REPLIED
+  SUPPRESSED
 }
 
 enum TrackingSource {

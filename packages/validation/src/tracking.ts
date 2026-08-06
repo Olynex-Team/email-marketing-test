@@ -14,6 +14,7 @@ export const trackingEventTypeSchema = z.enum([
   'DROPPED',
   'SPAM',
   'REPLIED',
+  'SUPPRESSED',
 ]);
 
 export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM']);

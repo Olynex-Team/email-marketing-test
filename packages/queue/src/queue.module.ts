@@ -7,6 +7,7 @@ import { CAMPAIGN_QUEUE_NAME } from './queues/campaign.queue';
 import { AUTOMATION_QUEUE_NAME } from './queues/automation.queue';
 import { WEBHOOK_QUEUE_NAME, WEBHOOK_DLQ_NAME } from './queues/webhook.queue';
 import { TRACKING_QUEUE_NAME, TRACKING_DLQ_NAME } from './queues/tracking.queue';
+import { SUPPRESSION_IMPORT_QUEUE_NAME, SUPPRESSION_EXPORT_QUEUE_NAME } from './queues/suppression.queue';
 
 @Module({})
 export class QueueModule {
@@ -124,6 +125,21 @@ export class QueueModule {
         }),
         BullModule.registerQueue({
           name: TRACKING_DLQ_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerSuppressionQueues(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: SUPPRESSION_IMPORT_QUEUE_NAME,
+        }),
+        BullModule.registerQueue({
+          name: SUPPRESSION_EXPORT_QUEUE_NAME,
         }),
       ],
       exports: [BullModule],

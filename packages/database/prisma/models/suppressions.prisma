@@ -1,0 +1,42 @@
+enum SuppressionReason {
+  UNSUBSCRIBED
+  HARD_BOUNCE
+  COMPLAINT
+  MANUAL
+  DOMAIN
+  SYSTEM
+}
+
+enum SuppressionSource {
+  MANUAL
+  WEBHOOK
+  WORKER
+  API
+  IMPORT
+  SYSTEM
+}
+
+model SuppressionRecord {
+  id           String            @id @default(cuid())
+  accountId    String
+  email        String
+  contactId    String?
+  reason       SuppressionReason
+  source       SuppressionSource @default(SYSTEM)
+  active       Boolean           @default(true)
+  notes        String?
+  metadata     Json?
+  suppressedAt DateTime          @default(now())
+  restoredAt   DateTime?
+  restoredBy   String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  contact Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([accountId, email])
+  @@index([accountId, email, active])
+  @@index([accountId, active])
+  @@index([contactId])
+}
