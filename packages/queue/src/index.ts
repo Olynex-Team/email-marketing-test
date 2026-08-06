@@ -5,3 +5,4 @@ export * from './queues/contacts-export.queue';
 export * from './queues/campaign.queue';
 export * from './queues/automation.queue';
 export * from './queues/webhook.queue';
+export * from './queues/tracking.queue';

@@ -1,0 +1,32 @@
+enum TrackingTokenType {
+  OPEN
+  CLICK
+}
+
+model TrackingToken {
+  id                  String            @id @default(cuid())
+  token               String            @unique
+  type                TrackingTokenType
+  accountId           String
+  campaignId          String?
+  campaignRecipientId String?
+  contactId           String
+  senderIdentityId    String?
+  providerId          String?
+  targetUrl           String?           // Original URL for CLICK tokens
+  metadata            Json?             // Link index, anchor text, tag
+  expiresAt           DateTime?
+  createdAt           DateTime          @default(now())
+
+  campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRecipient   CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
+  contact             Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([campaignId])
+  @@index([campaignRecipientId])
+  @@index([contactId])
+  @@index([type])
+  @@index([expiresAt])
+  @@index([accountId, type])
+}
