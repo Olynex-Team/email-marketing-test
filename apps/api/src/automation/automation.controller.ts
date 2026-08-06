@@ -46,16 +46,14 @@ export class AutomationController {
   @Get()
   getWorkflows(
     @CurrentUser() user: { id: string },
-    @Query(new ZodValidationPipe(queryWorkflowsSchema)) query: QueryWorkflowsDto,
+    @Query(new ZodValidationPipe(queryWorkflowsSchema))
+    query: QueryWorkflowsDto,
   ) {
     return this.automationService.findWorkflows(user.id, query);
   }
 
   @Get(':id')
-  getWorkflow(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  getWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.automationService.findOneWorkflow(user.id, id);
   }
 
@@ -72,7 +70,8 @@ export class AutomationController {
   saveDraftGraph(
     @CurrentUser() user: { id: string },
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(saveWorkflowGraphSchema)) dto: SaveWorkflowGraphDto,
+    @Body(new ZodValidationPipe(saveWorkflowGraphSchema))
+    dto: SaveWorkflowGraphDto,
   ) {
     return this.automationService.saveDraftGraph(user.id, id, dto);
   }
@@ -86,26 +85,17 @@ export class AutomationController {
   }
 
   @Post(':id/pause')
-  pauseWorkflow(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  pauseWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.automationService.pauseWorkflow(user.id, id);
   }
 
   @Post(':id/resume')
-  resumeWorkflow(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  resumeWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.automationService.resumeWorkflow(user.id, id);
   }
 
   @Delete(':id')
-  deleteWorkflow(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  deleteWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.automationService.deleteWorkflow(user.id, id);
   }
 
@@ -130,7 +120,8 @@ export class AutomationController {
   getExecutions(
     @CurrentUser() user: { id: string },
     @Param('id') id: string,
-    @Query(new ZodValidationPipe(queryWorkflowExecutionsSchema)) query: QueryWorkflowExecutionsDto,
+    @Query(new ZodValidationPipe(queryWorkflowExecutionsSchema))
+    query: QueryWorkflowExecutionsDto,
   ) {
     return this.automationService.listExecutions(user.id, id, query);
   }
@@ -145,10 +136,7 @@ export class AutomationController {
   }
 
   @Get(':id/stats')
-  getStats(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  getStats(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.automationService.getWorkflowStats(user.id, id);
   }
 }

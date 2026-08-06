@@ -9,12 +9,11 @@ import {
   UseGuards,
   Patch,
 } from '@nestjs/common';
-import type { Response, Request } from 'express';
+import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { AuthGuard } from './guards/auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
-import { User } from '@repo/database';
 import {
   loginSchema,
   registerSchema,

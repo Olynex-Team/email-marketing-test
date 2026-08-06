@@ -117,7 +117,9 @@ describe('SettingsService', () => {
 
   describe('getSettings', () => {
     it('should return existing account settings if found', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
 
       const result = await service.getSettings(mockAccountId);
 
@@ -137,7 +139,9 @@ describe('SettingsService', () => {
 
     it('should auto-create and return default settings if not found', async () => {
       (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(null);
-      (prisma.accountSettings.create as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.create as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
 
       const result = await service.getSettings(mockAccountId);
 
@@ -148,7 +152,9 @@ describe('SettingsService', () => {
 
   describe('updateAccountInfo', () => {
     it('should update account name and billing email', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         accountName: 'Enterprise Account',
@@ -157,7 +163,10 @@ describe('SettingsService', () => {
 
       const result = await service.updateAccountInfo(
         mockAccountId,
-        { accountName: 'Enterprise Account', billingEmail: 'billing@enterprise.com' },
+        {
+          accountName: 'Enterprise Account',
+          billingEmail: 'billing@enterprise.com',
+        },
         mockUserId,
       );
 
@@ -169,7 +178,9 @@ describe('SettingsService', () => {
 
   describe('updateOrganization', () => {
     it('should update organization details', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         organizationName: 'Acme Global',
@@ -188,7 +199,9 @@ describe('SettingsService', () => {
 
   describe('updateBranding', () => {
     it('should update branding colors and footer', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         primaryColor: '#10b981',
@@ -207,7 +220,9 @@ describe('SettingsService', () => {
 
   describe('updateLocalization', () => {
     it('should update timezone and currency', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         timezone: 'America/New_York',
@@ -233,7 +248,9 @@ describe('SettingsService', () => {
 
   describe('updateNotifications', () => {
     it('should update notification channels and alerts', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         notificationChannel: 'BOTH',
@@ -251,7 +268,9 @@ describe('SettingsService', () => {
 
   describe('updateTracking', () => {
     it('should update tracking preferences', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         trackReplies: true,
@@ -269,7 +288,9 @@ describe('SettingsService', () => {
 
   describe('updateSecurity', () => {
     it('should update security settings', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         twoFactorRequired: true,
@@ -288,7 +309,9 @@ describe('SettingsService', () => {
 
   describe('updateDelivery', () => {
     it('should update delivery defaults when sender and provider are valid', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue({
         id: 'snd_123',
         accountId: mockAccountId,
@@ -299,7 +322,9 @@ describe('SettingsService', () => {
         accountId: mockAccountId,
         status: 'ACTIVE',
       });
-      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
 
       const result = await service.updateDelivery(
         mockAccountId,
@@ -316,7 +341,9 @@ describe('SettingsService', () => {
     });
 
     it('should throw BadRequestException if defaultSenderIdentityId is not verified', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue(null);
 
       await expect(
@@ -329,7 +356,9 @@ describe('SettingsService', () => {
     });
 
     it('should throw BadRequestException if defaultEmailProviderId is not active', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.emailProvider.findFirst as jest.Mock).mockResolvedValue(null);
 
       await expect(
@@ -344,7 +373,9 @@ describe('SettingsService', () => {
 
   describe('updateTeam', () => {
     it('should update team view defaults', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         defaultDashboardView: 'CAMPAIGNS',
@@ -364,7 +395,9 @@ describe('SettingsService', () => {
 
   describe('updateFeatureFlags', () => {
     it('should update feature flags', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         featureFlags: { enableCustomDomains: true },
@@ -382,7 +415,9 @@ describe('SettingsService', () => {
 
   describe('updatePreferences', () => {
     it('should update UI preferences', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue({
         ...mockSettings,
         preferences: { sidebarCollapsed: true },
@@ -401,7 +436,12 @@ describe('SettingsService', () => {
   describe('getAuditLogs', () => {
     it('should retrieve audit logs for the account', async () => {
       (prisma.settingsAuditLog.findMany as jest.Mock).mockResolvedValue([
-        { id: 'log_1', accountId: mockAccountId, section: 'ORGANIZATION', action: 'UPDATE' },
+        {
+          id: 'log_1',
+          accountId: mockAccountId,
+          section: 'ORGANIZATION',
+          action: 'UPDATE',
+        },
       ]);
 
       const result = await service.getAuditLogs(mockAccountId);
@@ -417,7 +457,9 @@ describe('SettingsService', () => {
 
   describe('clearInvalidDefaults', () => {
     it('should clear invalid default sender and provider references if deleted', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
       (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue(null);
       (prisma.emailProvider.findFirst as jest.Mock).mockResolvedValue(null);
 

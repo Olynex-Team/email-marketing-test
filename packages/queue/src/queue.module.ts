@@ -5,10 +5,11 @@ import { CONTACTS_IMPORT_QUEUE_NAME } from './queues/contacts.queue';
 import { CONTACTS_EXPORT_QUEUE_NAME } from './queues/contacts-export.queue';
 import { CAMPAIGN_QUEUE_NAME } from './queues/campaign.queue';
 import { AUTOMATION_QUEUE_NAME } from './queues/automation.queue';
+import { WEBHOOK_QUEUE_NAME, WEBHOOK_DLQ_NAME } from './queues/webhook.queue';
 
 @Module({})
 export class QueueModule {
-  static forRoot(redisUrl?: string): DynamicModule {
+  static forRoot(_redisUrl?: string): DynamicModule {
     // If not provided, fallback to standard env vars or localhost
     const host = process.env.REDIS_HOST || 'localhost';
     const port = parseInt(process.env.REDIS_PORT || '6379', 10);
@@ -83,6 +84,30 @@ export class QueueModule {
       imports: [
         BullModule.registerQueue({
           name: AUTOMATION_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerWebhookQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: WEBHOOK_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerWebhookDlq(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: WEBHOOK_DLQ_NAME,
         }),
       ],
       exports: [BullModule],

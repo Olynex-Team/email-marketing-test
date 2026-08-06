@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { TrackingService } from './tracking.service';
 import {
   queryTrackingEventsSchema,
@@ -35,10 +29,7 @@ export class TrackingController {
    * Get a single tracking event by ID.
    */
   @Get('events/:id')
-  findOne(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.trackingService.findById(user.id, id);
   }
 

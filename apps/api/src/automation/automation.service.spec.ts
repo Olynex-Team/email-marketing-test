@@ -98,7 +98,9 @@ describe('AutomationService', () => {
 
     service = module.get<AutomationService>(AutomationService);
     triggerResolver = module.get<TriggerResolver>(TriggerResolver);
-    contactListener = module.get<ContactTriggerListener>(ContactTriggerListener);
+    contactListener = module.get<ContactTriggerListener>(
+      ContactTriggerListener,
+    );
   });
 
   afterEach(() => {
@@ -134,7 +136,9 @@ describe('AutomationService', () => {
           },
         ],
       };
-      jest.spyOn(prisma.workflow, 'create').mockResolvedValue(mockCreated as any);
+      jest
+        .spyOn(prisma.workflow, 'create')
+        .mockResolvedValue(mockCreated as any);
 
       const result = await service.createWorkflow(mockAccountId, {
         name: 'Welcome Series',
@@ -147,10 +151,12 @@ describe('AutomationService', () => {
     });
 
     it('should reject creating duplicate workflow name in same account', async () => {
-      jest.spyOn(prisma.workflow, 'findFirst').mockResolvedValue({ id: 'existing' } as any);
+      jest
+        .spyOn(prisma.workflow, 'findFirst')
+        .mockResolvedValue({ id: 'existing' } as any);
 
       await expect(
-        service.createWorkflow(mockAccountId, { name: 'Existing Workflow' })
+        service.createWorkflow(mockAccountId, { name: 'Existing Workflow' }),
       ).rejects.toThrow(BadRequestException);
     });
   });
@@ -178,7 +184,7 @@ describe('AutomationService', () => {
             },
           ],
           edges: [],
-        })
+        }),
       ).rejects.toThrow(BadRequestException);
     });
   });
@@ -210,7 +216,9 @@ describe('AutomationService', () => {
         ],
       } as any);
 
-      jest.spyOn(prisma.workflowVersion, 'updateMany').mockResolvedValue({ count: 0 });
+      jest
+        .spyOn(prisma.workflowVersion, 'updateMany')
+        .mockResolvedValue({ count: 0 });
       jest.spyOn(prisma.workflowVersion, 'update').mockResolvedValue({} as any);
       jest.spyOn(prisma.workflow, 'update').mockResolvedValue({} as any);
       jest.spyOn(service, 'findOneWorkflow').mockResolvedValue({
@@ -230,10 +238,18 @@ describe('AutomationService', () => {
           nodes: [],
           edges: [],
         },
-        stats: { totalEnrolled: 0, activeExecutions: 0, completedExecutions: 0, failedExecutions: 0 },
+        stats: {
+          totalEnrolled: 0,
+          activeExecutions: 0,
+          completedExecutions: 0,
+          failedExecutions: 0,
+        },
       });
 
-      const published = await service.publishWorkflow(mockAccountId, mockWorkflowId);
+      const published = await service.publishWorkflow(
+        mockAccountId,
+        mockWorkflowId,
+      );
       expect(published.status).toEqual('ACTIVE');
       expect(prisma.workflowVersion.update).toHaveBeenCalled();
     });
@@ -241,18 +257,31 @@ describe('AutomationService', () => {
 
   describe('pause & resume workflow', () => {
     it('should pause workflow', async () => {
-      jest.spyOn(prisma.workflow, 'findFirst').mockResolvedValue({ id: mockWorkflowId, accountId: mockAccountId } as any);
-      jest.spyOn(prisma.workflow, 'update').mockResolvedValue({ id: mockWorkflowId, status: 'PAUSED' } as any);
+      jest.spyOn(prisma.workflow, 'findFirst').mockResolvedValue({
+        id: mockWorkflowId,
+        accountId: mockAccountId,
+      } as any);
+      jest
+        .spyOn(prisma.workflow, 'update')
+        .mockResolvedValue({ id: mockWorkflowId, status: 'PAUSED' } as any);
 
       const paused = await service.pauseWorkflow(mockAccountId, mockWorkflowId);
       expect(paused.status).toEqual('PAUSED');
     });
 
     it('should resume workflow', async () => {
-      jest.spyOn(prisma.workflow, 'findFirst').mockResolvedValue({ id: mockWorkflowId, accountId: mockAccountId } as any);
-      jest.spyOn(prisma.workflow, 'update').mockResolvedValue({ id: mockWorkflowId, status: 'ACTIVE' } as any);
+      jest.spyOn(prisma.workflow, 'findFirst').mockResolvedValue({
+        id: mockWorkflowId,
+        accountId: mockAccountId,
+      } as any);
+      jest
+        .spyOn(prisma.workflow, 'update')
+        .mockResolvedValue({ id: mockWorkflowId, status: 'ACTIVE' } as any);
 
-      const resumed = await service.resumeWorkflow(mockAccountId, mockWorkflowId);
+      const resumed = await service.resumeWorkflow(
+        mockAccountId,
+        mockWorkflowId,
+      );
       expect(resumed.status).toEqual('ACTIVE');
     });
   });
@@ -262,7 +291,12 @@ describe('AutomationService', () => {
       const match = contactListener.matches(
         { tagId: 'tag_lead' },
         'TAG_ADDED',
-        { accountId: mockAccountId, contactId: 'cnt_1', type: 'TAG_ADDED', tagId: 'tag_lead' }
+        {
+          accountId: mockAccountId,
+          contactId: 'cnt_1',
+          type: 'TAG_ADDED',
+          tagId: 'tag_lead',
+        },
       );
       expect(match).toBe(true);
     });
@@ -271,7 +305,12 @@ describe('AutomationService', () => {
       const match = contactListener.matches(
         { tagId: 'tag_customer' },
         'TAG_ADDED',
-        { accountId: mockAccountId, contactId: 'cnt_1', type: 'TAG_ADDED', tagId: 'tag_lead' }
+        {
+          accountId: mockAccountId,
+          contactId: 'cnt_1',
+          type: 'TAG_ADDED',
+          tagId: 'tag_lead',
+        },
       );
       expect(match).toBe(false);
     });

@@ -1,10 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { prisma } from '@repo/database';
 
 export interface ContactTriggerEvent {
   accountId: string;
   contactId: string;
-  type: 'CONTACT_ADDED' | 'TAG_ADDED' | 'TAG_REMOVED' | 'LIST_JOINED' | 'LIST_LEFT';
+  type:
+    | 'CONTACT_ADDED'
+    | 'TAG_ADDED'
+    | 'TAG_REMOVED'
+    | 'LIST_JOINED'
+    | 'LIST_LEFT';
   tagId?: string;
   listId?: string;
   metadata?: Record<string, any>;
@@ -17,7 +21,11 @@ export class ContactTriggerListener {
   /**
    * Evaluates whether an active workflow's trigger node matches the contact event
    */
-  matches(triggerNodeConfig: Record<string, any>, triggerSubType: string, event: ContactTriggerEvent): boolean {
+  matches(
+    triggerNodeConfig: Record<string, any>,
+    triggerSubType: string,
+    event: ContactTriggerEvent,
+  ): boolean {
     if (triggerSubType !== event.type) {
       return false;
     }
@@ -29,7 +37,10 @@ export class ContactTriggerListener {
     }
 
     if (event.type === 'LIST_JOINED' || event.type === 'LIST_LEFT') {
-      if (triggerNodeConfig.listId && triggerNodeConfig.listId !== event.listId) {
+      if (
+        triggerNodeConfig.listId &&
+        triggerNodeConfig.listId !== event.listId
+      ) {
         return false;
       }
     }

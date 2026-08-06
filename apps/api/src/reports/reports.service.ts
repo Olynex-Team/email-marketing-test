@@ -92,14 +92,18 @@ export class ReportsService {
       accountId,
       deletedAt: null,
       ...(query.providerId ? { providerId: query.providerId } : {}),
-      ...(query.senderIdentityId ? { senderIdentityId: query.senderIdentityId } : {}),
+      ...(query.senderIdentityId
+        ? { senderIdentityId: query.senderIdentityId }
+        : {}),
       ...(dateFilter ? { sentAt: dateFilter } : {}),
     };
 
     const trackingWhere: Prisma.TrackingEventWhereInput = {
       accountId,
       ...(query.providerId ? { providerId: query.providerId } : {}),
-      ...(query.senderIdentityId ? { senderIdentityId: query.senderIdentityId } : {}),
+      ...(query.senderIdentityId
+        ? { senderIdentityId: query.senderIdentityId }
+        : {}),
       ...(dateFilter ? { occurredAt: dateFilter } : {}),
     };
 
@@ -141,7 +145,16 @@ export class ReportsService {
         where: {
           accountId,
           deletedAt: null,
-          status: { in: ['COMPLETED', 'SENDING', 'QUEUED', 'DRAFT', 'SCHEDULED', 'FAILED'] },
+          status: {
+            in: [
+              'COMPLETED',
+              'SENDING',
+              'QUEUED',
+              'DRAFT',
+              'SCHEDULED',
+              'FAILED',
+            ],
+          },
         },
         orderBy: { createdAt: 'desc' },
         take: 5,
@@ -173,10 +186,14 @@ export class ReportsService {
     let pendingFromRecipients = 0;
 
     for (const group of recipientStatusGroups) {
-      if (group.deliveryStatus === 'SENT') deliveredFromRecipients += group._count.id;
-      if (group.deliveryStatus === 'FAILED') failedFromRecipients += group._count.id;
-      if (group.deliveryStatus === 'QUEUED') queuedFromRecipients += group._count.id;
-      if (group.deliveryStatus === 'PENDING') pendingFromRecipients += group._count.id;
+      if (group.deliveryStatus === 'SENT')
+        deliveredFromRecipients += group._count.id;
+      if (group.deliveryStatus === 'FAILED')
+        failedFromRecipients += group._count.id;
+      if (group.deliveryStatus === 'QUEUED')
+        queuedFromRecipients += group._count.id;
+      if (group.deliveryStatus === 'PENDING')
+        pendingFromRecipients += group._count.id;
     }
 
     const totalRecipients =
@@ -191,13 +208,15 @@ export class ReportsService {
       trackingCounts[group.type] = group._count.id;
     }
 
-    const deliveredCount = trackingCounts['DELIVERED'] ?? deliveredFromRecipients;
+    const deliveredCount =
+      trackingCounts['DELIVERED'] ?? deliveredFromRecipients;
     const failedCount = trackingCounts['FAILED'] ?? failedFromRecipients;
     const bouncedCount =
       (trackingCounts['BOUNCED'] || 0) +
       (trackingCounts['HARD_BOUNCE'] || 0) +
       (trackingCounts['SOFT_BOUNCE'] || 0);
-    const complainedCount = (trackingCounts['COMPLAINED'] || 0) + (trackingCounts['SPAM'] || 0);
+    const complainedCount =
+      (trackingCounts['COMPLAINED'] || 0) + (trackingCounts['SPAM'] || 0);
     const unsubscribedCount = trackingCounts['UNSUBSCRIBED'] || 0;
     const openedCount = trackingCounts['OPENED'] || 0;
     const clickedCount = trackingCounts['CLICKED'] || 0;
@@ -242,7 +261,8 @@ export class ReportsService {
       else if (event.type === 'FAILED') point.failures++;
       else if (event.type === 'OPENED') point.opens++;
       else if (event.type === 'CLICKED') point.clicks++;
-      else if (['BOUNCED', 'HARD_BOUNCE', 'SOFT_BOUNCE'].includes(event.type)) point.bounces++;
+      else if (['BOUNCED', 'HARD_BOUNCE', 'SOFT_BOUNCE'].includes(event.type))
+        point.bounces++;
     }
 
     const timeseries = Array.from(timeseriesMap.values());
@@ -260,7 +280,10 @@ export class ReportsService {
           })
         : [];
 
-    const recentCampaignStats = new Map<string, { sent: number; failed: number }>();
+    const recentCampaignStats = new Map<
+      string,
+      { sent: number; failed: number }
+    >();
     for (const stat of recentCampaignRecipients) {
       if (!recentCampaignStats.has(stat.campaignId)) {
         recentCampaignStats.set(stat.campaignId, { sent: 0, failed: 0 });
@@ -313,8 +336,12 @@ export class ReportsService {
       accountId,
       deletedAt: null,
       ...(query.status ? { status: query.status as CampaignStatus } : {}),
-      ...(query.providerId ? { senderIdentity: { providerId: query.providerId } } : {}),
-      ...(query.senderIdentityId ? { senderIdentityId: query.senderIdentityId } : {}),
+      ...(query.providerId
+        ? { senderIdentity: { providerId: query.providerId } }
+        : {}),
+      ...(query.senderIdentityId
+        ? { senderIdentityId: query.senderIdentityId }
+        : {}),
       ...(query.search
         ? {
             OR: [
@@ -416,7 +443,8 @@ export class ReportsService {
         (tCounts['BOUNCED'] || 0) +
         (tCounts['HARD_BOUNCE'] || 0) +
         (tCounts['SOFT_BOUNCE'] || 0);
-      const complainedCount = (tCounts['COMPLAINED'] || 0) + (tCounts['SPAM'] || 0);
+      const complainedCount =
+        (tCounts['COMPLAINED'] || 0) + (tCounts['SPAM'] || 0);
       const unsubscribedCount = tCounts['UNSUBSCRIBED'] || 0;
 
       return {
@@ -494,24 +522,26 @@ export class ReportsService {
       throw new NotFoundException('Campaign not found');
     }
 
-    const [recipientGroups, trackingGroups, trackingEvents] = await Promise.all([
-      prisma.campaignRecipient.groupBy({
-        by: ['deliveryStatus'],
-        where: { campaignId },
-        _count: { id: true },
-      }),
-      prisma.trackingEvent.groupBy({
-        by: ['type'],
-        where: { campaignId },
-        _count: { id: true },
-      }),
-      prisma.trackingEvent.findMany({
-        where: { campaignId },
-        select: { type: true, occurredAt: true },
-        orderBy: { occurredAt: 'asc' },
-        take: 3000,
-      }),
-    ]);
+    const [recipientGroups, trackingGroups, trackingEvents] = await Promise.all(
+      [
+        prisma.campaignRecipient.groupBy({
+          by: ['deliveryStatus'],
+          where: { campaignId },
+          _count: { id: true },
+        }),
+        prisma.trackingEvent.groupBy({
+          by: ['type'],
+          where: { campaignId },
+          _count: { id: true },
+        }),
+        prisma.trackingEvent.findMany({
+          where: { campaignId },
+          select: { type: true, occurredAt: true },
+          orderBy: { occurredAt: 'asc' },
+          take: 3000,
+        }),
+      ],
+    );
 
     const rCounts: Record<string, number> = {};
     for (const g of recipientGroups) {
@@ -534,7 +564,8 @@ export class ReportsService {
       (tCounts['BOUNCED'] || 0) +
       (tCounts['HARD_BOUNCE'] || 0) +
       (tCounts['SOFT_BOUNCE'] || 0);
-    const complainedCount = (tCounts['COMPLAINED'] || 0) + (tCounts['SPAM'] || 0);
+    const complainedCount =
+      (tCounts['COMPLAINED'] || 0) + (tCounts['SPAM'] || 0);
     const unsubscribedCount = tCounts['UNSUBSCRIBED'] || 0;
 
     const summary: CampaignReportSummary = {
@@ -590,7 +621,8 @@ export class ReportsService {
       else if (event.type === 'FAILED') point.failures++;
       else if (event.type === 'OPENED') point.opens++;
       else if (event.type === 'CLICKED') point.clicks++;
-      else if (['BOUNCED', 'HARD_BOUNCE', 'SOFT_BOUNCE'].includes(event.type)) point.bounces++;
+      else if (['BOUNCED', 'HARD_BOUNCE', 'SOFT_BOUNCE'].includes(event.type))
+        point.bounces++;
     }
 
     return {
@@ -629,7 +661,9 @@ export class ReportsService {
     const where: Prisma.CampaignRecipientWhereInput = {
       campaignId,
       accountId,
-      ...(query.deliveryStatus ? { deliveryStatus: query.deliveryStatus as DeliveryStatus } : {}),
+      ...(query.deliveryStatus
+        ? { deliveryStatus: query.deliveryStatus as DeliveryStatus }
+        : {}),
       ...(query.search
         ? {
             contact: {
@@ -669,7 +703,9 @@ export class ReportsService {
     ]);
 
     const items = recipients.map((r) => {
-      const name = [r.contact.firstName, r.contact.lastName].filter(Boolean).join(' ') || null;
+      const name =
+        [r.contact.firstName, r.contact.lastName].filter(Boolean).join(' ') ||
+        null;
       return {
         id: r.id,
         campaignId: r.campaignId,
@@ -681,7 +717,11 @@ export class ReportsService {
         sentAt: r.sentAt ? r.sentAt.toISOString() : null,
         failedAt: r.failedAt ? r.failedAt.toISOString() : null,
         queuedAt: r.queuedAt ? r.queuedAt.toISOString() : null,
-        lastEventAt: r.sentAt ? r.sentAt.toISOString() : r.failedAt ? r.failedAt.toISOString() : null,
+        lastEventAt: r.sentAt
+          ? r.sentAt.toISOString()
+          : r.failedAt
+            ? r.failedAt.toISOString()
+            : null,
         eventsCount: r._count.trackingEvents,
       };
     });
@@ -724,7 +764,10 @@ export class ReportsService {
       orderBy: { occurredAt: 'asc' },
     });
 
-    const name = [recipient.contact.firstName, recipient.contact.lastName].filter(Boolean).join(' ') || null;
+    const name =
+      [recipient.contact.firstName, recipient.contact.lastName]
+        .filter(Boolean)
+        .join(' ') || null;
 
     return {
       recipient: {
@@ -790,7 +833,10 @@ export class ReportsService {
 
     const totalRecipients = campaign._count.recipients;
     const processedCount = deliveredCount + failedCount;
-    const progressPercentage = this.calculateRate(processedCount, totalRecipients);
+    const progressPercentage = this.calculateRate(
+      processedCount,
+      totalRecipients,
+    );
     const isComplete =
       campaign.status === 'COMPLETED' ||
       campaign.status === 'FAILED' ||
@@ -840,7 +886,10 @@ export class ReportsService {
       },
     });
 
-    const urlMap = new Map<string, { total: number; uniqueContacts: Set<string> }>();
+    const urlMap = new Map<
+      string,
+      { total: number; uniqueContacts: Set<string> }
+    >();
     let totalClicks = 0;
 
     for (const ev of clickEvents) {
@@ -860,7 +909,10 @@ export class ReportsService {
       url,
       totalClicks: data.total,
       uniqueClicks: data.uniqueContacts.size,
-      clickThroughRate: this.calculateRate(data.uniqueContacts.size, clickEvents.length || 1),
+      clickThroughRate: this.calculateRate(
+        data.uniqueContacts.size,
+        clickEvents.length || 1,
+      ),
     }));
 
     return {
@@ -877,7 +929,11 @@ export class ReportsService {
     accountId: string,
     query: QueryDeliveryStatsDto = {},
   ): Promise<DeliveryStatsResponse> {
-    const dateFilter = this.resolveDateFilter(undefined, query.startDate, query.endDate);
+    const dateFilter = this.resolveDateFilter(
+      undefined,
+      query.startDate,
+      query.endDate,
+    );
 
     const trackingWhere: Prisma.TrackingEventWhereInput = {
       accountId,
@@ -975,7 +1031,10 @@ export class ReportsService {
       escapeCsv(r.queuedAt ? r.queuedAt.toISOString() : ''),
     ]);
 
-    const csvContent = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
+    const csvContent = [
+      headers.join(','),
+      ...rows.map((row) => row.join(',')),
+    ].join('\n');
     const safeCampaignName = campaign.name.replace(/[^a-zA-Z0-9-_]/g, '_');
     const filename = `campaign_report_${safeCampaignName}_${Date.now()}.csv`;
 

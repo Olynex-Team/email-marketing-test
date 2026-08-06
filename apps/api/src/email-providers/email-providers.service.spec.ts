@@ -19,7 +19,9 @@ describe('Email Providers Core & Encryption', () => {
       };
 
       const encrypted = encryptCredentials(original);
-      expect(encrypted).not.toContain('wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY');
+      expect(encrypted).not.toContain(
+        'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
+      );
       expect(encrypted.split(':')).toHaveLength(3); // iv:authTag:ciphertext
 
       const decrypted = decryptCredentials<typeof original>(encrypted);
@@ -107,9 +109,9 @@ describe('Email Providers Core & Encryption', () => {
     });
 
     it('should throw for unsupported provider types', () => {
-      expect(() =>
-        EmailProviderFactory.create('UNKNOWN' as any, {}),
-      ).toThrow('Unsupported email provider type: UNKNOWN');
+      expect(() => EmailProviderFactory.create('UNKNOWN' as any, {})).toThrow(
+        'Unsupported email provider type: UNKNOWN',
+      );
     });
   });
 });

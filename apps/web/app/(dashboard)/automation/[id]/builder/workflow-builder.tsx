@@ -181,6 +181,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
       }));
       setNodes(updated);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Add node onto canvas

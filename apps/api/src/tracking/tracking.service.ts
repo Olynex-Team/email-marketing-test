@@ -19,7 +19,9 @@ export class TrackingService {
    */
   async createEvent(accountId: string, dto: CreateTrackingEventDto) {
     if (!dto.contactId) {
-      throw new BadRequestException('contactId is required to record a tracking event.');
+      throw new BadRequestException(
+        'contactId is required to record a tracking event.',
+      );
     }
 
     const event = await prisma.trackingEvent.create({
@@ -248,7 +250,9 @@ export class TrackingService {
     });
 
     if (!event) {
-      throw new NotFoundException(`Tracking event with ID "${id}" was not found.`);
+      throw new NotFoundException(
+        `Tracking event with ID "${id}" was not found.`,
+      );
     }
 
     return event;
@@ -257,7 +261,11 @@ export class TrackingService {
   /**
    * Retrieve all tracking events for a specific campaign.
    */
-  async findByCampaign(accountId: string, campaignId: string, query: QueryTrackingEventsDto) {
+  async findByCampaign(
+    accountId: string,
+    campaignId: string,
+    query: QueryTrackingEventsDto,
+  ) {
     // Verify campaign exists and belongs to account
     const campaign = await prisma.campaign.findFirst({
       where: { id: campaignId, accountId },
@@ -265,7 +273,9 @@ export class TrackingService {
     });
 
     if (!campaign) {
-      throw new NotFoundException(`Campaign with ID "${campaignId}" was not found.`);
+      throw new NotFoundException(
+        `Campaign with ID "${campaignId}" was not found.`,
+      );
     }
 
     return this.findAll(accountId, { ...query, campaignId });
@@ -289,7 +299,9 @@ export class TrackingService {
     });
 
     if (!recipient) {
-      throw new NotFoundException(`Campaign recipient with ID "${recipientId}" was not found.`);
+      throw new NotFoundException(
+        `Campaign recipient with ID "${recipientId}" was not found.`,
+      );
     }
 
     const events = await prisma.trackingEvent.findMany({
@@ -325,7 +337,11 @@ export class TrackingService {
   /**
    * Retrieve complete lifecycle tracking history for a contact.
    */
-  async findByContact(accountId: string, contactId: string, query: QueryTrackingEventsDto) {
+  async findByContact(
+    accountId: string,
+    contactId: string,
+    query: QueryTrackingEventsDto,
+  ) {
     const contact = await prisma.contact.findFirst({
       where: { id: contactId, accountId },
       select: {
@@ -338,7 +354,9 @@ export class TrackingService {
     });
 
     if (!contact) {
-      throw new NotFoundException(`Contact with ID "${contactId}" was not found.`);
+      throw new NotFoundException(
+        `Contact with ID "${contactId}" was not found.`,
+      );
     }
 
     return this.findAll(accountId, { ...query, contactId });

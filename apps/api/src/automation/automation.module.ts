@@ -9,9 +9,7 @@ import { TrackingTriggerListener } from './engine/listeners/tracking-trigger.lis
 import { ManualTriggerListener } from './engine/listeners/manual-trigger.listener';
 
 @Module({
-  imports: [
-    QueueModule.registerAutomationQueue(),
-  ],
+  imports: [QueueModule.registerAutomationQueue()],
   controllers: [AutomationController],
   providers: [
     AutomationService,

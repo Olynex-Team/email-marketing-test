@@ -306,7 +306,9 @@ export class EmailProvidersService {
         // Clean up or update AccountSettings default provider reference
         await tx.accountSettings.updateMany({
           where: { accountId, defaultEmailProviderId: id },
-          data: { defaultEmailProviderId: nextProvider ? nextProvider.id : null },
+          data: {
+            defaultEmailProviderId: nextProvider ? nextProvider.id : null,
+          },
         });
       } else {
         // If not default email provider, ensure any matching AccountSettings reference is cleared
@@ -343,14 +345,16 @@ export class EmailProvidersService {
         provider.credentials,
       );
     } catch (error) {
-      const msg =
-        error instanceof Error ? error.message : 'Decryption failed';
+      const msg = error instanceof Error ? error.message : 'Decryption failed';
       throw new BadRequestException(`Failed to decrypt credentials: ${msg}`);
     }
 
     let testResult: TestConnectionResult;
     try {
-      const driver = EmailProviderFactory.create(provider.type as EmailProviderType, credentials);
+      const driver = EmailProviderFactory.create(
+        provider.type as EmailProviderType,
+        credentials,
+      );
       testResult = await driver.testConnection();
 
       // If test email recipient provided and handshake succeeded, attempt test email send
@@ -388,7 +392,9 @@ export class EmailProvidersService {
             ? 'ACTIVE'
             : provider.status
           : 'ERROR',
-        lastError: testResult.success ? null : testResult.error || testResult.message,
+        lastError: testResult.success
+          ? null
+          : testResult.error || testResult.message,
       },
     });
 

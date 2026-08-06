@@ -63,7 +63,9 @@ describe('TrackingService', () => {
         createdAt: new Date(),
       };
 
-      (prisma.trackingEvent.create as jest.Mock).mockResolvedValue(mockCreatedEvent);
+      (prisma.trackingEvent.create as jest.Mock).mockResolvedValue(
+        mockCreatedEvent,
+      );
 
       const result = await service.createEvent(mockAccountId, {
         campaignId: mockCampaignId,
@@ -95,7 +97,9 @@ describe('TrackingService', () => {
 
   describe('createManyEvents', () => {
     it('should batch append events using createMany', async () => {
-      (prisma.trackingEvent.createMany as jest.Mock).mockResolvedValue({ count: 2 });
+      (prisma.trackingEvent.createMany as jest.Mock).mockResolvedValue({
+        count: 2,
+      });
 
       const result = await service.createManyEvents(mockAccountId, [
         {
@@ -142,7 +146,9 @@ describe('TrackingService', () => {
         { id: 'e-2', accountId: mockAccountId, type: 'OPENED' },
       ];
 
-      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue(mockEvents);
+      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue(
+        mockEvents,
+      );
       (prisma.trackingEvent.count as jest.Mock).mockResolvedValue(2);
 
       const result = await service.findAll(mockAccountId, {
@@ -199,7 +205,9 @@ describe('TrackingService', () => {
         type: 'DELIVERED',
       };
 
-      (prisma.trackingEvent.findFirst as jest.Mock).mockResolvedValue(mockEvent);
+      (prisma.trackingEvent.findFirst as jest.Mock).mockResolvedValue(
+        mockEvent,
+      );
 
       const result = await service.findById(mockAccountId, mockEventId);
       expect(result.id).toBe(mockEventId);
@@ -212,9 +220,9 @@ describe('TrackingService', () => {
     it('should throw NotFoundException if event does not exist or belongs to another tenant', async () => {
       (prisma.trackingEvent.findFirst as jest.Mock).mockResolvedValue(null);
 
-      await expect(service.findById(mockAccountId, 'non-existent')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findById(mockAccountId, 'non-existent'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -224,10 +232,16 @@ describe('TrackingService', () => {
         id: mockCampaignId,
         name: 'Summer Sale',
       });
-      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue([{ id: 'e-1' }]);
+      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue([
+        { id: 'e-1' },
+      ]);
       (prisma.trackingEvent.count as jest.Mock).mockResolvedValue(1);
 
-      const result = await service.findByCampaign(mockAccountId, mockCampaignId, {});
+      const result = await service.findByCampaign(
+        mockAccountId,
+        mockCampaignId,
+        {},
+      );
       expect(result.data).toHaveLength(1);
     });
 
@@ -250,12 +264,25 @@ describe('TrackingService', () => {
       });
 
       const timelineEvents = [
-        { id: 'e-1', type: 'DELIVERED', occurredAt: new Date('2026-08-04T10:00:00Z') },
-        { id: 'e-2', type: 'OPENED', occurredAt: new Date('2026-08-04T10:05:00Z') },
+        {
+          id: 'e-1',
+          type: 'DELIVERED',
+          occurredAt: new Date('2026-08-04T10:00:00Z'),
+        },
+        {
+          id: 'e-2',
+          type: 'OPENED',
+          occurredAt: new Date('2026-08-04T10:05:00Z'),
+        },
       ];
-      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue(timelineEvents);
+      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue(
+        timelineEvents,
+      );
 
-      const result = await service.findByRecipient(mockAccountId, mockRecipientId);
+      const result = await service.findByRecipient(
+        mockAccountId,
+        mockRecipientId,
+      );
 
       expect(result.recipient.id).toBe(mockRecipientId);
       expect(result.events).toHaveLength(2);
@@ -284,10 +311,16 @@ describe('TrackingService', () => {
         id: mockContactId,
         email: 'user@example.com',
       });
-      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue([{ id: 'e-1' }]);
+      (prisma.trackingEvent.findMany as jest.Mock).mockResolvedValue([
+        { id: 'e-1' },
+      ]);
       (prisma.trackingEvent.count as jest.Mock).mockResolvedValue(1);
 
-      const result = await service.findByContact(mockAccountId, mockContactId, {});
+      const result = await service.findByContact(
+        mockAccountId,
+        mockContactId,
+        {},
+      );
       expect(result.data).toHaveLength(1);
     });
 

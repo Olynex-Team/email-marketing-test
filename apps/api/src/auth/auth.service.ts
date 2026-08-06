@@ -11,8 +11,6 @@ import type {
   LoginInput,
   ResetPasswordInput,
   UpdateProfileInput,
-  ForgotPasswordInput,
-  VerifyEmailInput,
 } from '@repo/validation';
 
 @Injectable()
