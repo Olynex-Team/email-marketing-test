@@ -96,7 +96,7 @@ export class ContactsController {
     if (body.mappings) {
       try {
         mappings = JSON.parse(body.mappings);
-      } catch (e) {
+      } catch {
         return { success: false, message: 'Invalid mappings JSON' };
       }
     }

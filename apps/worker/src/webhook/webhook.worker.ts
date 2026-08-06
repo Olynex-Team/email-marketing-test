@@ -1,0 +1,175 @@
+import { Injectable, Logger } from "@nestjs/common";
+import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
+import { Job, Queue } from "bullmq";
+import { prisma, TrackingEventType } from "@repo/database";
+import {
+  WEBHOOK_QUEUE_NAME,
+  WEBHOOK_DLQ_NAME,
+  WebhookJobActions,
+  ProcessWebhookEventsPayload,
+  DeadLetterWebhookPayload,
+} from "@repo/queue";
+
+@Processor(WEBHOOK_QUEUE_NAME)
+@Injectable()
+export class WebhookWorker extends WorkerHost {
+  private readonly logger = new Logger(WebhookWorker.name);
+
+  constructor(@InjectQueue(WEBHOOK_DLQ_NAME) private readonly dlqQueue: Queue) {
+    super();
+  }
+
+  async process(job: Job<any, any, string>): Promise<any> {
+    this.logger.log(`Processing webhook job ${job.id} of type: ${job.name}`);
+
+    if (job.name === WebhookJobActions.PROCESS_EVENTS) {
+      return this.handleProcessEvents(job.data as ProcessWebhookEventsPayload);
+    }
+
+    this.logger.warn(`Unknown job name: ${job.name} in webhook queue`);
+    return { status: "ignored" };
+  }
+
+  private async handleProcessEvents(payload: ProcessWebhookEventsPayload) {
+    const { provider, events } = payload;
+    this.logger.log(
+      `Processing ${events?.length || 0} webhook events for provider: ${provider}`,
+    );
+
+    if (!events || events.length === 0) {
+      return { count: 0 };
+    }
+
+    let processedCount = 0;
+    let duplicateCount = 0;
+    let dlqCount = 0;
+
+    for (const rawEvent of events) {
+      try {
+        let accountId = rawEvent.accountId || payload.accountId;
+        let campaignId: string | null = null;
+        let campaignRecipientId: string | null = null;
+        let contactId: string | null = null;
+        let senderIdentityId: string | null = null;
+        let providerId: string | null = null;
+
+        // 1. Primary Resolution: Look up by providerMessageId
+        if (rawEvent.providerMessageId) {
+          const priorEvent = await prisma.trackingEvent.findFirst({
+            where: { providerMessageId: rawEvent.providerMessageId },
+            select: {
+              accountId: true,
+              campaignId: true,
+              campaignRecipientId: true,
+              contactId: true,
+              senderIdentityId: true,
+              providerId: true,
+            },
+          });
+
+          if (priorEvent) {
+            accountId = priorEvent.accountId;
+            campaignId = priorEvent.campaignId;
+            campaignRecipientId = priorEvent.campaignRecipientId;
+            contactId = priorEvent.contactId;
+            senderIdentityId = priorEvent.senderIdentityId;
+            providerId = priorEvent.providerId;
+          }
+        }
+
+        // 2. Secondary Resolution: Recipient Email Fallback
+        if (!contactId && rawEvent.recipientEmail) {
+          const contact = await prisma.contact.findFirst({
+            where: {
+              email: rawEvent.recipientEmail,
+              ...(accountId ? { accountId } : {}),
+            },
+            select: { id: true, accountId: true },
+          });
+
+          if (contact) {
+            contactId = contact.id;
+            if (!accountId) {
+              accountId = contact.accountId;
+            }
+          }
+        }
+
+        // If no tenant account or contact could be resolved, route to DLQ
+        if (!accountId || !contactId) {
+          this.logger.warn(
+            `Unable to resolve account or contact for webhook event: ${rawEvent.providerMessageId || rawEvent.recipientEmail}. Routing to DLQ.`,
+          );
+          await this.dlqQueue.add(WebhookJobActions.DEAD_LETTER_EVENT, {
+            provider: rawEvent.provider,
+            accountId: rawEvent.accountId,
+            event: rawEvent,
+            error: "Failed to resolve tenant account or contact",
+            failedAt: new Date().toISOString(),
+          } as DeadLetterWebhookPayload);
+          dlqCount++;
+          continue;
+        }
+
+        // 3. Database Idempotency Check
+        const existing = await prisma.trackingEvent.findFirst({
+          where: {
+            accountId,
+            type: rawEvent.type as TrackingEventType,
+            ...(rawEvent.providerMessageId
+              ? { providerMessageId: rawEvent.providerMessageId }
+              : {}),
+            contactId,
+            ...(campaignId ? { campaignId } : {}),
+          },
+          select: { id: true },
+        });
+
+        if (existing) {
+          duplicateCount++;
+          continue;
+        }
+
+        // 4. Create immutable TrackingEvent record
+        await prisma.trackingEvent.create({
+          data: {
+            accountId,
+            campaignId,
+            campaignRecipientId,
+            contactId,
+            senderIdentityId,
+            providerId,
+            type: rawEvent.type as TrackingEventType,
+            source: "WEBHOOK",
+            providerMessageId: rawEvent.providerMessageId || null,
+            metadata: rawEvent.metadata
+              ? (rawEvent.metadata as any)
+              : undefined,
+            occurredAt: rawEvent.occurredAt
+              ? new Date(rawEvent.occurredAt)
+              : new Date(),
+          },
+        });
+
+        processedCount++;
+      } catch (err) {
+        const errorMsg = err instanceof Error ? err.message : "Unknown error";
+        this.logger.error(`Failed to process webhook event: ${errorMsg}`, err);
+        await this.dlqQueue.add(WebhookJobActions.DEAD_LETTER_EVENT, {
+          provider: rawEvent.provider,
+          accountId: rawEvent.accountId,
+          event: rawEvent,
+          error: errorMsg,
+          failedAt: new Date().toISOString(),
+        } as DeadLetterWebhookPayload);
+        dlqCount++;
+      }
+    }
+
+    this.logger.log(
+      `Webhook batch summary: ${processedCount} processed, ${duplicateCount} duplicate, ${dlqCount} dead-lettered.`,
+    );
+
+    return { processedCount, duplicateCount, dlqCount };
+  }
+}

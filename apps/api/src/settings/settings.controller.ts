@@ -4,7 +4,6 @@ import {
   Patch,
   Body,
   UseGuards,
-  Req,
   Ip,
 } from '@nestjs/common';
 import { SettingsService } from './settings.service';
@@ -51,7 +50,8 @@ export class SettingsController {
   @Patch('account')
   updateAccount(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateAccountInfoSchema)) dto: UpdateAccountInfoDto,
+    @Body(new ZodValidationPipe(updateAccountInfoSchema))
+    dto: UpdateAccountInfoDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateAccountInfo(user.id, dto, user.id, ip);
@@ -60,7 +60,8 @@ export class SettingsController {
   @Patch('organization')
   updateOrganization(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateOrganizationSettingsSchema)) dto: UpdateOrganizationSettingsDto,
+    @Body(new ZodValidationPipe(updateOrganizationSettingsSchema))
+    dto: UpdateOrganizationSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateOrganization(user.id, dto, user.id, ip);
@@ -69,7 +70,8 @@ export class SettingsController {
   @Patch('branding')
   updateBranding(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateBrandingSettingsSchema)) dto: UpdateBrandingSettingsDto,
+    @Body(new ZodValidationPipe(updateBrandingSettingsSchema))
+    dto: UpdateBrandingSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateBranding(user.id, dto, user.id, ip);
@@ -78,7 +80,8 @@ export class SettingsController {
   @Patch('localization')
   updateLocalization(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateLocalizationSettingsSchema)) dto: UpdateLocalizationSettingsDto,
+    @Body(new ZodValidationPipe(updateLocalizationSettingsSchema))
+    dto: UpdateLocalizationSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateLocalization(user.id, dto, user.id, ip);
@@ -87,7 +90,8 @@ export class SettingsController {
   @Patch('notifications')
   updateNotifications(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateNotificationSettingsSchema)) dto: UpdateNotificationSettingsDto,
+    @Body(new ZodValidationPipe(updateNotificationSettingsSchema))
+    dto: UpdateNotificationSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateNotifications(user.id, dto, user.id, ip);
@@ -96,7 +100,8 @@ export class SettingsController {
   @Patch('tracking')
   updateTracking(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateTrackingSettingsSchema)) dto: UpdateTrackingSettingsDto,
+    @Body(new ZodValidationPipe(updateTrackingSettingsSchema))
+    dto: UpdateTrackingSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateTracking(user.id, dto, user.id, ip);
@@ -105,7 +110,8 @@ export class SettingsController {
   @Patch('security')
   updateSecurity(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateSecuritySettingsSchema)) dto: UpdateSecuritySettingsDto,
+    @Body(new ZodValidationPipe(updateSecuritySettingsSchema))
+    dto: UpdateSecuritySettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateSecurity(user.id, dto, user.id, ip);
@@ -114,7 +120,8 @@ export class SettingsController {
   @Patch('delivery')
   updateDelivery(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateDeliverySettingsSchema)) dto: UpdateDeliverySettingsDto,
+    @Body(new ZodValidationPipe(updateDeliverySettingsSchema))
+    dto: UpdateDeliverySettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateDelivery(user.id, dto, user.id, ip);
@@ -123,7 +130,8 @@ export class SettingsController {
   @Patch('team')
   updateTeam(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateTeamSettingsSchema)) dto: UpdateTeamSettingsDto,
+    @Body(new ZodValidationPipe(updateTeamSettingsSchema))
+    dto: UpdateTeamSettingsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateTeam(user.id, dto, user.id, ip);
@@ -132,7 +140,8 @@ export class SettingsController {
   @Patch('feature-flags')
   updateFeatureFlags(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updateFeatureFlagsSchema)) dto: UpdateFeatureFlagsDto,
+    @Body(new ZodValidationPipe(updateFeatureFlagsSchema))
+    dto: UpdateFeatureFlagsDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updateFeatureFlags(user.id, dto, user.id, ip);
@@ -141,7 +150,8 @@ export class SettingsController {
   @Patch('preferences')
   updatePreferences(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(updatePreferencesSchema)) dto: UpdatePreferencesDto,
+    @Body(new ZodValidationPipe(updatePreferencesSchema))
+    dto: UpdatePreferencesDto,
     @Ip() ip: string,
   ) {
     return this.settingsService.updatePreferences(user.id, dto, user.id, ip);

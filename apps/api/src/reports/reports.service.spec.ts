@@ -82,7 +82,9 @@ describe('ReportsService', () => {
         { type: 'OPENED', occurredAt: new Date('2026-08-01T10:15:00Z') },
       ]);
 
-      const result = await service.getDashboardOverview(mockAccountId, { dateRange: '30d' });
+      const result = await service.getDashboardOverview(mockAccountId, {
+        dateRange: '30d',
+      });
 
       expect(result.metrics.totalCampaignsSent).toBe(5);
       expect(result.metrics.totalRecipients).toBe(100);
@@ -124,15 +126,27 @@ describe('ReportsService', () => {
           status: 'COMPLETED',
           sentAt: new Date('2026-08-02T12:00:00Z'),
           createdAt: new Date('2026-08-01T12:00:00Z'),
-          senderIdentity: { id: 's-1', name: 'Sales', email: 'sales@example.com' },
+          senderIdentity: {
+            id: 's-1',
+            name: 'Sales',
+            email: 'sales@example.com',
+          },
           provider: { id: 'p-1', name: 'SES', type: 'AWS_SES' },
           _count: { recipients: 50 },
         },
       ]);
 
       (prisma.campaignRecipient.groupBy as jest.Mock).mockResolvedValue([
-        { campaignId: mockCampaignId, deliveryStatus: 'SENT', _count: { id: 45 } },
-        { campaignId: mockCampaignId, deliveryStatus: 'FAILED', _count: { id: 5 } },
+        {
+          campaignId: mockCampaignId,
+          deliveryStatus: 'SENT',
+          _count: { id: 45 },
+        },
+        {
+          campaignId: mockCampaignId,
+          deliveryStatus: 'FAILED',
+          _count: { id: 5 },
+        },
       ]);
 
       (prisma.trackingEvent.groupBy as jest.Mock).mockResolvedValue([
@@ -140,7 +154,10 @@ describe('ReportsService', () => {
         { campaignId: mockCampaignId, type: 'OPENED', _count: { id: 25 } },
       ]);
 
-      const result = await service.getCampaignsReport(mockAccountId, { page: 1, limit: 10 });
+      const result = await service.getCampaignsReport(mockAccountId, {
+        page: 1,
+        limit: 10,
+      });
 
       expect(result.total).toBe(1);
       expect(result.items).toHaveLength(1);
@@ -180,7 +197,10 @@ describe('ReportsService', () => {
         { type: 'DELIVERED', occurredAt: new Date('2026-08-03T10:01:00Z') },
       ]);
 
-      const result = await service.getCampaignReport(mockAccountId, mockCampaignId);
+      const result = await service.getCampaignReport(
+        mockAccountId,
+        mockCampaignId,
+      );
 
       expect(result.campaign.id).toBe(mockCampaignId);
       expect(result.campaign.deliveredCount).toBe(9);
@@ -192,9 +212,9 @@ describe('ReportsService', () => {
     it('should throw NotFoundException if campaign not found', async () => {
       (prisma.campaign.findFirst as jest.Mock).mockResolvedValue(null);
 
-      await expect(service.getCampaignReport(mockAccountId, 'invalid-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.getCampaignReport(mockAccountId, 'invalid-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -213,7 +233,10 @@ describe('ReportsService', () => {
         { deliveryStatus: 'QUEUED', _count: { id: 40 } },
       ]);
 
-      const result = await service.getLiveProgress(mockAccountId, mockCampaignId);
+      const result = await service.getLiveProgress(
+        mockAccountId,
+        mockCampaignId,
+      );
 
       expect(result.campaignId).toBe(mockCampaignId);
       expect(result.status).toBe('SENDING');
@@ -251,7 +274,11 @@ describe('ReportsService', () => {
         },
       ]);
 
-      const result = await service.getRecipientTimeline(mockAccountId, mockCampaignId, mockRecipientId);
+      const result = await service.getRecipientTimeline(
+        mockAccountId,
+        mockCampaignId,
+        mockRecipientId,
+      );
 
       expect(result.recipient.email).toBe('recipient@example.com');
       expect(result.recipient.name).toBe('Jane Doe');
@@ -263,7 +290,11 @@ describe('ReportsService', () => {
       (prisma.campaignRecipient.findFirst as jest.Mock).mockResolvedValue(null);
 
       await expect(
-        service.getRecipientTimeline(mockAccountId, mockCampaignId, 'invalid-recip'),
+        service.getRecipientTimeline(
+          mockAccountId,
+          mockCampaignId,
+          'invalid-recip',
+        ),
       ).rejects.toThrow(NotFoundException);
     });
   });
@@ -290,12 +321,19 @@ describe('ReportsService', () => {
         },
       ]);
 
-      const result = await service.exportCampaignReport(mockAccountId, mockCampaignId);
+      const result = await service.exportCampaignReport(
+        mockAccountId,
+        mockCampaignId,
+      );
 
       expect(result.filename).toContain('campaign_report_Newsletter__1_');
       expect(result.contentType).toBe('text/csv');
-      expect(result.content).toContain('"Recipient Email","First Name","Last Name","Delivery Status"');
-      expect(result.content).toContain('"user@example.com","John","Smith","SENT"');
+      expect(result.content).toContain(
+        '"Recipient Email","First Name","Last Name","Delivery Status"',
+      );
+      expect(result.content).toContain(
+        '"user@example.com","John","Smith","SENT"',
+      );
     });
   });
 });

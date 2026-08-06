@@ -7,10 +7,22 @@ import {
   AutomationJobActions,
   type EnrollContactJobPayload,
 } from '@repo/queue';
-import { ContactTriggerListener, type ContactTriggerEvent } from './listeners/contact-trigger.listener';
-import { CampaignTriggerListener, type CampaignTriggerEvent } from './listeners/campaign-trigger.listener';
-import { TrackingTriggerListener, type TrackingTriggerEvent } from './listeners/tracking-trigger.listener';
-import { ManualTriggerListener, type ManualTriggerEvent } from './listeners/manual-trigger.listener';
+import {
+  ContactTriggerListener,
+  type ContactTriggerEvent,
+} from './listeners/contact-trigger.listener';
+import {
+  CampaignTriggerListener,
+  type CampaignTriggerEvent,
+} from './listeners/campaign-trigger.listener';
+import {
+  TrackingTriggerListener,
+  type TrackingTriggerEvent,
+} from './listeners/tracking-trigger.listener';
+import {
+  ManualTriggerListener,
+  type ManualTriggerEvent,
+} from './listeners/manual-trigger.listener';
 
 @Injectable()
 export class TriggerResolver {
@@ -28,7 +40,9 @@ export class TriggerResolver {
    * Handle incoming Contact domain events (CONTACT_ADDED, TAG_ADDED, LIST_JOINED, etc.)
    */
   async handleContactEvent(event: ContactTriggerEvent): Promise<number> {
-    const workflows = await this.findActiveWorkflowsWithTriggers(event.accountId);
+    const workflows = await this.findActiveWorkflowsWithTriggers(
+      event.accountId,
+    );
     let enrolledCount = 0;
 
     for (const wf of workflows) {
@@ -41,7 +55,14 @@ export class TriggerResolver {
       const config = (triggerNode.config as Record<string, any>) || {};
       if (this.contactListener.matches(config, triggerNode.subType, event)) {
         const idempotencyKey = `evt_${wf.id}_${activeVersion.id}_${event.contactId}_${event.type}_${Date.now()}`;
-        await this.enroll(wf.id, activeVersion.id, event.accountId, event.contactId, event, idempotencyKey);
+        await this.enroll(
+          wf.id,
+          activeVersion.id,
+          event.accountId,
+          event.contactId,
+          event,
+          idempotencyKey,
+        );
         enrolledCount++;
       }
     }
@@ -53,7 +74,9 @@ export class TriggerResolver {
    * Handle incoming Campaign domain events (CAMPAIGN_COMPLETED)
    */
   async handleCampaignEvent(event: CampaignTriggerEvent): Promise<number> {
-    const workflows = await this.findActiveWorkflowsWithTriggers(event.accountId);
+    const workflows = await this.findActiveWorkflowsWithTriggers(
+      event.accountId,
+    );
     let enrolledCount = 0;
 
     for (const wf of workflows) {
@@ -66,7 +89,14 @@ export class TriggerResolver {
       const config = (triggerNode.config as Record<string, any>) || {};
       if (this.campaignListener.matches(config, triggerNode.subType, event)) {
         const idempotencyKey = `evt_${wf.id}_${activeVersion.id}_${event.contactId}_${event.type}_${Date.now()}`;
-        await this.enroll(wf.id, activeVersion.id, event.accountId, event.contactId, event, idempotencyKey);
+        await this.enroll(
+          wf.id,
+          activeVersion.id,
+          event.accountId,
+          event.contactId,
+          event,
+          idempotencyKey,
+        );
         enrolledCount++;
       }
     }
@@ -78,7 +108,9 @@ export class TriggerResolver {
    * Handle incoming Tracking events (EMAIL_OPENED, LINK_CLICKED, etc.)
    */
   async handleTrackingEvent(event: TrackingTriggerEvent): Promise<number> {
-    const workflows = await this.findActiveWorkflowsWithTriggers(event.accountId);
+    const workflows = await this.findActiveWorkflowsWithTriggers(
+      event.accountId,
+    );
     let enrolledCount = 0;
 
     for (const wf of workflows) {
@@ -91,7 +123,14 @@ export class TriggerResolver {
       const config = (triggerNode.config as Record<string, any>) || {};
       if (this.trackingListener.matches(config, triggerNode.subType, event)) {
         const idempotencyKey = `evt_${wf.id}_${activeVersion.id}_${event.contactId}_${event.type}_${Date.now()}`;
-        await this.enroll(wf.id, activeVersion.id, event.accountId, event.contactId, event, idempotencyKey);
+        await this.enroll(
+          wf.id,
+          activeVersion.id,
+          event.accountId,
+          event.contactId,
+          event,
+          idempotencyKey,
+        );
         enrolledCount++;
       }
     }
@@ -104,7 +143,11 @@ export class TriggerResolver {
    */
   async handleManualEnrollment(event: ManualTriggerEvent): Promise<boolean> {
     const workflow = await prisma.workflow.findFirst({
-      where: { id: event.workflowId, accountId: event.accountId, deletedAt: null },
+      where: {
+        id: event.workflowId,
+        accountId: event.accountId,
+        deletedAt: null,
+      },
       include: {
         versions: {
           where: { status: 'ACTIVE' },
@@ -115,14 +158,16 @@ export class TriggerResolver {
     });
 
     if (!workflow || workflow.status !== 'ACTIVE' || !workflow.versions[0]) {
-      this.logger.warn(`Manual enrollment failed: workflow ${event.workflowId} not active`);
+      this.logger.warn(
+        `Manual enrollment failed: workflow ${event.workflowId} not active`,
+      );
       return false;
     }
 
     const idempotencyKey = this.manualListener.generateIdempotencyKey(
       event.workflowId,
       event.contactId,
-      Date.now()
+      Date.now(),
     );
 
     await this.enroll(
@@ -131,7 +176,7 @@ export class TriggerResolver {
       event.accountId,
       event.contactId,
       event.metadata || { type: 'MANUAL' },
-      idempotencyKey
+      idempotencyKey,
     );
 
     return true;
@@ -165,7 +210,7 @@ export class TriggerResolver {
     accountId: string,
     contactId: string,
     triggerEvent: Record<string, any>,
-    idempotencyKey: string
+    idempotencyKey: string,
   ) {
     await this.automationQueue.add(
       AutomationJobActions.ENROLL_CONTACT,
@@ -179,7 +224,7 @@ export class TriggerResolver {
       } as EnrollContactJobPayload,
       {
         removeOnComplete: true,
-      }
+      },
     );
   }
 }

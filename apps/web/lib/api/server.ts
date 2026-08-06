@@ -1,6 +1,5 @@
 import { cookies } from 'next/headers';
 
-// eslint-disable-next-line turbo/no-undeclared-env-vars
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 export async function serverFetch<T>(

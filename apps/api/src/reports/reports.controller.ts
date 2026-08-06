@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  UseGuards,
-  Res,
-} from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { ReportsService } from './reports.service';
 import {
@@ -59,10 +52,7 @@ export class ReportsController {
   }
 
   @Get('campaigns/:id')
-  getCampaign(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  getCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.reportsService.getCampaignReport(user.id, id);
   }
 
@@ -73,7 +63,11 @@ export class ReportsController {
     @Query(new ZodValidationPipe(queryRecipientActivitySchema))
     query: QueryRecipientActivityDto,
   ) {
-    return this.reportsService.getCampaignRecipientsActivity(user.id, id, query);
+    return this.reportsService.getCampaignRecipientsActivity(
+      user.id,
+      id,
+      query,
+    );
   }
 
   @Get('campaigns/:id/activity')
@@ -83,7 +77,11 @@ export class ReportsController {
     @Query(new ZodValidationPipe(queryRecipientActivitySchema))
     query: QueryRecipientActivityDto,
   ) {
-    return this.reportsService.getCampaignRecipientsActivity(user.id, id, query);
+    return this.reportsService.getCampaignRecipientsActivity(
+      user.id,
+      id,
+      query,
+    );
   }
 
   @Get('campaigns/:id/recipients/:recipientId/timeline')
@@ -96,18 +94,12 @@ export class ReportsController {
   }
 
   @Get('campaigns/:id/links')
-  getLinks(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  getLinks(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.reportsService.getLinkAnalytics(user.id, id);
   }
 
   @Get('campaigns/:id/progress')
-  getProgress(
-    @CurrentUser() user: { id: string },
-    @Param('id') id: string,
-  ) {
+  getProgress(@CurrentUser() user: { id: string }, @Param('id') id: string) {
     return this.reportsService.getLiveProgress(user.id, id);
   }
 
@@ -119,9 +111,16 @@ export class ReportsController {
     query: ExportReportDto,
     @Res() res: Response,
   ) {
-    const file = await this.reportsService.exportCampaignReport(user.id, id, query);
+    const file = await this.reportsService.exportCampaignReport(
+      user.id,
+      id,
+      query,
+    );
     res.setHeader('Content-Type', file.contentType);
-    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${file.filename}"`,
+    );
     res.send(file.content);
   }
 }

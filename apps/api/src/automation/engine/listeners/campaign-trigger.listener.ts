@@ -15,12 +15,19 @@ export class CampaignTriggerListener {
   /**
    * Evaluates whether an active workflow's trigger node matches the campaign event
    */
-  matches(triggerNodeConfig: Record<string, any>, triggerSubType: string, event: CampaignTriggerEvent): boolean {
+  matches(
+    triggerNodeConfig: Record<string, any>,
+    triggerSubType: string,
+    event: CampaignTriggerEvent,
+  ): boolean {
     if (triggerSubType !== event.type) {
       return false;
     }
 
-    if (triggerNodeConfig.campaignId && triggerNodeConfig.campaignId !== event.campaignId) {
+    if (
+      triggerNodeConfig.campaignId &&
+      triggerNodeConfig.campaignId !== event.campaignId
+    ) {
       return false;
     }
 

@@ -1,6 +1,5 @@
 import {
   Injectable,
-  NotFoundException,
   BadRequestException,
   Logger,
 } from '@nestjs/common';
@@ -139,7 +138,9 @@ export class SettingsService {
       where: { accountId },
       data: {
         ...(dto.accountName !== undefined && { accountName: dto.accountName }),
-        ...(dto.billingEmail !== undefined && { billingEmail: dto.billingEmail || null }),
+        ...(dto.billingEmail !== undefined && {
+          billingEmail: dto.billingEmail || null,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -234,12 +235,24 @@ export class SettingsService {
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {
-        ...(dto.primaryColor !== undefined && { primaryColor: dto.primaryColor }),
-        ...(dto.secondaryColor !== undefined && { secondaryColor: dto.secondaryColor }),
-        ...(dto.faviconUrl !== undefined && { faviconUrl: dto.faviconUrl || null }),
-        ...(dto.emailFooterText !== undefined && { emailFooterText: dto.emailFooterText || null }),
-        ...(dto.emailFooterHtml !== undefined && { emailFooterHtml: dto.emailFooterHtml || null }),
-        ...(dto.showPoweredBy !== undefined && { showPoweredBy: dto.showPoweredBy }),
+        ...(dto.primaryColor !== undefined && {
+          primaryColor: dto.primaryColor,
+        }),
+        ...(dto.secondaryColor !== undefined && {
+          secondaryColor: dto.secondaryColor,
+        }),
+        ...(dto.faviconUrl !== undefined && {
+          faviconUrl: dto.faviconUrl || null,
+        }),
+        ...(dto.emailFooterText !== undefined && {
+          emailFooterText: dto.emailFooterText || null,
+        }),
+        ...(dto.emailFooterHtml !== undefined && {
+          emailFooterHtml: dto.emailFooterHtml || null,
+        }),
+        ...(dto.showPoweredBy !== undefined && {
+          showPoweredBy: dto.showPoweredBy,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -255,8 +268,16 @@ export class SettingsService {
       accountId,
       'BRANDING',
       'UPDATE',
-      { primaryColor: current.primaryColor, secondaryColor: current.secondaryColor, showPoweredBy: current.showPoweredBy },
-      { primaryColor: updated.primaryColor, secondaryColor: updated.secondaryColor, showPoweredBy: updated.showPoweredBy },
+      {
+        primaryColor: current.primaryColor,
+        secondaryColor: current.secondaryColor,
+        showPoweredBy: current.showPoweredBy,
+      },
+      {
+        primaryColor: updated.primaryColor,
+        secondaryColor: updated.secondaryColor,
+        showPoweredBy: updated.showPoweredBy,
+      },
       changedBy,
       ipAddress,
     );
@@ -298,8 +319,16 @@ export class SettingsService {
       accountId,
       'LOCALIZATION',
       'UPDATE',
-      { timezone: current.timezone, language: current.language, currency: current.currency },
-      { timezone: updated.timezone, language: updated.language, currency: updated.currency },
+      {
+        timezone: current.timezone,
+        language: current.language,
+        currency: current.currency,
+      },
+      {
+        timezone: updated.timezone,
+        language: updated.language,
+        currency: updated.currency,
+      },
       changedBy,
       ipAddress,
     );
@@ -321,15 +350,33 @@ export class SettingsService {
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {
-        ...(dto.notifyCampaignCompleted !== undefined && { notifyCampaignCompleted: dto.notifyCampaignCompleted }),
-        ...(dto.notifyCampaignFailed !== undefined && { notifyCampaignFailed: dto.notifyCampaignFailed }),
-        ...(dto.notifyImportFinished !== undefined && { notifyImportFinished: dto.notifyImportFinished }),
-        ...(dto.notifyExportFinished !== undefined && { notifyExportFinished: dto.notifyExportFinished }),
-        ...(dto.notifyAutomationFailed !== undefined && { notifyAutomationFailed: dto.notifyAutomationFailed }),
-        ...(dto.notifyDomainVerification !== undefined && { notifyDomainVerification: dto.notifyDomainVerification }),
-        ...(dto.notifySecurityAlerts !== undefined && { notifySecurityAlerts: dto.notifySecurityAlerts }),
-        ...(dto.notificationEmail !== undefined && { notificationEmail: dto.notificationEmail || null }),
-        ...(dto.notificationChannel !== undefined && { notificationChannel: dto.notificationChannel }),
+        ...(dto.notifyCampaignCompleted !== undefined && {
+          notifyCampaignCompleted: dto.notifyCampaignCompleted,
+        }),
+        ...(dto.notifyCampaignFailed !== undefined && {
+          notifyCampaignFailed: dto.notifyCampaignFailed,
+        }),
+        ...(dto.notifyImportFinished !== undefined && {
+          notifyImportFinished: dto.notifyImportFinished,
+        }),
+        ...(dto.notifyExportFinished !== undefined && {
+          notifyExportFinished: dto.notifyExportFinished,
+        }),
+        ...(dto.notifyAutomationFailed !== undefined && {
+          notifyAutomationFailed: dto.notifyAutomationFailed,
+        }),
+        ...(dto.notifyDomainVerification !== undefined && {
+          notifyDomainVerification: dto.notifyDomainVerification,
+        }),
+        ...(dto.notifySecurityAlerts !== undefined && {
+          notifySecurityAlerts: dto.notifySecurityAlerts,
+        }),
+        ...(dto.notificationEmail !== undefined && {
+          notificationEmail: dto.notificationEmail || null,
+        }),
+        ...(dto.notificationChannel !== undefined && {
+          notificationChannel: dto.notificationChannel,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -345,8 +392,14 @@ export class SettingsService {
       accountId,
       'NOTIFICATIONS',
       'UPDATE',
-      { notificationEmail: current.notificationEmail, notificationChannel: current.notificationChannel },
-      { notificationEmail: updated.notificationEmail, notificationChannel: updated.notificationChannel },
+      {
+        notificationEmail: current.notificationEmail,
+        notificationChannel: current.notificationChannel,
+      },
+      {
+        notificationEmail: updated.notificationEmail,
+        notificationChannel: updated.notificationChannel,
+      },
       changedBy,
       ipAddress,
     );
@@ -370,12 +423,24 @@ export class SettingsService {
       data: {
         ...(dto.trackOpens !== undefined && { trackOpens: dto.trackOpens }),
         ...(dto.trackClicks !== undefined && { trackClicks: dto.trackClicks }),
-        ...(dto.trackReplies !== undefined && { trackReplies: dto.trackReplies }),
-        ...(dto.trackBounces !== undefined && { trackBounces: dto.trackBounces }),
-        ...(dto.trackComplaints !== undefined && { trackComplaints: dto.trackComplaints }),
-        ...(dto.trackUnsubscribes !== undefined && { trackUnsubscribes: dto.trackUnsubscribes }),
-        ...(dto.trackingDomainId !== undefined && { trackingDomainId: dto.trackingDomainId || null }),
-        ...(dto.customTrackingDomain !== undefined && { customTrackingDomain: dto.customTrackingDomain || null }),
+        ...(dto.trackReplies !== undefined && {
+          trackReplies: dto.trackReplies,
+        }),
+        ...(dto.trackBounces !== undefined && {
+          trackBounces: dto.trackBounces,
+        }),
+        ...(dto.trackComplaints !== undefined && {
+          trackComplaints: dto.trackComplaints,
+        }),
+        ...(dto.trackUnsubscribes !== undefined && {
+          trackUnsubscribes: dto.trackUnsubscribes,
+        }),
+        ...(dto.trackingDomainId !== undefined && {
+          trackingDomainId: dto.trackingDomainId || null,
+        }),
+        ...(dto.customTrackingDomain !== undefined && {
+          customTrackingDomain: dto.customTrackingDomain || null,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -391,8 +456,16 @@ export class SettingsService {
       accountId,
       'TRACKING',
       'UPDATE',
-      { trackOpens: current.trackOpens, trackClicks: current.trackClicks, trackingDomainId: current.trackingDomainId },
-      { trackOpens: updated.trackOpens, trackClicks: updated.trackClicks, trackingDomainId: updated.trackingDomainId },
+      {
+        trackOpens: current.trackOpens,
+        trackClicks: current.trackClicks,
+        trackingDomainId: current.trackingDomainId,
+      },
+      {
+        trackOpens: updated.trackOpens,
+        trackClicks: updated.trackClicks,
+        trackingDomainId: updated.trackingDomainId,
+      },
       changedBy,
       ipAddress,
     );
@@ -414,10 +487,18 @@ export class SettingsService {
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {
-        ...(dto.twoFactorRequired !== undefined && { twoFactorRequired: dto.twoFactorRequired }),
-        ...(dto.sessionTimeoutMinutes !== undefined && { sessionTimeoutMinutes: dto.sessionTimeoutMinutes }),
-        ...(dto.passwordPolicy !== undefined && { passwordPolicy: dto.passwordPolicy }),
-        ...(dto.allowedIpRanges !== undefined && { allowedIpRanges: dto.allowedIpRanges || null }),
+        ...(dto.twoFactorRequired !== undefined && {
+          twoFactorRequired: dto.twoFactorRequired,
+        }),
+        ...(dto.sessionTimeoutMinutes !== undefined && {
+          sessionTimeoutMinutes: dto.sessionTimeoutMinutes,
+        }),
+        ...(dto.passwordPolicy !== undefined && {
+          passwordPolicy: dto.passwordPolicy,
+        }),
+        ...(dto.allowedIpRanges !== undefined && {
+          allowedIpRanges: dto.allowedIpRanges || null,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -433,8 +514,16 @@ export class SettingsService {
       accountId,
       'SECURITY',
       'UPDATE',
-      { twoFactorRequired: current.twoFactorRequired, sessionTimeoutMinutes: current.sessionTimeoutMinutes, passwordPolicy: current.passwordPolicy },
-      { twoFactorRequired: updated.twoFactorRequired, sessionTimeoutMinutes: updated.sessionTimeoutMinutes, passwordPolicy: updated.passwordPolicy },
+      {
+        twoFactorRequired: current.twoFactorRequired,
+        sessionTimeoutMinutes: current.sessionTimeoutMinutes,
+        passwordPolicy: current.passwordPolicy,
+      },
+      {
+        twoFactorRequired: updated.twoFactorRequired,
+        sessionTimeoutMinutes: updated.sessionTimeoutMinutes,
+        passwordPolicy: updated.passwordPolicy,
+      },
       changedBy,
       ipAddress,
     );
@@ -547,10 +636,18 @@ export class SettingsService {
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {
-        ...(dto.defaultDashboardView !== undefined && { defaultDashboardView: dto.defaultDashboardView }),
-        ...(dto.defaultCampaignView !== undefined && { defaultCampaignView: dto.defaultCampaignView }),
-        ...(dto.defaultPageSize !== undefined && { defaultPageSize: dto.defaultPageSize }),
-        ...(dto.allowMemberInvites !== undefined && { allowMemberInvites: dto.allowMemberInvites }),
+        ...(dto.defaultDashboardView !== undefined && {
+          defaultDashboardView: dto.defaultDashboardView,
+        }),
+        ...(dto.defaultCampaignView !== undefined && {
+          defaultCampaignView: dto.defaultCampaignView,
+        }),
+        ...(dto.defaultPageSize !== undefined && {
+          defaultPageSize: dto.defaultPageSize,
+        }),
+        ...(dto.allowMemberInvites !== undefined && {
+          allowMemberInvites: dto.allowMemberInvites,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -566,8 +663,14 @@ export class SettingsService {
       accountId,
       'TEAM',
       'UPDATE',
-      { defaultDashboardView: current.defaultDashboardView, defaultPageSize: current.defaultPageSize },
-      { defaultDashboardView: updated.defaultDashboardView, defaultPageSize: updated.defaultPageSize },
+      {
+        defaultDashboardView: current.defaultDashboardView,
+        defaultPageSize: current.defaultPageSize,
+      },
+      {
+        defaultDashboardView: updated.defaultDashboardView,
+        defaultPageSize: updated.defaultPageSize,
+      },
       changedBy,
       ipAddress,
     );
@@ -620,11 +723,9 @@ export class SettingsService {
   async updatePreferences(
     accountId: string,
     dto: UpdatePreferencesDto,
-    changedBy?: string,
-    ipAddress?: string,
+    _changedBy?: string,
+    _ipAddress?: string,
   ): Promise<AccountSettingsResponse> {
-    const current = await this.getSettings(accountId);
-
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {

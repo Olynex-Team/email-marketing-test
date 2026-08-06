@@ -99,7 +99,11 @@ export class EmailWorker extends WorkerHost {
     // 4. If a verified Sender Identity was found, resolve its EmailProvider
     if (senderRecord) {
       const provider = senderRecord.provider;
-      if (!provider || provider.status !== "ACTIVE" || provider.deletedAt !== null) {
+      if (
+        !provider ||
+        provider.status !== "ACTIVE" ||
+        provider.deletedAt !== null
+      ) {
         throw new Error(
           `Email provider associated with verified sender "${senderRecord.email}" is inactive or deleted.`,
         );
@@ -177,7 +181,10 @@ export class EmailWorker extends WorkerHost {
     }
 
     try {
-      const senderContext = await this.resolveSenderContext(accountId, campaign);
+      const senderContext = await this.resolveSenderContext(
+        accountId,
+        campaign,
+      );
       const from = senderContext.from;
       const replyTo = senderContext.replyTo;
 

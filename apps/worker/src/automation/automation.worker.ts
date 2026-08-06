@@ -1,7 +1,11 @@
 import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
 import { Job, Queue } from "bullmq";
 import { Logger } from "@nestjs/common";
-import { prisma, WorkflowExecutionStatus, WorkflowStepStatus } from "@repo/database";
+import {
+  prisma,
+  WorkflowExecutionStatus,
+  WorkflowStepStatus,
+} from "@repo/database";
 import {
   AUTOMATION_QUEUE_NAME,
   CAMPAIGN_QUEUE_NAME,
@@ -27,22 +31,33 @@ export class AutomationWorker extends WorkerHost {
   }
 
   async process(job: Job<any, any, string>): Promise<any> {
-    this.logger.log(`Processing automation job ${job.id} of action ${job.name}`);
+    this.logger.log(
+      `Processing automation job ${job.id} of action ${job.name}`,
+    );
 
     try {
       switch (job.name) {
         case AutomationJobActions.ENROLL_CONTACT:
-          return await this.handleEnrollContact(job.data as EnrollContactJobPayload);
+          return await this.handleEnrollContact(
+            job.data as EnrollContactJobPayload,
+          );
         case AutomationJobActions.EXECUTE_STEP:
-          return await this.handleExecuteStep(job.data as ExecuteStepJobPayload);
+          return await this.handleExecuteStep(
+            job.data as ExecuteStepJobPayload,
+          );
         case AutomationJobActions.RESUME_DELAYED_STEP:
-          return await this.handleResumeDelayedStep(job.data as ResumeDelayedStepJobPayload);
+          return await this.handleResumeDelayedStep(
+            job.data as ResumeDelayedStepJobPayload,
+          );
         default:
           this.logger.warn(`Unknown automation job action: ${job.name}`);
           return { status: "ignored" };
       }
     } catch (err: any) {
-      this.logger.error(`Error processing job ${job.id}: ${err.message}`, err.stack);
+      this.logger.error(
+        `Error processing job ${job.id}: ${err.message}`,
+        err.stack,
+      );
       throw err;
     }
   }
@@ -51,7 +66,8 @@ export class AutomationWorker extends WorkerHost {
    * Enroll a contact into a workflow
    */
   private async handleEnrollContact(payload: EnrollContactJobPayload) {
-    const { workflowId, accountId, contactId, triggerEvent, idempotencyKey } = payload;
+    const { workflowId, accountId, contactId, triggerEvent, idempotencyKey } =
+      payload;
 
     // 1. Fetch workflow and verify status
     const workflow = await prisma.workflow.findFirst({
@@ -70,13 +86,17 @@ export class AutomationWorker extends WorkerHost {
     });
 
     if (!workflow) {
-      this.logger.warn(`Workflow ${workflowId} not found for account ${accountId}`);
+      this.logger.warn(
+        `Workflow ${workflowId} not found for account ${accountId}`,
+      );
       return { status: "skipped", reason: "workflow_not_found" };
     }
 
     // Refinement 5: Pausing a workflow blocks new enrollments
     if (workflow.status !== "ACTIVE") {
-      this.logger.log(`Workflow ${workflowId} is ${workflow.status}, blocking new enrollment.`);
+      this.logger.log(
+        `Workflow ${workflowId} is ${workflow.status}, blocking new enrollment.`,
+      );
       return { status: "skipped", reason: "workflow_not_active" };
     }
 
@@ -96,7 +116,9 @@ export class AutomationWorker extends WorkerHost {
         where: { accountId, idempotencyKey },
       });
       if (existing) {
-        this.logger.log(`Execution with idempotency key ${idempotencyKey} already exists. Skipping.`);
+        this.logger.log(
+          `Execution with idempotency key ${idempotencyKey} already exists. Skipping.`,
+        );
         return { status: "skipped", reason: "duplicate_idempotency_key" };
       }
     }
@@ -104,7 +126,9 @@ export class AutomationWorker extends WorkerHost {
     // 3. Locate Trigger Node
     const triggerNode = activeVersion.nodes.find((n) => n.type === "TRIGGER");
     if (!triggerNode) {
-      this.logger.warn(`Workflow version ${activeVersion.id} has no trigger node`);
+      this.logger.warn(
+        `Workflow version ${activeVersion.id} has no trigger node`,
+      );
       return { status: "failed", reason: "no_trigger_node" };
     }
 
@@ -140,12 +164,14 @@ export class AutomationWorker extends WorkerHost {
 
     // 6. Find next outgoing edges from trigger node
     const outgoingEdges = activeVersion.edges.filter(
-      (e) => e.sourceNodeId === triggerNode.id || e.sourceNodeId === triggerNode.nodeId
+      (e) =>
+        e.sourceNodeId === triggerNode.id ||
+        e.sourceNodeId === triggerNode.nodeId,
     );
 
     for (const edge of outgoingEdges) {
       const nextNode = activeVersion.nodes.find(
-        (n) => n.id === edge.targetNodeId || n.nodeId === edge.targetNodeId
+        (n) => n.id === edge.targetNodeId || n.nodeId === edge.targetNodeId,
       );
       if (nextNode) {
         await this.automationQueue.add(
@@ -155,7 +181,7 @@ export class AutomationWorker extends WorkerHost {
             accountId,
             nodeId: nextNode.nodeId,
           } as ExecuteStepJobPayload,
-          { removeOnComplete: true }
+          { removeOnComplete: true },
         );
       }
     }
@@ -206,7 +232,9 @@ export class AutomationWorker extends WorkerHost {
 
     // Refinement 3: Loop Protection - Maximum Execution Depth Check
     if (execution.steps.length >= MAX_EXECUTION_STEPS) {
-      this.logger.error(`Execution ${executionId} exceeded maximum steps limit of ${MAX_EXECUTION_STEPS}`);
+      this.logger.error(
+        `Execution ${executionId} exceeded maximum steps limit of ${MAX_EXECUTION_STEPS}`,
+      );
       await prisma.workflowExecution.update({
         where: { id: execution.id },
         data: {
@@ -219,10 +247,17 @@ export class AutomationWorker extends WorkerHost {
     }
 
     // 2. Find target node in the version snapshot
-    const node = execution.workflowVersion.nodes.find((n) => n.nodeId === nodeId || n.id === nodeId);
+    const node = execution.workflowVersion.nodes.find(
+      (n) => n.nodeId === nodeId || n.id === nodeId,
+    );
     if (!node) {
-      this.logger.error(`Node ${nodeId} not found in version ${execution.workflowVersionId}`);
-      await this.markExecutionFailed(execution.id, `Node ${nodeId} not found in workflow definition.`);
+      this.logger.error(
+        `Node ${nodeId} not found in version ${execution.workflowVersionId}`,
+      );
+      await this.markExecutionFailed(
+        execution.id,
+        `Node ${nodeId} not found in workflow definition.`,
+      );
       return { status: "node_not_found" };
     }
 
@@ -255,7 +290,7 @@ export class AutomationWorker extends WorkerHost {
   private async processConditionNode(
     execution: any,
     node: any,
-    config: Record<string, any>
+    config: Record<string, any>,
   ) {
     const contact = execution.contact;
     let branchResult = false;
@@ -271,9 +306,16 @@ export class AutomationWorker extends WorkerHost {
       } else if (subType === "CONTACT_FIELD") {
         const { field, operator, value } = config;
         const fieldValue = contact[field] || "";
-        if (operator === "equals") branchResult = String(fieldValue).toLowerCase() === String(value).toLowerCase();
-        else if (operator === "not_equals") branchResult = String(fieldValue).toLowerCase() !== String(value).toLowerCase();
-        else if (operator === "contains") branchResult = String(fieldValue).toLowerCase().includes(String(value).toLowerCase());
+        if (operator === "equals")
+          branchResult =
+            String(fieldValue).toLowerCase() === String(value).toLowerCase();
+        else if (operator === "not_equals")
+          branchResult =
+            String(fieldValue).toLowerCase() !== String(value).toLowerCase();
+        else if (operator === "contains")
+          branchResult = String(fieldValue)
+            .toLowerCase()
+            .includes(String(value).toLowerCase());
         else if (operator === "is_empty") branchResult = !fieldValue;
         else if (operator === "is_not_empty") branchResult = !!fieldValue;
       } else if (subType === "CAMPAIGN_STATUS") {
@@ -281,7 +323,8 @@ export class AutomationWorker extends WorkerHost {
         const recipient = await prisma.campaignRecipient.findFirst({
           where: { campaignId, contactId: contact.id },
         });
-        branchResult = recipient?.deliveryStatus === (config.expectedStatus || "SENT");
+        branchResult =
+          recipient?.deliveryStatus === (config.expectedStatus || "SENT");
       }
 
       const branch = branchResult ? "true" : "false";
@@ -314,7 +357,7 @@ export class AutomationWorker extends WorkerHost {
   private async processActionNode(
     execution: any,
     node: any,
-    config: Record<string, any>
+    config: Record<string, any>,
   ) {
     const contact = execution.contact;
     const accountId = execution.accountId;
@@ -380,7 +423,7 @@ export class AutomationWorker extends WorkerHost {
             campaignId: config.campaignId,
             accountId,
           } as InitiateCampaignSendPayload,
-          { removeOnComplete: true }
+          { removeOnComplete: true },
         );
         structuredOutput.campaignId = config.campaignId;
         structuredOutput.action = "CAMPAIGN_TRIGGERED";
@@ -414,7 +457,7 @@ export class AutomationWorker extends WorkerHost {
   private async processDelayNode(
     execution: any,
     node: any,
-    config: Record<string, any>
+    config: Record<string, any>,
   ) {
     let delayMs = 0;
     const now = Date.now();
@@ -437,7 +480,7 @@ export class AutomationWorker extends WorkerHost {
 
     // Find outgoing edge
     const outgoingEdges = execution.workflowVersion.edges.filter(
-      (e: any) => e.sourceNodeId === node.id || e.sourceNodeId === node.nodeId
+      (e: any) => e.sourceNodeId === node.id || e.sourceNodeId === node.nodeId,
     );
     const nextEdge = outgoingEdges[0];
     const nextNodeId = nextEdge?.targetNodeId || "";
@@ -483,7 +526,7 @@ export class AutomationWorker extends WorkerHost {
         {
           delay: delayMs,
           removeOnComplete: true,
-        }
+        },
       );
     } else {
       // End of workflow reached after delay
@@ -532,7 +575,7 @@ export class AutomationWorker extends WorkerHost {
         accountId,
         nodeId: nextNodeId,
       } as ExecuteStepJobPayload,
-      { removeOnComplete: true }
+      { removeOnComplete: true },
     );
 
     return { status: "resumed", nextNodeId };
@@ -544,12 +587,13 @@ export class AutomationWorker extends WorkerHost {
   private async advanceToNextNodes(
     execution: any,
     currentNode: any,
-    handle: string
+    handle: string,
   ) {
     const edges = execution.workflowVersion.edges.filter(
       (e: any) =>
-        (e.sourceNodeId === currentNode.id || e.sourceNodeId === currentNode.nodeId) &&
-        (!e.sourceHandle || e.sourceHandle === handle || handle === "default")
+        (e.sourceNodeId === currentNode.id ||
+          e.sourceNodeId === currentNode.nodeId) &&
+        (!e.sourceHandle || e.sourceHandle === handle || handle === "default"),
     );
 
     if (edges.length === 0) {
@@ -572,7 +616,7 @@ export class AutomationWorker extends WorkerHost {
           accountId: execution.accountId,
           nodeId: edge.targetNodeId,
         } as ExecuteStepJobPayload,
-        { removeOnComplete: true }
+        { removeOnComplete: true },
       );
     }
   }
@@ -592,7 +636,7 @@ export class AutomationWorker extends WorkerHost {
     execution: any,
     node: any,
     config: Record<string, any>,
-    error: string
+    error: string,
   ) {
     await prisma.workflowExecutionStep.create({
       data: {

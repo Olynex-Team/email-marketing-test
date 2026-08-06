@@ -49,6 +49,7 @@ export function LiveProgressBar({
     return () => {
       if (intervalId) clearInterval(intervalId);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaignId, progress?.isComplete, progress?.status, onComplete]);
 
   if (!progress) return null;

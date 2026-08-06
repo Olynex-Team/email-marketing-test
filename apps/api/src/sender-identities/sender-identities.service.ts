@@ -25,9 +25,11 @@ export class SenderIdentitiesService {
   /**
    * Helper to omit sensitive verification tokens from the returned object.
    */
-  private sanitizeSender<T extends Record<string, any>>(sender: T): Omit<T, 'verificationToken'> {
+  private sanitizeSender<T extends Record<string, any>>(
+    sender: T,
+  ): Omit<T, 'verificationToken'> {
     if (!sender) return sender;
-    const { verificationToken, ...safe } = sender;
+    const { verificationToken: _verificationToken, ...safe } = sender;
     return safe;
   }
 
@@ -92,7 +94,8 @@ export class SenderIdentitiesService {
         dto.email,
       );
 
-      verificationStatus = verifyResult.status === 'DISABLED' ? 'PENDING' : verifyResult.status;
+      verificationStatus =
+        verifyResult.status === 'DISABLED' ? 'PENDING' : verifyResult.status;
       if (verificationStatus === 'VERIFIED') {
         verifiedAt = new Date();
       }
@@ -101,8 +104,12 @@ export class SenderIdentitiesService {
       }
     } catch (error) {
       const errorMsg =
-        error instanceof Error ? error.message : 'Verification initiation failed';
-      this.logger.warn(`Could not initiate verification for ${dto.email}: ${errorMsg}`);
+        error instanceof Error
+          ? error.message
+          : 'Verification initiation failed';
+      this.logger.warn(
+        `Could not initiate verification for ${dto.email}: ${errorMsg}`,
+      );
       lastError = errorMsg;
     }
 
@@ -346,7 +353,10 @@ export class SenderIdentitiesService {
       throw new NotFoundException(`Sender identity ${id} not found.`);
     }
 
-    if (sender.provider.status !== 'ACTIVE' || sender.provider.deletedAt !== null) {
+    if (
+      sender.provider.status !== 'ACTIVE' ||
+      sender.provider.deletedAt !== null
+    ) {
       throw new BadRequestException(
         'Associated email provider is disabled or inactive. Please activate the provider first.',
       );
@@ -365,7 +375,8 @@ export class SenderIdentitiesService {
     );
 
     const now = new Date();
-    const updatedStatus = verifyResult.status === 'DISABLED' ? 'PENDING' : verifyResult.status;
+    const updatedStatus =
+      verifyResult.status === 'DISABLED' ? 'PENDING' : verifyResult.status;
     const isVerified = updatedStatus === 'VERIFIED';
 
     const updated = await prisma.senderIdentity.update({
@@ -450,7 +461,10 @@ export class SenderIdentitiesService {
       );
     }
 
-    if (sender.provider.status !== 'ACTIVE' || sender.provider.deletedAt !== null) {
+    if (
+      sender.provider.status !== 'ACTIVE' ||
+      sender.provider.deletedAt !== null
+    ) {
       throw new BadRequestException(
         'Associated email provider is disabled or inactive.',
       );
@@ -491,7 +505,8 @@ export class SenderIdentitiesService {
 
     if (!sendResult.success) {
       throw new BadRequestException(
-        sendResult.error || 'Failed to dispatch test email through the provider.',
+        sendResult.error ||
+          'Failed to dispatch test email through the provider.',
       );
     }
 

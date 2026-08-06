@@ -15,12 +15,19 @@ export class TrackingTriggerListener {
   /**
    * Evaluates whether an active workflow's trigger node matches the tracking event
    */
-  matches(triggerNodeConfig: Record<string, any>, triggerSubType: string, event: TrackingTriggerEvent): boolean {
+  matches(
+    triggerNodeConfig: Record<string, any>,
+    triggerSubType: string,
+    event: TrackingTriggerEvent,
+  ): boolean {
     if (triggerSubType !== event.type) {
       return false;
     }
 
-    if (triggerNodeConfig.campaignId && triggerNodeConfig.campaignId !== event.campaignId) {
+    if (
+      triggerNodeConfig.campaignId &&
+      triggerNodeConfig.campaignId !== event.campaignId
+    ) {
       return false;
     }
 

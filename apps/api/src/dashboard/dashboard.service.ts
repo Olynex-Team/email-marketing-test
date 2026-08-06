@@ -4,20 +4,21 @@ import { prisma } from '@repo/database';
 @Injectable()
 export class DashboardService {
   async getSummary(accountId: string) {
-    const [totalContacts, totalLists, totalCampaigns, emailsSent] = await Promise.all([
-      prisma.contact.count({
-        where: { accountId, deletedAt: null },
-      }),
-      prisma.list.count({
-        where: { accountId, deletedAt: null },
-      }),
-      prisma.campaign.count({
-        where: { accountId, deletedAt: null },
-      }),
-      prisma.campaignRecipient.count({
-        where: { accountId, deliveryStatus: 'SENT' },
-      }),
-    ]);
+    const [totalContacts, totalLists, totalCampaigns, emailsSent] =
+      await Promise.all([
+        prisma.contact.count({
+          where: { accountId, deletedAt: null },
+        }),
+        prisma.list.count({
+          where: { accountId, deletedAt: null },
+        }),
+        prisma.campaign.count({
+          where: { accountId, deletedAt: null },
+        }),
+        prisma.campaignRecipient.count({
+          where: { accountId, deliveryStatus: 'SENT' },
+        }),
+      ]);
 
     return {
       totalContacts,

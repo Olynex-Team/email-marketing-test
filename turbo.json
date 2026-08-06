@@ -1,6 +1,26 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
+  "globalEnv": [
+    "NODE_ENV",
+    "APP_ENCRYPTION_KEY",
+    "ENCRYPTION_KEY",
+    "DATABASE_URL",
+    "DIRECT_URL",
+    "BETTER_AUTH_SECRET",
+    "BETTER_AUTH_URL",
+    "REDIS_HOST",
+    "REDIS_PORT",
+    "REDIS_PASSWORD",
+    "PORT",
+    "SERVER_PORT",
+    "CLIENT_URL",
+    "POSTMARK_WEBHOOK_SECRET",
+    "RESEND_WEBHOOK_SECRET",
+    "EXPORTS_DIR",
+    "API_URL",
+    "NEXT_PUBLIC_API_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

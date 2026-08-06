@@ -4,7 +4,6 @@ import { prisma } from '@repo/database';
 import {
   ConflictException,
   BadRequestException,
-  NotFoundException,
 } from '@nestjs/common';
 import { EmailProviderFactory, encryptCredentials } from '@repo/email';
 
@@ -88,7 +87,9 @@ describe('SenderIdentitiesService', () => {
 
     it('should create sender identity and omit verificationToken in response', async () => {
       (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue(null);
-      (prisma.emailProvider.findFirst as jest.Mock).mockResolvedValue(mockActiveProvider);
+      (prisma.emailProvider.findFirst as jest.Mock).mockResolvedValue(
+        mockActiveProvider,
+      );
       (prisma.senderIdentity.count as jest.Mock).mockResolvedValue(0);
 
       const createdRecord = {
@@ -113,7 +114,9 @@ describe('SenderIdentitiesService', () => {
         },
       };
 
-      (prisma.senderIdentity.create as jest.Mock).mockResolvedValue(createdRecord);
+      (prisma.senderIdentity.create as jest.Mock).mockResolvedValue(
+        createdRecord,
+      );
 
       // Mock EmailProviderFactory verifySenderIdentity
       const mockProviderInstance = {
@@ -123,7 +126,9 @@ describe('SenderIdentitiesService', () => {
           message: 'Verified',
         }),
       };
-      jest.spyOn(EmailProviderFactory, 'create').mockReturnValue(mockProviderInstance as any);
+      jest
+        .spyOn(EmailProviderFactory, 'create')
+        .mockReturnValue(mockProviderInstance as any);
 
       const result = await service.create(mockAccountId, {
         name: 'Olynex Support',
@@ -208,7 +213,9 @@ describe('SenderIdentitiesService', () => {
           messageId: 'msg-test-123',
         }),
       };
-      jest.spyOn(EmailProviderFactory, 'create').mockReturnValue(mockProviderInstance as any);
+      jest
+        .spyOn(EmailProviderFactory, 'create')
+        .mockReturnValue(mockProviderInstance as any);
 
       const result = await service.test(mockAccountId, mockSenderId, {
         testEmail: 'inbox@test.com',

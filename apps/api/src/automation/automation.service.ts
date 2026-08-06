@@ -1,5 +1,13 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
-import { prisma, WorkflowStatus, WorkflowExecutionStatus, WorkflowStepStatus } from '@repo/database';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
+import {
+  prisma,
+  WorkflowStatus,
+} from '@repo/database';
 import {
   CreateWorkflowDto,
   UpdateWorkflowDto,
@@ -31,7 +39,9 @@ export class AutomationService {
       where: { accountId, name: dto.name, deletedAt: null },
     });
     if (existing) {
-      throw new BadRequestException(`Workflow with name "${dto.name}" already exists.`);
+      throw new BadRequestException(
+        `Workflow with name "${dto.name}" already exists.`,
+      );
     }
 
     const workflow = await prisma.workflow.create({
@@ -75,7 +85,10 @@ export class AutomationService {
   /**
    * List workflows with search, filters, pagination, and stats
    */
-  async findWorkflows(accountId: string, query: QueryWorkflowsDto): Promise<WorkflowListResponse> {
+  async findWorkflows(
+    accountId: string,
+    query: QueryWorkflowsDto,
+  ): Promise<WorkflowListResponse> {
     const { page, limit, search, status, sortBy, sortOrder } = query;
     const skip = (page - 1) * limit;
 
@@ -115,10 +128,17 @@ export class AutomationService {
     const items: WorkflowSummaryItem[] = workflows.map((wf) => {
       const totalEnrolled = wf.executions.length;
       const activeExecutions = wf.executions.filter(
-        (e) => e.status === 'RUNNING' || e.status === 'WAITING' || e.status === 'PENDING'
+        (e) =>
+          e.status === 'RUNNING' ||
+          e.status === 'WAITING' ||
+          e.status === 'PENDING',
       ).length;
-      const completedExecutions = wf.executions.filter((e) => e.status === 'COMPLETED').length;
-      const failedExecutions = wf.executions.filter((e) => e.status === 'FAILED').length;
+      const completedExecutions = wf.executions.filter(
+        (e) => e.status === 'COMPLETED',
+      ).length;
+      const failedExecutions = wf.executions.filter(
+        (e) => e.status === 'FAILED',
+      ).length;
 
       return {
         id: wf.id,
@@ -150,7 +170,10 @@ export class AutomationService {
   /**
    * Get workflow detail by ID including latest version graph and stats
    */
-  async findOneWorkflow(accountId: string, id: string): Promise<WorkflowDetailResponse> {
+  async findOneWorkflow(
+    accountId: string,
+    id: string,
+  ): Promise<WorkflowDetailResponse> {
     const workflow = await prisma.workflow.findFirst({
       where: { id, accountId, deletedAt: null },
       include: {
@@ -177,10 +200,17 @@ export class AutomationService {
     const latestVersion = workflow.versions[0];
     const totalEnrolled = workflow.executions.length;
     const activeExecutions = workflow.executions.filter(
-      (e) => e.status === 'RUNNING' || e.status === 'WAITING' || e.status === 'PENDING'
+      (e) =>
+        e.status === 'RUNNING' ||
+        e.status === 'WAITING' ||
+        e.status === 'PENDING',
     ).length;
-    const completedExecutions = workflow.executions.filter((e) => e.status === 'COMPLETED').length;
-    const failedExecutions = workflow.executions.filter((e) => e.status === 'FAILED').length;
+    const completedExecutions = workflow.executions.filter(
+      (e) => e.status === 'COMPLETED',
+    ).length;
+    const failedExecutions = workflow.executions.filter(
+      (e) => e.status === 'FAILED',
+    ).length;
 
     return {
       id: workflow.id,
@@ -188,14 +218,18 @@ export class AutomationService {
       description: workflow.description,
       status: workflow.status as any,
       currentVersion: workflow.currentVersion,
-      publishedAt: workflow.publishedAt ? workflow.publishedAt.toISOString() : null,
+      publishedAt: workflow.publishedAt
+        ? workflow.publishedAt.toISOString()
+        : null,
       createdAt: workflow.createdAt.toISOString(),
       updatedAt: workflow.updatedAt.toISOString(),
       version: {
         id: latestVersion?.id || '',
         version: latestVersion?.version || 1,
         status: (latestVersion?.status as any) || WorkflowStatus.DRAFT,
-        publishedAt: latestVersion?.publishedAt ? latestVersion.publishedAt.toISOString() : null,
+        publishedAt: latestVersion?.publishedAt
+          ? latestVersion.publishedAt.toISOString()
+          : null,
         nodes: (latestVersion?.nodes || []).map((n) => ({
           nodeId: n.nodeId,
           type: n.type as any,
@@ -237,7 +271,10 @@ export class AutomationService {
       where: { id: workflow.id },
       data: {
         name: dto.name ?? workflow.name,
-        description: dto.description !== undefined ? dto.description : workflow.description,
+        description:
+          dto.description !== undefined
+            ? dto.description
+            : workflow.description,
         status: dto.status ?? workflow.status,
       },
     });
@@ -246,7 +283,11 @@ export class AutomationService {
   /**
    * Save draft graph (nodes & edges)
    */
-  async saveDraftGraph(accountId: string, id: string, dto: SaveWorkflowGraphDto) {
+  async saveDraftGraph(
+    accountId: string,
+    id: string,
+    dto: SaveWorkflowGraphDto,
+  ) {
     const workflow = await prisma.workflow.findFirst({
       where: { id, accountId, deletedAt: null },
       include: {
@@ -264,7 +305,9 @@ export class AutomationService {
     // Graph Validation: Must contain at least one TRIGGER node
     const triggerNodes = dto.nodes.filter((n) => n.type === 'TRIGGER');
     if (triggerNodes.length === 0) {
-      throw new BadRequestException('Workflow graph must contain at least one Trigger node.');
+      throw new BadRequestException(
+        'Workflow graph must contain at least one Trigger node.',
+      );
     }
 
     let targetVersion = workflow.versions[0];
@@ -289,8 +332,12 @@ export class AutomationService {
 
     // Replace nodes and edges in target draft version
     await prisma.$transaction(async (tx) => {
-      await tx.workflowEdge.deleteMany({ where: { workflowVersionId: versionId } });
-      await tx.workflowNode.deleteMany({ where: { workflowVersionId: versionId } });
+      await tx.workflowEdge.deleteMany({
+        where: { workflowVersionId: versionId },
+      });
+      await tx.workflowNode.deleteMany({
+        where: { workflowVersionId: versionId },
+      });
 
       // Create nodes
       const createdNodes = await Promise.all(
@@ -306,8 +353,8 @@ export class AutomationService {
               positionX: n.positionX,
               positionY: n.positionY,
             },
-          })
-        )
+          }),
+        ),
       );
 
       const nodeMap = new Map(createdNodes.map((n) => [n.nodeId, n.id]));
@@ -375,7 +422,9 @@ export class AutomationService {
 
     const triggerNode = latestVersion.nodes.find((n) => n.type === 'TRIGGER');
     if (!triggerNode) {
-      throw new BadRequestException('Workflow must have a valid Trigger node before publishing.');
+      throw new BadRequestException(
+        'Workflow must have a valid Trigger node before publishing.',
+      );
     }
 
     const now = new Date();
@@ -504,7 +553,9 @@ export class AutomationService {
           create: {
             version: 1,
             status: 'DRAFT',
-            definition: latestVersion?.definition ? (latestVersion.definition as any) : undefined,
+            definition: latestVersion?.definition
+              ? (latestVersion.definition as any)
+              : undefined,
             nodes: {
               create: (latestVersion?.nodes || []).map((n) => ({
                 nodeId: n.nodeId,
@@ -552,7 +603,9 @@ export class AutomationService {
     });
 
     if (!success) {
-      throw new BadRequestException('Failed to enroll contact. Verify workflow is active.');
+      throw new BadRequestException(
+        'Failed to enroll contact. Verify workflow is active.',
+      );
     }
 
     return { status: 'enrolled', contactId: contact.id, workflowId: id };
@@ -564,7 +617,7 @@ export class AutomationService {
   async listExecutions(
     accountId: string,
     workflowId: string,
-    query: QueryWorkflowExecutionsDto
+    query: QueryWorkflowExecutionsDto,
   ): Promise<WorkflowExecutionsListResponse> {
     const { page, limit, status, search, contactId } = query;
     const skip = (page - 1) * limit;
@@ -604,7 +657,9 @@ export class AutomationService {
 
     const items: WorkflowExecutionSummaryItem[] = executions.map((exec) => {
       const contactName =
-        [exec.contact.firstName, exec.contact.lastName].filter(Boolean).join(' ') || null;
+        [exec.contact.firstName, exec.contact.lastName]
+          .filter(Boolean)
+          .join(' ') || null;
 
       return {
         id: exec.id,
@@ -638,7 +693,7 @@ export class AutomationService {
   async getExecutionDetail(
     accountId: string,
     workflowId: string,
-    executionId: string
+    executionId: string,
   ): Promise<WorkflowExecutionDetailResponse> {
     const execution = await prisma.workflowExecution.findFirst({
       where: { id: executionId, workflowId, accountId },
@@ -657,7 +712,9 @@ export class AutomationService {
     }
 
     const contactName =
-      [execution.contact.firstName, execution.contact.lastName].filter(Boolean).join(' ') || null;
+      [execution.contact.firstName, execution.contact.lastName]
+        .filter(Boolean)
+        .join(' ') || null;
 
     return {
       execution: {
@@ -671,8 +728,12 @@ export class AutomationService {
         status: execution.status as any,
         currentNodeId: execution.currentNodeId,
         error: execution.error,
-        startedAt: execution.startedAt ? execution.startedAt.toISOString() : null,
-        completedAt: execution.completedAt ? execution.completedAt.toISOString() : null,
+        startedAt: execution.startedAt
+          ? execution.startedAt.toISOString()
+          : null,
+        completedAt: execution.completedAt
+          ? execution.completedAt.toISOString()
+          : null,
         createdAt: execution.createdAt.toISOString(),
       },
       steps: execution.steps.map((s) => ({
@@ -693,7 +754,10 @@ export class AutomationService {
   /**
    * Get workflow aggregate stats and node drop-off rates
    */
-  async getWorkflowStats(accountId: string, workflowId: string): Promise<WorkflowStatsResponse> {
+  async getWorkflowStats(
+    accountId: string,
+    workflowId: string,
+  ): Promise<WorkflowStatsResponse> {
     const workflow = await prisma.workflow.findFirst({
       where: { id: workflowId, accountId, deletedAt: null },
       include: {
@@ -717,11 +781,19 @@ export class AutomationService {
 
     const totalEnrolled = workflow.executions.length;
     const activeExecutions = workflow.executions.filter(
-      (e) => e.status === 'RUNNING' || e.status === 'WAITING' || e.status === 'PENDING'
+      (e) =>
+        e.status === 'RUNNING' ||
+        e.status === 'WAITING' ||
+        e.status === 'PENDING',
     ).length;
-    const completedExecutions = workflow.executions.filter((e) => e.status === 'COMPLETED').length;
-    const failedExecutions = workflow.executions.filter((e) => e.status === 'FAILED').length;
-    const completionRate = totalEnrolled > 0 ? (completedExecutions / totalEnrolled) * 100 : 0;
+    const completedExecutions = workflow.executions.filter(
+      (e) => e.status === 'COMPLETED',
+    ).length;
+    const failedExecutions = workflow.executions.filter(
+      (e) => e.status === 'FAILED',
+    ).length;
+    const completionRate =
+      totalEnrolled > 0 ? (completedExecutions / totalEnrolled) * 100 : 0;
 
     const activeVersion = workflow.versions[0];
     const nodes = activeVersion?.nodes || [];
@@ -732,7 +804,9 @@ export class AutomationService {
       let failedCount = 0;
 
       for (const exec of workflow.executions) {
-        const step = exec.steps.find((s) => s.nodeId === node.nodeId || s.nodeId === node.id);
+        const step = exec.steps.find(
+          (s) => s.nodeId === node.nodeId || s.nodeId === node.id,
+        );
         if (step) {
           enteredCount++;
           if (step.status === 'SUCCESS') completedCount++;
