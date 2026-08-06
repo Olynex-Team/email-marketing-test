@@ -1,7 +1,14 @@
 'use client';
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@repo/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/ui/components/card';
 import { Button } from '@repo/ui/components/button';
 import { getExportJobStatus } from '../../../../../lib/actions/contacts';
 import { API_URL } from '../../../../../lib/api';
@@ -20,7 +27,9 @@ export function ExportProgressModal({
   onClose,
   title = 'Exporting Contacts',
 }: ExportProgressModalProps) {
-  const [status, setStatus] = useState<'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED'>('PENDING');
+  const [status, setStatus] = useState<
+    'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED'
+  >('PENDING');
   const [processed, setProcessed] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -45,7 +54,9 @@ export function ExportProgressModal({
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Error downloading file');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Error downloading file',
+      );
     } finally {
       setIsDownloading(false);
     }
@@ -64,7 +75,9 @@ export function ExportProgressModal({
       const res = await getExportJobStatus(jobId);
       if (res.success && res.data) {
         const job = res.data;
-        setStatus(job.status as 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED');
+        setStatus(
+          job.status as 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED',
+        );
         setProcessed(job.processed || 0);
         setTotalRows(job.totalRows || 0);
 
@@ -88,7 +101,10 @@ export function ExportProgressModal({
 
   if (!isOpen) return null;
 
-  const progressPercentage = totalRows > 0 ? Math.min(100, Math.round((processed / totalRows) * 100)) : 0;
+  const progressPercentage =
+    totalRows > 0
+      ? Math.min(100, Math.round((processed / totalRows) * 100))
+      : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
@@ -107,8 +123,8 @@ export function ExportProgressModal({
             {status === 'COMPLETED'
               ? 'Your contacts export is complete.'
               : status === 'FAILED'
-              ? 'An error occurred during the export.'
-              : 'Please wait while your contacts CSV is generated.'}
+                ? 'An error occurred during the export.'
+                : 'Please wait while your contacts CSV is generated.'}
           </CardDescription>
         </CardHeader>
 
@@ -118,9 +134,12 @@ export function ExportProgressModal({
               <div className="rounded-full bg-red-100 p-3 text-red-600 dark:bg-red-950/50 dark:text-red-400 mb-3">
                 <XCircle className="h-8 w-8" />
               </div>
-              <p className="font-semibold text-lg text-destructive">Export Failed</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {errorMessage || 'Unable to generate export file. Please try again.'}
+              <p className="font-semibold text-lg text-destructive">
+                Export Failed
+              </p>
+              <p className="text-base text-muted-foreground mt-1">
+                {errorMessage ||
+                  'Unable to generate export file. Please try again.'}
               </p>
             </div>
           ) : status === 'COMPLETED' ? (
@@ -128,9 +147,12 @@ export function ExportProgressModal({
               <div className="rounded-full bg-green-100 p-3 text-green-600 dark:bg-green-950/50 dark:text-green-400 mb-3">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <p className="font-semibold text-lg text-green-700 dark:text-green-400">Export Ready!</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {totalRows} contact{totalRows === 1 ? '' : 's'} exported successfully.
+              <p className="font-semibold text-lg text-green-700 dark:text-green-400">
+                Export Ready!
+              </p>
+              <p className="text-base text-muted-foreground mt-1">
+                {totalRows} contact{totalRows === 1 ? '' : 's'} exported
+                successfully.
               </p>
             </div>
           ) : (
@@ -139,18 +161,22 @@ export function ExportProgressModal({
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-base">
                   <span className="font-medium text-muted-foreground">
                     {status === 'PENDING' ? 'Queued...' : 'Exporting...'}
                   </span>
                   <span className="font-semibold">
-                    {totalRows > 0 ? `${processed} / ${totalRows}` : `${processed} processed`}
+                    {totalRows > 0
+                      ? `${processed} / ${totalRows}`
+                      : `${processed} processed`}
                   </span>
                 </div>
                 <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
                   <div
                     className="h-full bg-primary transition-all duration-300 rounded-full"
-                    style={{ width: `${totalRows > 0 ? progressPercentage : 20}%` }}
+                    style={{
+                      width: `${totalRows > 0 ? progressPercentage : 20}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -161,7 +187,11 @@ export function ExportProgressModal({
         <CardFooter className="flex justify-end gap-2 pt-2">
           {status === 'COMPLETED' ? (
             <>
-              <Button variant="outline" onClick={downloadFile} disabled={isDownloading}>
+              <Button
+                variant="outline"
+                onClick={downloadFile}
+                disabled={isDownloading}
+              >
                 <Download className="mr-2 h-4 w-4" />
                 {isDownloading ? 'Downloading...' : 'Download Again'}
               </Button>

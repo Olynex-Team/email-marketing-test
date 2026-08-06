@@ -1,21 +1,28 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { UserPlus } from "lucide-react";
-import { apiFetch } from "../../../lib/api";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@repo/ui/components/card";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { UserPlus } from 'lucide-react';
+import { apiFetch } from '../../../lib/api';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { Label } from '@repo/ui/components/label';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/ui/components/card';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -24,25 +31,25 @@ export default function RegisterPage() {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError('Passwords do not match');
       return;
     }
 
     setLoading(true);
 
     try {
-      await apiFetch("/auth/register", {
-        method: "POST",
+      await apiFetch('/auth/register', {
+        method: 'POST',
         body: JSON.stringify({ fullName, email, password, confirmPassword }),
       });
       // Redirect to email verification note or dashboard
-      router.push("/profile");
+      router.push('/profile');
       router.refresh();
     } catch (err: unknown) {
       if (err instanceof Error) {
-        setError(err.message || "Failed to register");
+        setError(err.message || 'Failed to register');
       } else {
-        setError("Failed to register");
+        setError('Failed to register');
       }
     } finally {
       setLoading(false);
@@ -53,12 +60,14 @@ export default function RegisterPage() {
     <div className="flex min-h-screen w-full items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Create an Account</CardTitle>
+          <CardTitle className="text-2xl font-bold">
+            Create an Account
+          </CardTitle>
           <CardDescription>Sign up to start using the platform</CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
               {error}
             </div>
           )}
@@ -69,7 +78,7 @@ export default function RegisterPage() {
                 id="fullName"
                 type="text"
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={e => setFullName(e.target.value)}
                 required
               />
             </div>
@@ -79,7 +88,7 @@ export default function RegisterPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -89,7 +98,7 @@ export default function RegisterPage() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
               />
             </div>
@@ -99,20 +108,23 @@ export default function RegisterPage() {
                 id="confirmPassword"
                 type="password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={e => setConfirmPassword(e.target.value)}
                 required
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               <UserPlus className="mr-2 h-4 w-4" />
-              {loading ? "Creating account..." : "Sign Up"}
+              {loading ? 'Creating account...' : 'Sign Up'}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-2 text-sm text-muted-foreground">
+        <CardFooter className="flex flex-col space-y-2 text-base text-muted-foreground">
           <div className="text-center">
-            Already have an account?{" "}
-            <Link href="/login" className="text-primary hover:underline font-medium">
+            Already have an account?{' '}
+            <Link
+              href="/login"
+              className="text-primary hover:underline font-medium"
+            >
               Log in
             </Link>
           </div>

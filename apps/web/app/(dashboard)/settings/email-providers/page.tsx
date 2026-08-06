@@ -40,9 +40,12 @@ export default async function EmailProvidersPage({
   return (
     <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto py-2">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-3xl font-bold tracking-tight">Email Infrastructure</h1>
-        <p className="text-muted-foreground text-sm">
-          Connect and configure email transport infrastructure (AWS SES, Custom SMTP) and verified sender identities.
+        <h1 className="text-3xl font-bold tracking-tight">
+          Email Infrastructure
+        </h1>
+        <p className="text-muted-foreground text-base">
+          Connect and configure email transport infrastructure (AWS SES, Custom
+          SMTP) and verified sender identities.
         </p>
       </div>
 

@@ -14,7 +14,16 @@ import { Input } from '@repo/ui/components/input';
 import { Badge } from '@repo/ui/components/badge';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, Plus, MoreHorizontal, FileEdit, Trash2, Eye, Download, Upload } from 'lucide-react';
+import {
+  Search,
+  Plus,
+  MoreHorizontal,
+  FileEdit,
+  Trash2,
+  Eye,
+  Download,
+  Upload,
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +31,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@repo/ui/components/dropdown-menu';
-import { deleteContact, bulkDeleteContacts, exportContacts } from '../../../../../lib/actions/contacts';
+import {
+  deleteContact,
+  bulkDeleteContacts,
+  exportContacts,
+} from '../../../../../lib/actions/contacts';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { ExportProgressModal } from './export-progress-modal';
 
@@ -50,7 +63,7 @@ export function ContactsTable({
     if (selectedIds.size === contacts.length && contacts.length > 0) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(contacts.map((c) => c.id)));
+      setSelectedIds(new Set(contacts.map(c => c.id)));
     }
   };
 
@@ -89,7 +102,9 @@ export function ContactsTable({
       const res = await exportContacts(Array.from(selectedIds));
       if (res.success && res.jobId) {
         setExportJobId(res.jobId);
-        setExportTitle(`Export ${selectedIds.size} Selected Contact${selectedIds.size === 1 ? '' : 's'}`);
+        setExportTitle(
+          `Export ${selectedIds.size} Selected Contact${selectedIds.size === 1 ? '' : 's'}`,
+        );
         setIsExportModalOpen(true);
       } else {
         alert(res.error || 'Failed to start export');
@@ -102,7 +117,9 @@ export function ContactsTable({
   };
 
   const handleBulkDelete = async () => {
-    if (confirm(`Are you sure you want to delete ${selectedIds.size} contacts?`)) {
+    if (
+      confirm(`Are you sure you want to delete ${selectedIds.size} contacts?`)
+    ) {
       const res = await bulkDeleteContacts(Array.from(selectedIds));
       if (res.success) {
         alert(`${res.count} contacts deleted successfully`);
@@ -187,7 +204,7 @@ export function ContactsTable({
               placeholder="Search contacts..."
               className="pl-8"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={e => setSearch(e.target.value)}
             />
           </div>
         </div>
@@ -239,7 +256,9 @@ export function ContactsTable({
                 <input
                   type="checkbox"
                   className="h-4 w-4 rounded border-gray-300"
-                  checked={selectedIds.size === contacts.length && contacts.length > 0}
+                  checked={
+                    selectedIds.size === contacts.length && contacts.length > 0
+                  }
                   onChange={toggleAll}
                 />
               </TableHead>
@@ -257,13 +276,17 @@ export function ContactsTable({
                 <TableCell colSpan={7} className="h-48 text-center">
                   <EmptyState
                     title="No contacts found"
-                    description={search ? "Try adjusting your search query." : "You haven't added any contacts yet."}
+                    description={
+                      search
+                        ? 'Try adjusting your search query.'
+                        : "You haven't added any contacts yet."
+                    }
                     icon={Search}
                   />
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map((contact) => (
+              contacts.map(contact => (
                 <TableRow key={contact.id}>
                   <TableCell>
                     <input
@@ -281,7 +304,15 @@ export function ContactsTable({
                   <TableCell>{contact.email}</TableCell>
                   <TableCell>{contact.company || '—'}</TableCell>
                   <TableCell>
-                    <Badge variant={getStatusColor(contact.status) as "default" | "secondary" | "destructive" | "outline"}>
+                    <Badge
+                      variant={
+                        getStatusColor(contact.status) as
+                          | 'default'
+                          | 'secondary'
+                          | 'destructive'
+                          | 'outline'
+                      }
+                    >
                       {contact.status.toLowerCase()}
                     </Badge>
                   </TableCell>
@@ -328,8 +359,10 @@ export function ContactsTable({
 
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Showing {((meta.page - 1) * meta.limit) + 1} to {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} contacts
+          <div className="text-base text-muted-foreground">
+            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            contacts
           </div>
           <div className="flex gap-2">
             <Button

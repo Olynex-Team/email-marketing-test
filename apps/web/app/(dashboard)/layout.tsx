@@ -18,7 +18,7 @@ function DashboardLoading() {
     <div className="flex h-screen w-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-2">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        <p className="text-sm font-medium text-muted-foreground">
+        <p className="text-base font-medium text-muted-foreground">
           Verifying session...
         </p>
       </div>
@@ -65,9 +65,7 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
       />
       <SidebarInset>
         <Header />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          {children}
-        </div>
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
@@ -82,4 +80,3 @@ export default function DashboardLayout({
     </Suspense>
   );
 }
-

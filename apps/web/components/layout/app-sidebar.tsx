@@ -33,15 +33,15 @@ import { NavUser } from './nav-user';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { 
-    name: 'Audience', 
+  {
+    name: 'Audience',
     icon: Users,
     children: [
       { name: 'Contacts', href: '/audience/contacts' },
       { name: 'Lists', href: '/audience/lists' },
       { name: 'Segments', href: '/audience/segments' },
       { name: 'Tags', href: '/audience/tags' },
-    ]
+    ],
   },
   { name: 'Web Forms', href: '/forms', icon: FormInput },
   { name: 'Campaigns', href: '/campaigns', icon: Megaphone },
@@ -53,7 +53,12 @@ const navigation = [
   { name: 'Settings', href: '/settings', icon: Settings },
 ];
 
-export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: { name: string; email: string; avatar?: string } | null }) {
+export function AppSidebar({
+  user,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  user: { name: string; email: string; avatar?: string } | null;
+}) {
   const { state } = useSidebar();
 
   return (
@@ -67,11 +72,11 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
                   <Mail className="size-4" />
                 </div>
                 {state === 'expanded' && (
-                  <div className="grid flex-1 text-left text-sm leading-tight">
+                  <div className="grid flex-1 text-left text-base leading-tight">
                     <span className="truncate font-semibold text-sidebar-foreground">
                       Olynex
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="truncate text-sm text-muted-foreground">
                       Email Marketing
                     </span>
                   </div>

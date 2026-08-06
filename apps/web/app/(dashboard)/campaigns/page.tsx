@@ -5,7 +5,8 @@ import type { CampaignsResponse } from './types';
 
 export const metadata = {
   title: 'Campaigns | Olynex',
-  description: 'Create, schedule, and track email campaigns to engage your audience.',
+  description:
+    'Create, schedule, and track email campaigns to engage your audience.',
 };
 
 export default async function CampaignsPage({
@@ -42,8 +43,9 @@ export default async function CampaignsPage({
     <div className="flex flex-col gap-6 w-full pb-10">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">Campaigns</h1>
-        <p className="text-muted-foreground text-sm">
-          Plan, organize, and manage email broadcast campaigns to reach your subscribers.
+        <p className="text-muted-foreground text-base">
+          Plan, organize, and manage email broadcast campaigns to reach your
+          subscribers.
         </p>
       </div>
 

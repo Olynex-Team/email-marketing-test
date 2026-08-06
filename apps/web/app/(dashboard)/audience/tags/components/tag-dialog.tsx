@@ -118,7 +118,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Tag' : 'Create Tag'}</DialogTitle>
@@ -130,7 +130,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+          <div className="rounded-md bg-destructive/15 p-3 text-base text-destructive">
             {error}
           </div>
         )}
@@ -138,14 +138,14 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Tag Name */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-name" className="text-sm font-medium">
+            <Label htmlFor="tag-name" className="text-base font-medium">
               Name <span className="text-destructive">*</span>
             </Label>
             <Input
               id="tag-name"
               placeholder="e.g. VIP Customer, Webinar Lead"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               disabled={loading}
               maxLength={100}
               required
@@ -154,13 +154,13 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
 
           {/* Color Picker & Preset Swatches */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-color" className="text-sm font-medium">
+            <Label htmlFor="tag-color" className="text-base font-medium">
               Tag Color
             </Label>
-            
+
             {/* Color Swatches */}
             <div className="flex flex-wrap gap-2 pt-1 pb-2">
-              {PRESET_COLORS.map((preset) => {
+              {PRESET_COLORS.map(preset => {
                 const isSelected =
                   color.toLowerCase() === preset.hex.toLowerCase();
                 return (
@@ -170,7 +170,9 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
                     title={preset.name}
                     onClick={() => setColor(preset.hex)}
                     className={`h-7 w-7 rounded-full flex items-center justify-center transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-                      isSelected ? 'ring-2 ring-foreground ring-offset-2 scale-110' : ''
+                      isSelected
+                        ? 'ring-2 ring-foreground ring-offset-2 scale-110'
+                        : ''
                     }`}
                     style={{ backgroundColor: preset.hex }}
                   >
@@ -191,7 +193,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
                 id="tag-color"
                 placeholder="#3B82F6"
                 value={color}
-                onChange={(e) => setColor(e.target.value)}
+                onChange={e => setColor(e.target.value)}
                 disabled={loading}
                 maxLength={7}
                 className="font-mono uppercase"
@@ -201,17 +203,15 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
 
           {/* Status */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-status" className="text-sm font-medium">
+            <Label htmlFor="tag-status" className="text-base font-medium">
               Status
             </Label>
             <select
               id="tag-status"
               value={status}
-              onChange={(e) =>
-                setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')
-              }
+              onChange={e => setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')}
               disabled={loading}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="ACTIVE">Active</option>
               <option value="ARCHIVED">Archived</option>
@@ -233,8 +233,8 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
                   ? 'Saving...'
                   : 'Creating...'
                 : isEditing
-                ? 'Save Changes'
-                : 'Create Tag'}
+                  ? 'Save Changes'
+                  : 'Create Tag'}
             </Button>
           </DialogFooter>
         </form>

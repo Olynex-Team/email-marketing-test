@@ -44,8 +44,9 @@ export default async function TemplatesPage({
     <div className="flex flex-col gap-6 w-full">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">Templates</h1>
-        <p className="text-muted-foreground text-sm">
-          Design and store reusable email templates to use across your campaigns.
+        <p className="text-muted-foreground text-base">
+          Design and store reusable email templates to use across your
+          campaigns.
         </p>
       </div>
 

@@ -11,7 +11,12 @@ import {
   CardDescription,
   CardContent,
 } from '@repo/ui/components/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { SegmentHeaderActions } from './components/segment-header-actions';
 import { SegmentRulesTab } from './components/segment-rules-tab';
@@ -88,15 +93,13 @@ export default async function SegmentDetailsPage({
                 {segment.name}
               </CardTitle>
               <Badge
-                variant={
-                  segment.status === 'ACTIVE' ? 'default' : 'secondary'
-                }
+                variant={segment.status === 'ACTIVE' ? 'default' : 'secondary'}
               >
                 {segment.status}
               </Badge>
             </div>
             {segment.description && (
-              <CardDescription className="text-sm mt-1 max-w-2xl">
+              <CardDescription className="text-base mt-1 max-w-2xl">
                 {segment.description}
               </CardDescription>
             )}
@@ -106,7 +109,7 @@ export default async function SegmentDetailsPage({
         </CardHeader>
 
         <CardContent className="pt-0">
-          <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground border-t pt-4">
+          <div className="flex flex-wrap items-center gap-6 text-base text-muted-foreground border-t pt-4">
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-foreground/70" />
               <span className="font-semibold text-foreground">
@@ -118,7 +121,8 @@ export default async function SegmentDetailsPage({
             <div className="flex items-center gap-1.5">
               <Filter className="h-4 w-4 text-foreground/70" />
               <span>
-                {conditionCount} rule {conditionCount === 1 ? 'condition' : 'conditions'} (
+                {conditionCount} rule{' '}
+                {conditionCount === 1 ? 'condition' : 'conditions'} (
                 {segment.rules?.matchType || 'AND'})
               </span>
             </div>

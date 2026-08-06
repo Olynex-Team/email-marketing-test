@@ -103,10 +103,14 @@ export function SettingsClient({
   verifiedSenders,
   activeProviders,
 }: SettingsClientProps) {
-  const [settings, setSettings] = useState<AccountSettingsResponse>(initialSettings);
+  const [settings, setSettings] =
+    useState<AccountSettingsResponse>(initialSettings);
   const [activeTab, setActiveTab] = useState<TabType>('general');
   const [isPending, startTransition] = useTransition();
-  const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [toastMessage, setToastMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
   const [auditLogs, setAuditLogs] = useState<SettingsAuditLogResponse[]>([]);
   const [loadingAudit, setLoadingAudit] = useState(false);
@@ -195,7 +199,10 @@ export function SettingsClient({
         setSettings(res.data);
         showToast('success', 'Account information updated successfully.');
       } else {
-        showToast('error', res.error || 'Failed to update account information.');
+        showToast(
+          'error',
+          res.error || 'Failed to update account information.',
+        );
       }
     });
   };
@@ -235,7 +242,10 @@ export function SettingsClient({
         setSettings(res.data);
         showToast('success', 'Localization settings saved successfully.');
       } else {
-        showToast('error', res.error || 'Failed to save localization settings.');
+        showToast(
+          'error',
+          res.error || 'Failed to save localization settings.',
+        );
       }
     });
   };
@@ -250,7 +260,10 @@ export function SettingsClient({
         setSettings(res.data);
         showToast('success', 'Security configuration saved successfully.');
       } else {
-        showToast('error', res.error || 'Failed to save security configuration.');
+        showToast(
+          'error',
+          res.error || 'Failed to save security configuration.',
+        );
       }
     });
   };
@@ -274,7 +287,8 @@ export function SettingsClient({
   const handleSaveTeam = () => {
     startTransition(async () => {
       const res = await updateTeamSettings({
-        defaultDashboardView: teamForm.defaultDashboardView as DashboardViewType,
+        defaultDashboardView:
+          teamForm.defaultDashboardView as DashboardViewType,
         defaultCampaignView: teamForm.defaultCampaignView as CampaignViewType,
         defaultPageSize: Number(teamForm.defaultPageSize),
         allowMemberInvites: teamForm.allowMemberInvites,
@@ -289,7 +303,10 @@ export function SettingsClient({
   };
 
   // Autosave handlers for toggles
-  const handleToggleNotification = (key: keyof AccountSettingsResponse, value: boolean) => {
+  const handleToggleNotification = (
+    key: keyof AccountSettingsResponse,
+    value: boolean,
+  ) => {
     const updated = { ...settings, [key]: value };
     setSettings(updated);
     startTransition(async () => {
@@ -301,11 +318,15 @@ export function SettingsClient({
     });
   };
 
-  const handleNotificationChannelChange = (channel: NotificationChannelType) => {
+  const handleNotificationChannelChange = (
+    channel: NotificationChannelType,
+  ) => {
     const updated = { ...settings, notificationChannel: channel };
     setSettings(updated);
     startTransition(async () => {
-      const res = await updateNotificationSettings({ notificationChannel: channel });
+      const res = await updateNotificationSettings({
+        notificationChannel: channel,
+      });
       if (!res.success) {
         showToast('error', 'Failed to update notification channel');
         setSettings(settings);
@@ -313,7 +334,10 @@ export function SettingsClient({
     });
   };
 
-  const handleToggleTracking = (key: keyof AccountSettingsResponse, value: boolean) => {
+  const handleToggleTracking = (
+    key: keyof AccountSettingsResponse,
+    value: boolean,
+  ) => {
     const updated = { ...settings, [key]: value };
     setSettings(updated);
     startTransition(async () => {
@@ -356,9 +380,12 @@ export function SettingsClient({
       {/* Top Header */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings & Preferences</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your account details, organization profile, branding, defaults, and platform policies.
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Settings & Preferences
+          </h1>
+          <p className="text-base text-muted-foreground">
+            Manage your account details, organization profile, branding,
+            defaults, and platform policies.
           </p>
         </div>
       </div>
@@ -369,7 +396,7 @@ export function SettingsClient({
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          className={`flex items-center gap-2 p-3 rounded-lg text-sm font-medium transition-all ${
+          className={`flex items-center gap-2 p-3 rounded-lg text-base font-medium transition-all ${
             toastMessage.type === 'success'
               ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
               : 'bg-red-500/10 text-red-500 border border-red-500/20'
@@ -386,7 +413,7 @@ export function SettingsClient({
 
       {/* Secondary Settings Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-border/60 pb-3">
-        {tabs.map((tab) => {
+        {tabs.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -396,7 +423,7 @@ export function SettingsClient({
                 setActiveTab(tab.id as TabType);
                 if (tab.id === 'audit') loadAuditLogs();
               }}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -416,24 +443,31 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Account Identity & Billing</h2>
-                <p className="text-xs text-muted-foreground">
-                  Core account details separated from organization profile for billing and subscription management.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Account Identity & Billing
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Core account details separated from organization profile for
+                  billing and subscription management.
                 </p>
               </div>
               <button
                 onClick={handleSaveAccount}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                <label className="block text-sm font-medium text-muted-foreground mb-1.5">
                   Account Identifier (Tenant ID)
                 </label>
                 <div className="flex items-center gap-2">
@@ -441,51 +475,75 @@ export function SettingsClient({
                     type="text"
                     readOnly
                     value={settings.accountId}
-                    className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-sm font-mono text-muted-foreground"
+                    className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-base font-mono text-muted-foreground"
                   />
                   <button
                     onClick={copyAccountId}
                     className="p-2 border border-border rounded-lg bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                     title="Copy Account ID"
                   >
-                    {copiedId ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                    {copiedId ? (
+                      <Check className="h-4 w-4 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Account Name</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Account Name
+                </label>
                 <input
                   type="text"
                   value={accountForm.accountName}
-                  onChange={(e) => setAccountForm({ ...accountForm, accountName: e.target.value })}
+                  onChange={e =>
+                    setAccountForm({
+                      ...accountForm,
+                      accountName: e.target.value,
+                    })
+                  }
                   placeholder="e.g. Acme Production"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Billing Contact Email</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Billing Contact Email
+                </label>
                 <input
                   type="email"
                   value={accountForm.billingEmail}
-                  onChange={(e) => setAccountForm({ ...accountForm, billingEmail: e.target.value })}
+                  onChange={e =>
+                    setAccountForm({
+                      ...accountForm,
+                      billingEmail: e.target.value,
+                    })
+                  }
                   placeholder="billing@example.com"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
             <div className="mt-8 pt-6 border-t border-border/60">
-              <h3 className="text-sm font-medium text-foreground mb-3">Quick Navigation</h3>
+              <h3 className="text-base font-medium text-foreground mb-3">
+                Quick Navigation
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Link
                   href="/settings/email-providers"
                   className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-lg hover:border-primary/50 transition-colors"
                 >
                   <div>
-                    <h4 className="text-sm font-medium text-foreground">Email Providers</h4>
-                    <p className="text-xs text-muted-foreground">Configure AWS SES, SMTP, and delivery credentials.</p>
+                    <h4 className="text-base font-medium text-foreground">
+                      Email Providers
+                    </h4>
+                    <p className="text-sm text-muted-foreground">
+                      Configure AWS SES, SMTP, and delivery credentials.
+                    </p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground" />
                 </Link>
@@ -495,8 +553,12 @@ export function SettingsClient({
                   className="flex items-center justify-between p-4 bg-muted/30 border border-border rounded-lg hover:border-primary/50 transition-colors"
                 >
                   <div>
-                    <h4 className="text-sm font-medium text-foreground">Sender Identities</h4>
-                    <p className="text-xs text-muted-foreground">Manage verified From addresses and reply-to routes.</p>
+                    <h4 className="text-base font-medium text-foreground">
+                      Sender Identities
+                    </h4>
+                    <p className="text-sm text-muted-foreground">
+                      Manage verified From addresses and reply-to routes.
+                    </p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-muted-foreground" />
                 </Link>
@@ -510,118 +572,161 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Organization Profile</h2>
-                <p className="text-xs text-muted-foreground">
-                  Company details displayed in compliance footers and public receipts.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Organization Profile
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Company details displayed in compliance footers and public
+                  receipts.
                 </p>
               </div>
               <button
                 onClick={handleSaveOrg}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Organization Name *</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Organization Name *
+                </label>
                 <input
                   type="text"
                   value={orgForm.organizationName}
-                  onChange={(e) => setOrgForm({ ...orgForm, organizationName: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, organizationName: e.target.value })
+                  }
                   placeholder="Acme Corp"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Company Website</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Company Website
+                </label>
                 <input
                   type="url"
                   value={orgForm.websiteUrl}
-                  onChange={(e) => setOrgForm({ ...orgForm, websiteUrl: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, websiteUrl: e.target.value })
+                  }
                   placeholder="https://example.com"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Support Email</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Support Email
+                </label>
                 <input
                   type="email"
                   value={orgForm.supportEmail}
-                  onChange={(e) => setOrgForm({ ...orgForm, supportEmail: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, supportEmail: e.target.value })
+                  }
                   placeholder="support@example.com"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Logo URL</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Logo URL
+                </label>
                 <input
                   type="url"
                   value={orgForm.logoUrl}
-                  onChange={(e) => setOrgForm({ ...orgForm, logoUrl: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, logoUrl: e.target.value })
+                  }
                   placeholder="https://example.com/logo.png"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-foreground mb-1.5">Physical Address (Anti-Spam CAN-SPAM Compliance)</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Physical Address (Anti-Spam CAN-SPAM Compliance)
+                </label>
                 <input
                   type="text"
                   value={orgForm.address}
-                  onChange={(e) => setOrgForm({ ...orgForm, address: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, address: e.target.value })
+                  }
                   placeholder="123 Market St, Suite 400"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">City</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  City
+                </label>
                 <input
                   type="text"
                   value={orgForm.city}
-                  onChange={(e) => setOrgForm({ ...orgForm, city: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, city: e.target.value })
+                  }
                   placeholder="San Francisco"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">State / Province</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  State / Province
+                </label>
                 <input
                   type="text"
                   value={orgForm.state}
-                  onChange={(e) => setOrgForm({ ...orgForm, state: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, state: e.target.value })
+                  }
                   placeholder="CA"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Postal / Zip Code</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Postal / Zip Code
+                </label>
                 <input
                   type="text"
                   value={orgForm.postalCode}
-                  onChange={(e) => setOrgForm({ ...orgForm, postalCode: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, postalCode: e.target.value })
+                  }
                   placeholder="94105"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Country</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Country
+                </label>
                 <input
                   type="text"
                   value={orgForm.country}
-                  onChange={(e) => setOrgForm({ ...orgForm, country: e.target.value })}
+                  onChange={e =>
+                    setOrgForm({ ...orgForm, country: e.target.value })
+                  }
                   placeholder="United States"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -633,78 +738,125 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Branding & Styles</h2>
-                <p className="text-xs text-muted-foreground">
-                  Customize themes, color accents, and default email template signatures.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Branding & Styles
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Customize themes, color accents, and default email template
+                  signatures.
                 </p>
               </div>
               <button
                 onClick={handleSaveBranding}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Primary Brand Color</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Primary Brand Color
+                </label>
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={brandingForm.primaryColor}
-                    onChange={(e) => setBrandingForm({ ...brandingForm, primaryColor: e.target.value })}
+                    onChange={e =>
+                      setBrandingForm({
+                        ...brandingForm,
+                        primaryColor: e.target.value,
+                      })
+                    }
                     className="h-9 w-12 rounded border border-border cursor-pointer bg-background"
                   />
                   <input
                     type="text"
                     value={brandingForm.primaryColor}
-                    onChange={(e) => setBrandingForm({ ...brandingForm, primaryColor: e.target.value })}
-                    className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                    onChange={e =>
+                      setBrandingForm({
+                        ...brandingForm,
+                        primaryColor: e.target.value,
+                      })
+                    }
+                    className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Secondary Accent Color</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Secondary Accent Color
+                </label>
                 <div className="flex items-center gap-3">
                   <input
                     type="color"
                     value={brandingForm.secondaryColor}
-                    onChange={(e) => setBrandingForm({ ...brandingForm, secondaryColor: e.target.value })}
+                    onChange={e =>
+                      setBrandingForm({
+                        ...brandingForm,
+                        secondaryColor: e.target.value,
+                      })
+                    }
                     className="h-9 w-12 rounded border border-border cursor-pointer bg-background"
                   />
                   <input
                     type="text"
                     value={brandingForm.secondaryColor}
-                    onChange={(e) => setBrandingForm({ ...brandingForm, secondaryColor: e.target.value })}
-                    className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                    onChange={e =>
+                      setBrandingForm({
+                        ...brandingForm,
+                        secondaryColor: e.target.value,
+                      })
+                    }
+                    className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-foreground mb-1.5">Custom Email Footer Text</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Custom Email Footer Text
+                </label>
                 <textarea
                   rows={3}
                   value={brandingForm.emailFooterText}
-                  onChange={(e) => setBrandingForm({ ...brandingForm, emailFooterText: e.target.value })}
+                  onChange={e =>
+                    setBrandingForm({
+                      ...brandingForm,
+                      emailFooterText: e.target.value,
+                    })
+                  }
                   placeholder="You are receiving this email because you subscribed to updates..."
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div className="md:col-span-2 flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
                 <div>
-                  <h4 className="text-sm font-medium text-foreground">Show Powered by Branding</h4>
-                  <p className="text-xs text-muted-foreground">Display badge in email footers and public forms.</p>
+                  <h4 className="text-base font-medium text-foreground">
+                    Show Powered by Branding
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Display badge in email footers and public forms.
+                  </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={brandingForm.showPoweredBy}
-                  onChange={(e) => setBrandingForm({ ...brandingForm, showPoweredBy: e.target.checked })}
+                  onChange={e =>
+                    setBrandingForm({
+                      ...brandingForm,
+                      showPoweredBy: e.target.checked,
+                    })
+                  }
                   className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
@@ -717,30 +869,41 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Regional & Localization Settings</h2>
-                <p className="text-xs text-muted-foreground">
-                  Timezones, date formatting, and regional preferences applied across reports and schedules.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Regional & Localization Settings
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Timezones, date formatting, and regional preferences applied
+                  across reports and schedules.
                 </p>
               </div>
               <button
                 onClick={handleSaveLocalization}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Primary Timezone</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Primary Timezone
+                </label>
                 <select
                   value={locForm.timezone}
-                  onChange={(e) => setLocForm({ ...locForm, timezone: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setLocForm({ ...locForm, timezone: e.target.value })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {TIMEZONES.map((tz) => (
+                  {TIMEZONES.map(tz => (
                     <option key={tz} value={tz}>
                       {tz}
                     </option>
@@ -749,11 +912,15 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Language</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Language
+                </label>
                 <select
                   value={locForm.language}
-                  onChange={(e) => setLocForm({ ...locForm, language: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setLocForm({ ...locForm, language: e.target.value })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="en">English (US)</option>
                   <option value="en-GB">English (UK)</option>
@@ -764,20 +931,30 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Date Format</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Date Format
+                </label>
                 <div className="flex gap-4">
                   {[
                     { label: 'YYYY-MM-DD', value: 'YYYY_MM_DD' },
                     { label: 'MM/DD/YYYY', value: 'MM_DD_YYYY' },
                     { label: 'DD/MM/YYYY', value: 'DD_MM_YYYY' },
-                  ].map((fmt) => (
-                    <label key={fmt.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                  ].map(fmt => (
+                    <label
+                      key={fmt.value}
+                      className="flex items-center gap-2 text-base cursor-pointer"
+                    >
                       <input
                         type="radio"
                         name="dateFormat"
                         value={fmt.value}
                         checked={locForm.dateFormat === fmt.value}
-                        onChange={(e) => setLocForm({ ...locForm, dateFormat: e.target.value as DateFormatType })}
+                        onChange={e =>
+                          setLocForm({
+                            ...locForm,
+                            dateFormat: e.target.value as DateFormatType,
+                          })
+                        }
                         className="text-primary focus:ring-primary"
                       />
                       {fmt.label}
@@ -787,19 +964,29 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Time Format</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Time Format
+                </label>
                 <div className="flex gap-4">
                   {[
                     { label: '24-hour (14:30)', value: 'H24' },
                     { label: '12-hour (2:30 PM)', value: 'H12' },
-                  ].map((fmt) => (
-                    <label key={fmt.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                  ].map(fmt => (
+                    <label
+                      key={fmt.value}
+                      className="flex items-center gap-2 text-base cursor-pointer"
+                    >
                       <input
                         type="radio"
                         name="timeFormat"
                         value={fmt.value}
                         checked={locForm.timeFormat === fmt.value}
-                        onChange={(e) => setLocForm({ ...locForm, timeFormat: e.target.value as TimeFormatType })}
+                        onChange={e =>
+                          setLocForm({
+                            ...locForm,
+                            timeFormat: e.target.value as TimeFormatType,
+                          })
+                        }
                         className="text-primary focus:ring-primary"
                       />
                       {fmt.label}
@@ -809,13 +996,20 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Currency</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Currency
+                </label>
                 <input
                   type="text"
                   value={locForm.currency}
-                  onChange={(e) => setLocForm({ ...locForm, currency: e.target.value.toUpperCase() })}
+                  onChange={e =>
+                    setLocForm({
+                      ...locForm,
+                      currency: e.target.value.toUpperCase(),
+                    })
+                  }
                   maxLength={4}
-                  className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-32 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -826,19 +1020,28 @@ export function SettingsClient({
         {activeTab === 'notifications' && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
-              <h2 className="text-lg font-semibold text-foreground">Notification Preferences</h2>
-              <p className="text-xs text-muted-foreground">
-                Control system alerts, background job completions, and delivery channels (instant autosave).
+              <h2 className="text-lg font-semibold text-foreground">
+                Notification Preferences
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Control system alerts, background job completions, and delivery
+                channels (instant autosave).
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Notification Delivery Channel</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Notification Delivery Channel
+                </label>
                 <select
                   value={settings.notificationChannel}
-                  onChange={(e) => handleNotificationChannelChange(e.target.value as NotificationChannelType)}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    handleNotificationChannelChange(
+                      e.target.value as NotificationChannelType,
+                    )
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="EMAIL">Email Only</option>
                   <option value="IN_APP">In-App Only</option>
@@ -847,14 +1050,18 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Recipient Notification Email</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Recipient Notification Email
+                </label>
                 <input
                   type="email"
                   defaultValue={settings.notificationEmail || ''}
-                  onBlur={(e) => {
+                  onBlur={e => {
                     if (e.target.value !== (settings.notificationEmail || '')) {
                       startTransition(async () => {
-                        const res = await updateNotificationSettings({ notificationEmail: e.target.value });
+                        const res = await updateNotificationSettings({
+                          notificationEmail: e.target.value,
+                        });
                         if (res.success && res.data) {
                           setSettings(res.data);
                           showToast('success', 'Notification email updated.');
@@ -863,36 +1070,76 @@ export function SettingsClient({
                     }
                   }}
                   placeholder="alerts@example.com"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-3 pt-4 border-t border-border/60">
-              <h3 className="text-sm font-medium text-foreground mb-2">Event Triggers</h3>
+              <h3 className="text-base font-medium text-foreground mb-2">
+                Event Triggers
+              </h3>
               {[
-                { key: 'notifyCampaignCompleted', label: 'Campaign Dispatch Completed', desc: 'Notify when all recipient chunks are sent.' },
-                { key: 'notifyCampaignFailed', label: 'Campaign Delivery Failures', desc: 'Notify if a campaign encounters severe sending errors.' },
-                { key: 'notifyImportFinished', label: 'Contact Import Finished', desc: 'Notify when CSV background import jobs complete.' },
-                { key: 'notifyExportFinished', label: 'Contact/Report Export Finished', desc: 'Notify when CSV reports are ready for download.' },
-                { key: 'notifyAutomationFailed', label: 'Automation Execution Failure', desc: 'Notify when an automation node fails after max retries.' },
-                { key: 'notifyDomainVerification', label: 'Domain Verification Status', desc: 'Notify when DNS or SES verification changes.' },
-                { key: 'notifySecurityAlerts', label: 'Security & Policy Alerts', desc: 'Notify on password updates or unusual logins.' },
-              ].map((item) => {
-                const isChecked = !!settings[item.key as keyof AccountSettingsResponse];
+                {
+                  key: 'notifyCampaignCompleted',
+                  label: 'Campaign Dispatch Completed',
+                  desc: 'Notify when all recipient chunks are sent.',
+                },
+                {
+                  key: 'notifyCampaignFailed',
+                  label: 'Campaign Delivery Failures',
+                  desc: 'Notify if a campaign encounters severe sending errors.',
+                },
+                {
+                  key: 'notifyImportFinished',
+                  label: 'Contact Import Finished',
+                  desc: 'Notify when CSV background import jobs complete.',
+                },
+                {
+                  key: 'notifyExportFinished',
+                  label: 'Contact/Report Export Finished',
+                  desc: 'Notify when CSV reports are ready for download.',
+                },
+                {
+                  key: 'notifyAutomationFailed',
+                  label: 'Automation Execution Failure',
+                  desc: 'Notify when an automation node fails after max retries.',
+                },
+                {
+                  key: 'notifyDomainVerification',
+                  label: 'Domain Verification Status',
+                  desc: 'Notify when DNS or SES verification changes.',
+                },
+                {
+                  key: 'notifySecurityAlerts',
+                  label: 'Security & Policy Alerts',
+                  desc: 'Notify on password updates or unusual logins.',
+                },
+              ].map(item => {
+                const isChecked =
+                  !!settings[item.key as keyof AccountSettingsResponse];
                 return (
                   <div
                     key={item.key}
                     className="flex items-center justify-between p-3.5 bg-muted/20 border border-border rounded-lg"
                   >
                     <div>
-                      <div className="text-sm font-medium text-foreground">{item.label}</div>
-                      <div className="text-xs text-muted-foreground">{item.desc}</div>
+                      <div className="text-base font-medium text-foreground">
+                        {item.label}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {item.desc}
+                      </div>
                     </div>
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={(e) => handleToggleNotification(item.key as keyof AccountSettingsResponse, e.target.checked)}
+                      onChange={e =>
+                        handleToggleNotification(
+                          item.key as keyof AccountSettingsResponse,
+                          e.target.checked,
+                        )
+                      }
                       className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
@@ -906,35 +1153,72 @@ export function SettingsClient({
         {activeTab === 'tracking' && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
-              <h2 className="text-lg font-semibold text-foreground">Engagement Tracking Defaults</h2>
-              <p className="text-xs text-muted-foreground">
-                Configure default tracking behaviors applied to newly created campaigns and automation steps.
+              <h2 className="text-lg font-semibold text-foreground">
+                Engagement Tracking Defaults
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Configure default tracking behaviors applied to newly created
+                campaigns and automation steps.
               </p>
             </div>
 
             <div className="space-y-3">
               {[
-                { key: 'trackOpens', label: 'Track Email Opens', desc: 'Appends 1x1 transparent tracking pixel in email bodies.' },
-                { key: 'trackClicks', label: 'Track Link Clicks', desc: 'Rewrites email hyperlinks through the tracking redirect service.' },
-                { key: 'trackReplies', label: 'Track Recipient Replies', desc: 'Routes reply-to tracking if supported by the provider.' },
-                { key: 'trackBounces', label: 'Track Bounces', desc: 'Processes bounce notifications from delivery providers.' },
-                { key: 'trackComplaints', label: 'Track Spam Complaints', desc: 'Marks contacts complained when spam flags are raised.' },
-                { key: 'trackUnsubscribes', label: 'Track Unsubscribes', desc: 'Appends one-click unsubscribe links and headers.' },
-              ].map((item) => {
-                const isChecked = !!settings[item.key as keyof AccountSettingsResponse];
+                {
+                  key: 'trackOpens',
+                  label: 'Track Email Opens',
+                  desc: 'Appends 1x1 transparent tracking pixel in email bodies.',
+                },
+                {
+                  key: 'trackClicks',
+                  label: 'Track Link Clicks',
+                  desc: 'Rewrites email hyperlinks through the tracking redirect service.',
+                },
+                {
+                  key: 'trackReplies',
+                  label: 'Track Recipient Replies',
+                  desc: 'Routes reply-to tracking if supported by the provider.',
+                },
+                {
+                  key: 'trackBounces',
+                  label: 'Track Bounces',
+                  desc: 'Processes bounce notifications from delivery providers.',
+                },
+                {
+                  key: 'trackComplaints',
+                  label: 'Track Spam Complaints',
+                  desc: 'Marks contacts complained when spam flags are raised.',
+                },
+                {
+                  key: 'trackUnsubscribes',
+                  label: 'Track Unsubscribes',
+                  desc: 'Appends one-click unsubscribe links and headers.',
+                },
+              ].map(item => {
+                const isChecked =
+                  !!settings[item.key as keyof AccountSettingsResponse];
                 return (
                   <div
                     key={item.key}
                     className="flex items-center justify-between p-3.5 bg-muted/20 border border-border rounded-lg"
                   >
                     <div>
-                      <div className="text-sm font-medium text-foreground">{item.label}</div>
-                      <div className="text-xs text-muted-foreground">{item.desc}</div>
+                      <div className="text-base font-medium text-foreground">
+                        {item.label}
+                      </div>
+                      <div className="text-sm text-muted-foreground">
+                        {item.desc}
+                      </div>
                     </div>
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={(e) => handleToggleTracking(item.key as keyof AccountSettingsResponse, e.target.checked)}
+                      onChange={e =>
+                        handleToggleTracking(
+                          item.key as keyof AccountSettingsResponse,
+                          e.target.checked,
+                        )
+                      }
                       className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
@@ -943,14 +1227,20 @@ export function SettingsClient({
             </div>
 
             <div className="pt-4 border-t border-border/60">
-              <label className="block text-xs font-medium text-foreground mb-1.5">Custom Tracking Domain (CNAME)</label>
+              <label className="block text-sm font-medium text-foreground mb-1.5">
+                Custom Tracking Domain (CNAME)
+              </label>
               <input
                 type="text"
                 defaultValue={settings.customTrackingDomain || ''}
-                onBlur={(e) => {
-                  if (e.target.value !== (settings.customTrackingDomain || '')) {
+                onBlur={e => {
+                  if (
+                    e.target.value !== (settings.customTrackingDomain || '')
+                  ) {
                     startTransition(async () => {
-                      const res = await updateTrackingSettings({ customTrackingDomain: e.target.value });
+                      const res = await updateTrackingSettings({
+                        customTrackingDomain: e.target.value,
+                      });
                       if (res.success && res.data) {
                         setSettings(res.data);
                         showToast('success', 'Custom tracking domain updated.');
@@ -959,10 +1249,11 @@ export function SettingsClient({
                   }
                 }}
                 placeholder="e.g. click.yourdomain.com"
-                className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                Points your custom branded domain to the tracking engine to improve deliverability and trust.
+              <p className="text-sm text-muted-foreground mt-1">
+                Points your custom branded domain to the tracking engine to
+                improve deliverability and trust.
               </p>
             </div>
           </div>
@@ -973,17 +1264,24 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Security Policies</h2>
-                <p className="text-xs text-muted-foreground">
-                  Account session security, password rules, and IP access constraints.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Security Policies
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Account session security, password rules, and IP access
+                  constraints.
                 </p>
               </div>
               <button
                 onClick={handleSaveSecurity}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
@@ -991,54 +1289,97 @@ export function SettingsClient({
             <div className="space-y-6">
               <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
                 <div>
-                  <h4 className="text-sm font-medium text-foreground">Require Two-Factor Authentication (2FA)</h4>
-                  <p className="text-xs text-muted-foreground">Enforce TOTP authenticator app verification for all team members.</p>
+                  <h4 className="text-base font-medium text-foreground">
+                    Require Two-Factor Authentication (2FA)
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Enforce TOTP authenticator app verification for all team
+                    members.
+                  </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={secForm.twoFactorRequired}
-                  onChange={(e) => setSecForm({ ...secForm, twoFactorRequired: e.target.checked })}
+                  onChange={e =>
+                    setSecForm({
+                      ...secForm,
+                      twoFactorRequired: e.target.checked,
+                    })
+                  }
                   className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-medium text-foreground mb-1.5">Session Timeout (Minutes)</label>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
+                    Session Timeout (Minutes)
+                  </label>
                   <input
                     type="number"
                     min={15}
                     max={10080}
                     value={secForm.sessionTimeoutMinutes}
-                    onChange={(e) => setSecForm({ ...secForm, sessionTimeoutMinutes: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    onChange={e =>
+                      setSecForm({
+                        ...secForm,
+                        sessionTimeoutMinutes: Number(e.target.value),
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">Default 1440 min (24 hours). Minimum 15 min.</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Default 1440 min (24 hours). Minimum 15 min.
+                  </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-foreground mb-1.5">Password Complexity Policy</label>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
+                    Password Complexity Policy
+                  </label>
                   <select
                     value={secForm.passwordPolicy}
-                    onChange={(e) => setSecForm({ ...secForm, passwordPolicy: e.target.value as PasswordPolicyType })}
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    onChange={e =>
+                      setSecForm({
+                        ...secForm,
+                        passwordPolicy: e.target.value as PasswordPolicyType,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                   >
-                    <option value="STANDARD">Standard (Min 8 chars, 1 number)</option>
-                    <option value="STRONG">Strong (Min 10 chars, uppercase, lowercase, numbers)</option>
-                    <option value="STRICT">Strict (Min 12 chars, uppercase, lowercase, numbers, symbols)</option>
+                    <option value="STANDARD">
+                      Standard (Min 8 chars, 1 number)
+                    </option>
+                    <option value="STRONG">
+                      Strong (Min 10 chars, uppercase, lowercase, numbers)
+                    </option>
+                    <option value="STRICT">
+                      Strict (Min 12 chars, uppercase, lowercase, numbers,
+                      symbols)
+                    </option>
                   </select>
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-foreground mb-1.5">Allowed IP Ranges (Optional)</label>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
+                    Allowed IP Ranges (Optional)
+                  </label>
                   <input
                     type="text"
                     value={secForm.allowedIpRanges}
-                    onChange={(e) => setSecForm({ ...secForm, allowedIpRanges: e.target.value })}
+                    onChange={e =>
+                      setSecForm({
+                        ...secForm,
+                        allowedIpRanges: e.target.value,
+                      })
+                    }
                     placeholder="e.g. 192.168.1.0/24, 10.0.0.0/8"
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                   />
-                  <p className="text-xs text-muted-foreground mt-1">Comma-separated list of IPv4/IPv6 CIDRs. Leave blank to allow any IP.</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Comma-separated list of IPv4/IPv6 CIDRs. Leave blank to
+                    allow any IP.
+                  </p>
                 </div>
               </div>
             </div>
@@ -1050,76 +1391,116 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Default Delivery Infrastructure</h2>
-                <p className="text-xs text-muted-foreground">
-                  Select the default sender identity and email provider preselected on new campaigns and workflows.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Default Delivery Infrastructure
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Select the default sender identity and email provider
+                  preselected on new campaigns and workflows.
                 </p>
               </div>
               <button
                 onClick={handleSaveDelivery}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Sender Identity</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Sender Identity
+                </label>
                 <select
                   value={deliveryForm.defaultSenderIdentityId}
-                  onChange={(e) => setDeliveryForm({ ...deliveryForm, defaultSenderIdentityId: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setDeliveryForm({
+                      ...deliveryForm,
+                      defaultSenderIdentityId: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">-- No Default Sender Identity --</option>
-                  {verifiedSenders.map((s) => (
+                  {verifiedSenders.map(s => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.email}) — [{s.status}]
                     </option>
                   ))}
                 </select>
                 <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-xs text-muted-foreground">Only verified sender identities are listed.</span>
-                  <Link href="/settings/sender-identities" className="text-xs text-primary hover:underline">
+                  <span className="text-sm text-muted-foreground">
+                    Only verified sender identities are listed.
+                  </span>
+                  <Link
+                    href="/settings/sender-identities"
+                    className="text-sm text-primary hover:underline"
+                  >
                     Manage Senders &rarr;
                   </Link>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Email Provider</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Email Provider
+                </label>
                 <select
                   value={deliveryForm.defaultEmailProviderId}
-                  onChange={(e) => setDeliveryForm({ ...deliveryForm, defaultEmailProviderId: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setDeliveryForm({
+                      ...deliveryForm,
+                      defaultEmailProviderId: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">-- No Default Email Provider --</option>
-                  {activeProviders.map((p) => (
+                  {activeProviders.map(p => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.type}) — [{p.status}]
                     </option>
                   ))}
                 </select>
                 <div className="flex items-center justify-between mt-1.5">
-                  <span className="text-xs text-muted-foreground">Only active delivery providers are listed.</span>
-                  <Link href="/settings/email-providers" className="text-xs text-primary hover:underline">
+                  <span className="text-sm text-muted-foreground">
+                    Only active delivery providers are listed.
+                  </span>
+                  <Link
+                    href="/settings/email-providers"
+                    className="text-sm text-primary hover:underline"
+                  >
                     Manage Providers &rarr;
                   </Link>
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Sending Domain</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Sending Domain
+                </label>
                 <input
                   type="text"
                   value={deliveryForm.defaultSendingDomain}
-                  onChange={(e) => setDeliveryForm({ ...deliveryForm, defaultSendingDomain: e.target.value })}
+                  onChange={e =>
+                    setDeliveryForm({
+                      ...deliveryForm,
+                      defaultSendingDomain: e.target.value,
+                    })
+                  }
                   placeholder="e.g. mail.acme.com"
-                  className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                 />
-                <p className="text-xs text-muted-foreground mt-1">Verified sending domain used for DKIM signature alignment.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Verified sending domain used for DKIM signature alignment.
+                </p>
               </div>
             </div>
           </div>
@@ -1130,28 +1511,42 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Team & Workspace Defaults</h2>
-                <p className="text-xs text-muted-foreground">
-                  Default views, pagination thresholds, and collaboration settings for your workspace.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Team & Workspace Defaults
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Default views, pagination thresholds, and collaboration
+                  settings for your workspace.
                 </p>
               </div>
               <button
                 onClick={handleSaveTeam}
                 disabled={isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-base font-medium rounded-lg hover:bg-primary/90 transition-opacity disabled:opacity-50"
               >
-                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 Save Changes
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Dashboard View</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Dashboard View
+                </label>
                 <select
                   value={teamForm.defaultDashboardView}
-                  onChange={(e) => setTeamForm({ ...teamForm, defaultDashboardView: e.target.value as DashboardViewType })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setTeamForm({
+                      ...teamForm,
+                      defaultDashboardView: e.target.value as DashboardViewType,
+                    })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="OVERVIEW">Overview & KPI Cards</option>
                   <option value="CAMPAIGNS">Campaigns Feed</option>
@@ -1161,11 +1556,18 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Campaign View</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Campaign View
+                </label>
                 <select
                   value={teamForm.defaultCampaignView}
-                  onChange={(e) => setTeamForm({ ...teamForm, defaultCampaignView: e.target.value as CampaignViewType })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setTeamForm({
+                      ...teamForm,
+                      defaultCampaignView: e.target.value as CampaignViewType,
+                    })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="LIST">List View</option>
                   <option value="GRID">Grid Cards</option>
@@ -1173,11 +1575,18 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-foreground mb-1.5">Default Page Size</label>
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Default Page Size
+                </label>
                 <select
                   value={teamForm.defaultPageSize}
-                  onChange={(e) => setTeamForm({ ...teamForm, defaultPageSize: Number(e.target.value) })}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  onChange={e =>
+                    setTeamForm({
+                      ...teamForm,
+                      defaultPageSize: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value={10}>10 items per page</option>
                   <option value={25}>25 items per page</option>
@@ -1188,13 +1597,23 @@ export function SettingsClient({
 
               <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg md:col-span-2">
                 <div>
-                  <h4 className="text-sm font-medium text-foreground">Allow Member Invitations</h4>
-                  <p className="text-xs text-muted-foreground">Permit administrators and managers to invite new team members.</p>
+                  <h4 className="text-base font-medium text-foreground">
+                    Allow Member Invitations
+                  </h4>
+                  <p className="text-sm text-muted-foreground">
+                    Permit administrators and managers to invite new team
+                    members.
+                  </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={teamForm.allowMemberInvites}
-                  onChange={(e) => setTeamForm({ ...teamForm, allowMemberInvites: e.target.checked })}
+                  onChange={e =>
+                    setTeamForm({
+                      ...teamForm,
+                      allowMemberInvites: e.target.checked,
+                    })
+                  }
                   className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
@@ -1206,19 +1625,38 @@ export function SettingsClient({
         {activeTab === 'features' && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
-              <h2 className="text-lg font-semibold text-foreground">Feature Flags & Beta Capabilities</h2>
-              <p className="text-xs text-muted-foreground">
-                Staged capability rollouts and plan-based features enabled on this account.
+              <h2 className="text-lg font-semibold text-foreground">
+                Feature Flags & Beta Capabilities
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Staged capability rollouts and plan-based features enabled on
+                this account.
               </p>
             </div>
 
             <div className="space-y-3">
               {[
-                { key: 'enableAiAssistant', label: 'AI Copywriting Assistant', desc: 'Enable AI-powered subject line and email body suggestions.' },
-                { key: 'enableCustomDomains', label: 'Branded Custom Tracking Domains', desc: 'Support white-label DNS tracking CNAME records.' },
-                { key: 'enableAdvancedAutomation', label: 'Advanced Workflow Canvas', desc: 'Unlock multi-branch automation triggers and condition evaluators.' },
-                { key: 'enableSso', label: 'Enterprise Single Sign-On (SAML/SSO)', desc: 'Enforce enterprise SAML or OIDC login flows.' },
-              ].map((flag) => {
+                {
+                  key: 'enableAiAssistant',
+                  label: 'AI Copywriting Assistant',
+                  desc: 'Enable AI-powered subject line and email body suggestions.',
+                },
+                {
+                  key: 'enableCustomDomains',
+                  label: 'Branded Custom Tracking Domains',
+                  desc: 'Support white-label DNS tracking CNAME records.',
+                },
+                {
+                  key: 'enableAdvancedAutomation',
+                  label: 'Advanced Workflow Canvas',
+                  desc: 'Unlock multi-branch automation triggers and condition evaluators.',
+                },
+                {
+                  key: 'enableSso',
+                  label: 'Enterprise Single Sign-On (SAML/SSO)',
+                  desc: 'Enforce enterprise SAML or OIDC login flows.',
+                },
+              ].map(flag => {
                 const isChecked = !!(settings.featureFlags || {})[flag.key];
                 return (
                   <div
@@ -1228,14 +1666,20 @@ export function SettingsClient({
                     <div>
                       <div className="flex items-center gap-2">
                         <Sparkles className="h-3.5 w-3.5 text-primary" />
-                        <span className="text-sm font-medium text-foreground">{flag.label}</span>
+                        <span className="text-base font-medium text-foreground">
+                          {flag.label}
+                        </span>
                       </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{flag.desc}</div>
+                      <div className="text-sm text-muted-foreground mt-0.5">
+                        {flag.desc}
+                      </div>
                     </div>
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={(e) => handleToggleFeatureFlag(flag.key, e.target.checked)}
+                      onChange={e =>
+                        handleToggleFeatureFlag(flag.key, e.target.checked)
+                      }
                       className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
@@ -1250,17 +1694,22 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
-                <h2 className="text-lg font-semibold text-foreground">Settings Audit Trail</h2>
-                <p className="text-xs text-muted-foreground">
-                  Complete history of configuration updates, timestamps, and actors.
+                <h2 className="text-lg font-semibold text-foreground">
+                  Settings Audit Trail
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Complete history of configuration updates, timestamps, and
+                  actors.
                 </p>
               </div>
               <button
                 onClick={loadAuditLogs}
                 disabled={loadingAudit}
-                className="flex items-center gap-2 px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-xs font-medium rounded-lg transition-colors"
+                className="flex items-center gap-2 px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-sm font-medium rounded-lg transition-colors"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${loadingAudit ? 'animate-spin' : ''}`} />
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${loadingAudit ? 'animate-spin' : ''}`}
+                />
                 Refresh
               </button>
             </div>
@@ -1270,13 +1719,14 @@ export function SettingsClient({
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : auditLogs.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground text-sm">
-                No audit logs recorded yet. Changes to settings will appear here.
+              <div className="text-center py-12 text-muted-foreground text-base">
+                No audit logs recorded yet. Changes to settings will appear
+                here.
               </div>
             ) : (
               <div className="overflow-hidden border border-border rounded-lg">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-muted/40 text-xs uppercase text-muted-foreground font-semibold">
+                <table className="w-full text-left text-base">
+                  <thead className="bg-muted/40 text-sm uppercase text-muted-foreground font-semibold">
                     <tr>
                       <th className="px-4 py-3">Timestamp</th>
                       <th className="px-4 py-3">Section</th>
@@ -1286,17 +1736,26 @@ export function SettingsClient({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-muted/20 transition-colors">
-                        <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                    {auditLogs.map(log => (
+                      <tr
+                        key={log.id}
+                        className="hover:bg-muted/20 transition-colors"
+                      >
+                        <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">
                           {new Date(log.createdAt).toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-primary font-medium">
+                        <td className="px-4 py-3 font-mono text-sm text-primary font-medium">
                           {log.section}
                         </td>
-                        <td className="px-4 py-3 text-xs font-semibold">{log.action}</td>
-                        <td className="px-4 py-3 text-xs text-muted-foreground">{log.changedBy || 'System'}</td>
-                        <td className="px-4 py-3 text-xs font-mono text-muted-foreground">{log.ipAddress || '-'}</td>
+                        <td className="px-4 py-3 text-sm font-semibold">
+                          {log.action}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-muted-foreground">
+                          {log.changedBy || 'System'}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-mono text-muted-foreground">
+                          {log.ipAddress || '-'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

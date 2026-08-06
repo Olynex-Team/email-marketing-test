@@ -42,11 +42,7 @@ interface TagContactsTabProps {
   };
 }
 
-export function TagContactsTab({
-  tagId,
-  contacts,
-  meta,
-}: TagContactsTabProps) {
+export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -115,7 +111,7 @@ export function TagContactsTab({
           <Input
             placeholder="Search tagged contacts..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -156,7 +152,7 @@ export function TagContactsTab({
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map((contact) => {
+              contacts.map(contact => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
                   .join(' ');
@@ -171,7 +167,7 @@ export function TagContactsTab({
                         {contact.email}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground text-base">
                       {fullName || '—'}
                     </TableCell>
                     <TableCell>
@@ -185,7 +181,7 @@ export function TagContactsTab({
                         {contact.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground text-base">
                       {contact.addedAt
                         ? new Date(contact.addedAt).toLocaleDateString(
                             undefined,
@@ -227,9 +223,10 @@ export function TagContactsTab({
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} contacts
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            contacts
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -240,7 +237,7 @@ export function TagContactsTab({
             >
               Previous
             </Button>
-            <span className="text-sm font-medium">
+            <span className="text-base font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
@@ -266,7 +263,7 @@ export function TagContactsTab({
       {/* Remove Contact Confirmation Alert Dialog */}
       <AlertDialog
         open={!!removingContact}
-        onOpenChange={(open) => !open && setRemovingContact(null)}
+        onOpenChange={open => !open && setRemovingContact(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>

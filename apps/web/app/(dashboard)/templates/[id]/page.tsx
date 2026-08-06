@@ -1,7 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, LayoutTemplate, FileText, Calendar, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  LayoutTemplate,
+  FileText,
+  Calendar,
+  Clock,
+} from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
 import { Card, CardHeader, CardTitle } from '@repo/ui/components/card';
 import { serverFetch } from '../../../../lib/api/server';
@@ -20,7 +26,9 @@ export default async function TemplateDetailPage({
   let template: Template | null = null;
 
   try {
-    template = await serverFetch<Template>(`/templates/${id}`, { cache: 'no-store' });
+    template = await serverFetch<Template>(`/templates/${id}`, {
+      cache: 'no-store',
+    });
   } catch {
     notFound();
   }
@@ -33,7 +41,7 @@ export default async function TemplateDetailPage({
       <div className="flex items-center justify-between">
         <Link
           href="/templates"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Templates
@@ -67,14 +75,15 @@ export default async function TemplateDetailPage({
                     {template.type}
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  ID: <span className="font-mono text-[11px]">{template.id}</span>
+                <p className="text-sm text-muted-foreground">
+                  ID:{' '}
+                  <span className="font-mono text-[11px]">{template.id}</span>
                 </p>
               </div>
             </div>
 
             {/* Timestamps */}
-            <div className="flex items-center gap-4 text-xs text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
+            <div className="flex items-center gap-4 text-sm text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
               <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <Calendar className="h-3 w-3" />

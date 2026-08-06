@@ -51,7 +51,9 @@ interface CampaignHeaderActionsProps {
   campaign: Campaign;
 }
 
-export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) {
+export function CampaignHeaderActions({
+  campaign,
+}: CampaignHeaderActionsProps) {
   const router = useRouter();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -59,9 +61,11 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
   const [isRetryOpen, setIsRetryOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const canPause = campaign.status === 'SENDING' || campaign.status === 'QUEUED';
+  const canPause =
+    campaign.status === 'SENDING' || campaign.status === 'QUEUED';
   const canResume = campaign.status === 'PAUSED';
-  const canCancel = campaign.status === 'SCHEDULED' || campaign.status === 'QUEUED';
+  const canCancel =
+    campaign.status === 'SCHEDULED' || campaign.status === 'QUEUED';
   const canRetry =
     campaign.status === 'COMPLETED' ||
     campaign.status === 'FAILED' ||
@@ -201,7 +205,7 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           size="sm"
           onClick={handlePause}
           disabled={isLoading}
-          className="h-9 text-xs text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+          className="h-9 text-sm text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
         >
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
@@ -218,7 +222,7 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           size="sm"
           onClick={handleResume}
           disabled={isLoading}
-          className="h-9 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+          className="h-9 text-sm bg-emerald-600 hover:bg-emerald-700 text-white"
         >
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
@@ -236,7 +240,7 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           size="sm"
           onClick={() => setIsCancelOpen(true)}
           disabled={isLoading}
-          className="h-9 text-xs text-destructive border-destructive/30 hover:bg-destructive/10"
+          className="h-9 text-sm text-destructive border-destructive/30 hover:bg-destructive/10"
         >
           <XCircle className="h-3.5 w-3.5 mr-1.5" />
           Cancel Delivery
@@ -244,7 +248,7 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
       )}
 
       {/* Primary Action: Open Wizard */}
-      <Button asChild size="sm" className="h-9 shadow-xs text-xs">
+      <Button asChild size="sm" className="h-9 shadow-xs text-sm">
         <Link href={`/campaigns/${campaign.id}/wizard`}>
           <span>Open in Wizard</span>
           <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
@@ -256,7 +260,7 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
         variant="outline"
         size="sm"
         onClick={() => setIsEditOpen(true)}
-        className="h-9 text-xs"
+        className="h-9 text-sm"
       >
         <Edit2 className="h-3.5 w-3.5 mr-1.5" />
         Edit Info
@@ -285,12 +289,18 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
               Retry Failed
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onClick={handleDuplicate} className="cursor-pointer">
+          <DropdownMenuItem
+            onClick={handleDuplicate}
+            className="cursor-pointer"
+          >
             <Copy className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
             Duplicate
           </DropdownMenuItem>
           {campaign.status !== 'ARCHIVED' && (
-            <DropdownMenuItem onClick={handleArchive} className="cursor-pointer">
+            <DropdownMenuItem
+              onClick={handleArchive}
+              className="cursor-pointer"
+            >
               <Archive className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
               Archive
             </DropdownMenuItem>
@@ -323,8 +333,8 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel Campaign Delivery</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to cancel &quot;{campaign.name}&quot;?
-              This will stop any scheduled sends or queued delivery jobs.
+              Are you sure you want to cancel &quot;{campaign.name}&quot;? This
+              will stop any scheduled sends or queued delivery jobs.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -353,7 +363,8 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           <AlertDialogHeader>
             <AlertDialogTitle>Retry Failed Recipients</AlertDialogTitle>
             <AlertDialogDescription>
-              This will re-enqueue failed recipients who have not reached the maximum limit of 3 retry attempts.
+              This will re-enqueue failed recipients who have not reached the
+              maximum limit of 3 retry attempts.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -381,8 +392,8 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Campaign</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{campaign.name}&quot;?
-              This will remove the campaign from your active list.
+              Are you sure you want to delete &quot;{campaign.name}&quot;? This
+              will remove the campaign from your active list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -407,4 +418,3 @@ export function CampaignHeaderActions({ campaign }: CampaignHeaderActionsProps) 
     </div>
   );
 }
-

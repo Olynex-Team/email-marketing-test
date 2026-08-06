@@ -84,14 +84,16 @@ export function SegmentContactsTab({
           <Input
             placeholder="Search matching contacts..."
             value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            className="pl-9 h-9 text-sm"
+            onChange={e => setSearchValue(e.target.value)}
+            className="pl-9 h-9 text-base"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-md border">
+        <div className="flex items-center gap-1.5 text-sm text-muted-foreground bg-muted/40 px-3 py-1.5 rounded-md border">
           <Info className="h-3.5 w-3.5 text-primary shrink-0" />
-          <span>Membership is calculated dynamically based on segment rules.</span>
+          <span>
+            Membership is calculated dynamically based on segment rules.
+          </span>
         </div>
       </div>
 
@@ -126,7 +128,7 @@ export function SegmentContactsTab({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {contacts.map((contact) => {
+              {contacts.map(contact => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
                   .join(' ');
@@ -142,14 +144,14 @@ export function SegmentContactsTab({
                           {contact.email}
                         </Link>
                         {fullName && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-sm text-muted-foreground">
                             {fullName}
                           </span>
                         )}
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-base text-muted-foreground">
                       {contact.company || '—'}
                     </TableCell>
 
@@ -170,47 +172,62 @@ export function SegmentContactsTab({
 
                     <TableCell>
                       <div className="flex flex-wrap items-center gap-1.5 max-w-xs">
-                        {contact.tags?.map(({ tag }: { tag: { id: string; name: string; color: string } }) => (
-                          <span
-                            key={tag.id}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border"
-                            style={{
-                              backgroundColor: `${tag.color}15`,
-                              borderColor: `${tag.color}30`,
-                              color: tag.color,
-                            }}
-                          >
+                        {contact.tags?.map(
+                          ({
+                            tag,
+                          }: {
+                            tag: { id: string; name: string; color: string };
+                          }) => (
                             <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: tag.color }}
-                            />
-                            {tag.name}
-                          </span>
-                        ))}
-                        {contact.lists?.map(({ list }: { list: { id: string; name: string } }) => (
-                          <Badge
-                            key={list.id}
-                            variant="outline"
-                            className="text-[10px] px-1.5 py-0 font-normal"
-                          >
-                            {list.name}
-                          </Badge>
-                        ))}
+                              key={tag.id}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border"
+                              style={{
+                                backgroundColor: `${tag.color}15`,
+                                borderColor: `${tag.color}30`,
+                                color: tag.color,
+                              }}
+                            >
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: tag.color }}
+                              />
+                              {tag.name}
+                            </span>
+                          ),
+                        )}
+                        {contact.lists?.map(
+                          ({
+                            list,
+                          }: {
+                            list: { id: string; name: string };
+                          }) => (
+                            <Badge
+                              key={list.id}
+                              variant="outline"
+                              className="text-[10px] px-1.5 py-0 font-normal"
+                            >
+                              {list.name}
+                            </Badge>
+                          ),
+                        )}
                         {(!contact.tags || contact.tags.length === 0) &&
                           (!contact.lists || contact.lists.length === 0) && (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-sm text-muted-foreground">
                               —
                             </span>
                           )}
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-sm text-muted-foreground">
-                      {new Date(contact.createdAt).toLocaleDateString(undefined, {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
+                    <TableCell className="text-base text-muted-foreground">
+                      {new Date(contact.createdAt).toLocaleDateString(
+                        undefined,
+                        {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        },
+                      )}
                     </TableCell>
 
                     <TableCell className="text-right">
@@ -220,7 +237,10 @@ export function SegmentContactsTab({
                         asChild
                         className="h-8 w-8 text-muted-foreground"
                       >
-                        <Link href={`/audience/contacts/${contact.id}`} title="View Contact Details">
+                        <Link
+                          href={`/audience/contacts/${contact.id}`}
+                          title="View Contact Details"
+                        >
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </Button>
@@ -236,7 +256,7 @@ export function SegmentContactsTab({
       {/* Pagination Bar */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Showing Page {meta.page} of {meta.totalPages} ({meta.total} total
             matching contacts)
           </p>
@@ -244,7 +264,7 @@ export function SegmentContactsTab({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1"
+              className="h-8 text-sm gap-1"
               disabled={meta.page <= 1}
               onClick={() => handlePageChange(meta.page - 1)}
             >
@@ -254,7 +274,7 @@ export function SegmentContactsTab({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1"
+              className="h-8 text-sm gap-1"
               disabled={meta.page >= meta.totalPages}
               onClick={() => handlePageChange(meta.page + 1)}
             >

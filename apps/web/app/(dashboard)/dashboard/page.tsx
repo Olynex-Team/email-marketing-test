@@ -72,7 +72,7 @@ export default async function DashboardPage() {
 
   if (error) {
     return (
-      <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+      <div className="rounded-md bg-destructive/15 p-3 text-base text-destructive">
         {error}
       </div>
     );
@@ -94,4 +94,3 @@ export default async function DashboardPage() {
     </div>
   );
 }
-

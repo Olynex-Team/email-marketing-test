@@ -52,7 +52,11 @@ export function EditSenderDialog({
   }, [sender, open]);
 
   const loadProviders = async () => {
-    const res = await getEmailProviders({ page: 1, limit: 100, status: 'ACTIVE' });
+    const res = await getEmailProviders({
+      page: 1,
+      limit: 100,
+      status: 'ACTIVE',
+    });
     if (res.success && res.data) {
       setProviders(res.data.items);
     }
@@ -98,7 +102,9 @@ export function EditSenderDialog({
               <Edit3 className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold">Edit Sender Identity</DialogTitle>
+              <DialogTitle className="text-xl font-bold">
+                Edit Sender Identity
+              </DialogTitle>
               <DialogDescription>
                 Update display details and associated delivery provider.
               </DialogDescription>
@@ -107,7 +113,7 @@ export function EditSenderDialog({
         </DialogHeader>
 
         {error && (
-          <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm flex items-start gap-2">
+          <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-base flex items-start gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>{error}</div>
           </div>
@@ -122,8 +128,9 @@ export function EditSenderDialog({
               disabled
               className="bg-muted text-muted-foreground cursor-not-allowed"
             />
-            <p className="text-xs text-muted-foreground">
-              To send from a different email address, please create a new identity.
+            <p className="text-sm text-muted-foreground">
+              To send from a different email address, please create a new
+              identity.
             </p>
           </div>
 
@@ -133,7 +140,7 @@ export function EditSenderDialog({
               id="edit-name"
               placeholder="e.g. Olynex Support"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               required
             />
           </div>
@@ -145,7 +152,7 @@ export function EditSenderDialog({
               type="email"
               placeholder="e.g. replies@yourdomain.com"
               value={replyTo}
-              onChange={(e) => setReplyTo(e.target.value)}
+              onChange={e => setReplyTo(e.target.value)}
             />
           </div>
 
@@ -153,14 +160,15 @@ export function EditSenderDialog({
             <Label htmlFor="edit-provider">Email Provider Transport</Label>
             <select
               id="edit-provider"
-              className="w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
               value={providerId}
-              onChange={(e) => setProviderId(e.target.value)}
+              onChange={e => setProviderId(e.target.value)}
               required
             >
-              {providers.map((p) => (
+              {providers.map(p => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}{p.isDefault ? ' - Default' : ''})
+                  {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}
+                  {p.isDefault ? ' - Default' : ''})
                 </option>
               ))}
             </select>
@@ -168,11 +176,11 @@ export function EditSenderDialog({
 
           {sender.status === 'VERIFIED' && (
             <div className="pt-2 border-t">
-              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
+                  onChange={e => setIsDefault(e.target.checked)}
                   className="rounded border-input text-primary focus:ring-primary"
                 />
                 <span>Set as default sender identity for this account</span>

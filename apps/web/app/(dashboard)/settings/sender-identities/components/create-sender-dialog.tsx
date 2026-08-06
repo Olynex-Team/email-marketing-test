@@ -52,11 +52,16 @@ export function CreateSenderDialog({
 
   const loadProviders = async () => {
     setLoadingProviders(true);
-    const res = await getEmailProviders({ page: 1, limit: 100, status: 'ACTIVE' });
+    const res = await getEmailProviders({
+      page: 1,
+      limit: 100,
+      status: 'ACTIVE',
+    });
     if (res.success && res.data) {
       setProviders(res.data.items);
       // Pre-select default provider if available
-      const defaultProv = res.data.items.find((p) => p.isDefault) || res.data.items[0];
+      const defaultProv =
+        res.data.items.find(p => p.isDefault) || res.data.items[0];
       if (defaultProv) {
         setProviderId(defaultProv.id);
       }
@@ -67,7 +72,9 @@ export function CreateSenderDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !providerId) {
-      setError('Please provide a name, email address, and select an email provider.');
+      setError(
+        'Please provide a name, email address, and select an email provider.',
+      );
       return;
     }
 
@@ -92,7 +99,7 @@ export function CreateSenderDialog({
     }
   };
 
-  const selectedProvider = providers.find((p) => p.id === providerId);
+  const selectedProvider = providers.find(p => p.id === providerId);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -103,16 +110,19 @@ export function CreateSenderDialog({
               <UserCheck className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold">New Sender Identity</DialogTitle>
+              <DialogTitle className="text-xl font-bold">
+                New Sender Identity
+              </DialogTitle>
               <DialogDescription>
-                Configure a verified "From" name and email address for campaign delivery.
+                Configure a verified "From" name and email address for campaign
+                delivery.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         {error && (
-          <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-sm flex items-start gap-2">
+          <div className="p-3 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive text-base flex items-start gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>{error}</div>
           </div>
@@ -125,10 +135,10 @@ export function CreateSenderDialog({
               id="name"
               placeholder="e.g. Olynex Marketing"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               required
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               The display name recipients will see in their inbox.
             </p>
           </div>
@@ -140,10 +150,10 @@ export function CreateSenderDialog({
               type="email"
               placeholder="e.g. news@yourdomain.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={e => setEmail(e.target.value)}
               required
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Must be a valid address authorized on your email provider.
             </p>
           </div>
@@ -155,9 +165,9 @@ export function CreateSenderDialog({
               type="email"
               placeholder="e.g. support@yourdomain.com"
               value={replyTo}
-              onChange={(e) => setReplyTo(e.target.value)}
+              onChange={e => setReplyTo(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Direct inbox replies will route here instead of the From address.
             </p>
           </div>
@@ -165,24 +175,27 @@ export function CreateSenderDialog({
           <div className="space-y-1.5">
             <Label htmlFor="provider">Email Provider Transport</Label>
             {loadingProviders ? (
-              <div className="flex items-center gap-2 p-2 border rounded-md text-xs text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Loading active providers...
+              <div className="flex items-center gap-2 p-2 border rounded-md text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading active
+                providers...
               </div>
             ) : providers.length === 0 ? (
-              <div className="p-3 border rounded-md bg-amber-500/10 border-amber-500/20 text-xs text-amber-700 dark:text-amber-300">
-                No active email providers found. Please configure an email provider in Settings first.
+              <div className="p-3 border rounded-md bg-amber-500/10 border-amber-500/20 text-sm text-amber-700 dark:text-amber-300">
+                No active email providers found. Please configure an email
+                provider in Settings first.
               </div>
             ) : (
               <select
                 id="provider"
-                className="w-full px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                 value={providerId}
-                onChange={(e) => setProviderId(e.target.value)}
+                onChange={e => setProviderId(e.target.value)}
                 required
               >
-                {providers.map((p) => (
+                {providers.map(p => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}{p.isDefault ? ' - Default' : ''})
+                    {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}
+                    {p.isDefault ? ' - Default' : ''})
                   </option>
                 ))}
               </select>
@@ -191,24 +204,26 @@ export function CreateSenderDialog({
               <div className="flex items-start gap-1.5 p-2 mt-1 rounded bg-blue-500/10 text-[11px] text-blue-700 dark:text-blue-300">
                 <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <span>
-                  AWS SES will automatically trigger an identity verification email to this address upon creation.
+                  AWS SES will automatically trigger an identity verification
+                  email to this address upon creation.
                 </span>
               </div>
             )}
           </div>
 
           <div className="pt-2 border-t">
-            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
                 type="checkbox"
                 checked={isDefault}
-                onChange={(e) => setIsDefault(e.target.checked)}
+                onChange={e => setIsDefault(e.target.checked)}
                 className="rounded border-input text-primary focus:ring-primary"
               />
               <span>Set as default sender identity for this account</span>
             </label>
-            <p className="text-xs text-muted-foreground mt-1 ml-5">
-              Automatically selected for new campaigns without an explicit sender.
+            <p className="text-sm text-muted-foreground mt-1 ml-5">
+              Automatically selected for new campaigns without an explicit
+              sender.
             </p>
           </div>
 

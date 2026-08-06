@@ -44,7 +44,9 @@ interface TemplateHeaderActionsProps {
   template: Template;
 }
 
-export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) {
+export function TemplateHeaderActions({
+  template,
+}: TemplateHeaderActionsProps) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -131,7 +133,7 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
         <Button
           asChild
           size="sm"
-          className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90"
+          className="gap-1.5 text-sm bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <Link href={`/templates/${template.id}/builder`}>
             <Sparkles className="h-3.5 w-3.5" />
@@ -142,7 +144,7 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 text-xs"
+          className="gap-1.5 text-sm"
           onClick={() => setEditOpen(true)}
         >
           <Edit2 className="h-3.5 w-3.5" />
@@ -151,12 +153,15 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1.5 text-xs">
+            <Button variant="outline" size="sm" className="gap-1.5 text-sm">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem asChild className="flex items-center gap-2 cursor-pointer">
+            <DropdownMenuItem
+              asChild
+              className="flex items-center gap-2 cursor-pointer"
+            >
               <Link href={`/templates/${template.id}/builder`}>
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
                 <span>Visual Email Builder</span>
@@ -227,8 +232,8 @@ export function TemplateHeaderActions({ template }: TemplateHeaderActionsProps) 
             <AlertDialogTitle>Archive Template</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to archive &ldquo;{template.name}&rdquo;?
-              Archived templates cannot be used in campaigns. You can restore it later
-              by setting the status back to Active.
+              Archived templates cannot be used in campaigns. You can restore it
+              later by setting the status back to Active.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

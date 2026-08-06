@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import type { TimeSeriesPoint } from '@repo/validation';
 
 interface DeliveryChartProps {
@@ -22,9 +27,9 @@ export function DeliveryChart({
       <Card className="border-border/60 bg-card/50">
         <CardHeader>
           <CardTitle className="text-base font-semibold">{title}</CardTitle>
-          <p className="text-xs text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </CardHeader>
-        <CardContent className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+        <CardContent className="flex h-64 items-center justify-center text-base text-muted-foreground">
           No delivery activity recorded for the selected timeframe.
         </CardContent>
       </Card>
@@ -33,7 +38,9 @@ export function DeliveryChart({
 
   // Find max value across metrics to normalize heights
   const maxValue = Math.max(
-    ...data.map((d) => Math.max(d.deliveries, d.opens, d.clicks, d.failures, d.bounces, 1)),
+    ...data.map(d =>
+      Math.max(d.deliveries, d.opens, d.clicks, d.failures, d.bounces, 1),
+    ),
     5,
   );
 
@@ -42,11 +49,11 @@ export function DeliveryChart({
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <div>
           <CardTitle className="text-base font-semibold">{title}</CardTitle>
-          <p className="text-xs text-muted-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <div className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
             <span>Delivered</span>
@@ -70,7 +77,7 @@ export function DeliveryChart({
         {/* Hover details badge */}
         <div className="mb-3 h-6">
           {hoveredIndex !== null && data[hoveredIndex] ? (
-            <div className="flex items-center gap-4 text-xs font-medium">
+            <div className="flex items-center gap-4 text-sm font-medium">
               <span className="font-semibold text-foreground">
                 {data[hoveredIndex]!.date}:
               </span>
@@ -84,11 +91,12 @@ export function DeliveryChart({
                 {data[hoveredIndex]!.clicks} Clicked
               </span>
               <span className="text-rose-600 dark:text-rose-400">
-                {data[hoveredIndex]!.failures + data[hoveredIndex]!.bounces} Failed
+                {data[hoveredIndex]!.failures + data[hoveredIndex]!.bounces}{' '}
+                Failed
               </span>
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Hover over a date column to view precise metrics.
             </span>
           )}
@@ -113,7 +121,9 @@ export function DeliveryChart({
               >
                 <div
                   className={`flex w-full max-w-[36px] items-end justify-center gap-0.5 rounded-t-sm p-0.5 transition-all duration-150 ${
-                    isHovered ? 'bg-muted/60 ring-2 ring-primary/30' : 'hover:bg-muted/30'
+                    isHovered
+                      ? 'bg-muted/60 ring-2 ring-primary/30'
+                      : 'hover:bg-muted/30'
                   }`}
                   style={{ height: '100%' }}
                 >

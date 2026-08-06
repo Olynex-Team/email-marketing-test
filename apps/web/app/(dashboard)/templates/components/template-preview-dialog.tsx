@@ -35,8 +35,11 @@ export function TemplatePreviewDialog({
               <DialogTitle className="text-base font-semibold truncate">
                 {template.name}
               </DialogTitle>
-              <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                Subject: <span className="text-foreground font-medium">{template.subject}</span>
+              <p className="text-sm text-muted-foreground mt-0.5 truncate">
+                Subject:{' '}
+                <span className="text-foreground font-medium">
+                  {template.subject}
+                </span>
               </p>
             </div>
 
@@ -47,7 +50,7 @@ export function TemplatePreviewDialog({
                   type="button"
                   variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-7 px-2.5 text-xs gap-1.5"
+                  className="h-7 px-2.5 text-sm gap-1.5"
                   onClick={() => setViewMode('preview')}
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -57,7 +60,7 @@ export function TemplatePreviewDialog({
                   type="button"
                   variant={viewMode === 'code' ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-7 px-2.5 text-xs gap-1.5"
+                  className="h-7 px-2.5 text-sm gap-1.5"
                   onClick={() => setViewMode('code')}
                 >
                   <Code2 className="h-3.5 w-3.5" />
@@ -72,7 +75,7 @@ export function TemplatePreviewDialog({
                     type="button"
                     variant={deviceMode === 'desktop' ? 'secondary' : 'ghost'}
                     size="sm"
-                    className="h-7 px-2.5 text-xs gap-1.5"
+                    className="h-7 px-2.5 text-sm gap-1.5"
                     onClick={() => setDeviceMode('desktop')}
                   >
                     <Monitor className="h-3.5 w-3.5" />
@@ -82,7 +85,7 @@ export function TemplatePreviewDialog({
                     type="button"
                     variant={deviceMode === 'mobile' ? 'secondary' : 'ghost'}
                     size="sm"
-                    className="h-7 px-2.5 text-xs gap-1.5"
+                    className="h-7 px-2.5 text-sm gap-1.5"
                     onClick={() => setDeviceMode('mobile')}
                   >
                     <Smartphone className="h-3.5 w-3.5" />
@@ -99,7 +102,7 @@ export function TemplatePreviewDialog({
                       ? 'outline'
                       : 'secondary'
                 }
-                className="text-xs font-medium"
+                className="text-sm font-medium"
               >
                 {template.status}
               </Badge>
@@ -110,7 +113,7 @@ export function TemplatePreviewDialog({
         <div className="flex-1 overflow-hidden bg-slate-100 dark:bg-slate-900">
           {viewMode === 'code' ? (
             <div className="h-full overflow-auto p-4">
-              <pre className="text-xs font-mono text-slate-200 bg-slate-950 rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
+              <pre className="text-sm font-mono text-slate-200 bg-slate-950 rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
                 {template.content || '<!-- No HTML content -->'}
               </pre>
             </div>
@@ -135,7 +138,7 @@ export function TemplatePreviewDialog({
                     sandbox="allow-same-origin"
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-64 text-sm text-slate-400">
+                  <div className="flex items-center justify-center h-64 text-base text-slate-400">
                     No content to preview
                   </div>
                 )}
@@ -146,7 +149,7 @@ export function TemplatePreviewDialog({
 
         {template.previewText && (
           <div className="px-5 py-2.5 border-t bg-muted/30 shrink-0">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">Preview text:</span>{' '}
               {template.previewText}
             </p>

@@ -168,8 +168,8 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
             <Input
               placeholder="Search segments..."
               value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="pl-9 h-9 text-sm"
+              onChange={e => setSearchValue(e.target.value)}
+              className="pl-9 h-9 text-base"
             />
           </div>
 
@@ -177,8 +177,8 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <div className="w-36 shrink-0">
             <select
               value={currentStatus}
-              onChange={(e) => updateQuery('status', e.target.value)}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              onChange={e => updateQuery('status', e.target.value)}
+              className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -228,9 +228,8 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {segments.map((segment) => {
-                const conditionCount =
-                  segment.rules?.conditions?.length || 0;
+              {segments.map(segment => {
+                const conditionCount = segment.rules?.conditions?.length || 0;
                 const matchType = segment.rules?.matchType || 'AND';
 
                 return (
@@ -245,7 +244,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                           <span>{segment.name}</span>
                         </Link>
                         {segment.description && (
-                          <span className="text-xs text-muted-foreground line-clamp-1 max-w-sm">
+                          <span className="text-sm text-muted-foreground line-clamp-1 max-w-sm">
                             {segment.description}
                           </span>
                         )}
@@ -253,21 +252,26 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                     </TableCell>
 
                     <TableCell>
-                      <Badge variant="outline" className="text-xs font-normal gap-1">
+                      <Badge
+                        variant="outline"
+                        className="text-sm font-normal gap-1"
+                      >
                         <Filter className="h-3 w-3 text-muted-foreground" />
                         <span>
-                          {conditionCount} {conditionCount === 1 ? 'rule' : 'rules'} ({matchType})
+                          {conditionCount}{' '}
+                          {conditionCount === 1 ? 'rule' : 'rules'} ({matchType}
+                          )
                         </span>
                       </Badge>
                     </TableCell>
 
                     <TableCell>
-                      <div className="flex items-center gap-1.5 text-sm">
+                      <div className="flex items-center gap-1.5 text-base">
                         <Users className="h-3.5 w-3.5 text-muted-foreground" />
                         <span className="font-medium">
                           {segment.totalContacts?.toLocaleString() ?? 0}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           matching
                         </span>
                       </div>
@@ -284,12 +288,15 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="text-sm text-muted-foreground">
-                      {new Date(segment.createdAt).toLocaleDateString(undefined, {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
+                    <TableCell className="text-base text-muted-foreground">
+                      {new Date(segment.createdAt).toLocaleDateString(
+                        undefined,
+                        {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        },
+                      )}
                     </TableCell>
 
                     <TableCell className="text-right">
@@ -305,10 +312,13 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-44">
-                          <DropdownMenuLabel className="text-xs">
+                          <DropdownMenuLabel className="text-sm">
                             Actions
                           </DropdownMenuLabel>
-                          <DropdownMenuItem asChild className="text-xs cursor-pointer">
+                          <DropdownMenuItem
+                            asChild
+                            className="text-sm cursor-pointer"
+                          >
                             <Link href={`/audience/segments/${segment.id}`}>
                               <Eye className="h-3.5 w-3.5 mr-2" />
                               View Details
@@ -316,14 +326,14 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => setEditingSegment(segment)}
-                            className="text-xs cursor-pointer"
+                            className="text-sm cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5 mr-2" />
                             Edit Rules
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleToggleStatus(segment)}
-                            className="text-xs cursor-pointer"
+                            className="text-sm cursor-pointer"
                           >
                             {segment.status === 'ACTIVE' ? (
                               <>
@@ -340,7 +350,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => setDeleteTarget(segment)}
-                            className="text-xs text-destructive focus:text-destructive cursor-pointer"
+                            className="text-sm text-destructive focus:text-destructive cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5 mr-2" />
                             Delete Segment
@@ -359,7 +369,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       {/* Pagination Bar */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Showing Page {meta.page} of {meta.totalPages} ({meta.total} total
             segments)
           </p>
@@ -367,7 +377,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1"
+              className="h-8 text-sm gap-1"
               disabled={meta.page <= 1}
               onClick={() => handlePageChange(meta.page - 1)}
             >
@@ -377,7 +387,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs gap-1"
+              className="h-8 text-sm gap-1"
               disabled={meta.page >= meta.totalPages}
               onClick={() => handlePageChange(meta.page + 1)}
             >
@@ -398,7 +408,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       {editingSegment && (
         <SegmentDialog
           open={!!editingSegment}
-          onOpenChange={(open) => {
+          onOpenChange={open => {
             if (!open) setEditingSegment(null);
           }}
           segment={editingSegment}
@@ -408,7 +418,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setDeleteTarget(null);
         }}
       >
@@ -424,7 +434,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => {
+              onClick={e => {
                 e.preventDefault();
                 handleDelete();
               }}

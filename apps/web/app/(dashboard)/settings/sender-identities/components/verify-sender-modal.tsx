@@ -76,7 +76,9 @@ export function VerifySenderModal({
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold">Identity Verification</DialogTitle>
+              <DialogTitle className="text-xl font-bold">
+                Identity Verification
+              </DialogTitle>
               <DialogDescription>
                 Check or trigger verification for this sender address.
               </DialogDescription>
@@ -87,8 +89,10 @@ export function VerifySenderModal({
         <div className="space-y-4 py-2">
           <div className="p-3 border rounded-lg bg-muted/40 flex items-center justify-between">
             <div>
-              <div className="text-sm font-semibold">{sender.name}</div>
-              <div className="text-xs text-muted-foreground">{sender.email}</div>
+              <div className="text-base font-semibold">{sender.name}</div>
+              <div className="text-sm text-muted-foreground">
+                {sender.email}
+              </div>
             </div>
             <div>
               {sender.status === 'VERIFIED' ? (
@@ -108,26 +112,41 @@ export function VerifySenderModal({
           </div>
 
           {isAws ? (
-            <div className="text-xs space-y-2 text-muted-foreground bg-blue-500/5 p-3 rounded-md border border-blue-500/10">
-              <p className="font-medium text-foreground">AWS SES Verification Process:</p>
+            <div className="text-sm space-y-2 text-muted-foreground bg-blue-500/5 p-3 rounded-md border border-blue-500/10">
+              <p className="font-medium text-foreground">
+                AWS SES Verification Process:
+              </p>
               <ol className="list-decimal list-inside space-y-1">
-                <li>AWS sends a verification email to <strong>{sender.email}</strong>.</li>
-                <li>Open the email and click the confirmation link provided by Amazon.</li>
-                <li>Click <strong>Check Verification Status</strong> below to refresh state.</li>
+                <li>
+                  AWS sends a verification email to{' '}
+                  <strong>{sender.email}</strong>.
+                </li>
+                <li>
+                  Open the email and click the confirmation link provided by
+                  Amazon.
+                </li>
+                <li>
+                  Click <strong>Check Verification Status</strong> below to
+                  refresh state.
+                </li>
               </ol>
             </div>
           ) : (
-            <div className="text-xs space-y-1 text-muted-foreground bg-muted/40 p-3 rounded-md border">
-              <p className="font-medium text-foreground">SMTP Transport Verification:</p>
+            <div className="text-sm space-y-1 text-muted-foreground bg-muted/40 p-3 rounded-md border">
+              <p className="font-medium text-foreground">
+                SMTP Transport Verification:
+              </p>
               <p>
-                Verification performs a live handshake with your configured SMTP server ({sender.provider?.name}) to ensure headers and credentials accept outgoing mail for this address.
+                Verification performs a live handshake with your configured SMTP
+                server ({sender.provider?.name}) to ensure headers and
+                credentials accept outgoing mail for this address.
               </p>
             </div>
           )}
 
           {resultMessage && (
             <div
-              className={`p-3 rounded-lg border text-sm flex items-start gap-2 ${
+              className={`p-3 rounded-lg border text-base flex items-start gap-2 ${
                 isSuccess
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                   : 'border-destructive/30 bg-destructive/10 text-destructive'

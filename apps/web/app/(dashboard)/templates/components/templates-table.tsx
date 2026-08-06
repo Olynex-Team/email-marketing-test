@@ -70,16 +70,26 @@ export function TemplatesTable({
   const searchParams = useSearchParams();
 
   const [search, setSearch] = useState(initialSearch);
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateSummary | null>(null);
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<TemplateSummary | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<TemplateSummary | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<TemplateSummary | null>(
+    null,
+  );
   const [isDeleting, setIsDeleting] = useState(false);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
-  const [archiveTarget, setArchiveTarget] = useState<TemplateSummary | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<TemplateSummary | null>(
+    null,
+  );
   const [isArchiving, setIsArchiving] = useState(false);
 
   const templates = initialData.data || [];
-  const meta = initialData.meta || { total: 0, page: 1, limit: 10, totalPages: 1 };
+  const meta = initialData.meta || {
+    total: 0,
+    page: 1,
+    limit: 10,
+    totalPages: 1,
+  };
 
   const updateFilters = (newParams: Record<string, string | undefined>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -118,7 +128,9 @@ export function TemplatesTable({
     if (!archiveTarget) return;
     setIsArchiving(true);
     try {
-      const res = await updateTemplate(archiveTarget.id, { status: 'ARCHIVED' });
+      const res = await updateTemplate(archiveTarget.id, {
+        status: 'ARCHIVED',
+      });
       if (res.success) {
         toast.success(`Template "${archiveTarget.name}" archived.`);
         router.refresh();
@@ -160,15 +172,17 @@ export function TemplatesTable({
             <Input
               placeholder="Search templates by name or subject..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9 text-sm"
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 h-9 text-base"
             />
           </form>
 
           <select
             value={initialStatus}
-            onChange={(e) => updateFilters({ status: e.target.value || undefined, page: '1' })}
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e =>
+              updateFilters({ status: e.target.value || undefined, page: '1' })
+            }
+            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">All Status</option>
             <option value="DRAFT">Draft</option>
@@ -178,8 +192,10 @@ export function TemplatesTable({
 
           <select
             value={initialType}
-            onChange={(e) => updateFilters({ type: e.target.value || undefined, page: '1' })}
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e =>
+              updateFilters({ type: e.target.value || undefined, page: '1' })
+            }
+            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">All Types</option>
             <option value="HTML">HTML</option>
@@ -205,13 +221,15 @@ export function TemplatesTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="font-semibold text-xs">Name</TableHead>
-              <TableHead className="font-semibold text-xs">Type</TableHead>
-              <TableHead className="font-semibold text-xs">Status</TableHead>
-              <TableHead className="font-semibold text-xs">Subject</TableHead>
-              <TableHead className="font-semibold text-xs">Updated</TableHead>
-              <TableHead className="font-semibold text-xs">Created</TableHead>
-              <TableHead className="w-[70px] text-right font-semibold text-xs">Actions</TableHead>
+              <TableHead className="font-semibold text-sm">Name</TableHead>
+              <TableHead className="font-semibold text-sm">Type</TableHead>
+              <TableHead className="font-semibold text-sm">Status</TableHead>
+              <TableHead className="font-semibold text-sm">Subject</TableHead>
+              <TableHead className="font-semibold text-sm">Updated</TableHead>
+              <TableHead className="font-semibold text-sm">Created</TableHead>
+              <TableHead className="w-[70px] text-right font-semibold text-sm">
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -221,8 +239,8 @@ export function TemplatesTable({
                 <TableCell colSpan={7} className="h-52 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                     <LayoutTemplate className="h-10 w-10 stroke-[1.5] opacity-40" />
-                    <p className="text-sm font-medium">No templates found</p>
-                    <p className="text-xs max-w-xs">
+                    <p className="text-base font-medium">No templates found</p>
+                    <p className="text-sm max-w-xs">
                       {initialSearch || initialStatus || initialType
                         ? 'Try adjusting your filters.'
                         : 'Create your first email template to get started.'}
@@ -231,7 +249,7 @@ export function TemplatesTable({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="mt-2 text-xs gap-1.5"
+                        className="mt-2 text-sm gap-1.5"
                         onClick={() => {
                           setSelectedTemplate(null);
                           setDialogOpen(true);
@@ -245,18 +263,21 @@ export function TemplatesTable({
                 </TableCell>
               </TableRow>
             ) : (
-              templates.map((tpl) => (
-                <TableRow key={tpl.id} className="hover:bg-muted/40 transition-colors">
+              templates.map(tpl => (
+                <TableRow
+                  key={tpl.id}
+                  className="hover:bg-muted/40 transition-colors"
+                >
                   <TableCell>
                     <div className="flex flex-col gap-0.5">
                       <Link
                         href={`/templates/${tpl.id}`}
-                        className="font-medium text-foreground hover:text-primary transition-colors text-sm"
+                        className="font-medium text-foreground hover:text-primary transition-colors text-base"
                       >
                         {tpl.name}
                       </Link>
                       {tpl.previewText && (
-                        <span className="text-xs text-muted-foreground line-clamp-1">
+                        <span className="text-sm text-muted-foreground line-clamp-1">
                           {tpl.previewText}
                         </span>
                       )}
@@ -264,13 +285,15 @@ export function TemplatesTable({
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       {tpl.type === 'HTML' ? (
                         <FileText className="h-3.5 w-3.5 text-primary" />
                       ) : (
                         <LayoutTemplate className="h-3.5 w-3.5 text-primary" />
                       )}
-                      <span className="font-medium text-foreground">{tpl.type}</span>
+                      <span className="font-medium text-foreground">
+                        {tpl.type}
+                      </span>
                     </div>
                   </TableCell>
 
@@ -282,11 +305,11 @@ export function TemplatesTable({
                     </span>
                   </TableCell>
 
-                  <TableCell className="text-xs text-muted-foreground max-w-[200px]">
+                  <TableCell className="text-sm text-muted-foreground max-w-[200px]">
                     <span className="truncate block">{tpl.subject}</span>
                   </TableCell>
 
-                  <TableCell className="text-xs text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(tpl.updatedAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -294,7 +317,7 @@ export function TemplatesTable({
                     })}
                   </TableCell>
 
-                  <TableCell className="text-xs text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(tpl.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -345,7 +368,11 @@ export function TemplatesTable({
                           className="flex items-center gap-2 cursor-pointer"
                         >
                           <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span>{duplicatingId === tpl.id ? 'Duplicating...' : 'Duplicate'}</span>
+                          <span>
+                            {duplicatingId === tpl.id
+                              ? 'Duplicating...'
+                              : 'Duplicate'}
+                          </span>
                         </DropdownMenuItem>
                         {tpl.status !== 'ARCHIVED' && (
                           <DropdownMenuItem
@@ -377,27 +404,28 @@ export function TemplatesTable({
       {/* Pagination */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} templates
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            templates
           </span>
           <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-8 text-sm px-2.5"
               disabled={meta.page <= 1}
               onClick={() => updateFilters({ page: String(meta.page - 1) })}
             >
               Previous
             </Button>
-            <span className="text-xs px-2 font-medium">
+            <span className="text-sm px-2 font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-8 text-sm px-2.5"
               disabled={meta.page >= meta.totalPages}
               onClick={() => updateFilters({ page: String(meta.page + 1) })}
             >
@@ -418,15 +446,15 @@ export function TemplatesTable({
       {/* Archive Confirmation */}
       <AlertDialog
         open={!!archiveTarget}
-        onOpenChange={(open) => !open && setArchiveTarget(null)}
+        onOpenChange={open => !open && setArchiveTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Archive Template</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to archive &ldquo;{archiveTarget?.name}&rdquo;?
-              Archived templates cannot be used in campaigns. You can restore it later
-              by setting the status back to Active.
+              Are you sure you want to archive &ldquo;{archiveTarget?.name}
+              &rdquo;? Archived templates cannot be used in campaigns. You can
+              restore it later by setting the status back to Active.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -444,15 +472,15 @@ export function TemplatesTable({
       {/* Delete Confirmation */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        onOpenChange={open => !open && setDeleteTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Template</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &ldquo;{deleteTarget?.name}&rdquo;?
-              This action cannot be undone. Existing campaigns using this template
-              will not be affected.
+              Are you sure you want to delete &ldquo;{deleteTarget?.name}
+              &rdquo;? This action cannot be undone. Existing campaigns using
+              this template will not be affected.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

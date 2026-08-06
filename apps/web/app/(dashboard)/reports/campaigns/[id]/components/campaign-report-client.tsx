@@ -46,7 +46,8 @@ export function CampaignReportClient({
   linkData,
 }: CampaignReportClientProps) {
   const router = useRouter();
-  const [recipients, setRecipients] = useState<RecipientActivityResponse>(initialRecipients);
+  const [recipients, setRecipients] =
+    useState<RecipientActivityResponse>(initialRecipients);
   const [recipientsLoading, setRecipientsLoading] = useState(false);
 
   const campaign = reportDetail.campaign;
@@ -69,19 +70,28 @@ export function CampaignReportClient({
     switch (s) {
       case 'COMPLETED':
         return (
-          <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+          <Badge
+            variant="outline"
+            className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          >
             Completed
           </Badge>
         );
       case 'SENDING':
         return (
-          <Badge variant="outline" className="border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400 animate-pulse">
+          <Badge
+            variant="outline"
+            className="border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400 animate-pulse"
+          >
             Sending
           </Badge>
         );
       case 'FAILED':
         return (
-          <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400">
+          <Badge
+            variant="outline"
+            className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400"
+          >
             Failed
           </Badge>
         );
@@ -98,7 +108,12 @@ export function CampaignReportClient({
     <div className="flex flex-col gap-6 w-full pb-12">
       {/* Back link & Actions Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Button variant="ghost" size="sm" asChild className="gap-1 text-xs text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
           <Link href="/reports">
             <ChevronLeft className="h-4 w-4" />
             Back to Reports Dashboard
@@ -106,11 +121,12 @@ export function CampaignReportClient({
         </Button>
 
         <div className="flex items-center gap-2">
-          <ReportExportButton campaignId={campaignId} campaignName={campaign.name} />
-          <Button variant="outline" size="sm" asChild className="text-xs h-9">
-            <Link href={`/campaigns/${campaignId}`}>
-              View Campaign Details
-            </Link>
+          <ReportExportButton
+            campaignId={campaignId}
+            campaignName={campaign.name}
+          />
+          <Button variant="outline" size="sm" asChild className="text-sm h-9">
+            <Link href={`/campaigns/${campaignId}`}>View Campaign Details</Link>
           </Button>
         </div>
       </div>
@@ -126,7 +142,7 @@ export function CampaignReportClient({
               {getStatusBadge(campaign.status)}
             </div>
             {campaign.subject && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 <span className="font-medium text-foreground">Subject: </span>
                 {campaign.subject}
               </p>
@@ -135,12 +151,16 @@ export function CampaignReportClient({
         </div>
 
         {/* Sender & Provider info strip */}
-        <div className="flex flex-wrap items-center gap-6 border-t border-border/50 pt-4 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-6 border-t border-border/50 pt-4 text-sm text-muted-foreground">
           {campaign.senderIdentity && (
             <div className="flex items-center gap-1.5">
               <Mail className="h-3.5 w-3.5 text-primary" />
               <span>
-                From: <strong className="text-foreground">{campaign.senderIdentity.name}</strong> ({campaign.senderIdentity.email})
+                From:{' '}
+                <strong className="text-foreground">
+                  {campaign.senderIdentity.name}
+                </strong>{' '}
+                ({campaign.senderIdentity.email})
               </span>
             </div>
           )}
@@ -149,7 +169,11 @@ export function CampaignReportClient({
             <div className="flex items-center gap-1.5">
               <Server className="h-3.5 w-3.5 text-indigo-500" />
               <span>
-                Provider: <strong className="text-foreground">{campaign.provider.name}</strong> ({campaign.provider.type})
+                Provider:{' '}
+                <strong className="text-foreground">
+                  {campaign.provider.name}
+                </strong>{' '}
+                ({campaign.provider.type})
               </span>
             </div>
           )}
@@ -159,7 +183,9 @@ export function CampaignReportClient({
             <span>
               Dispatched:{' '}
               <strong className="text-foreground">
-                {campaign.sentAt ? new Date(campaign.sentAt).toLocaleString() : 'Not sent yet'}
+                {campaign.sentAt
+                  ? new Date(campaign.sentAt).toLocaleString()
+                  : 'Not sent yet'}
               </strong>
             </span>
           </div>
@@ -254,9 +280,12 @@ export function CampaignReportClient({
       {/* Recipient Activity & Audit Log Section */}
       <div className="space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-foreground">Recipient Activity & Audit Stream</h3>
-          <p className="text-xs text-muted-foreground">
-            Complete recipient delivery statuses, failure reasons, and tracking event histories.
+          <h3 className="text-base font-semibold text-foreground">
+            Recipient Activity & Audit Stream
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Complete recipient delivery statuses, failure reasons, and tracking
+            event histories.
           </p>
         </div>
 

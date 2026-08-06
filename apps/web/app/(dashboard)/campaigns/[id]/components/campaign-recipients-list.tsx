@@ -39,16 +39,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@repo/ui/components/alert-dialog';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import { toast } from '@repo/ui/hooks/use-toast';
 import {
   getCampaignRecipients,
   retryCampaign,
 } from '../../../../../lib/actions/campaigns';
-import {
-  DELIVERY_STATUS_COLORS,
-  DELIVERY_STATUS_LABELS,
-} from '../../utils';
+import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from '../../utils';
 import type {
   CampaignRecipientItem,
   DeliveryStatus,
@@ -100,7 +102,10 @@ export function CampaignRecipientsList({
         const res = await getCampaignRecipients(campaignId, {
           page: targetPage,
           limit: 20,
-          status: targetStatus === 'ALL' ? undefined : (targetStatus as DeliveryStatus),
+          status:
+            targetStatus === 'ALL'
+              ? undefined
+              : (targetStatus as DeliveryStatus),
           search: targetSearch || undefined,
         });
 
@@ -176,10 +181,10 @@ export function CampaignRecipientsList({
       <CardHeader className="pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <CardTitle className="text-sm font-semibold">
+            <CardTitle className="text-base font-semibold">
               Recipient Delivery History
             </CardTitle>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               ({meta.total.toLocaleString()} total)
             </span>
           </div>
@@ -192,21 +197,21 @@ export function CampaignRecipientsList({
                 type="search"
                 placeholder="Search email or name..."
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-8 h-8 text-xs w-48 sm:w-60"
+                onChange={e => setSearchInput(e.target.value)}
+                className="pl-8 h-8 text-sm w-48 sm:w-60"
               />
             </form>
 
             {/* Filter by Status */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 text-xs">
+                <Button variant="outline" size="sm" className="h-8 text-sm">
                   <Filter className="h-3 w-3 mr-1.5 text-muted-foreground" />
-                  {STATUS_FILTERS.find((f) => f.value === statusFilter)?.label}
+                  {STATUS_FILTERS.find(f => f.value === statusFilter)?.label}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40 text-xs">
-                {STATUS_FILTERS.map((filter) => (
+              <DropdownMenuContent align="end" className="w-40 text-sm">
+                {STATUS_FILTERS.map(filter => (
                   <DropdownMenuItem
                     key={filter.value}
                     onClick={() => handleStatusChange(filter.value)}
@@ -223,7 +228,7 @@ export function CampaignRecipientsList({
               variant="outline"
               size="sm"
               onClick={() => setIsBulkRetryOpen(true)}
-              className="h-8 text-xs text-destructive hover:bg-destructive/10"
+              className="h-8 text-sm text-destructive hover:bg-destructive/10"
             >
               <RefreshCcw className="h-3 w-3 mr-1.5" />
               Retry Failed
@@ -237,7 +242,9 @@ export function CampaignRecipientsList({
               disabled={isLoading}
               className="h-8 w-8 text-muted-foreground"
             >
-              <RotateCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <RotateCw
+                className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+              />
             </Button>
           </div>
         </div>
@@ -247,36 +254,55 @@ export function CampaignRecipientsList({
         <div className="rounded-md border-t overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="text-xs bg-muted/40">
-                <TableHead className="font-semibold text-foreground">Recipient</TableHead>
-                <TableHead className="font-semibold text-foreground">Status</TableHead>
-                <TableHead className="font-semibold text-foreground">Retries</TableHead>
-                <TableHead className="font-semibold text-foreground">Timestamps</TableHead>
-                <TableHead className="font-semibold text-foreground">Failure Reason</TableHead>
-                <TableHead className="text-right font-semibold text-foreground">Action</TableHead>
+              <TableRow className="text-sm bg-muted/40">
+                <TableHead className="font-semibold text-foreground">
+                  Recipient
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  Status
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  Retries
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  Timestamps
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  Failure Reason
+                </TableHead>
+                <TableHead className="text-right font-semibold text-foreground">
+                  Action
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-xs text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-sm text-muted-foreground"
+                  >
                     <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
                     Loading recipients...
                   </TableCell>
                 </TableRow>
               ) : data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-xs text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="h-32 text-center text-sm text-muted-foreground"
+                  >
                     No recipients matching the filter criteria.
                   </TableCell>
                 </TableRow>
               ) : (
-                data.map((recipient) => {
+                data.map(recipient => {
                   const isEligibleForRetry =
-                    recipient.deliveryStatus === 'FAILED' && recipient.retryCount < 3;
+                    recipient.deliveryStatus === 'FAILED' &&
+                    recipient.retryCount < 3;
 
                   return (
-                    <TableRow key={recipient.id} className="text-xs">
+                    <TableRow key={recipient.id} className="text-sm">
                       {/* Recipient info */}
                       <TableCell className="py-2.5">
                         <div className="flex flex-col">
@@ -285,7 +311,10 @@ export function CampaignRecipientsList({
                           </span>
                           {recipient.name && (
                             <span className="text-[11px] text-muted-foreground">
-                              {recipient.name} {recipient.company ? `• ${recipient.company}` : ''}
+                              {recipient.name}{' '}
+                              {recipient.company
+                                ? `• ${recipient.company}`
+                                : ''}
                             </span>
                           )}
                         </div>
@@ -295,7 +324,8 @@ export function CampaignRecipientsList({
                       <TableCell className="py-2.5">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                            DELIVERY_STATUS_COLORS[recipient.deliveryStatus] || ''
+                            DELIVERY_STATUS_COLORS[recipient.deliveryStatus] ||
+                            ''
                           }`}
                         >
                           {DELIVERY_STATUS_LABELS[recipient.deliveryStatus] ||
@@ -315,20 +345,43 @@ export function CampaignRecipientsList({
                         {recipient.sentAt ? (
                           <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" />
-                            Sent: {new Date(recipient.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                            Sent:{' '}
+                            {new Date(recipient.sentAt).toLocaleTimeString([], {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              second: '2-digit',
+                            })}
                           </div>
                         ) : recipient.failedAt ? (
                           <div className="flex items-center gap-1 text-destructive">
                             <AlertCircle className="h-3 w-3" />
-                            Failed: {new Date(recipient.failedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                            Failed:{' '}
+                            {new Date(recipient.failedAt).toLocaleTimeString(
+                              [],
+                              {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                second: '2-digit',
+                              },
+                            )}
                           </div>
                         ) : recipient.queuedAt ? (
                           <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                             <Clock className="h-3 w-3" />
-                            Queued: {new Date(recipient.queuedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                            Queued:{' '}
+                            {new Date(recipient.queuedAt).toLocaleTimeString(
+                              [],
+                              {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                second: '2-digit',
+                              },
+                            )}
                           </div>
                         ) : (
-                          <span className="italic text-muted-foreground/60">Pending</span>
+                          <span className="italic text-muted-foreground/60">
+                            Pending
+                          </span>
                         )}
                       </TableCell>
 
@@ -363,7 +416,8 @@ export function CampaignRecipientsList({
                             )}
                             Retry
                           </Button>
-                        ) : recipient.deliveryStatus === 'FAILED' && recipient.retryCount >= 3 ? (
+                        ) : recipient.deliveryStatus === 'FAILED' &&
+                          recipient.retryCount >= 3 ? (
                           <span className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-semibold">
                             Max Retries
                           </span>
@@ -378,7 +432,7 @@ export function CampaignRecipientsList({
         </div>
 
         {/* Pagination controls */}
-        <div className="flex items-center justify-between px-4 py-3 border-t text-xs text-muted-foreground">
+        <div className="flex items-center justify-between px-4 py-3 border-t text-sm text-muted-foreground">
           <div>
             Showing Page {meta.page} of {meta.totalPages || 1}
           </div>
@@ -386,7 +440,7 @@ export function CampaignRecipientsList({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page <= 1 || isLoading}
               className="h-7 px-2"
             >
@@ -395,7 +449,7 @@ export function CampaignRecipientsList({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
+              onClick={() => setPage(p => Math.min(meta.totalPages, p + 1))}
               disabled={page >= meta.totalPages || isLoading}
               className="h-7 px-2"
             >
@@ -411,7 +465,8 @@ export function CampaignRecipientsList({
           <AlertDialogHeader>
             <AlertDialogTitle>Retry Failed Recipients</AlertDialogTitle>
             <AlertDialogDescription>
-              This will re-enqueue all failed recipients who have not yet reached the maximum retry limit (3 attempts).
+              This will re-enqueue all failed recipients who have not yet
+              reached the maximum retry limit (3 attempts).
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

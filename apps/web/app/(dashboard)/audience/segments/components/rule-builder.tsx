@@ -149,7 +149,7 @@ export function RuleBuilder({
     <div className="flex flex-col gap-4">
       {/* Match Type Bar */}
       <div className="flex items-center gap-2 bg-muted/40 p-3 rounded-lg border">
-        <span className="text-sm font-medium text-foreground">
+        <span className="text-base font-medium text-foreground">
           Contacts must match:
         </span>
         {readOnly ? (
@@ -162,7 +162,7 @@ export function RuleBuilder({
               type="button"
               size="sm"
               variant={rules.matchType === 'AND' ? 'default' : 'outline'}
-              className="h-8 text-xs font-semibold"
+              className="h-8 text-sm font-semibold"
               onClick={() => handleMatchTypeChange('AND')}
             >
               ALL rules (AND)
@@ -171,7 +171,7 @@ export function RuleBuilder({
               type="button"
               size="sm"
               variant={rules.matchType === 'OR' ? 'default' : 'outline'}
-              className="h-8 text-xs font-semibold"
+              className="h-8 text-sm font-semibold"
               onClick={() => handleMatchTypeChange('OR')}
             >
               ANY rule (OR)
@@ -204,21 +204,21 @@ export function RuleBuilder({
               {/* Field Selector */}
               <div className="w-full sm:w-44 shrink-0">
                 {readOnly ? (
-                  <div className="font-medium text-xs px-2.5 py-1.5 bg-muted rounded border">
-                    {FIELD_OPTIONS.find((f) => f.value === condition.field)
+                  <div className="font-medium text-sm px-2.5 py-1.5 bg-muted rounded border">
+                    {FIELD_OPTIONS.find(f => f.value === condition.field)
                       ?.label || condition.field}
                   </div>
                 ) : (
                   <select
                     value={condition.field}
-                    onChange={(e) =>
+                    onChange={e =>
                       handleConditionChange(index, {
                         field: e.target.value as SegmentCondition['field'],
                       })
                     }
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
-                    {FIELD_OPTIONS.map((opt) => (
+                    {FIELD_OPTIONS.map(opt => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>
@@ -230,42 +230,43 @@ export function RuleBuilder({
               {/* Operator Selector */}
               <div className="w-full sm:w-44 shrink-0">
                 {readOnly ? (
-                  <div className="text-xs px-2.5 py-1.5 text-muted-foreground bg-muted/60 rounded border">
+                  <div className="text-sm px-2.5 py-1.5 text-muted-foreground bg-muted/60 rounded border">
                     {condition.operator.toLowerCase().replace(/_/g, ' ')}
                   </div>
                 ) : (
                   <select
                     value={condition.operator}
-                    onChange={(e) =>
+                    onChange={e =>
                       handleConditionChange(index, {
-                        operator: e.target.value as SegmentCondition['operator'],
+                        operator: e.target
+                          .value as SegmentCondition['operator'],
                       })
                     }
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     {isTextField &&
-                      TEXT_OPERATORS.map((op) => (
+                      TEXT_OPERATORS.map(op => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isStatusField &&
-                      STATUS_OPERATORS.map((op) => (
+                      STATUS_OPERATORS.map(op => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isListField &&
-                      LIST_OPERATORS.map((op) => (
+                      LIST_OPERATORS.map(op => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isTagField &&
-                      TAG_OPERATORS.map((op) => (
+                      TAG_OPERATORS.map(op => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
@@ -277,25 +278,25 @@ export function RuleBuilder({
               {/* Value Field */}
               <div className="flex-1 w-full">
                 {isNoValueOperator ? (
-                  <div className="text-xs text-muted-foreground italic px-2.5 py-1.5 bg-muted/30 rounded border border-dashed">
+                  <div className="text-sm text-muted-foreground italic px-2.5 py-1.5 bg-muted/30 rounded border border-dashed">
                     No value required
                   </div>
                 ) : isStatusField ? (
                   readOnly ? (
-                    <Badge variant="outline" className="text-xs">
+                    <Badge variant="outline" className="text-sm">
                       {condition.value}
                     </Badge>
                   ) : (
                     <select
                       value={condition.value || 'SUBSCRIBED'}
-                      onChange={(e) =>
+                      onChange={e =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
                       }
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      {STATUS_VALUES.map((st) => (
+                      {STATUS_VALUES.map(st => (
                         <option key={st.value} value={st.value}>
                           {st.label}
                         </option>
@@ -304,12 +305,11 @@ export function RuleBuilder({
                   )
                 ) : isListField ? (
                   readOnly ? (
-                    <div className="flex items-center gap-1.5 text-xs font-medium bg-muted/50 px-2.5 py-1 rounded border">
+                    <div className="flex items-center gap-1.5 text-sm font-medium bg-muted/50 px-2.5 py-1 rounded border">
                       <ListFilter className="h-3.5 w-3.5 text-muted-foreground" />
                       <span>
-                        {filterOptions.lists.find(
-                          (l) => l.id === condition.value,
-                        )?.name ||
+                        {filterOptions.lists.find(l => l.id === condition.value)
+                          ?.name ||
                           condition.value ||
                           'Unknown List'}
                       </span>
@@ -317,19 +317,19 @@ export function RuleBuilder({
                   ) : (
                     <select
                       value={condition.value || ''}
-                      onChange={(e) =>
+                      onChange={e =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
                       }
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       {filterOptions.lists.length === 0 ? (
                         <option value="" disabled>
                           No lists available
                         </option>
                       ) : (
-                        filterOptions.lists.map((l) => (
+                        filterOptions.lists.map(l => (
                           <option key={l.id} value={l.id}>
                             {l.name}
                           </option>
@@ -339,11 +339,11 @@ export function RuleBuilder({
                   )
                 ) : isTagField ? (
                   readOnly ? (
-                    <div className="flex items-center gap-1.5 text-xs font-medium bg-muted/50 px-2.5 py-1 rounded border">
+                    <div className="flex items-center gap-1.5 text-sm font-medium bg-muted/50 px-2.5 py-1 rounded border">
                       <TagIcon className="h-3.5 w-3.5 text-muted-foreground" />
                       {(() => {
                         const t = filterOptions.tags.find(
-                          (tag) => tag.id === condition.value,
+                          tag => tag.id === condition.value,
                         );
                         return (
                           <span className="flex items-center gap-1.5">
@@ -353,7 +353,9 @@ export function RuleBuilder({
                                 style={{ backgroundColor: t.color }}
                               />
                             )}
-                            <span>{t?.name || condition.value || 'Unknown Tag'}</span>
+                            <span>
+                              {t?.name || condition.value || 'Unknown Tag'}
+                            </span>
                           </span>
                         );
                       })()}
@@ -361,19 +363,19 @@ export function RuleBuilder({
                   ) : (
                     <select
                       value={condition.value || ''}
-                      onChange={(e) =>
+                      onChange={e =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
                       }
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       {filterOptions.tags.length === 0 ? (
                         <option value="" disabled>
                           No tags available
                         </option>
                       ) : (
-                        filterOptions.tags.map((t) => (
+                        filterOptions.tags.map(t => (
                           <option key={t.id} value={t.id}>
                             {t.name}
                           </option>
@@ -382,15 +384,15 @@ export function RuleBuilder({
                     </select>
                   )
                 ) : readOnly ? (
-                  <div className="text-xs font-medium px-2.5 py-1.5 bg-muted/40 rounded border truncate">
+                  <div className="text-sm font-medium px-2.5 py-1.5 bg-muted/40 rounded border truncate">
                     &quot;{condition.value}&quot;
                   </div>
                 ) : (
                   <Input
-                    className="h-9 text-xs"
+                    className="h-9 text-sm"
                     placeholder="Enter value..."
                     value={condition.value || ''}
-                    onChange={(e) =>
+                    onChange={e =>
                       handleConditionChange(index, { value: e.target.value })
                     }
                   />
@@ -423,7 +425,7 @@ export function RuleBuilder({
             type="button"
             variant="outline"
             size="sm"
-            className="text-xs gap-1.5"
+            className="text-sm gap-1.5"
             onClick={handleAddCondition}
           >
             <Plus className="h-3.5 w-3.5" />

@@ -5,7 +5,13 @@ import { CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@repo/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@repo/ui/components/card';
 import { submitFormSchema } from '@repo/validation';
 import { submitPublicFormAction } from '../../lib/actions/forms';
 import type { FormField } from '../../app/(dashboard)/forms/types';
@@ -21,7 +27,10 @@ export interface PublicFormRendererProps {
   embed?: boolean;
 }
 
-export function PublicFormRenderer({ form, embed = false }: PublicFormRendererProps) {
+export function PublicFormRenderer({
+  form,
+  embed = false,
+}: PublicFormRendererProps) {
   const [formData, setFormData] = useState<{
     email: string;
     firstName: string;
@@ -43,13 +52,13 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const enabledFields = (form.fields || [])
-    .filter((f) => f.enabled)
+    .filter(f => f.enabled)
     .sort((a, b) => a.order - b.order);
 
   const handleChange = (key: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
+    setFormData(prev => ({ ...prev, [key]: value }));
     if (errors[key]) {
-      setErrors((prev) => {
+      setErrors(prev => {
         const next = { ...prev };
         delete next[key];
         return next;
@@ -80,7 +89,8 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
       if (field.required) {
         const value = formData[field.fieldKey]?.trim();
         if (!value) {
-          newErrors[field.fieldKey] = `${field.label || field.fieldKey} is required.`;
+          newErrors[field.fieldKey] =
+            `${field.label || field.fieldKey} is required.`;
         }
       }
     }
@@ -116,7 +126,9 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
       const result = await submitPublicFormAction(form.id, payload);
 
       if (!result.success) {
-        setServerError(result.error || 'Failed to submit form. Please try again.');
+        setServerError(
+          result.error || 'Failed to submit form. Please try again.',
+        );
       } else {
         setIsSubmitted(true);
       }
@@ -142,12 +154,14 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
 
   const content = (
     <>
-      <CardHeader className={`text-center ${embed ? 'px-0 pt-0 pb-4' : 'pb-4'}`}>
+      <CardHeader
+        className={`text-center ${embed ? 'px-0 pt-0 pb-4' : 'pb-4'}`}
+      >
         <CardTitle className="text-xl font-bold tracking-tight text-foreground">
           {form.name}
         </CardTitle>
         {form.description && (
-          <CardDescription className="text-sm mt-1 text-muted-foreground">
+          <CardDescription className="text-base mt-1 text-muted-foreground">
             {form.description}
           </CardDescription>
         )}
@@ -163,7 +177,7 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
               <h3 className="font-semibold text-foreground text-base">
                 Thank you for subscribing!
               </h3>
-              <p className="text-xs text-muted-foreground max-w-[280px]">
+              <p className="text-sm text-muted-foreground max-w-[280px]">
                 Your information has been successfully received.
               </p>
             </div>
@@ -172,7 +186,7 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
               variant="outline"
               size="sm"
               onClick={handleReset}
-              className="mt-2 text-xs"
+              className="mt-2 text-sm"
             >
               Submit another response
             </Button>
@@ -180,32 +194,28 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {serverError && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
+              <div className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div className="flex-1">{serverError}</div>
               </div>
             )}
 
             {enabledFields.length === 0 ? (
-              <div className="text-center py-4 text-xs text-muted-foreground italic">
+              <div className="text-center py-4 text-sm text-muted-foreground italic">
                 This form has no active fields.
               </div>
             ) : (
-              enabledFields.map((field) => {
+              enabledFields.map(field => {
                 const key = field.fieldKey;
                 const fieldError = errors[key];
                 const inputType =
-                  key === 'email'
-                    ? 'email'
-                    : key === 'phone'
-                      ? 'tel'
-                      : 'text';
+                  key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text';
 
                 return (
                   <div key={field.id} className="space-y-1.5">
                     <Label
                       htmlFor={`field-${field.id}`}
-                      className="text-xs font-medium text-foreground flex items-center justify-between"
+                      className="text-sm font-medium text-foreground flex items-center justify-between"
                     >
                       <span>
                         {field.label}
@@ -219,9 +229,9 @@ export function PublicFormRenderer({ form, embed = false }: PublicFormRendererPr
                       type={inputType}
                       placeholder={field.placeholder || ''}
                       value={formData[key] || ''}
-                      onChange={(e) => handleChange(key, e.target.value)}
+                      onChange={e => handleChange(key, e.target.value)}
                       disabled={isSubmitting}
-                      className={`h-9 text-sm ${
+                      className={`h-9 text-base ${
                         fieldError
                           ? 'border-destructive focus-visible:ring-destructive/30'
                           : ''

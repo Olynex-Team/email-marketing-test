@@ -4,8 +4,19 @@ import Link from 'next/link';
 import { ChevronLeft, Users, Calendar, Activity } from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/components/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from '@repo/ui/components/card';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { ListContactsTab } from './components/list-contacts-tab';
@@ -57,7 +68,12 @@ export default async function ListDetailsPage({
     <div className="flex flex-col gap-6 w-full max-w-6xl">
       {/* Back button & Breadcrumb */}
       <div>
-        <Button variant="ghost" size="sm" asChild className="gap-1 -ml-2 text-muted-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="gap-1 -ml-2 text-muted-foreground"
+        >
           <Link href="/audience/lists">
             <ChevronLeft className="h-4 w-4" />
             Back to Lists
@@ -73,12 +89,14 @@ export default async function ListDetailsPage({
               <CardTitle className="text-2xl font-bold tracking-tight">
                 {list.name}
               </CardTitle>
-              <Badge variant={list.status === 'ACTIVE' ? 'default' : 'secondary'}>
+              <Badge
+                variant={list.status === 'ACTIVE' ? 'default' : 'secondary'}
+              >
                 {list.status}
               </Badge>
             </div>
             {list.description && (
-              <CardDescription className="text-sm mt-1 max-w-2xl">
+              <CardDescription className="text-base mt-1 max-w-2xl">
                 {list.description}
               </CardDescription>
             )}
@@ -88,7 +106,7 @@ export default async function ListDetailsPage({
         </CardHeader>
 
         <CardContent className="pt-0">
-          <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground border-t pt-4">
+          <div className="flex flex-wrap items-center gap-6 text-base text-muted-foreground border-t pt-4">
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-foreground/70" />
               <span className="font-semibold text-foreground">
@@ -99,11 +117,14 @@ export default async function ListDetailsPage({
 
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-foreground/70" />
-              <span>Created on {new Date(list.createdAt).toLocaleDateString(undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-              })}</span>
+              <span>
+                Created on{' '}
+                {new Date(list.createdAt).toLocaleDateString(undefined, {
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </span>
             </div>
           </div>
         </CardContent>
@@ -122,7 +143,10 @@ export default async function ListDetailsPage({
           <TabsTrigger value="activity" className="flex items-center gap-1.5">
             <Activity className="h-4 w-4" />
             <span>Activity</span>
-            <Badge variant="outline" className="ml-0.5 text-[9px] uppercase px-1 py-0 font-normal">
+            <Badge
+              variant="outline"
+              className="ml-0.5 text-[9px] uppercase px-1 py-0 font-normal"
+            >
               Future
             </Badge>
           </TabsTrigger>
@@ -132,7 +156,14 @@ export default async function ListDetailsPage({
           <ListContactsTab
             listId={list.id}
             contacts={contactsRes.data || []}
-            meta={contactsRes.meta || { total: 0, page: 1, limit: 10, totalPages: 1 }}
+            meta={
+              contactsRes.meta || {
+                total: 0,
+                page: 1,
+                limit: 10,
+                totalPages: 1,
+              }
+            }
           />
         </TabsContent>
 

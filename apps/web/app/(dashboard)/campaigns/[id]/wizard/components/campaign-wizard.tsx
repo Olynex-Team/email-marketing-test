@@ -95,7 +95,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
         return false;
       }
 
-      setCurrentCampaign((prev) => ({
+      setCurrentCampaign(prev => ({
         ...prev,
         name: name.trim(),
         description: description.trim() || null,
@@ -135,11 +135,11 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               <h1 className="text-xl font-bold tracking-tight">
                 {name || campaign.name}
               </h1>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
+              <span className="text-sm px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
                 Step {currentStep} of {WIZARD_STEPS.length}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               Campaign Setup Wizard &bull; ID:{' '}
               <span className="font-mono">{campaign.id}</span>
             </p>
@@ -154,7 +154,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               size="sm"
               onClick={() => handleSaveStep1(true, false)}
               disabled={isSaving || !hasChanges}
-              className="text-xs"
+              className="text-sm"
             >
               {isSaving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
@@ -204,7 +204,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                 <Icon className="h-4 w-4" />
               </div>
               <div className="hidden sm:flex flex-col min-w-0">
-                <span className="text-xs font-semibold truncate leading-tight">
+                <span className="text-sm font-semibold truncate leading-tight">
                   {step.label}
                 </span>
                 <span
@@ -231,14 +231,14 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               <CardTitle className="text-lg">
                 Step 1: Campaign Details
               </CardTitle>
-              <CardDescription className="text-xs">
+              <CardDescription className="text-sm">
                 Provide a clear internal name and description to identify this
                 campaign in your dashboard.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 pt-2">
               <div className="space-y-1.5">
-                <Label htmlFor="wiz-name" className="text-xs font-medium">
+                <Label htmlFor="wiz-name" className="text-sm font-medium">
                   Campaign Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
@@ -250,7 +250,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                     if (errors.name) setErrors(p => ({ ...p, name: '' }));
                   }}
                   placeholder="e.g. Q3 Customer Newsletter"
-                  className={`h-9 text-sm ${errors.name ? 'border-destructive' : ''}`}
+                  className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
                   disabled={isSaving}
                 />
                 {errors.name && (
@@ -265,7 +265,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="wiz-desc" className="text-xs font-medium">
+                <Label htmlFor="wiz-desc" className="text-sm font-medium">
                   Internal Description{' '}
                   <span className="text-muted-foreground font-normal">
                     (optional)
@@ -283,7 +283,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                   placeholder="Notes about the goals, target group, or promo codes for this broadcast..."
                   rows={4}
                   disabled={isSaving}
-                  className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-xs shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
                     errors.description ? 'border-destructive' : 'border-input'
                   }`}
                 />
@@ -299,7 +299,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
 
               {/* Navigation Actions */}
               <div className="flex items-center justify-between pt-4 border-t">
-                <Button variant="outline" size="sm" asChild className="text-xs">
+                <Button variant="outline" size="sm" asChild className="text-sm">
                   <Link href={`/campaigns/${campaign.id}`}>
                     <ArrowLeft className="h-3.5 w-3.5 mr-1" />
                     Back to Overview
@@ -310,7 +310,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                   size="sm"
                   onClick={() => handleSaveStep1(true, true)}
                   disabled={isSaving}
-                  className="text-xs"
+                  className="text-sm"
                 >
                   {isSaving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
@@ -349,7 +349,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
             onCampaignUpdated={setCurrentCampaign}
             onNextStep={() => setCurrentStep(5)}
             onPrevStep={() => setCurrentStep(3)}
-            onGoToStep={(step) => setCurrentStep(step)}
+            onGoToStep={step => setCurrentStep(step)}
           />
         )}
 

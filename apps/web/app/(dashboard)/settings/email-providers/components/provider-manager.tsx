@@ -57,8 +57,12 @@ interface ProviderManagerProps {
 export function ProviderManager({ initialData }: ProviderManagerProps) {
   const router = useRouter();
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'AWS_SES' | 'SMTP'>('ALL');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'DISABLED' | 'ERROR'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | 'AWS_SES' | 'SMTP'>(
+    'ALL',
+  );
+  const [statusFilter, setStatusFilter] = useState<
+    'ALL' | 'ACTIVE' | 'DISABLED' | 'ERROR'
+  >('ALL');
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editProvider, setEditProvider] = useState<EmailProvider | null>(null);
@@ -68,7 +72,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
   const items = initialData.items || [];
 
   // Filtered providers
-  const filtered = items.filter((item) => {
+  const filtered = items.filter(item => {
     if (search && !item.name.toLowerCase().includes(search.toLowerCase())) {
       return false;
     }
@@ -81,8 +85,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
     return true;
   });
 
-  const activeCount = items.filter((i) => i.status === 'ACTIVE').length;
-  const defaultProvider = items.find((i) => i.isDefault);
+  const activeCount = items.filter(i => i.status === 'ACTIVE').length;
+  const defaultProvider = items.find(i => i.isDefault);
 
   const handleSetDefault = async (id: string) => {
     setActionLoading(id);
@@ -123,14 +127,16 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-card/50 backdrop-blur-sm border-border/60">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Configured Transports</CardDescription>
+            <CardDescription className="text-sm">
+              Configured Transports
+            </CardDescription>
             <CardTitle className="text-2xl font-bold flex items-center justify-between">
               {items.length}
               <Activity className="h-5 w-5 text-muted-foreground" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {activeCount} active, {items.length - activeCount} inactive
             </p>
           </CardContent>
@@ -138,14 +144,16 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
         <Card className="bg-card/50 backdrop-blur-sm border-border/60">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Default Dispatch Transport</CardDescription>
+            <CardDescription className="text-sm">
+              Default Dispatch Transport
+            </CardDescription>
             <CardTitle className="text-xl font-bold flex items-center justify-between truncate">
               {defaultProvider ? defaultProvider.name : 'None configured'}
               <Star className="h-5 w-5 text-amber-500 fill-amber-500/20" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {defaultProvider
                 ? `Type: ${defaultProvider.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}`
                 : 'Configure a default provider to send campaigns'}
@@ -155,14 +163,16 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
         <Card className="bg-card/50 backdrop-blur-sm border-border/60">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs">Transport Security</CardDescription>
+            <CardDescription className="text-sm">
+              Transport Security
+            </CardDescription>
             <CardTitle className="text-xl font-bold flex items-center justify-between">
               AES-256-GCM
               <ShieldCheck className="h-5 w-5 text-emerald-500" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               All credentials encrypted at rest with authenticated encryption
             </p>
           </CardContent>
@@ -177,16 +187,16 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             <Input
               placeholder="Search providers..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 text-sm h-9"
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 text-base h-9"
             />
           </div>
 
           {/* Type Filter */}
           <select
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e => setTypeFilter(e.target.value as any)}
+            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Types</option>
             <option value="AWS_SES">AWS SES</option>
@@ -196,8 +206,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
           {/* Status Filter */}
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e => setStatusFilter(e.target.value as any)}
+            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -219,7 +229,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             <Cloud className="h-7 w-7" />
           </div>
           <h3 className="text-lg font-semibold">No email providers found</h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1 mb-6">
+          <p className="text-base text-muted-foreground max-w-md mx-auto mt-1 mb-6">
             {items.length === 0
               ? 'Connect an AWS SES account or SMTP server to start delivering email campaigns reliably.'
               : 'No providers match your active search or filter criteria.'}
@@ -233,7 +243,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((provider) => {
+          {filtered.map(provider => {
             const isSES = provider.type === 'AWS_SES';
             const creds = provider.credentials as any;
 
@@ -277,7 +287,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                             </Badge>
                           )}
                         </div>
-                        <CardDescription className="text-xs flex items-center gap-2 mt-0.5">
+                        <CardDescription className="text-sm flex items-center gap-2 mt-0.5">
                           <span>{isSES ? 'AWS SES' : 'Custom SMTP'}</span>
                           <span>•</span>
                           <span>
@@ -303,15 +313,16 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           <Radio className="h-4 w-4" />
                           Test Connection
                         </DropdownMenuItem>
-                        {!provider.isDefault && provider.status === 'ACTIVE' && (
-                          <DropdownMenuItem
-                            onClick={() => handleSetDefault(provider.id)}
-                            className="gap-2"
-                          >
-                            <Star className="h-4 w-4" />
-                            Set as Default
-                          </DropdownMenuItem>
-                        )}
+                        {!provider.isDefault &&
+                          provider.status === 'ACTIVE' && (
+                            <DropdownMenuItem
+                              onClick={() => handleSetDefault(provider.id)}
+                              className="gap-2"
+                            >
+                              <Star className="h-4 w-4" />
+                              Set as Default
+                            </DropdownMenuItem>
+                          )}
                         <DropdownMenuItem
                           onClick={() => handleToggleStatus(provider)}
                           className="gap-2"
@@ -350,7 +361,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                 <CardContent className="space-y-3 pt-0">
                   {/* Status & Verification Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">Status:</span>
                       {provider.status === 'ACTIVE' && (
@@ -399,7 +410,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                   {/* Last error if present */}
                   {provider.lastError && (
-                    <div className="rounded-md bg-rose-500/10 border border-rose-500/20 p-2 text-xs text-rose-600 dark:text-rose-300 font-mono line-clamp-2">
+                    <div className="rounded-md bg-rose-500/10 border border-rose-500/20 p-2 text-sm text-rose-600 dark:text-rose-300 font-mono line-clamp-2">
                       {provider.lastError}
                     </div>
                   )}
@@ -417,7 +428,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => setTestProvider(provider)}
-                      className="h-7 text-xs gap-1.5"
+                      className="h-7 text-sm gap-1.5"
                     >
                       <Radio className="h-3 w-3 text-primary" />
                       Test
@@ -440,14 +451,14 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
       <EditProviderDialog
         provider={editProvider}
         open={Boolean(editProvider)}
-        onOpenChange={(open) => !open && setEditProvider(null)}
+        onOpenChange={open => !open && setEditProvider(null)}
         onSuccess={() => router.refresh()}
       />
 
       <TestConnectionModal
         provider={testProvider}
         open={Boolean(testProvider)}
-        onOpenChange={(open) => !open && setTestProvider(null)}
+        onOpenChange={open => !open && setTestProvider(null)}
         onSuccess={() => router.refresh()}
       />
     </div>
