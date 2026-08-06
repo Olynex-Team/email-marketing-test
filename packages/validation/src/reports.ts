@@ -18,6 +18,7 @@ export const queryDashboardReportsSchema = z.object({
   endDate: z.string().optional(),
   providerId: z.string().uuid().optional(),
   senderIdentityId: z.string().uuid().optional(),
+  formId: z.string().optional(),
 });
 
 export type QueryDashboardReportsDto = z.input<typeof queryDashboardReportsSchema>;
@@ -47,6 +48,7 @@ export const queryRecipientActivitySchema = z.object({
   search: z.string().trim().optional(),
   deliveryStatus: z.enum(['PENDING', 'QUEUED', 'SENT', 'FAILED']).optional(),
   eventType: z.string().optional(),
+  formId: z.string().optional(),
 });
 
 export type QueryRecipientActivityDto = z.input<typeof queryRecipientActivitySchema>;

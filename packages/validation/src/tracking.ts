@@ -15,9 +15,12 @@ export const trackingEventTypeSchema = z.enum([
   'SPAM',
   'REPLIED',
   'SUPPRESSED',
+  'FORM_SUBMITTED',
+  'FORM_UPDATED_CONTACT',
+  'FORM_REACTIVATED',
 ]);
 
-export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM']);
+export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM', 'WEB_FORM']);
 
 export const queryTrackingEventsSchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),

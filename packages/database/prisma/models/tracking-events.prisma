@@ -13,12 +13,16 @@ enum TrackingEventType {
   SPAM
   REPLIED
   SUPPRESSED
+  FORM_SUBMITTED
+  FORM_UPDATED_CONTACT
+  FORM_REACTIVATED
 }
 
 enum TrackingSource {
   WORKER
   WEBHOOK
   SYSTEM
+  WEB_FORM
 }
 
 model TrackingEvent {

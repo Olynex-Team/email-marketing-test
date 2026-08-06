@@ -1,6 +1,8 @@
 import { PrismaClient } from '@repo/database';
 import { SuppressionEngine } from './suppression.engine.interface';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class DatabaseSuppressionEngine implements SuppressionEngine {
   constructor(private readonly prisma: PrismaClient) {}
 

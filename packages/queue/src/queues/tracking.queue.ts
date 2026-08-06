@@ -9,15 +9,16 @@ export enum TrackingJobActions {
 export interface ProcessTrackingEventsPayload {
   accountId: string;
   events: Array<{
-    token: string;
-    type: 'OPENED' | 'CLICKED';
+    token?: string;
+    type: string;
     contactId: string;
     campaignId?: string;
     campaignRecipientId?: string;
     senderIdentityId?: string;
     providerId?: string;
     targetUrl?: string; // For CLICKED
-    metadata?: Record<string, any>; // IP, UserAgent, etc.
+    source?: string; // e.g. 'WEB_FORM', 'SYSTEM', 'WEBHOOK'
+    metadata?: Record<string, any>; // IP, UserAgent, formId, etc.
     occurredAt: string; // ISO string
   }>;
 }

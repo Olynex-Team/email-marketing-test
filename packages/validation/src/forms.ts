@@ -22,6 +22,9 @@ export const formFieldSchema = z.object({
     .max(100, 'Placeholder must be less than 100 characters')
     .optional()
     .default(''),
+  helpText: z.string().optional(),
+  width: z.string().optional(),
+  rules: z.record(z.string(), z.any()).optional(),
   required: z.boolean().default(false),
   enabled: z.boolean().default(true),
   order: z.number().int().default(0),
@@ -96,6 +99,10 @@ export const createFormSchema = z.object({
     }, 'Email field is required and must be enabled'),
   listId: z.string().optional().nullable(),
   tags: z.array(z.string()).default([]),
+  behavior: z.record(z.string(), z.any()).optional(),
+  branding: z.record(z.string(), z.any()).optional(),
+  successSettings: z.record(z.string(), z.any()).optional(),
+  embedSettings: z.record(z.string(), z.any()).optional(),
 });
 
 export const updateFormSchema = z.object({
@@ -122,6 +129,10 @@ export const updateFormSchema = z.object({
   listId: z.string().optional().nullable(),
   tags: z.array(z.string()).optional(),
   status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
+  behavior: z.record(z.string(), z.any()).optional(),
+  branding: z.record(z.string(), z.any()).optional(),
+  successSettings: z.record(z.string(), z.any()).optional(),
+  embedSettings: z.record(z.string(), z.any()).optional(),
 });
 
 export const queryFormsSchema = z.object({

@@ -105,6 +105,7 @@ export class ReportsService {
         ? { senderIdentityId: query.senderIdentityId }
         : {}),
       ...(dateFilter ? { occurredAt: dateFilter } : {}),
+      ...(query.formId ? { metadata: { path: ['formId'], equals: query.formId } } : {}),
     };
 
     // 2. Query campaign totals and recipient delivery statuses
@@ -1042,6 +1043,74 @@ export class ReportsService {
       filename,
       contentType: 'text/csv',
       content: csvContent,
+    };
+  }
+
+  /**
+   * Form Analytics - Read-only aggregation of form tracking events
+   */
+  async getFormAnalytics(accountId: string, formId: string) {
+    const events = await prisma.trackingEvent.groupBy({
+      by: ['type'],
+      where: {
+        accountId,
+        metadata: { path: ['formId'], equals: formId },
+      },
+      _count: { id: true },
+    });
+
+    const metrics = {
+      views: 0,
+      submissions: 0,
+      reactivations: 0,
+      updates: 0,
+    };
+
+    for (const event of events) {
+      if (event.type === 'FORM_SUBMITTED') metrics.submissions = event._count.id;
+      if (event.type === 'FORM_REACTIVATED') metrics.reactivations = event._count.id;
+      if (event.type === 'FORM_UPDATED_CONTACT') metrics.updates = event._count.id;
+      // If we track views in the future, it would go here
+    }
+
+    // Get timeseries data for the last 30 days
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    const timeseriesRaw = await prisma.trackingEvent.findMany({
+      where: {
+        accountId,
+        metadata: { path: ['formId'], equals: formId },
+        occurredAt: { gte: thirtyDaysAgo },
+      },
+      select: {
+        type: true,
+        occurredAt: true,
+      },
+    });
+
+    const timeseriesMap = new Map<string, any>();
+
+    for (const event of timeseriesRaw) {
+      const dateKey = event.occurredAt.toISOString().split('T')[0]!;
+      if (!timeseriesMap.has(dateKey)) {
+        timeseriesMap.set(dateKey, {
+          date: dateKey,
+          submissions: 0,
+          reactivations: 0,
+          updates: 0,
+        });
+      }
+      
+      const point = timeseriesMap.get(dateKey)!;
+      if (event.type === 'FORM_SUBMITTED') point.submissions++;
+      if (event.type === 'FORM_REACTIVATED') point.reactivations++;
+      if (event.type === 'FORM_UPDATED_CONTACT') point.updates++;
+    }
+
+    return {
+      metrics,
+      timeseries: Array.from(timeseriesMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
     };
   }
 }

@@ -74,7 +74,7 @@ export class TrackingWorker extends WorkerHost {
             senderIdentityId: senderIdentityId || null,
             providerId: providerId || null,
             type: rawEvent.type as TrackingEventType,
-            source: 'SYSTEM', // System-generated tracking event
+            source: (rawEvent.source as any) || 'SYSTEM', // System-generated tracking event
             metadata: rawEvent.metadata ? (rawEvent.metadata as any) : undefined,
             occurredAt: rawEvent.occurredAt
               ? new Date(rawEvent.occurredAt)

@@ -33,116 +33,85 @@ export class QueueModule {
   }
 
   static registerEmailQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: EMAIL_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: EMAIL_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerContactsQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: CONTACTS_IMPORT_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: CONTACTS_IMPORT_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerContactsExportQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: CONTACTS_EXPORT_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: CONTACTS_EXPORT_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerCampaignQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: CAMPAIGN_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: CAMPAIGN_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerAutomationQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: AUTOMATION_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: AUTOMATION_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerWebhookQueue(): DynamicModule {
+    const q = BullModule.registerQueue({ name: WEBHOOK_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: WEBHOOK_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerWebhookDlq(): DynamicModule {
+    const q = BullModule.registerQueue({ name: WEBHOOK_DLQ_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: WEBHOOK_DLQ_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q],
+      exports: [q],
     };
   }
 
   static registerTrackingQueue(): DynamicModule {
+    const q1 = BullModule.registerQueue({ name: TRACKING_QUEUE_NAME });
+    const q2 = BullModule.registerQueue({ name: TRACKING_DLQ_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: TRACKING_QUEUE_NAME,
-        }),
-        BullModule.registerQueue({
-          name: TRACKING_DLQ_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q1, q2],
+      exports: [q1, q2],
     };
   }
 
   static registerSuppressionQueues(): DynamicModule {
+    const q1 = BullModule.registerQueue({ name: SUPPRESSION_IMPORT_QUEUE_NAME });
+    const q2 = BullModule.registerQueue({ name: SUPPRESSION_EXPORT_QUEUE_NAME });
     return {
       module: QueueModule,
-      imports: [
-        BullModule.registerQueue({
-          name: SUPPRESSION_IMPORT_QUEUE_NAME,
-        }),
-        BullModule.registerQueue({
-          name: SUPPRESSION_EXPORT_QUEUE_NAME,
-        }),
-      ],
-      exports: [BullModule],
+      imports: [q1, q2],
+      exports: [q1, q2],
     };
   }
 }

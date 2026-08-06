@@ -31,6 +31,13 @@ export class TrackingTriggerListener {
       return false;
     }
 
+    if (
+      triggerNodeConfig.formId &&
+      triggerNodeConfig.formId !== event.metadata?.formId
+    ) {
+      return false;
+    }
+
     return true;
   }
 }
