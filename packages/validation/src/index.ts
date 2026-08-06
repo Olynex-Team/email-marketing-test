@@ -11,3 +11,4 @@ export * from "./email-providers";
 export * from "./sender-identities";
 export * from "./tracking";
 export * from "./reports";
+export * from "./automation";

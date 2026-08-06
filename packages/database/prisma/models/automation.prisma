@@ -1,0 +1,194 @@
+enum WorkflowStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum WorkflowNodeType {
+  TRIGGER
+  CONDITION
+  ACTION
+  DELAY
+  WAIT
+}
+
+enum WorkflowExecutionStatus {
+  PENDING
+  RUNNING
+  WAITING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkflowStepStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  SKIPPED
+}
+
+enum TriggerType {
+  MANUAL
+  CONTACT_ADDED
+  TAG_ADDED
+  TAG_REMOVED
+  LIST_JOINED
+  LIST_LEFT
+  CAMPAIGN_COMPLETED
+}
+
+enum ConditionType {
+  HAS_TAG
+  IN_LIST
+  CONTACT_FIELD
+  CAMPAIGN_STATUS
+}
+
+enum ActionType {
+  SEND_CAMPAIGN
+  ADD_TAG
+  REMOVE_TAG
+  ADD_TO_LIST
+  REMOVE_FROM_LIST
+  DELAY
+  WAIT
+}
+
+model Workflow {
+  id             String          @id @default(cuid())
+  accountId      String
+  name           String
+  description    String?
+  status         WorkflowStatus  @default(DRAFT)
+  currentVersion Int             @default(1)
+  publishedAt    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  versions       WorkflowVersion[]
+  executions     WorkflowExecution[]
+
+  @@unique([accountId, name], name: "account_workflow_name_unique")
+  @@index([accountId])
+  @@index([deletedAt])
+  @@index([status])
+}
+
+model WorkflowVersion {
+  id          String          @id @default(cuid())
+  workflowId  String
+  version     Int
+  status      WorkflowStatus  @default(DRAFT)
+  definition  Json?           // Complete JSON snapshot of nodes and edges for deterministic execution
+  publishedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  workflow    Workflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  nodes       WorkflowNode[]
+  edges       WorkflowEdge[]
+  executions  WorkflowExecution[]
+
+  @@unique([workflowId, version], name: "workflow_version_unique")
+  @@index([workflowId])
+  @@index([status])
+}
+
+model WorkflowNode {
+  id                String           @id @default(cuid())
+  workflowVersionId String
+  nodeId            String           // Canvas node ID (e.g., "node_1")
+  type              WorkflowNodeType
+  subType           String           // Specific trigger/action/condition type string (e.g. "CONTACT_ADDED", "SEND_CAMPAIGN")
+  name              String
+  config            Json             // Node configuration payload (e.g., listId, tagId, campaignId, delayMinutes)
+  positionX         Float            @default(0)
+  positionY         Float            @default(0)
+  createdAt         DateTime         @default(now())
+
+  workflowVersion   WorkflowVersion  @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  sourceEdges       WorkflowEdge[]   @relation("SourceNodeEdges")
+  targetEdges       WorkflowEdge[]   @relation("TargetNodeEdges")
+
+  @@unique([workflowVersionId, nodeId], name: "version_node_id_unique")
+  @@index([workflowVersionId])
+  @@index([type])
+}
+
+model WorkflowEdge {
+  id                String          @id @default(cuid())
+  workflowVersionId String
+  edgeId            String          // Canvas edge ID (e.g., "edge_1_2")
+  sourceNodeId      String
+  targetNodeId      String
+  sourceHandle      String?         // "true", "false", "default", or custom handle name
+  createdAt         DateTime        @default(now())
+
+  workflowVersion   WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  sourceNode        WorkflowNode    @relation("SourceNodeEdges", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNode        WorkflowNode    @relation("TargetNodeEdges", fields: [targetNodeId], references: [id], onDelete: Cascade)
+
+  @@index([workflowVersionId])
+  @@index([sourceNodeId])
+  @@index([targetNodeId])
+}
+
+model WorkflowExecution {
+  id                String                  @id @default(cuid())
+  accountId         String
+  workflowId        String
+  workflowVersionId String
+  contactId         String
+  status            WorkflowExecutionStatus @default(PENDING)
+  currentNodeId     String?                 // ID of the node currently executing or waiting
+  idempotencyKey    String?                 // Hash / key preventing duplicate trigger runs
+  error             String?
+  metadata          Json?                   // Runtime context variables (trigger event data, etc.)
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  workflow          Workflow                @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowVersion   WorkflowVersion         @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  contact           Contact                 @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  steps             WorkflowExecutionStep[]
+
+  @@unique([accountId, idempotencyKey], name: "account_execution_idempotency_unique")
+  @@index([accountId])
+  @@index([workflowId])
+  @@index([workflowVersionId])
+  @@index([contactId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([accountId, status])
+  @@index([workflowId, status])
+}
+
+model WorkflowExecutionStep {
+  id          String             @id @default(cuid())
+  accountId   String
+  executionId String
+  nodeId      String             // Node ID that was executed
+  nodeType    WorkflowNodeType
+  subType     String?            // Subtype (e.g. SEND_CAMPAIGN, HAS_TAG)
+  status      WorkflowStepStatus @default(PENDING)
+  input       Json?              // Structured input payload
+  output      Json?              // Structured output payload (campaignId, tagId, branch, delayUntil, etc.)
+  error       String?
+  startedAt   DateTime           @default(now())
+  completedAt DateTime?
+  createdAt   DateTime           @default(now())
+
+  execution   WorkflowExecution  @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([executionId])
+  @@index([status])
+  @@index([nodeId])
+  @@index([createdAt])
+}

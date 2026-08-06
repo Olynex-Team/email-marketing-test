@@ -5,6 +5,7 @@ import { EmailWorker } from "./email/email.worker";
 import { ContactsWorker } from "./contacts/contacts.worker";
 import { ContactsExportWorker } from "./contacts/contacts-export.worker";
 import { CampaignWorker } from "./campaign/campaign.worker";
+import { AutomationWorker } from "./automation/automation.worker";
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { CampaignWorker } from "./campaign/campaign.worker";
     QueueModule.registerCampaignQueue(),
     QueueModule.registerContactsQueue(),
     QueueModule.registerContactsExportQueue(),
+    QueueModule.registerAutomationQueue(),
     EmailModule.forRoot(), // Initializes email service with stub provider
   ],
   providers: [
@@ -20,6 +22,7 @@ import { CampaignWorker } from "./campaign/campaign.worker";
     ContactsWorker,
     ContactsExportWorker,
     CampaignWorker,
+    AutomationWorker,
   ],
 })
 export class AppModule {}
