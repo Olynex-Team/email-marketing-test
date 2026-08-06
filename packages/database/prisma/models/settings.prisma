@@ -1,0 +1,142 @@
+enum NotificationChannel {
+  EMAIL
+  IN_APP
+  BOTH
+}
+
+enum PasswordPolicy {
+  STANDARD
+  STRONG
+  STRICT
+}
+
+enum TimeFormat {
+  H12
+  H24
+}
+
+enum DateFormat {
+  YYYY_MM_DD
+  MM_DD_YYYY
+  DD_MM_YYYY
+}
+
+enum DashboardView {
+  OVERVIEW
+  CAMPAIGNS
+  AUDIENCE
+  REPORTS
+}
+
+enum CampaignView {
+  LIST
+  GRID
+}
+
+model AccountSettings {
+  id                       String              @id @default(cuid())
+  accountId                String              @unique
+
+  // Account Identity (Separated from Organization for future billing/subscriptions)
+  accountName              String              @default("Default Account")
+  billingEmail             String?
+
+  // Organization Information
+  organizationName         String              @default("My Organization")
+  logoUrl                  String?
+  websiteUrl               String?
+  supportEmail             String?
+  address                  String?
+  city                     String?
+  state                    String?
+  postalCode               String?
+  country                  String?
+  industry                 String?
+
+  // Branding
+  primaryColor             String?             @default("#4f46e5")
+  secondaryColor           String?             @default("#06b6d4")
+  faviconUrl               String?
+  emailFooterText          String?
+  emailFooterHtml          String?
+  showPoweredBy            Boolean             @default(true)
+
+  // Localization
+  timezone                 String              @default("UTC")
+  language                 String              @default("en")
+  dateFormat               DateFormat          @default(YYYY_MM_DD)
+  timeFormat               TimeFormat          @default(H24)
+  currency                 String              @default("USD")
+
+  // Notifications
+  notifyCampaignCompleted  Boolean             @default(true)
+  notifyCampaignFailed     Boolean             @default(true)
+  notifyImportFinished     Boolean             @default(true)
+  notifyExportFinished     Boolean             @default(true)
+  notifyAutomationFailed   Boolean             @default(true)
+  notifyDomainVerification Boolean             @default(true)
+  notifySecurityAlerts     Boolean             @default(true)
+  notificationEmail        String?
+  notificationChannel      NotificationChannel @default(EMAIL)
+
+  // Engagement Tracking Defaults
+  trackOpens               Boolean             @default(true)
+  trackClicks              Boolean             @default(true)
+  trackReplies             Boolean             @default(false)
+  trackBounces             Boolean             @default(true)
+  trackComplaints          Boolean             @default(true)
+  trackUnsubscribes        Boolean             @default(true)
+  trackingDomainId         String?
+  customTrackingDomain     String?
+
+  // Security & Policies
+  twoFactorRequired        Boolean             @default(false)
+  sessionTimeoutMinutes    Int                 @default(1440)
+  passwordPolicy           PasswordPolicy      @default(STANDARD)
+  allowedIpRanges          String?
+
+  // Delivery Defaults
+  defaultSenderIdentityId  String?
+  defaultEmailProviderId   String?
+  defaultSendingDomain     String?
+
+  // Team & Workspace Defaults
+  defaultDashboardView     DashboardView       @default(OVERVIEW)
+  defaultCampaignView      CampaignView        @default(LIST)
+  defaultPageSize          Int                 @default(10)
+  allowMemberInvites       Boolean             @default(true)
+
+  // Feature Flags & Plan Capabilities (For staged rollouts)
+  featureFlags             Json                @default("{}")
+
+  // Non-business UI Preferences (Theme, sidebar collapsed, table density, etc.)
+  preferences              Json                @default("{}")
+
+  // Relations
+  defaultSenderIdentity    SenderIdentity?     @relation("DefaultSenderIdentity", fields: [defaultSenderIdentityId], references: [id], onDelete: SetNull)
+  defaultEmailProvider     EmailProvider?      @relation("DefaultEmailProvider", fields: [defaultEmailProviderId], references: [id], onDelete: SetNull)
+
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  @@index([accountId])
+  @@index([defaultSenderIdentityId])
+  @@index([defaultEmailProviderId])
+}
+
+model SettingsAuditLog {
+  id            String   @id @default(cuid())
+  accountId     String
+  section       String   // e.g. "ORGANIZATION", "BRANDING", "DELIVERY", "SECURITY", etc.
+  action        String   // e.g. "UPDATE", "RESET"
+  previousValue Json?
+  newValue      Json?
+  changedBy     String?  // userId
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now())
+
+  @@index([accountId])
+  @@index([accountId, section])
+  @@index([createdAt])
+}

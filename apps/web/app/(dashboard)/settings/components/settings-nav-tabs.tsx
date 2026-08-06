@@ -3,12 +3,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@repo/ui/lib/utils';
-import { Server, UserCheck } from 'lucide-react';
+import { Settings, Server, UserCheck } from 'lucide-react';
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
 
   const tabs = [
+    {
+      name: 'General & Configuration',
+      href: '/settings',
+      icon: Settings,
+      active: pathname === '/settings',
+    },
     {
       name: 'Email Providers',
       href: '/settings/email-providers',
