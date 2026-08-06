@@ -318,6 +318,18 @@ export class SenderIdentitiesService {
             data: { isDefault: true },
           });
         }
+
+        // Clean up or update AccountSettings default sender reference
+        await tx.accountSettings.updateMany({
+          where: { accountId, defaultSenderIdentityId: id },
+          data: { defaultSenderIdentityId: nextSender ? nextSender.id : null },
+        });
+      } else {
+        // If not default sender identity, ensure any matching AccountSettings reference is cleared
+        await tx.accountSettings.updateMany({
+          where: { accountId, defaultSenderIdentityId: id },
+          data: { defaultSenderIdentityId: null },
+        });
       }
     });
 

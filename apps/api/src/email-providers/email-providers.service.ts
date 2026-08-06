@@ -302,6 +302,18 @@ export class EmailProvidersService {
             data: { isDefault: true },
           });
         }
+
+        // Clean up or update AccountSettings default provider reference
+        await tx.accountSettings.updateMany({
+          where: { accountId, defaultEmailProviderId: id },
+          data: { defaultEmailProviderId: nextProvider ? nextProvider.id : null },
+        });
+      } else {
+        // If not default email provider, ensure any matching AccountSettings reference is cleared
+        await tx.accountSettings.updateMany({
+          where: { accountId, defaultEmailProviderId: id },
+          data: { defaultEmailProviderId: null },
+        });
       }
     });
 

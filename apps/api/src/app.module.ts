@@ -14,6 +14,8 @@ import { EmailProvidersModule } from './email-providers/email-providers.module';
 import { SenderIdentitiesModule } from './sender-identities/sender-identities.module';
 import { TrackingModule } from './tracking/tracking.module';
 import { ReportsModule } from './reports/reports.module';
+import { AutomationModule } from './automation/automation.module';
+import { SettingsModule } from './settings/settings.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -31,6 +33,8 @@ import { QueueModule } from '@repo/queue';
     SenderIdentitiesModule,
     TrackingModule,
     ReportsModule,
+    AutomationModule,
+    SettingsModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

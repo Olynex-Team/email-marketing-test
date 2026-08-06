@@ -4,6 +4,7 @@ import { EMAIL_QUEUE_NAME } from './queues/email.queue';
 import { CONTACTS_IMPORT_QUEUE_NAME } from './queues/contacts.queue';
 import { CONTACTS_EXPORT_QUEUE_NAME } from './queues/contacts-export.queue';
 import { CAMPAIGN_QUEUE_NAME } from './queues/campaign.queue';
+import { AUTOMATION_QUEUE_NAME } from './queues/automation.queue';
 
 @Module({})
 export class QueueModule {
@@ -70,6 +71,18 @@ export class QueueModule {
       imports: [
         BullModule.registerQueue({
           name: CAMPAIGN_QUEUE_NAME,
+        }),
+      ],
+      exports: [BullModule],
+    };
+  }
+
+  static registerAutomationQueue(): DynamicModule {
+    return {
+      module: QueueModule,
+      imports: [
+        BullModule.registerQueue({
+          name: AUTOMATION_QUEUE_NAME,
         }),
       ],
       exports: [BullModule],
