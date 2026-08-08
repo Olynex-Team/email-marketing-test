@@ -11,7 +11,7 @@ export interface ProcessTrackingEventsPayload {
   events: Array<{
     token?: string;
     type: string;
-    contactId: string;
+    contactId?: string;
     campaignId?: string;
     campaignRecipientId?: string;
     senderIdentityId?: string;

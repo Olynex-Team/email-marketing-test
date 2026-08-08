@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
 import { TrackingService } from './tracking.service';
 import { prisma } from '@repo/database';
 
@@ -85,13 +85,34 @@ describe('TrackingService', () => {
       expect(result.providerMessageId).toBe('ses-msg-abc-123');
     });
 
-    it('should throw BadRequestException if contactId is missing', async () => {
-      await expect(
-        service.createEvent(mockAccountId, {
-          contactId: '',
-          type: 'DELIVERED',
-        } as any),
-      ).rejects.toThrow(BadRequestException);
+    it('should create an anonymous tracking event when contactId is omitted', async () => {
+      const mockAnonymousEvent = {
+        id: mockEventId,
+        accountId: mockAccountId,
+        contactId: null,
+        type: 'LANDING_PAGE_VIEWED',
+        source: 'LANDING_PAGE',
+      };
+
+      (prisma.trackingEvent.create as jest.Mock).mockResolvedValue(
+        mockAnonymousEvent,
+      );
+
+      const result = await service.createEvent(mockAccountId, {
+        type: 'LANDING_PAGE_VIEWED',
+        source: 'LANDING_PAGE',
+      } as any);
+
+      expect(prisma.trackingEvent.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            accountId: mockAccountId,
+            contactId: null,
+            type: 'LANDING_PAGE_VIEWED',
+          }),
+        }),
+      );
+      expect(result.id).toBe(mockEventId);
     });
   });
 

@@ -45,7 +45,6 @@ describe('WebhooksModule Unit Tests', () => {
   let resendHandler: ResendWebhookHandler;
   let replayCache: WebhookReplayCacheService;
   let metrics: WebhookMetricsService;
-  let resolver: ProviderMessageResolver;
   let trackingServiceMock: { createEvent: jest.Mock };
 
   const originalFetch = globalThis.fetch;
@@ -78,7 +77,6 @@ describe('WebhooksModule Unit Tests', () => {
       PostmarkWebhookHandler,
     );
     resendHandler = module.get<ResendWebhookHandler>(ResendWebhookHandler);
-    resolver = module.get<ProviderMessageResolver>(ProviderMessageResolver);
     replayCache = module.get<WebhookReplayCacheService>(
       WebhookReplayCacheService,
     );

@@ -14,6 +14,7 @@ import {
 } from '@repo/ui/components/card';
 import { submitFormSchema } from '@repo/validation';
 import { submitPublicFormAction } from '../../lib/actions/forms';
+import { submitLandingPageFormAction } from '../../lib/actions/landing-pages';
 import type { FormField } from '../../app/(dashboard)/forms/types';
 
 export interface PublicFormRendererProps {
@@ -25,11 +26,13 @@ export interface PublicFormRendererProps {
     status: 'ACTIVE' | 'ARCHIVED';
   };
   embed?: boolean;
+  landingPageSlug?: string;
 }
 
 export function PublicFormRenderer({
   form,
   embed = false,
+  landingPageSlug,
 }: PublicFormRendererProps) {
   const [formData, setFormData] = useState<{
     email: string;
@@ -123,7 +126,12 @@ export function PublicFormRenderer({
         company: formData.company?.trim() || null,
       };
 
-      const result = await submitPublicFormAction(form.id, payload);
+      let result;
+      if (landingPageSlug) {
+        result = await submitLandingPageFormAction(landingPageSlug, form.id, payload);
+      } else {
+        result = await submitPublicFormAction(form.id, payload);
+      }
 
       if (!result.success) {
         setServerError(

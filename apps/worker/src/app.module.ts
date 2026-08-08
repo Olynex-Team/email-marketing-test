@@ -10,6 +10,11 @@ import { WebhookWorker } from "./webhook/webhook.worker";
 import { TrackingWorker } from "./tracking/tracking.worker";
 import { SuppressionImportWorker } from "./suppressions/suppression-import.worker";
 import { SuppressionExportWorker } from "./suppressions/suppression-export.worker";
+import { TriggerResolver } from "./automation/engine/trigger-resolver";
+import { TrackingTriggerListener } from "./automation/engine/listeners/tracking-trigger.listener";
+import { ContactTriggerListener } from "./automation/engine/listeners/contact-trigger.listener";
+import { CampaignTriggerListener } from "./automation/engine/listeners/campaign-trigger.listener";
+import { ManualTriggerListener } from "./automation/engine/listeners/manual-trigger.listener";
 
 @Module({
   imports: [
@@ -35,6 +40,11 @@ import { SuppressionExportWorker } from "./suppressions/suppression-export.worke
     TrackingWorker,
     SuppressionImportWorker,
     SuppressionExportWorker,
+    TriggerResolver,
+    TrackingTriggerListener,
+    ContactTriggerListener,
+    CampaignTriggerListener,
+    ManualTriggerListener,
   ],
 })
 export class AppModule {}

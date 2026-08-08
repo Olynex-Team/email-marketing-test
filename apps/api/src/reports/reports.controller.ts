@@ -131,4 +131,12 @@ export class ReportsController {
   ) {
     return this.reportsService.getFormAnalytics(user.id, id);
   }
+
+  @Get('landing-pages/:id/analytics')
+  getLandingPageAnalytics(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
+    return this.reportsService.getLandingPageAnalytics(user.id, id);
+  }
 }

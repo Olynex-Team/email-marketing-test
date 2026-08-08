@@ -14,6 +14,7 @@ import {
   BarChart3,
   Inbox,
   Settings,
+  Globe,
 } from 'lucide-react';
 
 import {
@@ -44,6 +45,7 @@ const navigation = [
     ],
   },
   { name: 'Web Forms', href: '/forms', icon: FormInput },
+  { name: 'Landing Pages', href: '/landing-pages', icon: Globe },
   { name: 'Campaigns', href: '/campaigns', icon: Megaphone },
   { name: 'Templates', href: '/templates', icon: LayoutTemplate },
   { name: 'Email Editor', href: '/editor', icon: PenTool },

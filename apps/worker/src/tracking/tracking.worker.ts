@@ -9,13 +9,17 @@ import {
   ProcessTrackingEventsPayload,
   DeadLetterTrackingPayload,
 } from '@repo/queue';
+import { TriggerResolver } from '../automation/engine/trigger-resolver';
 
 @Processor(TRACKING_QUEUE_NAME)
 @Injectable()
 export class TrackingWorker extends WorkerHost {
   private readonly logger = new Logger(TrackingWorker.name);
 
-  constructor(@InjectQueue(TRACKING_DLQ_NAME) private readonly dlqQueue: Queue) {
+  constructor(
+    @InjectQueue(TRACKING_DLQ_NAME) private readonly dlqQueue: Queue,
+    private readonly triggerResolver: TriggerResolver,
+  ) {
     super();
   }
 
@@ -47,7 +51,7 @@ export class TrackingWorker extends WorkerHost {
 
         // If the event is from a fast API route, it might only have the token ID.
         // We should resolve the full token payload from the DB.
-        if (!contactId || accountId === 'unknown-yet') {
+        if (rawEvent.token && (!contactId || accountId === 'unknown-yet')) {
           const tokenRecord = await (prisma as any).trackingToken.findUnique({
             where: { token: rawEvent.token },
           });
@@ -64,17 +68,17 @@ export class TrackingWorker extends WorkerHost {
           providerId = tokenRecord.providerId || undefined;
         }
 
-        // Create immutable TrackingEvent record
+        // Create immutable TrackingEvent record (contactId can be null for anonymous events)
         await prisma.trackingEvent.create({
           data: {
             accountId: accountId!,
             campaignId: campaignId || null,
             campaignRecipientId: campaignRecipientId || null,
-            contactId: contactId!,
+            contactId: contactId || null,
             senderIdentityId: senderIdentityId || null,
             providerId: providerId || null,
             type: rawEvent.type as TrackingEventType,
-            source: (rawEvent.source as any) || 'SYSTEM', // System-generated tracking event
+            source: (rawEvent.source as any) || 'SYSTEM',
             metadata: rawEvent.metadata ? (rawEvent.metadata as any) : undefined,
             occurredAt: rawEvent.occurredAt
               ? new Date(rawEvent.occurredAt)
@@ -82,11 +86,28 @@ export class TrackingWorker extends WorkerHost {
           },
         });
 
-        // Automatic suppression
-        if (['HARD_BOUNCE', 'COMPLAINT', 'UNSUBSCRIBED'].includes(rawEvent.type)) {
-          const email = await this.resolveContactEmail(contactId!);
-          if (email) {
-            await this.upsertSuppression(accountId!, email, contactId!, rawEvent.type as SuppressionReason);
+        // If contactId is present, evaluate suppression & automation triggers
+        if (contactId && accountId) {
+          // Automatic suppression
+          if (['HARD_BOUNCE', 'COMPLAINT', 'UNSUBSCRIBED'].includes(rawEvent.type)) {
+            const email = await this.resolveContactEmail(contactId);
+            if (email) {
+              await this.upsertSuppression(accountId, email, contactId, rawEvent.type as SuppressionReason);
+            }
+          }
+
+          // Automation Trigger Evaluation
+          try {
+            await this.triggerResolver.handleTrackingEvent({
+              accountId,
+              contactId,
+              campaignId,
+              type: rawEvent.type,
+              metadata: rawEvent.metadata,
+              occurredAt: rawEvent.occurredAt,
+            });
+          } catch (triggerErr) {
+            this.logger.error(`Failed to evaluate automation triggers: ${triggerErr}`);
           }
         }
 
