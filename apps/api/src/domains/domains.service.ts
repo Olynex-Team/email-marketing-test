@@ -18,6 +18,15 @@ export class DomainsService {
       throw new ConflictException(`Domain ${data.domain} already exists in this account.`);
     }
 
+    if (data.providerId) {
+      const provider = await prisma.emailProvider.findFirst({
+        where: { id: data.providerId, accountId, deletedAt: null },
+      });
+      if (!provider) {
+        throw new NotFoundException('Selected email provider not found in this account.');
+      }
+    }
+
     const verificationToken = crypto.randomBytes(32).toString('hex');
 
     const domain = await prisma.domainVerification.create({
@@ -100,14 +109,17 @@ export class DomainsService {
   async getDnsRecords(accountId: string, id: string) {
     const domain = await this.getDomainWithToken(accountId, id);
     
-    return [
-      {
-        type: 'TXT',
-        hostname: `_platform-verify.${domain.domain}`,
-        value: `v=platform-verify token=${domain.verificationToken}`,
-        purpose: 'PLATFORM_OWNERSHIP',
-        status: domain.verificationStatus
-      }
-    ];
+    const records = Array.isArray(domain.dnsRecords) ? domain.dnsRecords : [];
+    
+    // Always append the platform ownership verification TXT record to the required list.
+    const platformRecord = {
+      type: 'TXT',
+      hostname: `_platform-verify.${domain.domain}`,
+      value: `v=platform-verify token=${domain.verificationToken}`,
+      purpose: 'PLATFORM_OWNERSHIP',
+      status: domain.verificationStatus
+    };
+    
+    return [platformRecord, ...records];
   }
 }

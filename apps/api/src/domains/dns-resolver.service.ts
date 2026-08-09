@@ -18,4 +18,36 @@ export class DnsResolverService {
       throw error;
     }
   }
+
+  /**
+   * Resolves CNAME records for a given hostname.
+   * @param hostname The hostname to resolve
+   * @returns Array of CNAME targets
+   */
+  async resolveCname(hostname: string): Promise<string[]> {
+    try {
+      return await dns.resolveCname(hostname);
+    } catch (error: any) {
+      if (error.code === 'ENODATA' || error.code === 'ENOTFOUND') {
+        return [];
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Resolves MX records for a given hostname.
+   * @param hostname The hostname to resolve
+   * @returns Array of MX records
+   */
+  async resolveMx(hostname: string): Promise<{ exchange: string, priority: number }[]> {
+    try {
+      return await dns.resolveMx(hostname);
+    } catch (error: any) {
+      if (error.code === 'ENODATA' || error.code === 'ENOTFOUND') {
+        return [];
+      }
+      throw error;
+    }
+  }
 }

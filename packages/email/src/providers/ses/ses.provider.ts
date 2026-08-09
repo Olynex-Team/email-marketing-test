@@ -35,6 +35,64 @@ export class AwsSesProvider implements EmailProvider {
     });
   }
 
+  getCapabilities() {
+    return {
+      supportsDkimGeneration: true,
+      supportsCustomMailFrom: true,
+      supportsProviderVerification: true,
+    };
+  }
+
+  async getExpectedDnsRecords(domain: string) {
+    try {
+      const getCommand = new GetEmailIdentityCommand({
+        EmailIdentity: domain,
+      });
+      const identity = await this.client.send(getCommand);
+      
+      const records = [];
+      
+      if (identity.DkimAttributes?.Tokens) {
+        for (const token of identity.DkimAttributes.Tokens) {
+          records.push({
+            type: 'CNAME',
+            hostname: `${token}._domainkey.${domain}`,
+            value: `${token}.dkim.amazonses.com`,
+            purpose: 'DKIM',
+            required: true,
+            status: 'PENDING',
+          });
+        }
+      }
+
+      return records;
+    } catch (getErr: any) {
+      if (getErr.name === 'NotFoundException' || getErr.$metadata?.httpStatusCode === 404) {
+        // If it doesn't exist, try to create it so we can get DKIM tokens
+        const createCommand = new CreateEmailIdentityCommand({
+          EmailIdentity: domain,
+        });
+        const created = await this.client.send(createCommand);
+        
+        const records = [];
+        if (created.DkimAttributes?.Tokens) {
+          for (const token of created.DkimAttributes.Tokens) {
+            records.push({
+              type: 'CNAME',
+              hostname: `${token}._domainkey.${domain}`,
+              value: `${token}.dkim.amazonses.com`,
+              purpose: 'DKIM',
+              required: true,
+              status: 'PENDING',
+            });
+          }
+        }
+        return records;
+      }
+      throw getErr;
+    }
+  }
+
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
       const command = new SendEmailCommand({

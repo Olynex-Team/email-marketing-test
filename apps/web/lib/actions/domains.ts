@@ -17,6 +17,9 @@ export interface DomainItem {
   verifiedAt: string | null;
   lastCheckedAt: string | null;
   failureReason: string | null;
+  spfStatus: string | null;
+  dmarcStatus: string | null;
+  dnsRecords?: DomainDnsRecord[];
   createdAt: string;
   updatedAt: string;
 }
@@ -78,6 +81,15 @@ export async function getDnsRecords(id: string): Promise<{ success: boolean; dat
 
 export async function verifyDomain(id: string): Promise<{ success: boolean; data: { status: DomainVerificationStatus } }> {
   const result = await serverFetch<{ success: boolean; data: { status: DomainVerificationStatus } }>(`/domains/${id}/verify`, {
+    method: 'POST',
+  });
+
+  revalidatePath('/settings/domains');
+  return result;
+}
+
+export async function checkDns(id: string): Promise<{ success: boolean; data: any }> {
+  const result = await serverFetch<{ success: boolean; data: any }>(`/domains/${id}/check-dns`, {
     method: 'POST',
   });
 

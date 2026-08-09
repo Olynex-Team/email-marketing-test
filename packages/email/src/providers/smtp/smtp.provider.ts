@@ -38,6 +38,14 @@ export class SmtpProvider implements EmailProvider {
     });
   }
 
+  getCapabilities() {
+    return {
+      supportsDkimGeneration: false,
+      supportsCustomMailFrom: false,
+      supportsProviderVerification: true,
+    };
+  }
+
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
       const info = await this.transporter.sendMail({

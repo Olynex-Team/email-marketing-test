@@ -15,6 +15,14 @@ import type {
 export class StubEmailProvider implements EmailProvider {
   private readonly logger = new Logger(StubEmailProvider.name);
 
+  getCapabilities() {
+    return {
+      supportsDkimGeneration: false,
+      supportsCustomMailFrom: false,
+      supportsProviderVerification: true,
+    };
+  }
+
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     const fakeMessageId = `stub-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 

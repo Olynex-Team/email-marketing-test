@@ -59,6 +59,16 @@ export class DomainsController {
     return { success: true, data };
   }
 
+  @Post(':id/check-dns')
+  @UseGuards(ThrottlerGuard)
+  async checkDns(
+    @CurrentAccountId() accountId: string,
+    @Param('id') id: string,
+  ) {
+    const data = await this.dnsVerificationService.scanDns(accountId, id);
+    return { success: true, data };
+  }
+
   @Patch(':id')
   async updateDomain(
     @CurrentAccountId() accountId: string,

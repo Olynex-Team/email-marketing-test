@@ -12,6 +12,21 @@ export {
   VerifySenderIdentityResult,
 };
 
+export interface ProviderCapabilities {
+  supportsDkimGeneration: boolean;
+  supportsCustomMailFrom: boolean;
+  supportsProviderVerification: boolean;
+}
+
+export interface DomainDnsRecord {
+  type: string;
+  hostname: string;
+  value: string;
+  purpose: string;
+  required: boolean;
+  status: string; // 'VERIFIED' | 'MISSING' | 'INVALID' | 'PARTIAL' | 'ERROR'
+}
+
 /**
  * Injection token for the email provider in NestJS DI.
  */
@@ -22,6 +37,11 @@ export const EMAIL_PROVIDER = Symbol('EMAIL_PROVIDER');
  * All concrete providers (AWS SES, SMTP, Stub) implement this interface.
  */
 export interface EmailProvider {
+  /**
+   * Returns the capabilities supported by this provider.
+   */
+  getCapabilities(): ProviderCapabilities;
+
   /**
    * Sends a single email using the configured provider transport.
    */
@@ -36,4 +56,9 @@ export interface EmailProvider {
    * Verifies or checks the verification status of a sender email identity.
    */
   verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult>;
+
+  /**
+   * Optional: Fetches expected DNS records required for domain verification/authentication.
+   */
+  getExpectedDnsRecords?(domain: string): Promise<DomainDnsRecord[]>;
 }
