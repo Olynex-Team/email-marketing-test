@@ -269,10 +269,30 @@ export class EmailWorker extends WorkerHost {
       baseTrackingUrl = settings.customTrackingDomain;
     }
 
-    // Resolve sender identity & email provider dynamically
     let senderContext: ResolvedSenderContext;
     try {
       senderContext = await this.resolveSenderContext(accountId, campaign);
+      
+      // Phase 5 Worker Safety Boundary: Ensure domain is still eligible for sending
+      const domain = senderContext.from.substring(senderContext.from.lastIndexOf('@') + 1, senderContext.from.lastIndexOf('>')).trim().toLowerCase();
+      const domainRecord = await prisma.domainVerification.findFirst({
+        where: { accountId, domain, deletedAt: null },
+      });
+      
+      if (domainRecord) {
+        if (domainRecord.status === 'SUSPENDED' || domainRecord.status === 'ARCHIVED') {
+          throw new Error(`Domain ${domain} is ${domainRecord.status.toLowerCase()} and cannot send emails.`);
+        }
+        if (domainRecord.verificationStatus !== 'VERIFIED') {
+          throw new Error(`Domain ${domain} ownership is no longer verified.`);
+        }
+        if (!(domainRecord.purposes as string[]).includes('SENDING')) {
+          throw new Error(`Domain ${domain} is no longer authorized for sending.`);
+        }
+      }
+      // If no domainRecord exists, it falls back to the legacy SenderIdentity VERIFIED status 
+      // already enforced inside resolveSenderContext.
+
     } catch (error) {
       const errorMsg =
         error instanceof Error

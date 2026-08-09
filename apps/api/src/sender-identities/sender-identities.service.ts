@@ -17,10 +17,13 @@ import type {
   QuerySenderIdentitiesDto,
   TestSenderIdentityDto,
 } from '@repo/validation';
+import { DomainsService } from '../domains/domains.service';
 
 @Injectable()
 export class SenderIdentitiesService {
   private readonly logger = new Logger(SenderIdentitiesService.name);
+
+  constructor(private readonly domainsService: DomainsService) {}
 
   /**
    * Helper to omit sensitive verification tokens from the returned object.
@@ -74,6 +77,17 @@ export class SenderIdentitiesService {
       if (activeCount === 0) {
         isDefault = true;
       }
+    }
+
+    // 3.5. Check domain eligibility
+    const domain = dto.email.substring(dto.email.lastIndexOf('@') + 1).toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
+    
+    if (!eligibility.hasRecord) {
+      throw new BadRequestException('The sending domain has not been verified. Please verify it in Settings -> Domains.');
+    }
+    if (!eligibility.isEligible) {
+      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
     }
 
     // 4. Initiate verification with the email provider abstraction
@@ -360,6 +374,16 @@ export class SenderIdentitiesService {
       throw new BadRequestException(
         'Associated email provider is disabled or inactive. Please activate the provider first.',
       );
+    }
+
+    const domain = sender.email.substring(sender.email.lastIndexOf('@') + 1).toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
+
+    if (!eligibility.hasRecord) {
+      throw new BadRequestException('The sending domain has not been verified. Please verify it in Settings -> Domains.');
+    }
+    if (!eligibility.isEligible) {
+      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
     }
 
     const decryptedCredentials = decryptCredentials<Record<string, unknown>>(
