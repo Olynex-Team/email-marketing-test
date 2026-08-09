@@ -1,15 +1,17 @@
 import { getAccountSettings } from '../../../lib/actions/settings';
 import { getSenderIdentities } from '../../../lib/actions/sender-identities';
 import { getEmailProviders } from '../../../lib/actions/email-providers';
+import { getDomains } from '../../../lib/actions/domains';
 import { SettingsClient } from './settings-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
-  const [settingsRes, sendersRes, providersRes] = await Promise.all([
+  const [settingsRes, sendersRes, providersRes, domainsRes] = await Promise.all([
     getAccountSettings(),
     getSenderIdentities({ limit: 100 }),
     getEmailProviders({ limit: 100 }),
+    getDomains(),
   ]);
 
   const defaultFallbackSettings = {
@@ -98,12 +100,28 @@ export default async function SettingsPage() {
           }))
       : [];
 
+  const verifiedTrackingDomains =
+    domainsRes.success && domainsRes.data
+      ? domainsRes.data
+          .filter(
+            (d) =>
+              d.status === 'ACTIVE' &&
+              d.verificationStatus === 'VERIFIED' &&
+              d.purposes.includes('TRACKING')
+          )
+          .map((d) => ({
+            id: d.id,
+            domain: d.domain,
+          }))
+      : [];
+
   return (
     <div className="container max-w-6xl mx-auto py-6">
       <SettingsClient
         initialSettings={initialSettings}
         verifiedSenders={verifiedSenders}
         activeProviders={activeProviders}
+        verifiedTrackingDomains={verifiedTrackingDomains}
       />
     </div>
   );

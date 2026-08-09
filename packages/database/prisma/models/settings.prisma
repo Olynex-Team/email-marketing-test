@@ -116,6 +116,7 @@ model AccountSettings {
   // Relations
   defaultSenderIdentity    SenderIdentity?     @relation("DefaultSenderIdentity", fields: [defaultSenderIdentityId], references: [id], onDelete: SetNull)
   defaultEmailProvider     EmailProvider?      @relation("DefaultEmailProvider", fields: [defaultEmailProviderId], references: [id], onDelete: SetNull)
+  trackingDomain           DomainVerification? @relation("TrackingDomain", fields: [trackingDomainId], references: [id], onDelete: SetNull)
 
   createdAt                DateTime            @default(now())
   updatedAt                DateTime            @updatedAt

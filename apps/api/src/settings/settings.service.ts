@@ -19,9 +19,13 @@ import type {
   AccountSettingsResponse,
 } from './dto/settings.dto';
 
+import { DomainsService } from '../domains/domains.service';
+
 @Injectable()
 export class SettingsService {
   private readonly logger = new Logger(SettingsService.name);
+
+  constructor(private readonly domainsService: DomainsService) {}
 
   /**
    * Retrieves account settings, automatically creating default settings if none exist.
@@ -418,6 +422,29 @@ export class SettingsService {
   ): Promise<AccountSettingsResponse> {
     const current = await this.getSettings(accountId);
 
+    if (dto.customTrackingDomain !== undefined) {
+      throw new BadRequestException('customTrackingDomain cannot be mutated directly');
+    }
+
+    let computedCustomTrackingDomain: string | null | undefined = undefined;
+
+    if (dto.trackingDomainId !== undefined) {
+      if (dto.trackingDomainId === null) {
+        computedCustomTrackingDomain = null;
+      } else {
+        const eligibility = await this.domainsService.checkTrackingEligibility(accountId, dto.trackingDomainId);
+        if (!eligibility.isEligible) {
+          throw new BadRequestException(`Selected tracking domain is not eligible: ${eligibility.reason}`);
+        }
+        
+        const domainRecord = await prisma.domainVerification.findUnique({
+          where: { id: dto.trackingDomainId }
+        });
+        
+        computedCustomTrackingDomain = `https://${domainRecord!.domain}`;
+      }
+    }
+
     const updated = await prisma.accountSettings.update({
       where: { accountId },
       data: {
@@ -438,8 +465,8 @@ export class SettingsService {
         ...(dto.trackingDomainId !== undefined && {
           trackingDomainId: dto.trackingDomainId || null,
         }),
-        ...(dto.customTrackingDomain !== undefined && {
-          customTrackingDomain: dto.customTrackingDomain || null,
+        ...(computedCustomTrackingDomain !== undefined && {
+          customTrackingDomain: computedCustomTrackingDomain,
         }),
       },
       include: {
