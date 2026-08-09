@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
   Logger,
 } from '@nestjs/common';
 import { prisma } from '@repo/database';
@@ -18,18 +17,12 @@ export class TrackingService {
    * Append a single immutable tracking event.
    */
   async createEvent(accountId: string, dto: CreateTrackingEventDto) {
-    if (!dto.contactId) {
-      throw new BadRequestException(
-        'contactId is required to record a tracking event.',
-      );
-    }
-
     const event = await prisma.trackingEvent.create({
       data: {
         accountId,
         campaignId: dto.campaignId || null,
         campaignRecipientId: dto.campaignRecipientId || null,
-        contactId: dto.contactId,
+        contactId: dto.contactId || null,
         senderIdentityId: dto.senderIdentityId || null,
         providerId: dto.providerId || null,
         type: dto.type,

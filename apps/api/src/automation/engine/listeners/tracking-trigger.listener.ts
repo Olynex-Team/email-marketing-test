@@ -31,6 +31,20 @@ export class TrackingTriggerListener {
       return false;
     }
 
+    if (
+      triggerNodeConfig.formId &&
+      triggerNodeConfig.formId !== event.metadata?.formId
+    ) {
+      return false;
+    }
+
+    if (
+      triggerNodeConfig.landingPageId &&
+      triggerNodeConfig.landingPageId !== event.metadata?.landingPageId
+    ) {
+      return false;
+    }
+
     return true;
   }
 }

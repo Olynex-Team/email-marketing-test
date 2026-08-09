@@ -5,7 +5,8 @@ import type { SegmentsResponse } from './types';
 
 export const metadata = {
   title: 'Segments | Olynex',
-  description: 'Manage dynamic audiences and automated contact filtering rules.',
+  description:
+    'Manage dynamic audiences and automated contact filtering rules.',
 };
 
 export default async function SegmentsPage({
@@ -58,7 +59,7 @@ export default async function SegmentsPage({
       {/* Page Header */}
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">Segments</h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-base">
           Create dynamic audiences based on contact attributes, list
           memberships, and tags.
         </p>

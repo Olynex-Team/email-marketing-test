@@ -12,13 +12,7 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import {
-  Key,
-  Loader2,
-  Eye,
-  EyeOff,
-  AlertCircle,
-} from 'lucide-react';
+import { Key, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { updateEmailProvider } from '../../../../../lib/actions/email-providers';
 import type { EmailProvider, EmailProviderStatus } from '../types';
 
@@ -35,7 +29,10 @@ const AWS_REGIONS = [
   { value: 'us-west-2', label: 'US West (Oregon) [us-west-2]' },
   { value: 'eu-west-1', label: 'EU (Ireland) [eu-west-1]' },
   { value: 'eu-central-1', label: 'EU (Frankfurt) [eu-central-1]' },
-  { value: 'ap-southeast-1', label: 'Asia Pacific (Singapore) [ap-southeast-1]' },
+  {
+    value: 'ap-southeast-1',
+    label: 'Asia Pacific (Singapore) [ap-southeast-1]',
+  },
   { value: 'ap-southeast-2', label: 'Asia Pacific (Sydney) [ap-southeast-2]' },
   { value: 'ap-south-1', label: 'Asia Pacific (Mumbai) [ap-south-1]' },
 ];
@@ -109,7 +106,11 @@ export function EditProviderDialog({
 
     if (replaceCredentials) {
       if (provider.type === 'AWS_SES') {
-        if (!sesRegion || !sesAccessKeyId.trim() || !sesSecretAccessKey.trim()) {
+        if (
+          !sesRegion ||
+          !sesAccessKeyId.trim() ||
+          !sesSecretAccessKey.trim()
+        ) {
           setError('Please provide all required AWS SES credentials.');
           setIsLoading(false);
           return;
@@ -121,7 +122,12 @@ export function EditProviderDialog({
           configurationSet: sesConfigurationSet.trim() || undefined,
         };
       } else {
-        if (!smtpHost.trim() || !smtpPort || !smtpUsername.trim() || !smtpPassword) {
+        if (
+          !smtpHost.trim() ||
+          !smtpPort ||
+          !smtpUsername.trim() ||
+          !smtpPassword
+        ) {
           setError('Please provide all required SMTP credentials.');
           setIsLoading(false);
           return;
@@ -154,12 +160,13 @@ export function EditProviderDialog({
         <DialogHeader>
           <DialogTitle>Edit Email Provider</DialogTitle>
           <DialogDescription>
-            Update details and configuration for <strong>{provider.name}</strong>.
+            Update details and configuration for{' '}
+            <strong>{provider.name}</strong>.
           </DialogDescription>
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400 flex items-center gap-2">
+          <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -167,26 +174,26 @@ export function EditProviderDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label htmlFor="editName" className="text-xs font-semibold">
+            <Label htmlFor="editName" className="text-sm font-semibold">
               Provider Name
             </Label>
             <Input
               id="editName"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="editStatus" className="text-xs font-semibold">
+            <Label htmlFor="editStatus" className="text-sm font-semibold">
               Status
             </Label>
             <select
               id="editStatus"
               value={status}
-              onChange={(e) => setStatus(e.target.value as EmailProviderStatus)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              onChange={e => setStatus(e.target.value as EmailProviderStatus)}
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="ACTIVE">ACTIVE</option>
               <option value="DISABLED">DISABLED</option>
@@ -195,16 +202,18 @@ export function EditProviderDialog({
 
           <div className="rounded-lg border p-3 bg-muted/30 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold">
+              <div className="flex items-center gap-2 text-sm font-semibold">
                 <Key className="h-4 w-4 text-primary" />
                 <span>Replace Credentials</span>
               </div>
               <button
                 type="button"
                 onClick={() => setReplaceCredentials(!replaceCredentials)}
-                className="text-xs text-primary hover:underline font-medium"
+                className="text-sm text-primary hover:underline font-medium"
               >
-                {replaceCredentials ? 'Cancel replacement' : 'Update credentials'}
+                {replaceCredentials
+                  ? 'Cancel replacement'
+                  : 'Update credentials'}
               </button>
             </div>
 
@@ -213,16 +222,16 @@ export function EditProviderDialog({
                 {provider.type === 'AWS_SES' ? (
                   <>
                     <div className="space-y-1">
-                      <Label htmlFor="editSesRegion" className="text-xs">
+                      <Label htmlFor="editSesRegion" className="text-sm">
                         AWS Region
                       </Label>
                       <select
                         id="editSesRegion"
                         value={sesRegion}
-                        onChange={(e) => setSesRegion(e.target.value)}
-                        className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-xs"
+                        onChange={e => setSesRegion(e.target.value)}
+                        className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm"
                       >
-                        {AWS_REGIONS.map((r) => (
+                        {AWS_REGIONS.map(r => (
                           <option key={r.value} value={r.value}>
                             {r.label}
                           </option>
@@ -231,19 +240,19 @@ export function EditProviderDialog({
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="editAccessKeyId" className="text-xs">
+                      <Label htmlFor="editAccessKeyId" className="text-sm">
                         Access Key ID
                       </Label>
                       <Input
                         id="editAccessKeyId"
                         value={sesAccessKeyId}
-                        onChange={(e) => setSesAccessKeyId(e.target.value)}
-                        className="h-8 text-xs"
+                        onChange={e => setSesAccessKeyId(e.target.value)}
+                        className="h-8 text-sm"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="editSecretKey" className="text-xs">
+                      <Label htmlFor="editSecretKey" className="text-sm">
                         New Secret Access Key
                       </Label>
                       <div className="relative">
@@ -251,8 +260,8 @@ export function EditProviderDialog({
                           id="editSecretKey"
                           type={showPassword ? 'text' : 'password'}
                           value={sesSecretAccessKey}
-                          onChange={(e) => setSesSecretAccessKey(e.target.value)}
-                          className="h-8 text-xs pr-8"
+                          onChange={e => setSesSecretAccessKey(e.target.value)}
+                          className="h-8 text-sm pr-8"
                         />
                         <button
                           type="button"
@@ -269,14 +278,14 @@ export function EditProviderDialog({
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="editConfigSet" className="text-xs">
+                      <Label htmlFor="editConfigSet" className="text-sm">
                         Configuration Set (Optional)
                       </Label>
                       <Input
                         id="editConfigSet"
                         value={sesConfigurationSet}
-                        onChange={(e) => setSesConfigurationSet(e.target.value)}
-                        className="h-8 text-xs"
+                        onChange={e => setSesConfigurationSet(e.target.value)}
+                        className="h-8 text-sm"
                       />
                     </div>
                   </>
@@ -284,44 +293,44 @@ export function EditProviderDialog({
                   <>
                     <div className="grid grid-cols-3 gap-2">
                       <div className="col-span-2 space-y-1">
-                        <Label htmlFor="editSmtpHost" className="text-xs">
+                        <Label htmlFor="editSmtpHost" className="text-sm">
                           Host
                         </Label>
                         <Input
                           id="editSmtpHost"
                           value={smtpHost}
-                          onChange={(e) => setSmtpHost(e.target.value)}
-                          className="h-8 text-xs"
+                          onChange={e => setSmtpHost(e.target.value)}
+                          className="h-8 text-sm"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="editSmtpPort" className="text-xs">
+                        <Label htmlFor="editSmtpPort" className="text-sm">
                           Port
                         </Label>
                         <Input
                           id="editSmtpPort"
                           type="number"
                           value={smtpPort}
-                          onChange={(e) => setSmtpPort(Number(e.target.value))}
-                          className="h-8 text-xs"
+                          onChange={e => setSmtpPort(Number(e.target.value))}
+                          className="h-8 text-sm"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="editSmtpUsername" className="text-xs">
+                      <Label htmlFor="editSmtpUsername" className="text-sm">
                         Username
                       </Label>
                       <Input
                         id="editSmtpUsername"
                         value={smtpUsername}
-                        onChange={(e) => setSmtpUsername(e.target.value)}
-                        className="h-8 text-xs"
+                        onChange={e => setSmtpUsername(e.target.value)}
+                        className="h-8 text-sm"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="editSmtpPassword" className="text-xs">
+                      <Label htmlFor="editSmtpPassword" className="text-sm">
                         New Password
                       </Label>
                       <div className="relative">
@@ -329,8 +338,8 @@ export function EditProviderDialog({
                           id="editSmtpPassword"
                           type={showPassword ? 'text' : 'password'}
                           value={smtpPassword}
-                          onChange={(e) => setSmtpPassword(e.target.value)}
-                          className="h-8 text-xs pr-8"
+                          onChange={e => setSmtpPassword(e.target.value)}
+                          className="h-8 text-sm pr-8"
                         />
                         <button
                           type="button"
@@ -347,19 +356,19 @@ export function EditProviderDialog({
                     </div>
 
                     <div className="flex items-center gap-4 pt-1">
-                      <label className="flex items-center gap-1.5 text-xs">
+                      <label className="flex items-center gap-1.5 text-sm">
                         <input
                           type="checkbox"
                           checked={smtpSecure}
-                          onChange={(e) => setSmtpSecure(e.target.checked)}
+                          onChange={e => setSmtpSecure(e.target.checked)}
                         />
                         <span>SSL/TLS</span>
                       </label>
-                      <label className="flex items-center gap-1.5 text-xs">
+                      <label className="flex items-center gap-1.5 text-sm">
                         <input
                           type="checkbox"
                           checked={smtpIgnoreTls}
-                          onChange={(e) => setSmtpIgnoreTls(e.target.checked)}
+                          onChange={e => setSmtpIgnoreTls(e.target.checked)}
                         />
                         <span>Ignore TLS Errors</span>
                       </label>
@@ -371,11 +380,11 @@ export function EditProviderDialog({
           </div>
 
           <div className="pt-1">
-            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               <input
                 type="checkbox"
                 checked={isDefault}
-                onChange={(e) => setIsDefault(e.target.checked)}
+                onChange={e => setIsDefault(e.target.checked)}
                 className="rounded border-input text-primary focus:ring-primary"
               />
               <span>Set as default email provider</span>

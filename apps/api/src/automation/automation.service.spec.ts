@@ -6,7 +6,7 @@ import { CampaignTriggerListener } from './engine/listeners/campaign-trigger.lis
 import { TrackingTriggerListener } from './engine/listeners/tracking-trigger.listener';
 import { ManualTriggerListener } from './engine/listeners/manual-trigger.listener';
 import { prisma, WorkflowStatus } from '@repo/database';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 
 jest.mock('@repo/database', () => ({
   prisma: {
@@ -70,7 +70,6 @@ jest.mock('@repo/database', () => ({
 
 describe('AutomationService', () => {
   let service: AutomationService;
-  let triggerResolver: TriggerResolver;
   let contactListener: ContactTriggerListener;
 
   const mockAccountId = 'acc_test_123';
@@ -97,7 +96,6 @@ describe('AutomationService', () => {
     }).compile();
 
     service = module.get<AutomationService>(AutomationService);
-    triggerResolver = module.get<TriggerResolver>(TriggerResolver);
     contactListener = module.get<ContactTriggerListener>(
       ContactTriggerListener,
     );

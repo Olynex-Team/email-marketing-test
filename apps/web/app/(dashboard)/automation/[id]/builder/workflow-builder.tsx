@@ -33,10 +33,7 @@ import type {
   WorkflowEdgeDto,
   WorkflowNodeType,
 } from '@repo/validation';
-import {
-  saveWorkflowGraph,
-  publishWorkflow,
-} from '@/lib/actions/automation';
+import { saveWorkflowGraph, publishWorkflow } from '@/lib/actions/automation';
 
 interface WorkflowBuilderProps {
   workflow: WorkflowDetailResponse;
@@ -157,23 +154,37 @@ const PALETTE_ITEMS: {
 
 export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
   const router = useRouter();
-  const [nodes, setNodes] = useState<WorkflowNodeDto[]>(workflow.version.nodes || []);
-  const [edges, setEdges] = useState<WorkflowEdgeDto[]>(workflow.version.edges || []);
+  const [nodes, setNodes] = useState<WorkflowNodeDto[]>(
+    workflow.version.nodes || [],
+  );
+  const [edges, setEdges] = useState<WorkflowEdgeDto[]>(
+    workflow.version.edges || [],
+  );
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
-    nodes.length > 0 ? nodes[0]!.nodeId : null
+    nodes.length > 0 ? nodes[0]!.nodeId : null,
   );
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [connectingSourceId, setConnectingSourceId] = useState<string | null>(null);
-  const [connectingHandle, setConnectingHandle] = useState<string | undefined>(undefined);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [connectingSourceId, setConnectingSourceId] = useState<string | null>(
+    null,
+  );
+  const [connectingHandle, setConnectingHandle] = useState<string | undefined>(
+    undefined,
+  );
   const [zoomLevel, setZoomLevel] = useState(1);
 
-  const selectedNode = nodes.find((n) => n.nodeId === selectedNodeId);
+  const selectedNode = nodes.find(n => n.nodeId === selectedNodeId);
 
   // Auto layout initial positions if all 0
   useEffect(() => {
-    if (nodes.length > 0 && nodes.every((n) => n.positionX === 0 && n.positionY === 0)) {
+    if (
+      nodes.length > 0 &&
+      nodes.every(n => n.positionX === 0 && n.positionY === 0)
+    ) {
       const updated = nodes.map((n, i) => ({
         ...n,
         positionX: 300,
@@ -185,9 +196,9 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
   }, []);
 
   // Add node onto canvas
-  const handleAddNode = (paletteItem: typeof PALETTE_ITEMS[0]) => {
+  const handleAddNode = (paletteItem: (typeof PALETTE_ITEMS)[0]) => {
     const newNodeId = `node_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    
+
     // Position below current bottom-most node
     const maxY = nodes.reduce((max, n) => Math.max(max, n.positionY), 40);
     const newNode: WorkflowNodeDto = {
@@ -200,13 +211,13 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
       positionY: maxY + 160,
     };
 
-    setNodes((prev) => [...prev, newNode]);
+    setNodes(prev => [...prev, newNode]);
     setSelectedNodeId(newNodeId);
 
     // If there is an active connecting source, automatically connect
     if (connectingSourceId) {
       const newEdgeId = `edge_${connectingSourceId}_${newNodeId}`;
-      setEdges((prev) => [
+      setEdges(prev => [
         ...prev,
         {
           edgeId: newEdgeId,
@@ -235,15 +246,15 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
 
     // Check if edge already exists
     const existing = edges.find(
-      (e) =>
+      e =>
         e.sourceNodeId === connectingSourceId &&
         e.targetNodeId === targetNodeId &&
-        e.sourceHandle === connectingHandle
+        e.sourceHandle === connectingHandle,
     );
 
     if (!existing) {
       const edgeId = `edge_${connectingSourceId}_${targetNodeId}_${Date.now()}`;
-      setEdges((prev) => [
+      setEdges(prev => [
         ...prev,
         {
           edgeId,
@@ -260,8 +271,10 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
 
   // Delete node and its attached edges
   const handleDeleteNode = (nodeId: string) => {
-    setNodes((prev) => prev.filter((n) => n.nodeId !== nodeId));
-    setEdges((prev) => prev.filter((e) => e.sourceNodeId !== nodeId && e.targetNodeId !== nodeId));
+    setNodes(prev => prev.filter(n => n.nodeId !== nodeId));
+    setEdges(prev =>
+      prev.filter(e => e.sourceNodeId !== nodeId && e.targetNodeId !== nodeId),
+    );
     if (selectedNodeId === nodeId) {
       setSelectedNodeId(null);
     }
@@ -269,14 +282,14 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
 
   // Delete edge
   const handleDeleteEdge = (edgeId: string) => {
-    setEdges((prev) => prev.filter((e) => e.edgeId !== edgeId));
+    setEdges(prev => prev.filter(e => e.edgeId !== edgeId));
   };
 
   // Update selected node config
   const handleUpdateConfig = (key: string, value: any) => {
     if (!selectedNodeId) return;
-    setNodes((prev) =>
-      prev.map((n) => {
+    setNodes(prev =>
+      prev.map(n => {
         if (n.nodeId !== selectedNodeId) return n;
         return {
           ...n,
@@ -285,26 +298,32 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
             [key]: value,
           },
         };
-      })
+      }),
     );
   };
 
   // Update selected node name
   const handleUpdateName = (name: string) => {
     if (!selectedNodeId) return;
-    setNodes((prev) =>
-      prev.map((n) => (n.nodeId === selectedNodeId ? { ...n, name } : n))
+    setNodes(prev =>
+      prev.map(n => (n.nodeId === selectedNodeId ? { ...n, name } : n)),
     );
   };
 
   // Validate Graph
   const validateGraph = (): { isValid: boolean; error?: string } => {
-    const triggerNodes = nodes.filter((n) => n.type === 'TRIGGER');
+    const triggerNodes = nodes.filter(n => n.type === 'TRIGGER');
     if (triggerNodes.length === 0) {
-      return { isValid: false, error: 'Workflow must have at least one Trigger node.' };
+      return {
+        isValid: false,
+        error: 'Workflow must have at least one Trigger node.',
+      };
     }
     if (nodes.length < 2) {
-      return { isValid: false, error: 'Add at least one Action or Condition node.' };
+      return {
+        isValid: false,
+        error: 'Add at least one Action or Condition node.',
+      };
     }
     return { isValid: true };
   };
@@ -324,7 +343,10 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
       setStatusMessage({ type: 'success', text: 'Draft saved successfully.' });
       setTimeout(() => setStatusMessage(null), 3000);
     } else {
-      setStatusMessage({ type: 'error', text: res.error || 'Failed to save draft.' });
+      setStatusMessage({
+        type: 'error',
+        text: res.error || 'Failed to save draft.',
+      });
     }
   };
 
@@ -332,7 +354,10 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
   const handlePublish = async () => {
     const validation = validateGraph();
     if (!validation.isValid) {
-      setStatusMessage({ type: 'error', text: validation.error || 'Validation failed.' });
+      setStatusMessage({
+        type: 'error',
+        text: validation.error || 'Validation failed.',
+      });
       return;
     }
 
@@ -346,13 +371,19 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
     setIsPublishing(false);
 
     if (res.success) {
-      setStatusMessage({ type: 'success', text: 'Workflow published & activated!' });
+      setStatusMessage({
+        type: 'success',
+        text: 'Workflow published & activated!',
+      });
       router.refresh();
       setTimeout(() => {
         router.push(`/automation/${workflow.id}`);
       }, 1200);
     } else {
-      setStatusMessage({ type: 'error', text: res.error || 'Failed to publish workflow.' });
+      setStatusMessage({
+        type: 'error',
+        text: res.error || 'Failed to publish workflow.',
+      });
     }
   };
 
@@ -376,8 +407,10 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
       case 'TRIGGER':
         return <Zap className="w-4 h-4 text-emerald-500" />;
       case 'ACTION':
-        if (subType.includes('CAMPAIGN')) return <Mail className="w-4 h-4 text-blue-500" />;
-        if (subType.includes('TAG')) return <Tag className="w-4 h-4 text-blue-500" />;
+        if (subType.includes('CAMPAIGN'))
+          return <Mail className="w-4 h-4 text-blue-500" />;
+        if (subType.includes('TAG'))
+          return <Tag className="w-4 h-4 text-blue-500" />;
         return <List className="w-4 h-4 text-blue-500" />;
       case 'CONDITION':
         return <GitBranch className="w-4 h-4 text-amber-500" />;
@@ -401,7 +434,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-foreground truncate max-w-xs sm:max-w-md">
+              <span className="text-base font-bold text-foreground truncate max-w-xs sm:max-w-md">
                 {workflow.name}
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted text-muted-foreground">
@@ -414,7 +447,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
         {/* Action Status Notifications */}
         {statusMessage && (
           <div
-            className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 animate-in fade-in zoom-in-95 ${
+            className={`px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1.5 animate-in fade-in zoom-in-95 ${
               statusMessage.type === 'success'
                 ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
                 : 'bg-destructive/10 text-destructive border border-destructive/20'
@@ -434,7 +467,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           <button
             onClick={handleSaveDraft}
             disabled={isSaving || isPublishing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-foreground bg-card border border-border hover:bg-muted rounded-xl transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-foreground bg-card border border-border hover:bg-muted rounded-xl transition-all shadow-sm"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
@@ -443,7 +476,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           <button
             onClick={handlePublish}
             disabled={isPublishing || isSaving}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm"
           >
             <Rocket className="w-3.5 h-3.5" />
             <span>{isPublishing ? 'Publishing...' : 'Publish & Activate'}</span>
@@ -456,7 +489,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
         {/* Left Node Palette */}
         <aside className="w-64 border-r border-border/60 bg-card flex flex-col shrink-0 z-10 overflow-y-auto">
           <div className="p-3 border-b border-border/40">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
               Add Steps
             </span>
             <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -471,21 +504,27 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 <Zap className="w-3 h-3" /> Triggers
               </span>
               <div className="space-y-1">
-                {PALETTE_ITEMS.filter((p) => p.category === 'TRIGGER').map((item) => (
-                  <button
-                    key={item.subType}
-                    onClick={() => handleAddNode(item)}
-                    className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/30 transition-all flex items-center gap-2 group"
-                  >
-                    <span className="p-1 rounded-lg bg-emerald-500/10 text-emerald-500 group-hover:scale-105 transition-transform">
-                      {getNodeIcon(item.type, item.subType)}
-                    </span>
-                    <div className="overflow-hidden">
-                      <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{item.description}</div>
-                    </div>
-                  </button>
-                ))}
+                {PALETTE_ITEMS.filter(p => p.category === 'TRIGGER').map(
+                  item => (
+                    <button
+                      key={item.subType}
+                      onClick={() => handleAddNode(item)}
+                      className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/30 transition-all flex items-center gap-2 group"
+                    >
+                      <span className="p-1 rounded-lg bg-emerald-500/10 text-emerald-500 group-hover:scale-105 transition-transform">
+                        {getNodeIcon(item.type, item.subType)}
+                      </span>
+                      <div className="overflow-hidden">
+                        <div className="text-sm font-semibold text-foreground truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate">
+                          {item.description}
+                        </div>
+                      </div>
+                    </button>
+                  ),
+                )}
               </div>
             </div>
 
@@ -495,21 +534,27 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 <Mail className="w-3 h-3" /> Actions
               </span>
               <div className="space-y-1">
-                {PALETTE_ITEMS.filter((p) => p.category === 'ACTION').map((item) => (
-                  <button
-                    key={item.subType}
-                    onClick={() => handleAddNode(item)}
-                    className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-blue-500/10 border border-transparent hover:border-blue-500/30 transition-all flex items-center gap-2 group"
-                  >
-                    <span className="p-1 rounded-lg bg-blue-500/10 text-blue-500 group-hover:scale-105 transition-transform">
-                      {getNodeIcon(item.type, item.subType)}
-                    </span>
-                    <div className="overflow-hidden">
-                      <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{item.description}</div>
-                    </div>
-                  </button>
-                ))}
+                {PALETTE_ITEMS.filter(p => p.category === 'ACTION').map(
+                  item => (
+                    <button
+                      key={item.subType}
+                      onClick={() => handleAddNode(item)}
+                      className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-blue-500/10 border border-transparent hover:border-blue-500/30 transition-all flex items-center gap-2 group"
+                    >
+                      <span className="p-1 rounded-lg bg-blue-500/10 text-blue-500 group-hover:scale-105 transition-transform">
+                        {getNodeIcon(item.type, item.subType)}
+                      </span>
+                      <div className="overflow-hidden">
+                        <div className="text-sm font-semibold text-foreground truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate">
+                          {item.description}
+                        </div>
+                      </div>
+                    </button>
+                  ),
+                )}
               </div>
             </div>
 
@@ -519,21 +564,27 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 <GitBranch className="w-3 h-3" /> Conditions
               </span>
               <div className="space-y-1">
-                {PALETTE_ITEMS.filter((p) => p.category === 'CONDITION').map((item) => (
-                  <button
-                    key={item.subType}
-                    onClick={() => handleAddNode(item)}
-                    className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-amber-500/10 border border-transparent hover:border-amber-500/30 transition-all flex items-center gap-2 group"
-                  >
-                    <span className="p-1 rounded-lg bg-amber-500/10 text-amber-500 group-hover:scale-105 transition-transform">
-                      {getNodeIcon(item.type, item.subType)}
-                    </span>
-                    <div className="overflow-hidden">
-                      <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{item.description}</div>
-                    </div>
-                  </button>
-                ))}
+                {PALETTE_ITEMS.filter(p => p.category === 'CONDITION').map(
+                  item => (
+                    <button
+                      key={item.subType}
+                      onClick={() => handleAddNode(item)}
+                      className="w-full p-2 rounded-xl text-left bg-muted/30 hover:bg-amber-500/10 border border-transparent hover:border-amber-500/30 transition-all flex items-center gap-2 group"
+                    >
+                      <span className="p-1 rounded-lg bg-amber-500/10 text-amber-500 group-hover:scale-105 transition-transform">
+                        {getNodeIcon(item.type, item.subType)}
+                      </span>
+                      <div className="overflow-hidden">
+                        <div className="text-sm font-semibold text-foreground truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate">
+                          {item.description}
+                        </div>
+                      </div>
+                    </button>
+                  ),
+                )}
               </div>
             </div>
 
@@ -543,7 +594,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 <Clock className="w-3 h-3" /> Delays & Timing
               </span>
               <div className="space-y-1">
-                {PALETTE_ITEMS.filter((p) => p.category === 'DELAY').map((item) => (
+                {PALETTE_ITEMS.filter(p => p.category === 'DELAY').map(item => (
                   <button
                     key={item.subType}
                     onClick={() => handleAddNode(item)}
@@ -553,8 +604,12 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       {getNodeIcon(item.type, item.subType)}
                     </span>
                     <div className="overflow-hidden">
-                      <div className="text-xs font-semibold text-foreground truncate">{item.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{item.description}</div>
+                      <div className="text-sm font-semibold text-foreground truncate">
+                        {item.name}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground truncate">
+                        {item.description}
+                      </div>
                     </div>
                   </button>
                 ))}
@@ -569,7 +624,8 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           <div
             className="absolute inset-0 pointer-events-none opacity-20"
             style={{
-              backgroundImage: 'radial-gradient(circle, #888 1px, transparent 1px)',
+              backgroundImage:
+                'radial-gradient(circle, #888 1px, transparent 1px)',
               backgroundSize: '24px 24px',
             }}
           />
@@ -577,14 +633,16 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           {/* Canvas Zoom Controls */}
           <div className="absolute bottom-6 left-6 z-10 flex items-center gap-1 p-1 bg-card/90 backdrop-blur-sm border border-border rounded-xl shadow-md">
             <button
-              onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.1))}
+              onClick={() => setZoomLevel(z => Math.max(0.6, z - 0.1))}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
-            <span className="px-2 text-xs font-mono font-medium">{Math.round(zoomLevel * 100)}%</span>
+            <span className="px-2 text-sm font-mono font-medium">
+              {Math.round(zoomLevel * 100)}%
+            </span>
             <button
-              onClick={() => setZoomLevel((z) => Math.min(1.4, z + 0.1))}
+              onClick={() => setZoomLevel(z => Math.min(1.4, z + 0.1))}
               className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
             >
               <ZoomIn className="w-4 h-4" />
@@ -599,8 +657,10 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
             {nodes.length === 0 ? (
               <div className="p-8 text-center border border-dashed border-border rounded-2xl bg-card/60">
                 <Workflow className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm font-semibold text-foreground">Canvas is empty</p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-base font-semibold text-foreground">
+                  Canvas is empty
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
                   Click a Trigger from the left sidebar to begin your journey.
                 </p>
               </div>
@@ -610,18 +670,24 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 const isConnectingSource = node.nodeId === connectingSourceId;
 
                 return (
-                  <div key={node.nodeId} className="flex flex-col items-center group relative">
+                  <div
+                    key={node.nodeId}
+                    className="flex flex-col items-center group relative"
+                  >
                     {/* Node Card */}
                     <div
                       onClick={() => {
-                        if (connectingSourceId && connectingSourceId !== node.nodeId) {
+                        if (
+                          connectingSourceId &&
+                          connectingSourceId !== node.nodeId
+                        ) {
                           handleCompleteConnect(node.nodeId);
                         } else {
                           setSelectedNodeId(node.nodeId);
                         }
                       }}
                       className={`w-72 p-4 rounded-2xl border-2 shadow-sm transition-all cursor-pointer relative bg-card ${getNodeColor(
-                        node.type
+                        node.type,
                       )} ${
                         isSelected
                           ? 'ring-4 ring-primary/20 border-primary scale-[1.02]'
@@ -640,7 +706,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                         </div>
 
                         <button
-                          onClick={(e) => {
+                          onClick={e => {
                             e.stopPropagation();
                             handleDeleteNode(node.nodeId);
                           }}
@@ -651,14 +717,17 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       </div>
 
                       {/* Node Title */}
-                      <div className="mt-2 text-sm font-bold text-foreground line-clamp-1">
+                      <div className="mt-2 text-base font-bold text-foreground line-clamp-1">
                         {node.name}
                       </div>
 
                       {/* Node Config Summary */}
-                      <div className="mt-1 text-xs text-muted-foreground">
+                      <div className="mt-1 text-sm text-muted-foreground">
                         {node.type === 'DELAY' && (
-                          <span>Wait {node.config.duration || 1} {node.config.unit || 'DAYS'}</span>
+                          <span>
+                            Wait {node.config.duration || 1}{' '}
+                            {node.config.unit || 'DAYS'}
+                          </span>
                         )}
                         {node.type === 'TRIGGER' && (
                           <span>When event fires: {node.subType}</span>
@@ -675,7 +744,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       {node.type === 'CONDITION' ? (
                         <div className="mt-3 pt-2 border-t border-border/40 flex items-center justify-between gap-2">
                           <button
-                            onClick={(e) => {
+                            onClick={e => {
                               e.stopPropagation();
                               handleStartConnect(node.nodeId, 'yes');
                             }}
@@ -685,7 +754,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                             <ChevronRight className="w-3 h-3" />
                           </button>
                           <button
-                            onClick={(e) => {
+                            onClick={e => {
                               e.stopPropagation();
                               handleStartConnect(node.nodeId, 'no');
                             }}
@@ -698,7 +767,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       ) : (
                         <div className="mt-2 flex justify-center">
                           <button
-                            onClick={(e) => {
+                            onClick={e => {
                               e.stopPropagation();
                               handleStartConnect(node.nodeId);
                             }}
@@ -729,7 +798,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
           <div className="p-3 border-b border-border/40 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Settings className="w-4 h-4 text-primary" />
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Step Properties
               </span>
             </div>
@@ -739,12 +808,14 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
             <div className="p-4 space-y-5">
               {/* Step Name */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Step Name</label>
+                <label className="text-sm font-semibold text-foreground">
+                  Step Name
+                </label>
                 <input
                   type="text"
                   value={selectedNode.name}
-                  onChange={(e) => handleUpdateName(e.target.value)}
-                  className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                  onChange={e => handleUpdateName(e.target.value)}
+                  className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </div>
 
@@ -753,7 +824,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 <div className="text-[10px] font-semibold text-muted-foreground uppercase">
                   Node Type
                 </div>
-                <div className="text-xs font-bold text-foreground">
+                <div className="text-sm font-bold text-foreground">
                   {selectedNode.type} &mdash; {selectedNode.subType}
                 </div>
               </div>
@@ -762,21 +833,27 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
               {selectedNode.type === 'DELAY' && (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Wait Duration</label>
+                    <label className="text-sm font-semibold text-foreground">
+                      Wait Duration
+                    </label>
                     <input
                       type="number"
                       min={1}
                       value={selectedNode.config.duration || 1}
-                      onChange={(e) => handleUpdateConfig('duration', Number(e.target.value))}
-                      className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      onChange={e =>
+                        handleUpdateConfig('duration', Number(e.target.value))
+                      }
+                      className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Time Unit</label>
+                    <label className="text-sm font-semibold text-foreground">
+                      Time Unit
+                    </label>
                     <select
                       value={selectedNode.config.unit || 'DAYS'}
-                      onChange={(e) => handleUpdateConfig('unit', e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      onChange={e => handleUpdateConfig('unit', e.target.value)}
+                      className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                       <option value="MINUTES">Minutes</option>
                       <option value="HOURS">Hours</option>
@@ -786,41 +863,61 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 </div>
               )}
 
-              {selectedNode.type === 'ACTION' && selectedNode.subType === 'ADD_TAG' && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Tag Name or ID</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. VIP Customer"
-                    value={selectedNode.config.tagName || selectedNode.config.tagId || ''}
-                    onChange={(e) => handleUpdateConfig('tagName', e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-              )}
+              {selectedNode.type === 'ACTION' &&
+                selectedNode.subType === 'ADD_TAG' && (
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-semibold text-foreground">
+                      Tag Name or ID
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. VIP Customer"
+                      value={
+                        selectedNode.config.tagName ||
+                        selectedNode.config.tagId ||
+                        ''
+                      }
+                      onChange={e =>
+                        handleUpdateConfig('tagName', e.target.value)
+                      }
+                      className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                )}
 
-              {selectedNode.type === 'ACTION' && selectedNode.subType === 'SEND_CAMPAIGN' && (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Campaign / Template ID</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. cmp_welcome_01"
-                    value={selectedNode.config.campaignId || ''}
-                    onChange={(e) => handleUpdateConfig('campaignId', e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-              )}
+              {selectedNode.type === 'ACTION' &&
+                selectedNode.subType === 'SEND_CAMPAIGN' && (
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-semibold text-foreground">
+                      Campaign / Template ID
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. cmp_welcome_01"
+                      value={selectedNode.config.campaignId || ''}
+                      onChange={e =>
+                        handleUpdateConfig('campaignId', e.target.value)
+                      }
+                      className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
+                )}
 
               {selectedNode.type === 'CONDITION' && (
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Target Condition ID / Key</label>
+                  <label className="text-sm font-semibold text-foreground">
+                    Target Condition ID / Key
+                  </label>
                   <input
                     type="text"
                     placeholder="e.g. tagId or listId"
-                    value={selectedNode.config.tagId || selectedNode.config.listId || ''}
-                    onChange={(e) => handleUpdateConfig('tagId', e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                    value={
+                      selectedNode.config.tagId ||
+                      selectedNode.config.listId ||
+                      ''
+                    }
+                    onChange={e => handleUpdateConfig('tagId', e.target.value)}
+                    className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               )}
@@ -829,7 +926,7 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
               <div className="pt-4 border-t border-border/40">
                 <button
                   onClick={() => handleDeleteNode(selectedNode.nodeId)}
-                  className="w-full py-2 px-3 text-xs font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl transition-all flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 text-sm font-semibold text-destructive hover:bg-destructive/10 border border-destructive/20 rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete this Step</span>
@@ -837,9 +934,11 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
               </div>
             </div>
           ) : (
-            <div className="p-8 text-center text-muted-foreground text-xs">
+            <div className="p-8 text-center text-muted-foreground text-sm">
               <MousePointer className="w-5 h-5 mx-auto mb-2 opacity-60" />
-              <span>Select any step on the canvas to configure its settings.</span>
+              <span>
+                Select any step on the canvas to configure its settings.
+              </span>
             </div>
           )}
         </aside>

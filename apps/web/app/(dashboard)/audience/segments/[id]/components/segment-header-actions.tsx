@@ -72,7 +72,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 text-xs h-9"
+          className="gap-1.5 text-sm h-9"
           onClick={() => setEditOpen(true)}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -82,7 +82,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 text-xs h-9"
+          className="gap-1.5 text-sm h-9"
           onClick={handleToggleStatus}
           disabled={isUpdating}
         >
@@ -102,7 +102,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
         <Button
           variant="outline"
           size="sm"
-          className="gap-1.5 text-xs h-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="gap-1.5 text-sm h-9 text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={() => setDeleteOpen(true)}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={(e) => {
+              onClick={e => {
                 e.preventDefault();
                 handleDelete();
               }}

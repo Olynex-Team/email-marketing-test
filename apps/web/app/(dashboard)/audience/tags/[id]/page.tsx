@@ -1,7 +1,13 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronLeft, Users, Calendar, Activity, Tag as TagIcon } from 'lucide-react';
+import {
+  ChevronLeft,
+  Users,
+  Calendar,
+  Activity,
+  Tag as TagIcon,
+} from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import {
@@ -11,7 +17,12 @@ import {
   CardDescription,
   CardContent,
 } from '@repo/ui/components/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
 import { TagContactsTab } from './components/tag-contacts-tab';
@@ -94,8 +105,8 @@ export default async function TagDetailsPage({
                 {tag.status}
               </Badge>
             </div>
-            <CardDescription className="text-sm flex items-center gap-2">
-              <span className="font-mono text-xs px-2 py-0.5 rounded-md border bg-muted/40 inline-flex items-center gap-1.5">
+            <CardDescription className="text-base flex items-center gap-2">
+              <span className="font-mono text-sm px-2 py-0.5 rounded-md border bg-muted/40 inline-flex items-center gap-1.5">
                 <span
                   className="h-2 w-2 rounded-full"
                   style={{ backgroundColor: tag.color || '#3B82F6' }}
@@ -110,7 +121,7 @@ export default async function TagDetailsPage({
         </CardHeader>
 
         <CardContent className="pt-0">
-          <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground border-t pt-4">
+          <div className="flex flex-wrap items-center gap-6 text-base text-muted-foreground border-t pt-4">
             <div className="flex items-center gap-1.5">
               <Users className="h-4 w-4 text-foreground/70" />
               <span className="font-semibold text-foreground">

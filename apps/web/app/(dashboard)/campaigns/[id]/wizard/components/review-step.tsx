@@ -78,9 +78,15 @@ export function ReviewStep({
   const [isValidating, setIsValidating] = useState(false);
 
   // Data states
-  const [readiness, setReadiness] = useState<CampaignReadinessResponse | null>(null);
-  const [audienceData, setAudienceData] = useState<CampaignAudienceData | null>(null);
-  const [contentData, setContentData] = useState<CampaignContentData | null>(null);
+  const [readiness, setReadiness] = useState<CampaignReadinessResponse | null>(
+    null,
+  );
+  const [audienceData, setAudienceData] = useState<CampaignAudienceData | null>(
+    null,
+  );
+  const [contentData, setContentData] = useState<CampaignContentData | null>(
+    null,
+  );
   const [activeCampaign, setActiveCampaign] = useState<Campaign>(campaign);
 
   // Test email state
@@ -166,7 +172,8 @@ export function ReviewStep({
       } else {
         toast({
           title: 'Failed to send test email',
-          description: res.error || 'Please verify the recipient email address.',
+          description:
+            res.error || 'Please verify the recipient email address.',
           variant: 'destructive',
         });
       }
@@ -249,26 +256,28 @@ export function ReviewStep({
   // Helper calculations
   const audienceSnapshot = activeCampaign.audienceSnapshot;
   const recipientCount = audienceSnapshot?.recipientCount ?? 0;
-  const campaignContent = contentData?.content || activeCampaign.campaignContent;
+  const campaignContent =
+    contentData?.content || activeCampaign.campaignContent;
 
   const selectedListNames: string[] =
     audienceData?.options?.lists
-      ?.filter((l) => audienceData.audience?.listIds?.includes(l.id))
-      ?.map((l) => l.name) || [];
+      ?.filter(l => audienceData.audience?.listIds?.includes(l.id))
+      ?.map(l => l.name) || [];
 
   const selectedTagNames: string[] =
     audienceData?.options?.tags
-      ?.filter((t) => audienceData.audience?.tagIds?.includes(t.id))
-      ?.map((t) => t.name) || [];
+      ?.filter(t => audienceData.audience?.tagIds?.includes(t.id))
+      ?.map(t => t.name) || [];
 
   const selectedSegmentNames: string[] =
     audienceData?.options?.segments
-      ?.filter((s) => audienceData.audience?.segmentIds?.includes(s.id))
-      ?.map((s) => s.name) || [];
+      ?.filter(s => audienceData.audience?.segmentIds?.includes(s.id))
+      ?.map(s => s.name) || [];
 
   const templateName =
-    contentData?.templates?.find((t) => t.id === campaignContent?.templateId)
-      ?.name || (campaignContent?.templateId ? 'Custom Template' : 'Standard Draft');
+    contentData?.templates?.find(t => t.id === campaignContent?.templateId)
+      ?.name ||
+    (campaignContent?.templateId ? 'Custom Template' : 'Standard Draft');
 
   const isOverallReady = readiness?.ready ?? false;
 
@@ -329,7 +338,7 @@ export function ReviewStep({
                     {isOverallReady ? 'PASSED' : 'ACTION REQUIRED'}
                   </Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed">
+                <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
                   {isOverallReady
                     ? 'All parameters, audience snapshots, and email content have been verified. Proceed to Delivery to send or schedule your campaign.'
                     : 'Review the checklist below to address missing information before dispatching this campaign to your audience.'}
@@ -342,7 +351,7 @@ export function ReviewStep({
               size="sm"
               onClick={() => loadAllData(true)}
               disabled={isRefreshing}
-              className="shrink-0 text-xs gap-1.5"
+              className="shrink-0 text-sm gap-1.5"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
@@ -354,7 +363,7 @@ export function ReviewStep({
           {/* Validation Errors List if any */}
           {readiness?.errors && readiness.errors.length > 0 && (
             <div className="mt-4 pt-4 border-t border-amber-500/20 space-y-2">
-              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+              <span className="text-sm font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 Blocking Issues to Resolve:
               </span>
@@ -362,7 +371,7 @@ export function ReviewStep({
                 {readiness.errors.map((err, idx) => (
                   <li
                     key={idx}
-                    className="flex items-center gap-2 text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-1.5"
+                    className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-1.5"
                   >
                     <XCircle className="h-3.5 w-3.5 shrink-0" />
                     <span>{err.message}</span>
@@ -377,15 +386,16 @@ export function ReviewStep({
       {/* 2. READINESS CHECKLIST */}
       <Card className="border shadow-xs">
         <CardHeader className="pb-3 border-b">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
             Pre-flight Verification Checklist
           </CardTitle>
-          <CardDescription className="text-xs">
-            Automated health checks ensuring high inbox deliverability and message accuracy.
+          <CardDescription className="text-sm">
+            Automated health checks ensuring high inbox deliverability and
+            message accuracy.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0 divide-y text-xs">
+        <CardContent className="p-0 divide-y text-sm">
           {/* Check 1: Campaign Details */}
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
@@ -407,7 +417,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-xs h-7 text-primary"
+                className="text-sm h-7 text-primary"
                 onClick={() => onGoToStep(1)}
               >
                 Edit Details
@@ -436,7 +446,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-xs h-7 text-primary"
+                className="text-sm h-7 text-primary"
                 onClick={() => onGoToStep(2)}
               >
                 Select Audience
@@ -467,7 +477,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-xs h-7 text-primary"
+                className="text-sm h-7 text-primary"
                 onClick={() => onGoToStep(2)}
               >
                 Refresh Audience
@@ -498,7 +508,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-xs h-7 text-primary"
+                className="text-sm h-7 text-primary"
                 onClick={() => onGoToStep(3)}
               >
                 Add Subject
@@ -519,7 +529,8 @@ export function ReviewStep({
                   HTML Body Content Rendered
                 </span>
                 <p className="text-muted-foreground text-[11px]">
-                  Responsive email body markup verified for multi-client rendering.
+                  Responsive email body markup verified for multi-client
+                  rendering.
                 </p>
               </div>
             </div>
@@ -527,7 +538,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-xs h-7 text-primary"
+                className="text-sm h-7 text-primary"
                 onClick={() => onGoToStep(3)}
               >
                 Edit Content
@@ -548,7 +559,8 @@ export function ReviewStep({
                   Template Version Snapshot Immutable
                 </span>
                 <p className="text-muted-foreground text-[11px]">
-                  Design snapshot secured; future template edits will not mutate this campaign.
+                  Design snapshot secured; future template edits will not mutate
+                  this campaign.
                 </p>
               </div>
             </div>
@@ -562,7 +574,7 @@ export function ReviewStep({
         <Card className="border shadow-xs">
           <CardHeader className="pb-3 border-b">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4 text-primary" />
                 Audience &amp; Target Criteria
               </CardTitle>
@@ -570,13 +582,13 @@ export function ReviewStep({
                 variant="ghost"
                 size="sm"
                 onClick={() => onGoToStep(2)}
-                className="text-xs h-7"
+                className="text-sm h-7"
               >
                 Edit
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-4 space-y-4 text-xs">
+          <CardContent className="p-4 space-y-4 text-sm">
             <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30 border">
               <span className="text-muted-foreground font-medium">
                 Total Targeted Recipients
@@ -595,7 +607,11 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedListNames.length > 0 ? (
                     selectedListNames.map((name: string, i: number) => (
-                      <Badge key={i} variant="secondary" className="text-[10px] py-0">
+                      <Badge
+                        key={i}
+                        variant="secondary"
+                        className="text-[10px] py-0"
+                      >
                         {name}
                       </Badge>
                     ))
@@ -615,7 +631,11 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedTagNames.length > 0 ? (
                     selectedTagNames.map((name: string, i: number) => (
-                      <Badge key={i} variant="outline" className="text-[10px] py-0">
+                      <Badge
+                        key={i}
+                        variant="outline"
+                        className="text-[10px] py-0"
+                      >
                         {name}
                       </Badge>
                     ))
@@ -635,7 +655,11 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedSegmentNames.length > 0 ? (
                     selectedSegmentNames.map((name: string, i: number) => (
-                      <Badge key={i} variant="outline" className="text-[10px] py-0">
+                      <Badge
+                        key={i}
+                        variant="outline"
+                        className="text-[10px] py-0"
+                      >
                         {name}
                       </Badge>
                     ))
@@ -671,7 +695,7 @@ export function ReviewStep({
         <Card className="border shadow-xs">
           <CardHeader className="pb-3 border-b">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <LayoutTemplate className="h-4 w-4 text-primary" />
                 Email Content &amp; Design
               </CardTitle>
@@ -681,7 +705,7 @@ export function ReviewStep({
                     variant="outline"
                     size="sm"
                     onClick={() => setPreviewOpen(true)}
-                    className="text-xs h-7 gap-1"
+                    className="text-sm h-7 gap-1"
                   >
                     <Eye className="h-3 w-3" />
                     Preview
@@ -691,21 +715,23 @@ export function ReviewStep({
                   variant="ghost"
                   size="sm"
                   onClick={() => onGoToStep(3)}
-                  className="text-xs h-7"
+                  className="text-sm h-7"
                 >
                   Edit
                 </Button>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="p-4 space-y-3 text-xs">
+          <CardContent className="p-4 space-y-3 text-sm">
             <div>
               <span className="text-muted-foreground text-[11px] block">
                 Subject Line
               </span>
               <p className="font-semibold text-foreground mt-0.5">
                 {campaignContent?.subject || (
-                  <span className="text-destructive italic">Missing Subject</span>
+                  <span className="text-destructive italic">
+                    Missing Subject
+                  </span>
                 )}
               </p>
             </div>
@@ -714,7 +740,7 @@ export function ReviewStep({
               <span className="text-muted-foreground text-[11px] block">
                 Preview Text (Preheader)
               </span>
-              <p className="text-muted-foreground text-xs mt-0.5">
+              <p className="text-muted-foreground text-sm mt-0.5">
                 {campaignContent?.previewText || (
                   <span className="italic">No preview text specified</span>
                 )}
@@ -731,19 +757,28 @@ export function ReviewStep({
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground block">Editor Mode:</span>
-                <Badge variant="outline" className="text-[10px] uppercase mt-0.5">
+                <span className="text-muted-foreground block">
+                  Editor Mode:
+                </span>
+                <Badge
+                  variant="outline"
+                  className="text-[10px] uppercase mt-0.5"
+                >
                   {campaignContent?.editorMode || 'BUILDER'}
                 </Badge>
               </div>
               <div>
-                <span className="text-muted-foreground block">Template Version:</span>
+                <span className="text-muted-foreground block">
+                  Template Version:
+                </span>
                 <span className="font-mono text-foreground">
                   v{campaignContent?.templateVersion || 1}
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground block">HTML Payload:</span>
+                <span className="text-muted-foreground block">
+                  HTML Payload:
+                </span>
                 <span className="font-mono text-foreground">
                   {campaignContent?.htmlContent
                     ? `${(campaignContent.htmlContent.length / 1024).toFixed(1)} KB`
@@ -758,16 +793,20 @@ export function ReviewStep({
       {/* 4. SEND TEST EMAIL SECTION */}
       <Card className="border shadow-xs bg-muted/10">
         <CardHeader className="pb-3 border-b">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Mail className="h-4 w-4 text-primary" />
             Send Test Preview
           </CardTitle>
-          <CardDescription className="text-xs">
-            Send a live demonstration email to your inbox to inspect rendering across desktop and mobile clients.
+          <CardDescription className="text-sm">
+            Send a live demonstration email to your inbox to inspect rendering
+            across desktop and mobile clients.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4">
-          <form onSubmit={handleSendTestEmail} className="flex flex-col sm:flex-row gap-3">
+          <form
+            onSubmit={handleSendTestEmail}
+            className="flex flex-col sm:flex-row gap-3"
+          >
             <div className="flex-1">
               <Label htmlFor="review-test-email" className="sr-only">
                 Test Email Address
@@ -777,16 +816,16 @@ export function ReviewStep({
                 type="email"
                 placeholder="name@example.com"
                 value={testEmail}
-                onChange={(e) => setTestEmail(e.target.value)}
+                onChange={e => setTestEmail(e.target.value)}
                 disabled={isSendingTest}
-                className="h-9 text-xs"
+                className="h-9 text-sm"
               />
             </div>
             <Button
               type="submit"
               size="sm"
               disabled={isSendingTest || !testEmail.trim()}
-              className="text-xs h-9 gap-1.5 shrink-0"
+              className="text-sm h-9 gap-1.5 shrink-0"
             >
               {isSendingTest ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -797,7 +836,8 @@ export function ReviewStep({
             </Button>
           </form>
           <p className="text-[11px] text-muted-foreground mt-2">
-            Test sends do not alter campaign delivery state or decrement audience recipient lists.
+            Test sends do not alter campaign delivery state or decrement
+            audience recipient lists.
           </p>
         </CardContent>
       </Card>
@@ -809,7 +849,7 @@ export function ReviewStep({
           size="sm"
           onClick={onPrevStep}
           disabled={isValidating}
-          className="text-xs gap-1.5"
+          className="text-sm gap-1.5"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Previous: Content
@@ -819,7 +859,7 @@ export function ReviewStep({
           size="sm"
           onClick={handleProceedToDelivery}
           disabled={isValidating}
-          className="text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="text-sm gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {isValidating ? (
             <>
@@ -844,11 +884,11 @@ export function ReviewStep({
                 <DialogTitle className="text-base font-semibold">
                   {campaignContent?.subject || 'Email Preview'}
                 </DialogTitle>
-                <DialogDescription className="text-xs mt-0.5">
+                <DialogDescription className="text-sm mt-0.5">
                   Preheader: {campaignContent?.previewText || 'None'}
                 </DialogDescription>
               </div>
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-sm">
                 {campaignContent?.editorMode || 'BUILDER'}
               </Badge>
             </div>
@@ -856,9 +896,11 @@ export function ReviewStep({
           <div className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-900 p-6 flex justify-center items-start">
             <div className="w-full max-w-2xl bg-white text-slate-900 rounded-lg shadow-md overflow-hidden border">
               <div
-                className="p-6 prose max-w-none text-sm"
+                className="p-6 prose max-w-none text-base"
                 dangerouslySetInnerHTML={{
-                  __html: campaignContent?.htmlContent || '<p>No content rendered</p>',
+                  __html:
+                    campaignContent?.htmlContent ||
+                    '<p>No content rendered</p>',
                 }}
               />
             </div>

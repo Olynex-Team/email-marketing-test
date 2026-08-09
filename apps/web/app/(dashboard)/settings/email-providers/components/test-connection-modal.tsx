@@ -106,13 +106,13 @@ export function TestConnectionModal({
                 ) : (
                   <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-400 mt-0.5 shrink-0" />
                 )}
-                <div className="space-y-1 text-sm">
+                <div className="space-y-1 text-base">
                   <div className="font-semibold flex items-center gap-2">
                     {result.message}
                     {result.latencyMs !== undefined && (
                       <Badge
                         variant="secondary"
-                        className="text-xs font-mono flex items-center gap-1"
+                        className="text-sm font-mono flex items-center gap-1"
                       >
                         <Clock className="h-3 w-3" />
                         {result.latencyMs}ms
@@ -120,7 +120,7 @@ export function TestConnectionModal({
                     )}
                   </div>
                   {result.error && (
-                    <p className="text-xs font-mono break-all text-rose-700 dark:text-rose-300">
+                    <p className="text-sm font-mono break-all text-rose-700 dark:text-rose-300">
                       {result.error}
                     </p>
                   )}
@@ -131,7 +131,7 @@ export function TestConnectionModal({
 
           {/* Optional Test Email Input */}
           <div className="space-y-2 rounded-lg border bg-muted/40 p-4">
-            <Label htmlFor="testEmail" className="text-xs font-semibold">
+            <Label htmlFor="testEmail" className="text-sm font-semibold">
               Optional: Send Test Email
             </Label>
             <div className="flex gap-2">
@@ -140,8 +140,8 @@ export function TestConnectionModal({
                 type="email"
                 placeholder="your.email@example.com"
                 value={recipientEmail}
-                onChange={(e) => setRecipientEmail(e.target.value)}
-                className="text-sm"
+                onChange={e => setRecipientEmail(e.target.value)}
+                className="text-base"
               />
               <Button
                 type="button"

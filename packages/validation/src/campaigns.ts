@@ -213,3 +213,15 @@ export type SelectCampaignTemplateInput = z.infer<
 >;
 export type SendTestEmailInput = z.infer<typeof sendTestEmailSchema>;
 export type ScheduleCampaignInput = z.infer<typeof scheduleCampaignSchema>;
+
+export type CreateCampaignDto = CreateCampaignInput;
+export type UpdateCampaignDto = UpdateCampaignInput;
+export type QueryCampaignsDto = QueryCampaignsInput;
+export type QueryCampaignRecipientsDto = QueryCampaignRecipientsInput;
+export type RetryCampaignDto = RetryCampaignInput;
+export type UpdateCampaignAudienceDto = UpdateCampaignAudienceInput;
+export type PreviewCampaignAudienceDto = PreviewCampaignAudienceInput;
+export type UpdateCampaignContentDto = UpdateCampaignContentInput;
+export type SelectCampaignTemplateDto = SelectCampaignTemplateInput;
+export type SendTestEmailDto = SendTestEmailInput;
+export type ScheduleCampaignDto = ScheduleCampaignInput;

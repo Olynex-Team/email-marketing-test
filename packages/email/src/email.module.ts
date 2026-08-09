@@ -5,6 +5,8 @@ import {
   type EmailProvider,
 } from './providers/email-provider.interface';
 import { StubEmailProvider } from './providers/stub-email-provider';
+import { DatabaseSuppressionEngine } from './suppressions/database-suppression.engine';
+import { prisma, PrismaClient } from '@repo/database';
 
 /**
  * EmailModule — NestJS dynamic module for email sending.
@@ -26,9 +28,14 @@ export class EmailModule {
           provide: EMAIL_PROVIDER,
           useClass: Provider,
         },
+        {
+          provide: PrismaClient,
+          useValue: prisma,
+        },
+        DatabaseSuppressionEngine,
         EmailService,
       ],
-      exports: [EmailService],
+      exports: [EmailService, DatabaseSuppressionEngine],
       global: true,
     };
   }

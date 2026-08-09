@@ -52,7 +52,10 @@ export function ListContactsTab({
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [removingContact, setRemovingContact] = useState<{ id: string; email: string } | null>(null);
+  const [removingContact, setRemovingContact] = useState<{
+    id: string;
+    email: string;
+  } | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
   useEffect(() => {
@@ -112,7 +115,7 @@ export function ListContactsTab({
           <Input
             placeholder="Search list contacts..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -140,7 +143,9 @@ export function ListContactsTab({
               <TableRow>
                 <TableCell colSpan={5} className="h-64 text-center">
                   <EmptyState
-                    title={search ? 'No contacts found' : 'No contacts in this list'}
+                    title={
+                      search ? 'No contacts found' : 'No contacts in this list'
+                    }
                     description={
                       search
                         ? 'No contacts in this list match your search query.'
@@ -151,7 +156,7 @@ export function ListContactsTab({
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map((contact) => {
+              contacts.map(contact => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
                   .join(' ');
@@ -166,7 +171,7 @@ export function ListContactsTab({
                         {contact.email}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground text-base">
                       {fullName || '—'}
                     </TableCell>
                     <TableCell>
@@ -180,7 +185,7 @@ export function ListContactsTab({
                         {contact.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-muted-foreground text-base">
                       {contact.addedAt
                         ? new Date(contact.addedAt).toLocaleDateString(
                             undefined,
@@ -197,9 +202,14 @@ export function ListContactsTab({
                         variant="ghost"
                         size="sm"
                         onClick={() =>
-                          setRemovingContact({ id: contact.id, email: contact.email })
+                          setRemovingContact({
+                            id: contact.id,
+                            email: contact.email,
+                          })
                         }
-                        disabled={isRemoving && removingContact?.id === contact.id}
+                        disabled={
+                          isRemoving && removingContact?.id === contact.id
+                        }
                         className="text-destructive hover:text-destructive hover:bg-destructive/10 h-8 px-2"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
@@ -217,9 +227,10 @@ export function ListContactsTab({
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} contacts
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            contacts
           </p>
           <div className="flex items-center space-x-2">
             <Button
@@ -230,7 +241,7 @@ export function ListContactsTab({
             >
               Previous
             </Button>
-            <span className="text-sm font-medium">
+            <span className="text-base font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
@@ -256,14 +267,15 @@ export function ListContactsTab({
       {/* Remove Contact Confirmation Alert Dialog */}
       <AlertDialog
         open={!!removingContact}
-        onOpenChange={(open) => !open && setRemovingContact(null)}
+        onOpenChange={open => !open && setRemovingContact(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove Contact</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to remove &quot;{removingContact?.email}&quot; from this list? The
-              contact will remain in your global audience.
+              Are you sure you want to remove &quot;{removingContact?.email}
+              &quot; from this list? The contact will remain in your global
+              audience.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

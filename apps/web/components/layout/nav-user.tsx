@@ -1,7 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { BadgeCheck, Bell, ChevronsUpDown, CreditCard, LogOut, User as UserIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  Bell,
+  ChevronsUpDown,
+  CreditCard,
+  LogOut,
+  User as UserIcon,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 import {
@@ -26,7 +33,11 @@ import {
 } from '@repo/ui/components/sidebar';
 import { apiFetch } from '../../lib/api';
 
-export function NavUser({ user }: { user: { name: string; email: string; avatar?: string } | null }) {
+export function NavUser({
+  user,
+}: {
+  user: { name: string; email: string; avatar?: string } | null;
+}) {
   const { isMobile } = useSidebar();
   const router = useRouter();
 
@@ -63,11 +74,13 @@ export function NavUser({ user }: { user: { name: string; email: string; avatar?
             >
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
+                <AvatarFallback className="rounded-lg">
+                  {getInitials(user.name)}
+                </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-left text-base leading-tight">
                 <span className="truncate font-semibold">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
+                <span className="truncate text-sm">{user.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -79,14 +92,16 @@ export function NavUser({ user }: { user: { name: string; email: string; avatar?
             sideOffset={4}
           >
             <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-base">
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
+                  <AvatarFallback className="rounded-lg">
+                    {getInitials(user.name)}
+                  </AvatarFallback>
                 </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-base leading-tight">
                   <span className="truncate font-semibold">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <span className="truncate text-sm">{user.email}</span>
                 </div>
               </div>
             </DropdownMenuLabel>

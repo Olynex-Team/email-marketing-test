@@ -11,8 +11,18 @@ import {
   Code2,
 } from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@repo/ui/components/tabs';
 import {
   Table,
   TableHeader,
@@ -49,7 +59,7 @@ export default async function FormDetailsPage({
   }
 
   const enabledFields = (form.fields || [])
-    .filter((f) => f.enabled)
+    .filter(f => f.enabled)
     .sort((a, b) => a.order - b.order);
 
   return (
@@ -58,7 +68,7 @@ export default async function FormDetailsPage({
       <div className="flex items-center justify-between">
         <Link
           href="/forms"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Web Forms</span>
@@ -81,13 +91,13 @@ export default async function FormDetailsPage({
                   </CardTitle>
                   <Badge
                     variant={form.status === 'ACTIVE' ? 'default' : 'secondary'}
-                    className="text-xs font-semibold"
+                    className="text-sm font-semibold"
                   >
                     {form.status}
                   </Badge>
                 </div>
                 {form.description && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {form.description}
                   </p>
                 )}
@@ -97,7 +107,9 @@ export default async function FormDetailsPage({
             {/* Quick Metrics */}
             <div className="flex items-center gap-4 bg-muted/30 p-3 rounded-lg border self-start sm:self-auto">
               <div className="flex flex-col items-center px-2">
-                <span className="text-xs text-muted-foreground">Submissions</span>
+                <span className="text-sm text-muted-foreground">
+                  Submissions
+                </span>
                 <span className="text-lg font-bold text-foreground flex items-center gap-1">
                   <Users className="h-4 w-4 text-primary" />
                   {form.submissions || 0}
@@ -105,7 +117,9 @@ export default async function FormDetailsPage({
               </div>
               <div className="h-8 w-px bg-border" />
               <div className="flex flex-col items-center px-2">
-                <span className="text-xs text-muted-foreground">Active Fields</span>
+                <span className="text-sm text-muted-foreground">
+                  Active Fields
+                </span>
                 <span className="text-lg font-bold text-foreground">
                   {enabledFields.length}
                 </span>
@@ -115,9 +129,11 @@ export default async function FormDetailsPage({
         </CardHeader>
 
         <CardContent className="pt-0 pb-4 border-t">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 text-sm">
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground font-medium">Target List</span>
+              <span className="text-muted-foreground font-medium">
+                Target List
+              </span>
               {form.list ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                   <ListFilter className="h-3.5 w-3.5 text-primary" />
@@ -129,10 +145,12 @@ export default async function FormDetailsPage({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground font-medium">Auto-Assigned Tags</span>
+              <span className="text-muted-foreground font-medium">
+                Auto-Assigned Tags
+              </span>
               {form.tagObjects && form.tagObjects.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
-                  {form.tagObjects.map((tag) => (
+                  {form.tagObjects.map(tag => (
                     <Badge
                       key={tag.id}
                       variant="outline"
@@ -152,7 +170,9 @@ export default async function FormDetailsPage({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-muted-foreground font-medium">Created Date</span>
+              <span className="text-muted-foreground font-medium">
+                Created Date
+              </span>
               <span className="text-foreground">
                 {new Date(form.createdAt).toLocaleDateString(undefined, {
                   year: 'numeric',
@@ -168,15 +188,15 @@ export default async function FormDetailsPage({
       {/* Details Tabs */}
       <Tabs defaultValue="embed" className="w-full">
         <TabsList className="grid w-full max-w-md grid-cols-3">
-          <TabsTrigger value="embed" className="gap-1.5 text-xs">
+          <TabsTrigger value="embed" className="gap-1.5 text-sm">
             <Code2 className="h-3.5 w-3.5" />
             <span>Embed Code</span>
           </TabsTrigger>
-          <TabsTrigger value="fields" className="gap-1.5 text-xs">
+          <TabsTrigger value="fields" className="gap-1.5 text-sm">
             <Sliders className="h-3.5 w-3.5" />
             <span>Fields ({form.fields?.length || 0})</span>
           </TabsTrigger>
-          <TabsTrigger value="preview" className="gap-1.5 text-xs">
+          <TabsTrigger value="preview" className="gap-1.5 text-sm">
             <Eye className="h-3.5 w-3.5" />
             <span>Live Preview</span>
           </TabsTrigger>
@@ -199,12 +219,24 @@ export default async function FormDetailsPage({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="text-xs font-semibold">Order</TableHead>
-                    <TableHead className="text-xs font-semibold">Field Key</TableHead>
-                    <TableHead className="text-xs font-semibold">Display Label</TableHead>
-                    <TableHead className="text-xs font-semibold">Placeholder</TableHead>
-                    <TableHead className="text-xs font-semibold">Required</TableHead>
-                    <TableHead className="text-xs font-semibold">Status</TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Order
+                    </TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Field Key
+                    </TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Display Label
+                    </TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Placeholder
+                    </TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Required
+                    </TableHead>
+                    <TableHead className="text-sm font-semibold">
+                      Status
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -212,25 +244,28 @@ export default async function FormDetailsPage({
                     .sort((a, b) => a.order - b.order)
                     .map((field, idx) => (
                       <TableRow key={field.id}>
-                        <TableCell className="text-xs font-mono text-muted-foreground">
+                        <TableCell className="text-sm font-mono text-muted-foreground">
                           #{idx + 1}
                         </TableCell>
-                        <TableCell className="text-xs font-semibold font-mono">
+                        <TableCell className="text-sm font-semibold font-mono">
                           {field.fieldKey}
                         </TableCell>
-                        <TableCell className="text-xs font-medium">
+                        <TableCell className="text-sm font-medium">
                           {field.label}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
+                        <TableCell className="text-sm text-muted-foreground">
                           {field.placeholder || '-'}
                         </TableCell>
                         <TableCell>
                           {field.required ? (
-                            <Badge variant="default" className="text-[10px] py-0 px-1.5">
+                            <Badge
+                              variant="default"
+                              className="text-[10px] py-0 px-1.5"
+                            >
                               Required
                             </Badge>
                           ) : (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-sm text-muted-foreground">
                               Optional
                             </span>
                           )}
@@ -244,7 +279,7 @@ export default async function FormDetailsPage({
                               Enabled
                             </Badge>
                           ) : (
-                            <span className="text-xs text-muted-foreground/60 italic">
+                            <span className="text-sm text-muted-foreground/60 italic">
                               Disabled
                             </span>
                           )}

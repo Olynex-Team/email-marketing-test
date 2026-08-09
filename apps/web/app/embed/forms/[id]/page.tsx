@@ -8,7 +8,9 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { id } = await params;
   const res = await getPublicForm(id);
 
@@ -29,7 +31,7 @@ export default async function EmbedFormPage({ params }: PageProps) {
 
   if (!res.success || !res.data) {
     return (
-      <div className="flex flex-col items-center justify-center p-6 text-center text-xs text-muted-foreground border rounded-lg bg-card/50">
+      <div className="flex flex-col items-center justify-center p-6 text-center text-sm text-muted-foreground border rounded-lg bg-card/50">
         <AlertCircle className="h-5 w-5 text-destructive mb-2" />
         <p className="font-medium text-foreground">Form Unavailable</p>
         <p className="mt-1">

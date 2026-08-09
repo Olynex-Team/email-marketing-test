@@ -1,11 +1,14 @@
 model Form {
   id          String     @id @default(cuid())
   accountId   String
-  name        String
-  description String?
-  fields      Json
-  listId      String?
-  tags        String[]   @default([])
+  name            String
+  description     String?
+  publicId        String     @unique @default(dbgenerated("gen_random_uuid()"))
+  fields          Json
+  behavior        Json?
+  successSettings Json?
+  listId          String?
+  tags            String[]   @default([])
   status      FormStatus @default(ACTIVE)
   submissions Int        @default(0)
   createdAt   DateTime   @default(now())
@@ -16,6 +19,7 @@ model Form {
 
   @@unique([accountId, name], name: "account_form_name_unique")
   @@index([accountId])
+  @@index([publicId])
   @@index([deletedAt])
   @@index([listId])
 }

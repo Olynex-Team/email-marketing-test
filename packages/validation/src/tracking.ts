@@ -14,9 +14,15 @@ export const trackingEventTypeSchema = z.enum([
   'DROPPED',
   'SPAM',
   'REPLIED',
+  'SUPPRESSED',
+  'FORM_SUBMITTED',
+  'FORM_UPDATED_CONTACT',
+  'FORM_REACTIVATED',
+  'LANDING_PAGE_VIEWED',
+  'LANDING_PAGE_SUBMITTED',
 ]);
 
-export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM']);
+export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM', 'WEB_FORM', 'LANDING_PAGE']);
 
 export const queryTrackingEventsSchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
@@ -36,7 +42,7 @@ export const queryTrackingEventsSchema = z.object({
 export const createTrackingEventSchema = z.object({
   campaignId: z.string().optional().nullable(),
   campaignRecipientId: z.string().optional().nullable(),
-  contactId: z.string().min(1, 'Contact ID is required'),
+  contactId: z.string().optional().nullable(),
   senderIdentityId: z.string().optional().nullable(),
   providerId: z.string().optional().nullable(),
   type: trackingEventTypeSchema,

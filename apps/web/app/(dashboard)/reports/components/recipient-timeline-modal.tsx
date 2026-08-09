@@ -21,7 +21,10 @@ import {
   UserX,
 } from 'lucide-react';
 import { getRecipientTimeline } from '../../../../lib/actions/reports';
-import type { RecipientTimelineResponse, RecipientTimelineEvent } from '@repo/validation';
+import type {
+  RecipientTimelineResponse,
+  RecipientTimelineEvent,
+} from '@repo/validation';
 
 interface RecipientTimelineModalProps {
   campaignId: string;
@@ -45,14 +48,14 @@ export function RecipientTimelineModal({
       setLoading(true);
       setError(null);
       getRecipientTimeline(campaignId, recipientId)
-        .then((res) => {
+        .then(res => {
           if (res.success && res.data) {
             setData(res.data);
           } else {
             setError(res.error || 'Failed to load timeline');
           }
         })
-        .catch((err) => {
+        .catch(err => {
           setError(err.message || 'Error loading timeline');
         })
         .finally(() => {
@@ -94,7 +97,8 @@ export function RecipientTimelineModal({
             Recipient Delivery Journey
           </DialogTitle>
           <DialogDescription>
-            Audit log of all dispatch and tracking events recorded for this recipient.
+            Audit log of all dispatch and tracking events recorded for this
+            recipient.
           </DialogDescription>
         </DialogHeader>
 
@@ -103,7 +107,7 @@ export function RecipientTimelineModal({
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-base text-destructive">
             {error}
           </div>
         ) : data ? (
@@ -115,7 +119,9 @@ export function RecipientTimelineModal({
                   <h4 className="font-semibold text-foreground">
                     {data.recipient.name || 'Unnamed Recipient'}
                   </h4>
-                  <p className="text-xs text-muted-foreground">{data.recipient.email}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {data.recipient.email}
+                  </p>
                 </div>
                 <Badge
                   variant={
@@ -132,7 +138,7 @@ export function RecipientTimelineModal({
               </div>
 
               {data.recipient.failureReason && (
-                <div className="mt-3 rounded border border-rose-500/20 bg-rose-500/10 p-2 text-xs text-rose-600 dark:text-rose-400">
+                <div className="mt-3 rounded border border-rose-500/20 bg-rose-500/10 p-2 text-sm text-rose-600 dark:text-rose-400">
                   <span className="font-semibold">Failure Reason: </span>
                   {data.recipient.failureReason}
                 </div>
@@ -141,12 +147,12 @@ export function RecipientTimelineModal({
 
             {/* Timeline Stream */}
             <div className="space-y-4">
-              <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h5 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 Event Activity Timeline
               </h5>
 
               {data.events.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   No individual tracking events recorded yet.
                 </p>
               ) : (
@@ -160,7 +166,7 @@ export function RecipientTimelineModal({
 
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-foreground">
+                          <span className="text-sm font-semibold text-foreground">
                             {event.type}
                           </span>
                           <span className="text-[11px] text-muted-foreground">
@@ -177,11 +183,12 @@ export function RecipientTimelineModal({
                           )}
                         </div>
 
-                        {event.metadata && Object.keys(event.metadata).length > 0 && (
-                          <pre className="mt-1 max-h-24 overflow-x-auto rounded bg-muted/60 p-2 text-[10px] text-muted-foreground">
-                            {JSON.stringify(event.metadata, null, 2)}
-                          </pre>
-                        )}
+                        {event.metadata &&
+                          Object.keys(event.metadata).length > 0 && (
+                            <pre className="mt-1 max-h-24 overflow-x-auto rounded bg-muted/60 p-2 text-[10px] text-muted-foreground">
+                              {JSON.stringify(event.metadata, null, 2)}
+                            </pre>
+                          )}
                       </div>
                     </div>
                   ))}

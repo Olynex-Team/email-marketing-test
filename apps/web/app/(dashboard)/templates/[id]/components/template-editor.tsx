@@ -22,7 +22,12 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { updateTemplate } from '../../../../../lib/actions/templates';
 import type { Template } from '../../types';
@@ -82,11 +87,15 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
   // Original tracking for dirty state
   const [initialSubject, setInitialSubject] = useState(template.subject);
-  const [initialPreviewText, setInitialPreviewText] = useState(template.previewText || '');
+  const [initialPreviewText, setInitialPreviewText] = useState(
+    template.previewText || '',
+  );
   const [initialContent, setInitialContent] = useState(template.content);
 
   // UI state
-  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>('split');
+  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>(
+    'split',
+  );
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
   const [isSaving, setIsSaving] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
@@ -127,7 +136,8 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     if (!content.trim()) {
       newErrors.content = 'Email HTML content is required.';
     } else if (content.length > 500_000) {
-      newErrors.content = 'Content exceeds maximum allowable size (500,000 characters).';
+      newErrors.content =
+        'Content exceeds maximum allowable size (500,000 characters).';
     }
 
     setErrors(newErrors);
@@ -136,7 +146,9 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
   const handleSave = useCallback(async () => {
     if (isArchived) {
-      toast.error('Archived templates cannot be edited. Restore the template first.');
+      toast.error(
+        'Archived templates cannot be edited. Restore the template first.',
+      );
       return;
     }
 
@@ -167,7 +179,15 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     } finally {
       setIsSaving(false);
     }
-  }, [isArchived, validate, subject, previewText, content, template.id, router]);
+  }, [
+    isArchived,
+    validate,
+    subject,
+    previewText,
+    content,
+    template.id,
+    router,
+  ]);
 
   // Keyboard shortcut: Ctrl+S / Cmd+S
   useEffect(() => {
@@ -200,7 +220,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       if (!confirmed) return;
     }
     setContent(STARTER_BOILERPLATE);
-    if (errors.content) setErrors((prev) => ({ ...prev, content: '' }));
+    if (errors.content) setErrors(prev => ({ ...prev, content: '' }));
     toast.success('Starter boilerplate loaded into editor.');
   };
 
@@ -217,18 +237,19 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     <div className="flex flex-col gap-5 w-full">
       {/* Archived Warning Banner */}
       {isArchived && (
-        <div className="flex items-center gap-3 p-3.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs">
+        <div className="flex items-center gap-3 p-3.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex-1">
-            <span className="font-semibold">This template is archived.</span> Archived templates are
-            read-only and cannot be used in campaigns or edited. To resume editing, set the template
-            status to Active using the actions menu above.
+            <span className="font-semibold">This template is archived.</span>{' '}
+            Archived templates are read-only and cannot be used in campaigns or
+            edited. To resume editing, set the template status to Active using
+            the actions menu above.
           </div>
         </div>
       )}
 
       {/* Visual Email Builder Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-primary/20 bg-primary/5 text-xs text-foreground">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg border border-primary/20 bg-primary/5 text-sm text-foreground">
         <div className="flex items-start gap-2.5">
           <div className="p-1.5 rounded-md bg-primary/10 text-primary mt-0.5 shrink-0">
             <Sparkles className="h-4 w-4" />
@@ -249,7 +270,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         <Button
           asChild
           size="sm"
-          className="gap-1.5 text-xs bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 self-start sm:self-center"
+          className="gap-1.5 text-sm bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 self-start sm:self-center"
         >
           <Link href={`/templates/${template.id}/builder`}>
             <Sparkles className="h-3.5 w-3.5" />
@@ -263,12 +284,13 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         <CardHeader className="pb-3 pt-4 px-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" />
                 Email Envelope & Metadata
               </CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Configure the subject line and inbox preview snippet for this template.
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Configure the subject line and inbox preview snippet for this
+                template.
               </p>
             </div>
 
@@ -286,7 +308,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 size="sm"
                 onClick={handleReset}
                 disabled={!isDirty || isSaving || isArchived}
-                className="h-8 text-xs gap-1.5"
+                className="h-8 text-sm gap-1.5"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -296,7 +318,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 size="sm"
                 onClick={handleSave}
                 disabled={isSaving || isArchived}
-                className="h-8 text-xs gap-1.5 min-w-[110px]"
+                className="h-8 text-sm gap-1.5 min-w-[110px]"
               >
                 {isSaving ? (
                   <>
@@ -319,7 +341,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             {/* Subject Line */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="editor-subject" className="text-xs font-medium">
+                <Label htmlFor="editor-subject" className="text-sm font-medium">
                   Subject Line <span className="text-destructive">*</span>
                 </Label>
                 <span className="text-[10px] text-muted-foreground">
@@ -329,19 +351,23 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               <Input
                 id="editor-subject"
                 value={subject}
-                onChange={(e) => {
+                onChange={e => {
                   setSubject(e.target.value);
-                  if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+                  if (errors.subject)
+                    setErrors(prev => ({ ...prev, subject: '' }));
                 }}
                 placeholder="e.g. Welcome to our community!"
                 disabled={isSaving || isArchived}
-                className={`h-9 text-xs ${errors.subject ? 'border-destructive ring-destructive' : ''}`}
+                className={`h-9 text-sm ${errors.subject ? 'border-destructive ring-destructive' : ''}`}
               />
               {errors.subject ? (
-                <p className="text-[11px] font-medium text-destructive">{errors.subject}</p>
+                <p className="text-[11px] font-medium text-destructive">
+                  {errors.subject}
+                </p>
               ) : (
                 <p className="text-[10px] text-muted-foreground">
-                  The subject line your recipients will see in their email inbox.
+                  The subject line your recipients will see in their email
+                  inbox.
                 </p>
               )}
             </div>
@@ -349,9 +375,11 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             {/* Preview Text */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="editor-preview" className="text-xs font-medium">
+                <Label htmlFor="editor-preview" className="text-sm font-medium">
                   Preview Text{' '}
-                  <span className="text-muted-foreground font-normal">(inbox teaser)</span>
+                  <span className="text-muted-foreground font-normal">
+                    (inbox teaser)
+                  </span>
                 </Label>
                 <span className="text-[10px] text-muted-foreground">
                   {previewText.length}/200 chars
@@ -360,19 +388,23 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               <Input
                 id="editor-preview"
                 value={previewText}
-                onChange={(e) => {
+                onChange={e => {
                   setPreviewText(e.target.value);
-                  if (errors.previewText) setErrors((prev) => ({ ...prev, previewText: '' }));
+                  if (errors.previewText)
+                    setErrors(prev => ({ ...prev, previewText: '' }));
                 }}
                 placeholder="e.g. Open for exclusive onboarding tips and next steps..."
                 disabled={isSaving || isArchived}
-                className={`h-9 text-xs ${errors.previewText ? 'border-destructive ring-destructive' : ''}`}
+                className={`h-9 text-sm ${errors.previewText ? 'border-destructive ring-destructive' : ''}`}
               />
               {errors.previewText ? (
-                <p className="text-[11px] font-medium text-destructive">{errors.previewText}</p>
+                <p className="text-[11px] font-medium text-destructive">
+                  {errors.previewText}
+                </p>
               ) : (
                 <p className="text-[10px] text-muted-foreground">
-                  Snippet displayed beside the subject line in supported email clients.
+                  Snippet displayed beside the subject line in supported email
+                  clients.
                 </p>
               )}
             </div>
@@ -388,7 +420,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             type="button"
             variant={viewMode === 'editor' ? 'secondary' : 'ghost'}
             size="sm"
-            className="h-7 px-2.5 text-xs gap-1.5"
+            className="h-7 px-2.5 text-sm gap-1.5"
             onClick={() => setViewMode('editor')}
           >
             <Code2 className="h-3.5 w-3.5" />
@@ -398,7 +430,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             type="button"
             variant={viewMode === 'split' ? 'secondary' : 'ghost'}
             size="sm"
-            className="h-7 px-2.5 text-xs gap-1.5"
+            className="h-7 px-2.5 text-sm gap-1.5"
             onClick={() => setViewMode('split')}
           >
             <Columns2 className="h-3.5 w-3.5" />
@@ -408,7 +440,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             type="button"
             variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
             size="sm"
-            className="h-7 px-2.5 text-xs gap-1.5"
+            className="h-7 px-2.5 text-sm gap-1.5"
             onClick={() => setViewMode('preview')}
           >
             <Eye className="h-3.5 w-3.5" />
@@ -425,7 +457,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 type="button"
                 variant={deviceMode === 'desktop' ? 'secondary' : 'ghost'}
                 size="sm"
-                className="h-7 px-2 text-xs gap-1"
+                className="h-7 px-2 text-sm gap-1"
                 onClick={() => setDeviceMode('desktop')}
                 title="Desktop View (680px max width)"
               >
@@ -436,7 +468,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 type="button"
                 variant={deviceMode === 'mobile' ? 'secondary' : 'ghost'}
                 size="sm"
-                className="h-7 px-2 text-xs gap-1"
+                className="h-7 px-2 text-sm gap-1"
                 onClick={() => setDeviceMode('mobile')}
                 title="Mobile View (375px width)"
               >
@@ -451,7 +483,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             variant="outline"
             size="sm"
             onClick={handleCopyHtml}
-            className="h-7 px-2.5 text-xs gap-1.5"
+            className="h-7 px-2.5 text-sm gap-1.5"
           >
             {hasCopied ? (
               <>
@@ -472,7 +504,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               variant="outline"
               size="sm"
               onClick={handleInsertBoilerplate}
-              className="h-7 px-2.5 text-xs gap-1.5"
+              className="h-7 px-2.5 text-sm gap-1.5"
               title="Insert responsive HTML starter boilerplate"
             >
               <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -485,9 +517,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       {/* Main Workspace Panels */}
       <div
         className={`grid gap-5 w-full ${
-          viewMode === 'split'
-            ? 'grid-cols-1 lg:grid-cols-2'
-            : 'grid-cols-1'
+          viewMode === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
         }`}
       >
         {/* Panel 1: HTML Content Editor */}
@@ -496,7 +526,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             <CardHeader className="py-3 px-4 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCode className="h-4 w-4 text-muted-foreground" />
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   HTML Source Editor
                 </CardTitle>
               </div>
@@ -507,17 +537,18 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             <CardContent className="p-0 flex-1 flex flex-col bg-background">
               <textarea
                 value={content}
-                onChange={(e) => {
+                onChange={e => {
                   setContent(e.target.value);
-                  if (errors.content) setErrors((prev) => ({ ...prev, content: '' }));
+                  if (errors.content)
+                    setErrors(prev => ({ ...prev, content: '' }));
                 }}
                 disabled={isSaving || isArchived}
                 placeholder="Paste or write your HTML email markup here..."
                 spellCheck={false}
-                className="w-full h-[620px] p-4 text-xs font-mono bg-slate-950 text-slate-100 resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed select-text"
+                className="w-full h-[620px] p-4 text-sm font-mono bg-slate-950 text-slate-100 resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed select-text"
               />
               {errors.content && (
-                <div className="p-3 border-t bg-destructive/10 text-destructive text-xs font-medium">
+                <div className="p-3 border-t bg-destructive/10 text-destructive text-sm font-medium">
                   {errors.content}
                 </div>
               )}
@@ -531,30 +562,45 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             <CardHeader className="py-3 px-4 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <Eye className="h-4 w-4 text-muted-foreground" />
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Live Email Preview ({deviceMode === 'desktop' ? 'Desktop 680px' : 'Mobile 375px'})
+                <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  Live Email Preview (
+                  {deviceMode === 'desktop' ? 'Desktop 680px' : 'Mobile 375px'})
                 </CardTitle>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="text-[11px] text-muted-foreground font-medium">Real-time</span>
+                <span className="text-[11px] text-muted-foreground font-medium">
+                  Real-time
+                </span>
               </div>
             </CardHeader>
             <CardContent className="p-0 flex-1 flex flex-col bg-slate-100 dark:bg-slate-900/80 overflow-hidden">
               {/* Mock Inbox Envelope Header */}
-              <div className="bg-background border-b px-4 py-2.5 flex flex-col gap-1 text-xs">
+              <div className="bg-background border-b px-4 py-2.5 flex flex-col gap-1 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-foreground truncate">
-                    Subject: {subject || <span className="italic text-muted-foreground">(No subject)</span>}
+                    Subject:{' '}
+                    {subject || (
+                      <span className="italic text-muted-foreground">
+                        (No subject)
+                      </span>
+                    )}
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">Just now</span>
+                  <span className="text-[10px] text-muted-foreground shrink-0">
+                    Just now
+                  </span>
                 </div>
                 {previewText ? (
                   <p className="text-[11px] text-muted-foreground truncate">
-                    <span className="font-medium text-foreground">Preview:</span> {previewText}
+                    <span className="font-medium text-foreground">
+                      Preview:
+                    </span>{' '}
+                    {previewText}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground italic">No preview text set</p>
+                  <p className="text-[11px] text-muted-foreground italic">
+                    No preview text set
+                  </p>
                 )}
               </div>
 
@@ -578,7 +624,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                   ) : (
                     <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">
                       <FileCode className="h-8 w-8 text-slate-300" />
-                      <p className="text-xs">No HTML content to preview</p>
+                      <p className="text-sm">No HTML content to preview</p>
                     </div>
                   )}
                 </div>
@@ -591,9 +637,11 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       {/* Floating / Bottom Action Bar when dirty */}
       {isDirty && !isArchived && (
         <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 bg-background/95 backdrop-blur-md rounded-lg border shadow-lg">
-          <div className="flex items-center gap-2 text-xs">
+          <div className="flex items-center gap-2 text-sm">
             <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
-            <span className="font-medium">You have unsaved changes to this template.</span>
+            <span className="font-medium">
+              You have unsaved changes to this template.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -602,7 +650,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               size="sm"
               onClick={handleReset}
               disabled={isSaving}
-              className="h-8 text-xs"
+              className="h-8 text-sm"
             >
               Discard Changes
             </Button>
@@ -611,7 +659,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               size="sm"
               onClick={handleSave}
               disabled={isSaving}
-              className="h-8 text-xs gap-1.5"
+              className="h-8 text-sm gap-1.5"
             >
               {isSaving ? (
                 <>

@@ -19,7 +19,8 @@
     "RESEND_WEBHOOK_SECRET",
     "EXPORTS_DIR",
     "API_URL",
-    "NEXT_PUBLIC_API_URL"
+    "NEXT_PUBLIC_API_URL",
+    "TRACKING_SIGNING_SECRET"
   ],
   "tasks": {
     "build": {

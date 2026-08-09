@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from '@repo/ui/components/card';
 import { Button } from '@repo/ui/components/button';
 import { Pencil, Filter, Sparkles } from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
@@ -18,7 +24,7 @@ export function SegmentRulesTab({ segment }: { segment: Segment }) {
   });
 
   useEffect(() => {
-    getSegmentFilterOptions().then((res) => {
+    getSegmentFilterOptions().then(res => {
       if (res.success && res.data) {
         setFilterOptions(res.data);
       }
@@ -36,20 +42,21 @@ export function SegmentRulesTab({ segment }: { segment: Segment }) {
             <CardTitle className="text-lg font-semibold">
               Segmentation Logic & Criteria
             </CardTitle>
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-sm">
               {conditionCount} {conditionCount === 1 ? 'Rule' : 'Rules'} (
               {segment.rules?.matchType || 'AND'})
             </Badge>
           </div>
-          <CardDescription className="text-xs">
-            Contacts are automatically evaluated against these rules in real-time.
+          <CardDescription className="text-sm">
+            Contacts are automatically evaluated against these rules in
+            real-time.
           </CardDescription>
         </div>
 
         <Button
           size="sm"
           variant="outline"
-          className="gap-1.5 text-xs h-8"
+          className="gap-1.5 text-sm h-8"
           onClick={() => setDialogOpen(true)}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -65,10 +72,11 @@ export function SegmentRulesTab({ segment }: { segment: Segment }) {
           readOnly={true}
         />
 
-        <div className="flex items-center gap-2 p-3 bg-muted/30 rounded-md border text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 p-3 bg-muted/30 rounded-md border text-sm text-muted-foreground">
           <Sparkles className="h-4 w-4 text-primary shrink-0" />
           <span>
-            This audience automatically recalculates as contact attributes, list memberships, or tags change across your account.
+            This audience automatically recalculates as contact attributes, list
+            memberships, or tags change across your account.
           </span>
         </div>
       </CardContent>

@@ -23,7 +23,12 @@ interface ListDialogProps {
   list?: List | null;
 }
 
-export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps) {
+export function ListDialog({
+  isOpen,
+  onClose,
+  onSuccess,
+  list,
+}: ListDialogProps) {
   const isEditing = !!list;
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -88,7 +93,8 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      const errMsg = err instanceof Error ? err.message : 'An unexpected error occurred';
+      const errMsg =
+        err instanceof Error ? err.message : 'An unexpected error occurred';
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -97,7 +103,7 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit List' : 'Create List'}</DialogTitle>
@@ -109,21 +115,21 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+          <div className="rounded-md bg-destructive/15 p-3 text-base text-destructive">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-name" className="text-sm font-medium">
+            <Label htmlFor="list-name" className="text-base font-medium">
               Name <span className="text-destructive">*</span>
             </Label>
             <Input
               id="list-name"
               placeholder="e.g. Newsletter Subscribers"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               disabled={loading}
               maxLength={100}
               required
@@ -131,7 +137,7 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-description" className="text-sm font-medium">
+            <Label htmlFor="list-description" className="text-base font-medium">
               Description (Optional)
             </Label>
             <textarea
@@ -139,23 +145,23 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
               rows={3}
               placeholder="Describe the purpose of this list..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={e => setDescription(e.target.value)}
               disabled={loading}
               maxLength={500}
-              className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-status" className="text-sm font-medium">
+            <Label htmlFor="list-status" className="text-base font-medium">
               Status
             </Label>
             <select
               id="list-status"
               value={status}
-              onChange={(e) => setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')}
+              onChange={e => setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')}
               disabled={loading}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="ACTIVE">Active</option>
               <option value="ARCHIVED">Archived</option>
@@ -177,8 +183,8 @@ export function ListDialog({ isOpen, onClose, onSuccess, list }: ListDialogProps
                   ? 'Saving...'
                   : 'Creating...'
                 : isEditing
-                ? 'Save Changes'
-                : 'Create List'}
+                  ? 'Save Changes'
+                  : 'Create List'}
             </Button>
           </DialogFooter>
         </form>

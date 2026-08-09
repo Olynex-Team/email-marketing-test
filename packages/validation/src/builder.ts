@@ -9,6 +9,10 @@ export const sectionTypeSchema = z.enum([
   'divider',
   'spacer',
   'footer',
+  'form',
+  'features',
+  'faq',
+  'html',
 ]);
 
 export type SectionType = z.infer<typeof sectionTypeSchema>;
@@ -106,6 +110,58 @@ export const footerSectionSchema = z.object({
   backgroundColor: z.string().default('#f8fafc'),
 });
 
+// Form Section (for Landing Pages)
+export const formSectionSchema = z.object({
+  id: z.string(),
+  type: z.literal('form'),
+  formId: z.string().optional().nullable(), // Reference to the Web Form
+  backgroundColor: z.string().default('transparent'),
+  padding: z.number().default(24),
+  borderRadius: z.number().default(8),
+  boxShadow: z.boolean().default(false),
+  alignment: z.enum(['left', 'center', 'right']).default('center'),
+  maxWidth: z.number().default(600),
+});
+
+// Features Section
+export const featuresSectionSchema = z.object({
+  id: z.string(),
+  type: z.literal('features'),
+  features: z.array(z.object({
+    title: z.string(),
+    description: z.string(),
+    icon: z.string().optional()
+  })).default([
+    { title: 'Feature 1', description: 'Description for feature 1' },
+    { title: 'Feature 2', description: 'Description for feature 2' },
+    { title: 'Feature 3', description: 'Description for feature 3' },
+  ]),
+  columns: z.number().min(1).max(4).default(3),
+  backgroundColor: z.string().default('transparent'),
+  textColor: z.string().default('#111827'),
+});
+
+// FAQ Section
+export const faqSectionSchema = z.object({
+  id: z.string(),
+  type: z.literal('faq'),
+  faqs: z.array(z.object({
+    question: z.string(),
+    answer: z.string()
+  })).default([
+    { question: 'What is this?', answer: 'This is an FAQ section.' }
+  ]),
+  backgroundColor: z.string().default('transparent'),
+  textColor: z.string().default('#111827'),
+});
+
+// HTML Section
+export const htmlSectionSchema = z.object({
+  id: z.string(),
+  type: z.literal('html'),
+  content: z.string().default('<div>Custom HTML</div>'),
+});
+
 export const builderSectionSchema = z.discriminatedUnion('type', [
   heroSectionSchema,
   headingSectionSchema,
@@ -115,6 +171,10 @@ export const builderSectionSchema = z.discriminatedUnion('type', [
   dividerSectionSchema,
   spacerSectionSchema,
   footerSectionSchema,
+  formSectionSchema,
+  featuresSectionSchema,
+  faqSectionSchema,
+  htmlSectionSchema,
 ]);
 
 export const builderSettingsSchema = z.object({
@@ -145,6 +205,10 @@ export type ImageSection = z.infer<typeof imageSectionSchema>;
 export type DividerSection = z.infer<typeof dividerSectionSchema>;
 export type SpacerSection = z.infer<typeof spacerSectionSchema>;
 export type FooterSection = z.infer<typeof footerSectionSchema>;
+export type FormSection = z.infer<typeof formSectionSchema>;
+export type FeaturesSection = z.infer<typeof featuresSectionSchema>;
+export type FaqSection = z.infer<typeof faqSectionSchema>;
+export type HtmlSection = z.infer<typeof htmlSectionSchema>;
 export type BuilderSection = z.infer<typeof builderSectionSchema>;
 export type BuilderSettings = z.infer<typeof builderSettingsSchema>;
 export type BuilderContent = z.infer<typeof builderContentSchema>;
@@ -230,6 +294,49 @@ export function createDefaultSection(type: SectionType, customId?: string): Buil
         textColor: '#64748b',
         backgroundColor: '#f8fafc',
       };
+    case 'form':
+      return {
+        id,
+        type: 'form',
+        formId: null,
+        backgroundColor: 'transparent',
+        padding: 24,
+        borderRadius: 8,
+        boxShadow: false,
+        alignment: 'center',
+        maxWidth: 600,
+      };
+    case 'features':
+      return {
+        id,
+        type: 'features',
+        features: [
+          { title: 'Feature 1', description: 'Description for feature 1' },
+          { title: 'Feature 2', description: 'Description for feature 2' },
+          { title: 'Feature 3', description: 'Description for feature 3' },
+        ],
+        columns: 3,
+        backgroundColor: 'transparent',
+        textColor: '#111827',
+      };
+    case 'faq':
+      return {
+        id,
+        type: 'faq',
+        faqs: [
+          { question: 'What is this?', answer: 'This is an FAQ section.' }
+        ],
+        backgroundColor: 'transparent',
+        textColor: '#111827',
+      };
+    case 'html':
+      return {
+        id,
+        type: 'html',
+        content: '<div>Custom HTML</div>',
+      };
+    default:
+      throw new Error(`Unsupported section type: ${type}`);
   }
 }
 

@@ -6,7 +6,12 @@ import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
 import Link from 'next/link';
 import { FileEdit, ArrowLeft } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@repo/ui/components/card';
 import { Separator } from '@repo/ui/components/separator';
 
 export const metadata = {
@@ -76,28 +81,44 @@ export default async function ContactDetailsPage({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-sm font-medium text-muted-foreground">Email</div>
-              <div className="col-span-2 text-sm">{contact.email}</div>
+              <div className="text-base font-medium text-muted-foreground">
+                Email
+              </div>
+              <div className="col-span-2 text-base">{contact.email}</div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-sm font-medium text-muted-foreground">First Name</div>
-              <div className="col-span-2 text-sm">{contact.firstName || '—'}</div>
+              <div className="text-base font-medium text-muted-foreground">
+                First Name
+              </div>
+              <div className="col-span-2 text-base">
+                {contact.firstName || '—'}
+              </div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-sm font-medium text-muted-foreground">Last Name</div>
-              <div className="col-span-2 text-sm">{contact.lastName || '—'}</div>
+              <div className="text-base font-medium text-muted-foreground">
+                Last Name
+              </div>
+              <div className="col-span-2 text-base">
+                {contact.lastName || '—'}
+              </div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-sm font-medium text-muted-foreground">Phone</div>
-              <div className="col-span-2 text-sm">{contact.phone || '—'}</div>
+              <div className="text-base font-medium text-muted-foreground">
+                Phone
+              </div>
+              <div className="col-span-2 text-base">{contact.phone || '—'}</div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-sm font-medium text-muted-foreground">Company</div>
-              <div className="col-span-2 text-sm">{contact.company || '—'}</div>
+              <div className="text-base font-medium text-muted-foreground">
+                Company
+              </div>
+              <div className="col-span-2 text-base">
+                {contact.company || '—'}
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -108,25 +129,39 @@ export default async function ContactDetailsPage({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-4 items-center">
-              <div className="text-sm font-medium text-muted-foreground">Status</div>
-              <div className="col-span-2 text-sm">
-                <Badge variant={getStatusColor(contact.status as string) as "default" | "secondary" | "destructive" | "outline"}>
+              <div className="text-base font-medium text-muted-foreground">
+                Status
+              </div>
+              <div className="col-span-2 text-base">
+                <Badge
+                  variant={
+                    getStatusColor(contact.status as string) as
+                      | 'default'
+                      | 'secondary'
+                      | 'destructive'
+                      | 'outline'
+                  }
+                >
                   {contact.status as string}
                 </Badge>
               </div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4 items-center">
-              <div className="text-sm font-medium text-muted-foreground">Created Date</div>
-              <div className="col-span-2 text-sm">
+              <div className="text-base font-medium text-muted-foreground">
+                Created Date
+              </div>
+              <div className="col-span-2 text-base">
                 {new Date(contact.createdAt).toLocaleDateString()} at{' '}
                 {new Date(contact.createdAt).toLocaleTimeString()}
               </div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4 items-center">
-              <div className="text-sm font-medium text-muted-foreground">Last Updated</div>
-              <div className="col-span-2 text-sm">
+              <div className="text-base font-medium text-muted-foreground">
+                Last Updated
+              </div>
+              <div className="col-span-2 text-base">
                 {new Date(contact.updatedAt).toLocaleDateString()} at{' '}
                 {new Date(contact.updatedAt).toLocaleTimeString()}
               </div>

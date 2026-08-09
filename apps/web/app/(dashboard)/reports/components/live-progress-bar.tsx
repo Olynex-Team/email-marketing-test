@@ -41,7 +41,12 @@ export function LiveProgressBar({
     };
 
     // If campaign is sending/queued, poll every 3 seconds
-    if (!progress || progress.status === 'SENDING' || progress.status === 'QUEUED' || !progress.isComplete) {
+    if (
+      !progress ||
+      progress.status === 'SENDING' ||
+      progress.status === 'QUEUED' ||
+      !progress.isComplete
+    ) {
       fetchProgress();
       intervalId = setInterval(fetchProgress, 3000);
     }
@@ -54,7 +59,8 @@ export function LiveProgressBar({
 
   if (!progress) return null;
 
-  const isSending = progress.status === 'SENDING' || progress.status === 'QUEUED';
+  const isSending =
+    progress.status === 'SENDING' || progress.status === 'QUEUED';
 
   return (
     <Card className="border border-primary/20 bg-primary/5 backdrop-blur-sm">
@@ -69,17 +75,23 @@ export function LiveProgressBar({
               <AlertCircle className="h-4 w-4 text-amber-500" />
             )}
             <div>
-              <span className="text-sm font-semibold text-foreground">
-                {isSending ? 'Sending in Progress...' : `Campaign ${progress.status}`}
+              <span className="text-base font-semibold text-foreground">
+                {isSending
+                  ? 'Sending in Progress...'
+                  : `Campaign ${progress.status}`}
               </span>
-              <p className="text-xs text-muted-foreground">
-                {progress.processedCount} of {progress.totalRecipients} recipients processed
+              <p className="text-sm text-muted-foreground">
+                {progress.processedCount} of {progress.totalRecipients}{' '}
+                recipients processed
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="bg-background/80 font-mono text-xs font-semibold">
+            <Badge
+              variant="outline"
+              className="bg-background/80 font-mono text-sm font-semibold"
+            >
               {progress.progressPercentage}% Complete
             </Badge>
           </div>
@@ -94,7 +106,7 @@ export function LiveProgressBar({
         </div>
 
         {/* Breakdown chips */}
-        <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             {progress.deliveredCount} Delivered

@@ -14,7 +14,15 @@ import { Input } from '@repo/ui/components/input';
 import { Badge } from '@repo/ui/components/badge';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Search, Plus, MoreHorizontal, FileEdit, Trash2, Eye, ListFilter } from 'lucide-react';
+import {
+  Search,
+  Plus,
+  MoreHorizontal,
+  FileEdit,
+  Trash2,
+  Eye,
+  ListFilter,
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -122,7 +130,7 @@ export function ListsTable({
           <Input
             placeholder="Search lists by name..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -141,7 +149,9 @@ export function ListsTable({
               <TableHead className="w-[30%]">Name</TableHead>
               <TableHead className="w-[35%]">Description</TableHead>
               <TableHead className="w-[12%]">Status</TableHead>
-              <TableHead className="w-[13%] text-right">Total Contacts</TableHead>
+              <TableHead className="w-[13%] text-right">
+                Total Contacts
+              </TableHead>
               <TableHead className="w-[10%] text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -161,7 +171,7 @@ export function ListsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              lists.map((list) => (
+              lists.map(list => (
                 <TableRow key={list.id}>
                   <TableCell className="font-medium">
                     <Link
@@ -171,12 +181,14 @@ export function ListsTable({
                       {list.name}
                     </Link>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm truncate max-w-xs">
+                  <TableCell className="text-muted-foreground text-base truncate max-w-xs">
                     {list.description || '—'}
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant={list.status === 'ACTIVE' ? 'default' : 'secondary'}
+                      variant={
+                        list.status === 'ACTIVE' ? 'default' : 'secondary'
+                      }
                     >
                       {list.status}
                     </Badge>
@@ -234,7 +246,7 @@ export function ListsTable({
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} lists
           </p>
@@ -247,7 +259,7 @@ export function ListsTable({
             >
               Previous
             </Button>
-            <span className="text-sm font-medium">
+            <span className="text-base font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
@@ -273,14 +285,15 @@ export function ListsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingList}
-        onOpenChange={(open) => !open && setDeletingList(null)}
+        onOpenChange={open => !open && setDeletingList(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete List</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete the list &quot;{deletingList?.name}&quot;? All contacts
-              will remain in your audience, but will be removed from this list.
+              Are you sure you want to delete the list &quot;
+              {deletingList?.name}&quot;? All contacts will remain in your
+              audience, but will be removed from this list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

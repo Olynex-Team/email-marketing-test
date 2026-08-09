@@ -41,34 +41,30 @@ export function FormBuilder({
 
   const handleToggleEnabled = (id: string) => {
     // Email cannot be disabled
-    const field = fields.find((f) => f.id === id);
+    const field = fields.find(f => f.id === id);
     if (field?.fieldKey === 'email') return;
 
     onFieldsChange(
-      fields.map((f) => (f.id === id ? { ...f, enabled: !f.enabled } : f)),
+      fields.map(f => (f.id === id ? { ...f, enabled: !f.enabled } : f)),
     );
   };
 
   const handleToggleRequired = (id: string) => {
     // Email is always required
-    const field = fields.find((f) => f.id === id);
+    const field = fields.find(f => f.id === id);
     if (field?.fieldKey === 'email') return;
 
     onFieldsChange(
-      fields.map((f) => (f.id === id ? { ...f, required: !f.required } : f)),
+      fields.map(f => (f.id === id ? { ...f, required: !f.required } : f)),
     );
   };
 
   const handleUpdateLabel = (id: string, label: string) => {
-    onFieldsChange(
-      fields.map((f) => (f.id === id ? { ...f, label } : f)),
-    );
+    onFieldsChange(fields.map(f => (f.id === id ? { ...f, label } : f)));
   };
 
   const handleUpdatePlaceholder = (id: string, placeholder: string) => {
-    onFieldsChange(
-      fields.map((f) => (f.id === id ? { ...f, placeholder } : f)),
-    );
+    onFieldsChange(fields.map(f => (f.id === id ? { ...f, placeholder } : f)));
   };
 
   const handleMove = (index: number, direction: 'up' | 'down') => {
@@ -93,7 +89,7 @@ export function FormBuilder({
 
   const toggleTag = (tagId: string) => {
     if (selectedTagIds.includes(tagId)) {
-      onTagsChange(selectedTagIds.filter((id) => id !== tagId));
+      onTagsChange(selectedTagIds.filter(id => id !== tagId));
     } else {
       onTagsChange([...selectedTagIds, tagId]);
     }
@@ -106,9 +102,9 @@ export function FormBuilder({
         <div className="flex items-center justify-between pb-1 border-b">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-semibold">Form Fields</h3>
+            <h3 className="text-base font-semibold">Form Fields</h3>
           </div>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Configure visible input fields and labels
           </span>
         </div>
@@ -137,18 +133,21 @@ export function FormBuilder({
                         onChange={() => handleToggleEnabled(field.id)}
                         className="rounded border-muted-foreground/30 text-primary focus:ring-primary h-4 w-4"
                       />
-                      <span className="text-sm font-medium">
+                      <span className="text-base font-medium">
                         {field.label || field.fieldKey}
                       </span>
                     </label>
 
                     {isEmail ? (
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                      <Badge
+                        variant="secondary"
+                        className="text-[10px] px-1.5 py-0"
+                      >
                         Always Required
                       </Badge>
                     ) : (
                       field.enabled && (
-                        <label className="flex items-center gap-1 text-xs text-muted-foreground cursor-pointer select-none ml-2">
+                        <label className="flex items-center gap-1 text-sm text-muted-foreground cursor-pointer select-none ml-2">
                           <input
                             type="checkbox"
                             checked={field.required}
@@ -192,25 +191,29 @@ export function FormBuilder({
                 {field.enabled && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">Label</Label>
+                      <Label className="text-sm text-muted-foreground">
+                        Label
+                      </Label>
                       <Input
                         value={field.label}
-                        onChange={(e) => handleUpdateLabel(field.id, e.target.value)}
+                        onChange={e =>
+                          handleUpdateLabel(field.id, e.target.value)
+                        }
                         placeholder="Field label"
-                        className="h-8 text-xs"
+                        className="h-8 text-sm"
                       />
                     </div>
                     <div className="space-y-1">
-                      <Label className="text-xs text-muted-foreground">
+                      <Label className="text-sm text-muted-foreground">
                         Placeholder
                       </Label>
                       <Input
                         value={field.placeholder || ''}
-                        onChange={(e) =>
+                        onChange={e =>
                           handleUpdatePlaceholder(field.id, e.target.value)
                         }
                         placeholder="Placeholder text"
-                        className="h-8 text-xs"
+                        className="h-8 text-sm"
                       />
                     </div>
                   </div>
@@ -227,19 +230,19 @@ export function FormBuilder({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <ListFilter className="h-4 w-4 text-primary" />
-            <Label className="text-sm font-semibold">Assign to List</Label>
+            <Label className="text-base font-semibold">Assign to List</Label>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Subscribers will automatically be added to this list.
           </p>
 
           <select
             value={selectedListId || ''}
-            onChange={(e) => onListChange(e.target.value || null)}
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e => onListChange(e.target.value || null)}
+            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">No list assigned (audience only)</option>
-            {availableLists.map((list) => (
+            {availableLists.map(list => (
               <option key={list.id} value={list.id}>
                 {list.name}
               </option>
@@ -251,26 +254,26 @@ export function FormBuilder({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-primary" />
-            <Label className="text-sm font-semibold">Auto-Assign Tags</Label>
+            <Label className="text-base font-semibold">Auto-Assign Tags</Label>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Apply tags to subscribers upon form submission.
           </p>
 
           {availableTags.length === 0 ? (
-            <div className="p-3 bg-muted/40 rounded-lg text-xs text-muted-foreground italic border border-dashed">
+            <div className="p-3 bg-muted/40 rounded-lg text-sm text-muted-foreground italic border border-dashed">
               No active tags available. Create tags in Audience &gt; Tags.
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5 p-2 bg-muted/20 border rounded-lg max-h-[120px] overflow-y-auto">
-              {availableTags.map((tag) => {
+              {availableTags.map(tag => {
                 const isSelected = selectedTagIds.includes(tag.id);
                 return (
                   <button
                     key={tag.id}
                     type="button"
                     onClick={() => toggleTag(tag.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all border ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-medium transition-all border ${
                       isSelected
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'bg-background hover:bg-muted text-foreground border-border'

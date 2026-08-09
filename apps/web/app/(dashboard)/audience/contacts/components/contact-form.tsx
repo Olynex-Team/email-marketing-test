@@ -8,17 +8,16 @@ import { createContactSchema, type CreateContactInput } from '@repo/validation';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { createContact, updateContact } from '../../../../../lib/actions/contacts';
+import {
+  createContact,
+  updateContact,
+} from '../../../../../lib/actions/contacts';
 import type { Contact } from '../types';
 import { z } from 'zod';
 
 type ContactFormData = z.input<typeof createContactSchema>;
 
-export function ContactForm({
-  initialData,
-}: {
-  initialData?: Contact;
-}) {
+export function ContactForm({ initialData }: { initialData?: Contact }) {
   const router = useRouter();
 
   const {
@@ -33,7 +32,8 @@ export function ContactForm({
       email: initialData?.email || '',
       phone: initialData?.phone || '',
       company: initialData?.company || '',
-      status: (initialData?.status as ContactFormData['status']) || 'SUBSCRIBED',
+      status:
+        (initialData?.status as ContactFormData['status']) || 'SUBSCRIBED',
     },
   });
 
@@ -66,33 +66,37 @@ export function ContactForm({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="firstName">First Name</Label>
-          <Input
-            id="firstName"
-            placeholder="John"
-            {...register('firstName')}
-          />
-          {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+          <Input id="firstName" placeholder="John" {...register('firstName')} />
+          {errors.firstName && (
+            <p className="text-base text-destructive">
+              {errors.firstName.message}
+            </p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="lastName">Last Name</Label>
-          <Input
-            id="lastName"
-            placeholder="Doe"
-            {...register('lastName')}
-          />
-          {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+          <Input id="lastName" placeholder="Doe" {...register('lastName')} />
+          {errors.lastName && (
+            <p className="text-base text-destructive">
+              {errors.lastName.message}
+            </p>
+          )}
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="email">Email Address <span className="text-destructive">*</span></Label>
+        <Label htmlFor="email">
+          Email Address <span className="text-destructive">*</span>
+        </Label>
         <Input
           id="email"
           type="email"
           placeholder="john.doe@example.com"
           {...register('email')}
         />
-        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+        {errors.email && (
+          <p className="text-base text-destructive">{errors.email.message}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,7 +108,9 @@ export function ContactForm({
             placeholder="+1 (555) 000-0000"
             {...register('phone')}
           />
-          {errors.phone && <p className="text-sm text-destructive">{errors.phone.message}</p>}
+          {errors.phone && (
+            <p className="text-base text-destructive">{errors.phone.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="company">Company</Label>
@@ -113,7 +119,11 @@ export function ContactForm({
             placeholder="Acme Inc."
             {...register('company')}
           />
-          {errors.company && <p className="text-sm text-destructive">{errors.company.message}</p>}
+          {errors.company && (
+            <p className="text-base text-destructive">
+              {errors.company.message}
+            </p>
+          )}
         </div>
       </div>
 
@@ -122,7 +132,7 @@ export function ContactForm({
         <select
           id="status"
           {...register('status')}
-          className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <option value="SUBSCRIBED">Subscribed</option>
           <option value="UNSUBSCRIBED">Unsubscribed</option>
@@ -130,12 +140,18 @@ export function ContactForm({
           <option value="COMPLAINED">Complained</option>
           <option value="PENDING">Pending</option>
         </select>
-        {errors.status && <p className="text-sm text-destructive">{errors.status.message}</p>}
+        {errors.status && (
+          <p className="text-base text-destructive">{errors.status.message}</p>
+        )}
       </div>
 
       <div className="flex gap-4">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Saving...' : initialData?.id ? 'Update Contact' : 'Create Contact'}
+          {isSubmitting
+            ? 'Saving...'
+            : initialData?.id
+              ? 'Update Contact'
+              : 'Create Contact'}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
           Cancel

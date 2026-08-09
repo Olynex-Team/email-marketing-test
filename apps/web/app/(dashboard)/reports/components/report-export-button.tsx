@@ -21,7 +21,9 @@ export function ReportExportButton({
     try {
       setDownloading(true);
       const query = status ? `?status=${status}` : '';
-      const response = await fetch(`/api/reports/campaigns/${campaignId}/export${query}`);
+      const response = await fetch(
+        `/api/reports/campaigns/${campaignId}/export${query}`,
+      );
 
       if (!response.ok) {
         throw new Error('Export download failed');
@@ -48,7 +50,7 @@ export function ReportExportButton({
     <Button
       variant="outline"
       size="sm"
-      className="gap-1.5 h-9 text-xs font-medium"
+      className="gap-1.5 h-9 text-sm font-medium"
       disabled={downloading}
       onClick={handleExport}
     >

@@ -2,14 +2,21 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getPublicForm } from '../../../../lib/actions/forms';
 import { PublicFormRenderer } from '../../../../components/forms/public-form-renderer';
-import { Card, CardHeader, CardTitle, CardDescription } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@repo/ui/components/card';
 import { AlertCircle } from 'lucide-react';
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { id } = await params;
   const res = await getPublicForm(id);
 
@@ -40,9 +47,12 @@ export default async function PublicFormPage({ params }: PageProps) {
             </div>
           </div>
           <CardHeader className="p-0">
-            <CardTitle className="text-lg font-semibold">Form Unavailable</CardTitle>
-            <CardDescription className="text-sm mt-1.5 text-muted-foreground">
-              {res.error || 'This form does not exist, has been deleted, or is not currently accepting submissions.'}
+            <CardTitle className="text-lg font-semibold">
+              Form Unavailable
+            </CardTitle>
+            <CardDescription className="text-base mt-1.5 text-muted-foreground">
+              {res.error ||
+                'This form does not exist, has been deleted, or is not currently accepting submissions.'}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -55,7 +65,7 @@ export default async function PublicFormPage({ params }: PageProps) {
       <div className="w-full flex justify-center">
         <PublicFormRenderer form={res.data} embed={false} />
       </div>
-      <footer className="mt-8 text-center text-xs text-muted-foreground">
+      <footer className="mt-8 text-center text-sm text-muted-foreground">
         Powered by <span className="font-medium text-foreground">Olynex</span>
       </footer>
     </main>

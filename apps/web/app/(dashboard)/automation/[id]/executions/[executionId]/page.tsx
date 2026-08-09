@@ -40,35 +40,35 @@ export default async function ExecutionDetailPage({
     switch (status) {
       case 'COMPLETED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Completed
           </span>
         );
       case 'RUNNING':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
             <Activity className="w-3.5 h-3.5 animate-spin" />
             Running
           </span>
         );
       case 'WAITING':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/20">
             <Clock className="w-3.5 h-3.5" />
             Waiting (Delay Step)
           </span>
         );
       case 'FAILED':
         return (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-destructive/10 text-destructive border border-destructive/20">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-destructive/10 text-destructive border border-destructive/20">
             <AlertCircle className="w-3.5 h-3.5" />
             Failed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-muted text-muted-foreground">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-muted text-muted-foreground">
             {status}
           </span>
         );
@@ -113,16 +113,24 @@ export default async function ExecutionDetailPage({
   return (
     <div className="space-y-8 p-6 lg:p-8 max-w-5xl mx-auto">
       {/* Navigation Header */}
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Link href="/automation" className="hover:text-foreground transition-colors">
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Link
+          href="/automation"
+          className="hover:text-foreground transition-colors"
+        >
           Automations
         </Link>
         <span>/</span>
-        <Link href={`/automation/${id}`} className="hover:text-foreground transition-colors">
+        <Link
+          href={`/automation/${id}`}
+          className="hover:text-foreground transition-colors"
+        >
           {execution.workflowName}
         </Link>
         <span>/</span>
-        <span className="text-foreground font-medium font-mono">Execution #{execution.id.slice(-8)}</span>
+        <span className="text-foreground font-medium font-mono">
+          Execution #{execution.id.slice(-8)}
+        </span>
       </div>
 
       {/* Overview Banner */}
@@ -135,14 +143,15 @@ export default async function ExecutionDetailPage({
               </h1>
               {getStatusBadge(execution.status)}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Deterministic step evaluation and audit log for contact {execution.contactEmail}.
+            <p className="text-sm text-muted-foreground">
+              Deterministic step evaluation and audit log for contact{' '}
+              {execution.contactEmail}.
             </p>
           </div>
 
           <Link
             href={`/automation/${id}`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-foreground bg-muted/60 hover:bg-muted rounded-xl transition-all self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-foreground bg-muted/60 hover:bg-muted rounded-xl transition-all self-start sm:self-auto"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Workflow
@@ -150,41 +159,53 @@ export default async function ExecutionDetailPage({
         </div>
 
         {/* Info Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-border/40 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-border/40 text-sm">
           <div className="space-y-0.5">
             <span className="text-muted-foreground">Contact</span>
-            <div className="font-semibold text-foreground truncate">{execution.contactEmail}</div>
+            <div className="font-semibold text-foreground truncate">
+              {execution.contactEmail}
+            </div>
             {execution.contactName && (
-              <div className="text-[11px] text-muted-foreground">{execution.contactName}</div>
+              <div className="text-[11px] text-muted-foreground">
+                {execution.contactName}
+              </div>
             )}
           </div>
 
           <div className="space-y-0.5">
             <span className="text-muted-foreground">Workflow Version</span>
-            <div className="font-semibold text-foreground font-mono">v{execution.workflowVersion}</div>
+            <div className="font-semibold text-foreground font-mono">
+              v{execution.workflowVersion}
+            </div>
           </div>
 
           <div className="space-y-0.5">
             <span className="text-muted-foreground">Enrolled / Started</span>
             <div className="font-semibold text-foreground">
-              {execution.startedAt ? new Date(execution.startedAt).toLocaleString() : 'Pending'}
+              {execution.startedAt
+                ? new Date(execution.startedAt).toLocaleString()
+                : 'Pending'}
             </div>
           </div>
 
           <div className="space-y-0.5">
             <span className="text-muted-foreground">Finished At</span>
             <div className="font-semibold text-foreground">
-              {execution.completedAt ? new Date(execution.completedAt).toLocaleString() : '—'}
+              {execution.completedAt
+                ? new Date(execution.completedAt).toLocaleString()
+                : '—'}
             </div>
           </div>
         </div>
 
         {execution.error && (
-          <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-start gap-2">
+          <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <div>
               <div className="font-semibold">Execution Error</div>
-              <div className="mt-0.5 font-mono text-[11px]">{execution.error}</div>
+              <div className="mt-0.5 font-mono text-[11px]">
+                {execution.error}
+              </div>
             </div>
           </div>
         )}
@@ -192,12 +213,16 @@ export default async function ExecutionDetailPage({
 
       {/* Step Execution Timeline */}
       <div className="space-y-4">
-        <h2 className="text-base font-bold text-foreground">Step Audit History ({steps.length} Steps)</h2>
+        <h2 className="text-base font-bold text-foreground">
+          Step Audit History ({steps.length} Steps)
+        </h2>
 
         {steps.length === 0 ? (
           <div className="p-8 text-center border border-dashed border-border rounded-xl bg-card">
             <Clock className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-            <p className="text-xs font-semibold text-foreground">No steps recorded yet</p>
+            <p className="text-sm font-semibold text-foreground">
+              No steps recorded yet
+            </p>
             <p className="text-[11px] text-muted-foreground mt-0.5">
               The worker job has been enqueued and will begin executing shortly.
             </p>
@@ -216,8 +241,8 @@ export default async function ExecutionDetailPage({
                       isSuccess
                         ? 'border-emerald-500 text-emerald-500'
                         : isFailed
-                        ? 'border-destructive text-destructive'
-                        : 'border-blue-500 text-blue-500'
+                          ? 'border-destructive text-destructive'
+                          : 'border-blue-500 text-blue-500'
                     }`}
                   >
                     <span className="text-[10px] font-bold">{idx + 1}</span>
@@ -227,8 +252,12 @@ export default async function ExecutionDetailPage({
                   <div className="p-4 rounded-2xl bg-card border border-border/60 shadow-sm space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">{step.nodeType}</span>
-                        <span className="text-[11px] font-mono text-muted-foreground">({step.subType})</span>
+                        <span className="text-sm font-bold text-foreground">
+                          {step.nodeType}
+                        </span>
+                        <span className="text-[11px] font-mono text-muted-foreground">
+                          ({step.subType})
+                        </span>
                         {getStepStatusBadge(step.status)}
                       </div>
                       <span className="text-[11px] text-muted-foreground">

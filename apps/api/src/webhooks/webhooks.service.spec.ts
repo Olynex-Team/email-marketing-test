@@ -77,7 +77,6 @@ describe('WebhooksModule Unit Tests', () => {
       PostmarkWebhookHandler,
     );
     resendHandler = module.get<ResendWebhookHandler>(ResendWebhookHandler);
-    resolver = module.get<ProviderMessageResolver>(ProviderMessageResolver);
     replayCache = module.get<WebhookReplayCacheService>(
       WebhookReplayCacheService,
     );
@@ -421,7 +420,7 @@ describe('WebhooksModule Unit Tests', () => {
 
     it('processes inbound webhook payload, resolves entities, and creates TrackingEvent', async () => {
       // Mock prior event lookup
-      prisma.trackingEvent.findFirst
+      (prisma.trackingEvent.findFirst as jest.Mock)
         .mockResolvedValueOnce({
           accountId: 'acc_123',
           campaignId: 'cmp_123',
@@ -462,11 +461,11 @@ describe('WebhooksModule Unit Tests', () => {
     });
 
     it('falls back to Contact lookup when providerMessageId is not found', async () => {
-      prisma.trackingEvent.findFirst
+      (prisma.trackingEvent.findFirst as jest.Mock)
         .mockResolvedValueOnce(null) // Not found by messageId
         .mockResolvedValueOnce(null); // Not duplicate
 
-      prisma.contact.findFirst.mockResolvedValueOnce({
+      (prisma.contact.findFirst as jest.Mock).mockResolvedValueOnce({
         id: 'contact_abc',
         accountId: 'acc_xyz',
       });

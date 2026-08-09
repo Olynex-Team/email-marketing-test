@@ -17,7 +17,12 @@ import {
   History,
 } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import {
   Tabs,
   TabsList,
@@ -43,7 +48,8 @@ import type {
 
 export const metadata = {
   title: 'Campaign Details & Operations | Olynex',
-  description: 'View and manage email campaign operations, delivery, and history.',
+  description:
+    'View and manage email campaign operations, delivery, and history.',
 };
 
 export default async function CampaignDetailPage({
@@ -97,7 +103,7 @@ export default async function CampaignDetailPage({
       <div className="flex items-center justify-between">
         <Link
           href="/campaigns"
-          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors font-medium"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Campaigns
@@ -124,14 +130,15 @@ export default async function CampaignDetailPage({
                     {CAMPAIGN_STATUS_LABELS[overview.status] || overview.status}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  ID: <span className="font-mono text-[11px]">{overview.id}</span>
+                <p className="text-sm text-muted-foreground">
+                  ID:{' '}
+                  <span className="font-mono text-[11px]">{overview.id}</span>
                 </p>
               </div>
             </div>
 
             {/* Timestamps */}
-            <div className="flex items-center gap-4 text-xs text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
+            <div className="flex items-center gap-4 text-sm text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
               <div className="flex flex-col gap-0.5">
                 <span className="text-[11px] text-muted-foreground flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
@@ -166,15 +173,24 @@ export default async function CampaignDetailPage({
       {/* Tabs Navigation */}
       <Tabs defaultValue="overview" className="w-full space-y-6">
         <TabsList className="grid w-full grid-cols-3 max-w-md bg-muted/60 p-1">
-          <TabsTrigger value="overview" className="text-xs flex items-center gap-1.5">
+          <TabsTrigger
+            value="overview"
+            className="text-sm flex items-center gap-1.5"
+          >
             <BarChart3 className="h-3.5 w-3.5" />
             <span>Overview</span>
           </TabsTrigger>
-          <TabsTrigger value="recipients" className="text-xs flex items-center gap-1.5">
+          <TabsTrigger
+            value="recipients"
+            className="text-sm flex items-center gap-1.5"
+          >
             <Users className="h-3.5 w-3.5" />
             <span>Recipients</span>
           </TabsTrigger>
-          <TabsTrigger value="timeline" className="text-xs flex items-center gap-1.5">
+          <TabsTrigger
+            value="timeline"
+            className="text-sm flex items-center gap-1.5"
+          >
             <History className="h-3.5 w-3.5" />
             <span>Timeline</span>
           </TabsTrigger>
@@ -184,7 +200,10 @@ export default async function CampaignDetailPage({
         <TabsContent value="overview" className="space-y-6 mt-0">
           {/* Live Progress Card (if sending/queued/completed/failed/paused) */}
           {showDeliveryProgress && (
-            <CampaignProgressCard initialData={overview} campaignId={overview.id} />
+            <CampaignProgressCard
+              initialData={overview}
+              campaignId={overview.id}
+            />
           )}
 
           {/* Grid: Campaign Information & Workflow Progression */}
@@ -193,16 +212,16 @@ export default async function CampaignDetailPage({
             <div className="lg:col-span-2 space-y-6">
               <Card className="shadow-xs border">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold">
+                  <CardTitle className="text-base font-semibold">
                     Campaign Information
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4 text-xs">
+                <CardContent className="space-y-4 text-sm">
                   <div>
                     <span className="text-muted-foreground block mb-1">
                       Internal Name
                     </span>
-                    <span className="font-medium text-foreground text-sm">
+                    <span className="font-medium text-foreground text-base">
                       {overview.name}
                     </span>
                   </div>
@@ -277,15 +296,20 @@ export default async function CampaignDetailPage({
               <Card className="shadow-xs border bg-primary/5 border-primary/20">
                 <CardContent className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                    <div className="text-base font-semibold text-foreground flex items-center gap-1.5">
                       <Megaphone className="h-4 w-4 text-primary" />
                       <span>Configure Campaign in Wizard</span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Step through Audience, Email Template design, Pre-flight checks, and Delivery.
+                    <p className="text-sm text-muted-foreground">
+                      Step through Audience, Email Template design, Pre-flight
+                      checks, and Delivery.
                     </p>
                   </div>
-                  <Button asChild size="sm" className="shrink-0 text-xs shadow-xs">
+                  <Button
+                    asChild
+                    size="sm"
+                    className="shrink-0 text-sm shadow-xs"
+                  >
                     <Link href={`/campaigns/${overview.id}/wizard`}>
                       Launch Wizard
                       <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
@@ -299,7 +323,7 @@ export default async function CampaignDetailPage({
             <div className="space-y-6">
               <Card className="shadow-xs border">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-semibold">
+                  <CardTitle className="text-base font-semibold">
                     Setup Progress
                   </CardTitle>
                 </CardHeader>
@@ -311,7 +335,7 @@ export default async function CampaignDetailPage({
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       </div>
                       <div>
-                        <span className="text-xs font-semibold block text-foreground">
+                        <span className="text-sm font-semibold block text-foreground">
                           1. Details &amp; Name
                         </span>
                         <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
@@ -337,7 +361,7 @@ export default async function CampaignDetailPage({
                       </div>
                       <div>
                         <span
-                          className={`text-xs font-medium block ${
+                          className={`text-sm font-medium block ${
                             overview.audienceSnapshot
                               ? 'text-foreground font-semibold'
                               : 'text-muted-foreground'
@@ -376,7 +400,7 @@ export default async function CampaignDetailPage({
                       </div>
                       <div>
                         <span
-                          className={`text-xs font-medium block ${
+                          className={`text-sm font-medium block ${
                             overview.content
                               ? 'text-foreground font-semibold'
                               : 'text-muted-foreground'
@@ -414,7 +438,7 @@ export default async function CampaignDetailPage({
                         )}
                       </div>
                       <div>
-                        <span className="text-xs font-medium block text-foreground">
+                        <span className="text-sm font-medium block text-foreground">
                           4. Pre-Flight Review
                         </span>
                         <span className="text-[11px] text-muted-foreground/70">
@@ -427,21 +451,24 @@ export default async function CampaignDetailPage({
                     <div className="relative flex items-start gap-3">
                       <div
                         className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
-                          overview.status === 'COMPLETED' || overview.status === 'SENT'
+                          overview.status === 'COMPLETED' ||
+                          overview.status === 'SENT'
                             ? 'bg-emerald-500 text-white'
-                            : overview.status === 'SENDING' || overview.status === 'QUEUED'
+                            : overview.status === 'SENDING' ||
+                                overview.status === 'QUEUED'
                               ? 'bg-sky-500 text-white'
                               : 'bg-muted border text-muted-foreground'
                         }`}
                       >
-                        {overview.status === 'COMPLETED' || overview.status === 'SENT' ? (
+                        {overview.status === 'COMPLETED' ||
+                        overview.status === 'SENT' ? (
                           <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
                           <Send className="h-3.5 w-3.5" />
                         )}
                       </div>
                       <div>
-                        <span className="text-xs font-medium block text-foreground">
+                        <span className="text-sm font-medium block text-foreground">
                           5. Delivery &amp; Scheduling
                         </span>
                         <span className="text-[11px] text-muted-foreground/70">
@@ -482,4 +509,3 @@ export default async function CampaignDetailPage({
     </div>
   );
 }
-

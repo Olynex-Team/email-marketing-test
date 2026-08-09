@@ -129,15 +129,15 @@ export function FormsTable({
             <Input
               placeholder="Search forms by name..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9 text-sm"
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 h-9 text-base"
             />
           </form>
 
           <select
             value={initialStatus}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e => handleStatusChange(e.target.value)}
+            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">All Status</option>
             <option value="ACTIVE">Active</option>
@@ -163,12 +163,18 @@ export function FormsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="font-semibold text-xs">Form Name</TableHead>
-              <TableHead className="font-semibold text-xs">Status</TableHead>
-              <TableHead className="font-semibold text-xs">List & Tags</TableHead>
-              <TableHead className="font-semibold text-xs">Submissions</TableHead>
-              <TableHead className="font-semibold text-xs">Created At</TableHead>
-              <TableHead className="w-[70px] text-right font-semibold text-xs">
+              <TableHead className="font-semibold text-sm">Form Name</TableHead>
+              <TableHead className="font-semibold text-sm">Status</TableHead>
+              <TableHead className="font-semibold text-sm">
+                List & Tags
+              </TableHead>
+              <TableHead className="font-semibold text-sm">
+                Submissions
+              </TableHead>
+              <TableHead className="font-semibold text-sm">
+                Created At
+              </TableHead>
+              <TableHead className="w-[70px] text-right font-semibold text-sm">
                 Actions
               </TableHead>
             </TableRow>
@@ -180,8 +186,8 @@ export function FormsTable({
                 <TableCell colSpan={6} className="h-48 text-center">
                   <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
                     <FormInput className="h-10 w-10 stroke-[1.5] opacity-40" />
-                    <p className="text-sm font-medium">No forms found</p>
-                    <p className="text-xs max-w-sm">
+                    <p className="text-base font-medium">No forms found</p>
+                    <p className="text-sm max-w-sm">
                       {initialSearch || initialStatus
                         ? 'Try adjusting your search query or filter.'
                         : 'Create your first signup form to collect subscribers automatically.'}
@@ -190,7 +196,7 @@ export function FormsTable({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="mt-2 text-xs gap-1.5"
+                        className="mt-2 text-sm gap-1.5"
                         onClick={() => {
                           setSelectedForm(null);
                           setDialogOpen(true);
@@ -204,18 +210,21 @@ export function FormsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              forms.map((form) => (
-                <TableRow key={form.id} className="hover:bg-muted/40 transition-colors">
+              forms.map(form => (
+                <TableRow
+                  key={form.id}
+                  className="hover:bg-muted/40 transition-colors"
+                >
                   <TableCell>
                     <div className="flex flex-col gap-0.5">
                       <Link
                         href={`/forms/${form.id}`}
-                        className="font-medium text-foreground hover:text-primary transition-colors text-sm"
+                        className="font-medium text-foreground hover:text-primary transition-colors text-base"
                       >
                         {form.name}
                       </Link>
                       {form.description && (
-                        <span className="text-xs text-muted-foreground line-clamp-1">
+                        <span className="text-sm text-muted-foreground line-clamp-1">
                           {form.description}
                         </span>
                       )}
@@ -224,7 +233,9 @@ export function FormsTable({
 
                   <TableCell>
                     <Badge
-                      variant={form.status === 'ACTIVE' ? 'default' : 'secondary'}
+                      variant={
+                        form.status === 'ACTIVE' ? 'default' : 'secondary'
+                      }
                       className="text-[11px] font-medium"
                     >
                       {form.status}
@@ -232,7 +243,7 @@ export function FormsTable({
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex flex-col gap-1 text-xs">
+                    <div className="flex flex-col gap-1 text-sm">
                       {form.list ? (
                         <span className="inline-flex items-center gap-1 text-muted-foreground">
                           <ListFilter className="h-3 w-3 text-primary" />
@@ -248,7 +259,7 @@ export function FormsTable({
 
                       {form.tagObjects && form.tagObjects.length > 0 && (
                         <div className="flex flex-wrap gap-1">
-                          {form.tagObjects.map((tag) => (
+                          {form.tagObjects.map(tag => (
                             <Badge
                               key={tag.id}
                               variant="outline"
@@ -256,7 +267,9 @@ export function FormsTable({
                             >
                               <span
                                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{ backgroundColor: tag.color || '#3b82f6' }}
+                                style={{
+                                  backgroundColor: tag.color || '#3b82f6',
+                                }}
                               />
                               <span>{tag.name}</span>
                             </Badge>
@@ -267,7 +280,7 @@ export function FormsTable({
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Users className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="font-semibold text-foreground">
                         {form.submissions || 0}
@@ -275,7 +288,7 @@ export function FormsTable({
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-xs text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground">
                     {new Date(form.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -332,7 +345,7 @@ export function FormsTable({
       {/* Pagination Footer */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} forms
           </span>
@@ -340,19 +353,19 @@ export function FormsTable({
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-8 text-sm px-2.5"
               disabled={meta.page <= 1}
               onClick={() => handlePageChange(meta.page - 1)}
             >
               Previous
             </Button>
-            <span className="text-xs px-2 font-medium">
+            <span className="text-sm px-2 font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-8 text-sm px-2.5"
               disabled={meta.page >= meta.totalPages}
               onClick={() => handlePageChange(meta.page + 1)}
             >
@@ -373,15 +386,15 @@ export function FormsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        onOpenChange={open => !open && setDeleteTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Form</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &ldquo;{deleteTarget?.name}&rdquo;?
-              This form will no longer accept submissions. Existing contacts will
-              remain in your audience.
+              Are you sure you want to delete &ldquo;{deleteTarget?.name}
+              &rdquo;? This form will no longer accept submissions. Existing
+              contacts will remain in your audience.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

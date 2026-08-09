@@ -55,3 +55,10 @@ export const queryTagContactsSchema = z.object({
 });
 
 export type QueryTagContactsInput = z.infer<typeof queryTagContactsSchema>;
+
+export type CreateTagDto = CreateTagInput;
+export type UpdateTagDto = UpdateTagInput;
+export type QueryTagsDto = QueryTagsInput;
+export type AddContactsToTagDto = AddContactsToTagInput;
+export type QueryTagContactsDto = QueryTagContactsInput;
+

@@ -72,7 +72,7 @@ export function SegmentDialog({
   // Load filter options on open
   useEffect(() => {
     if (open) {
-      getSegmentFilterOptions().then((res) => {
+      getSegmentFilterOptions().then(res => {
         if (res.success && res.data) {
           setFilterOptions(res.data);
         }
@@ -184,14 +184,14 @@ export function SegmentDialog({
           <div className="flex flex-col gap-5 py-4">
             {/* Segment Name */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="segment-name" className="text-sm font-medium">
+              <Label htmlFor="segment-name" className="text-base font-medium">
                 Segment Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="segment-name"
                 placeholder="e.g., Active VIP Customers, Newsletter Unsubscribers"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 maxLength={100}
                 required
               />
@@ -199,9 +199,9 @@ export function SegmentDialog({
 
             {/* Segment Description */}
             <div className="flex flex-col gap-2">
-              <Label htmlFor="segment-desc" className="text-sm font-medium">
+              <Label htmlFor="segment-desc" className="text-base font-medium">
                 Description{' '}
-                <span className="text-xs text-muted-foreground font-normal">
+                <span className="text-sm text-muted-foreground font-normal">
                   (Optional)
                 </span>
               </Label>
@@ -209,10 +209,10 @@ export function SegmentDialog({
                 id="segment-desc"
                 placeholder="Briefly describe the purpose of this dynamic segment..."
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={e => setDescription(e.target.value)}
                 rows={2}
                 maxLength={500}
-                className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               />
             </div>
 
@@ -220,10 +220,10 @@ export function SegmentDialog({
             <div className="flex flex-col gap-2 pt-2 border-t">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label className="text-sm font-semibold">
+                  <Label className="text-base font-semibold">
                     Segmentation Rules
                   </Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Define criteria to filter your audience contacts.
                   </p>
                 </div>
@@ -232,7 +232,7 @@ export function SegmentDialog({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="gap-1.5 text-xs h-8"
+                  className="gap-1.5 text-sm h-8"
                   onClick={handlePreview}
                   disabled={isPreviewing}
                 >
@@ -247,7 +247,7 @@ export function SegmentDialog({
 
               <RuleBuilder
                 rules={rules}
-                onChange={(newRules) => {
+                onChange={newRules => {
                   setRules(newRules);
                   setPreviewTotal(null);
                   setShowPreviewList(false);
@@ -262,11 +262,14 @@ export function SegmentDialog({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-primary" />
-                    <span className="text-sm font-medium text-foreground">
+                    <span className="text-base font-medium text-foreground">
                       Live Rule Evaluation
                     </span>
                   </div>
-                  <Badge variant="default" className="text-xs font-semibold gap-1">
+                  <Badge
+                    variant="default"
+                    className="text-sm font-semibold gap-1"
+                  >
                     <Users className="h-3 w-3" />
                     <span>{previewTotal} contacts match</span>
                   </Badge>
@@ -278,17 +281,21 @@ export function SegmentDialog({
                       Sample Matching Contacts:
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-                      {previewContacts.map((c) => (
+                      {previewContacts.map(c => (
                         <div
                           key={c.id}
-                          className="flex items-center gap-1.5 text-xs bg-background border px-2 py-1 rounded-md"
+                          className="flex items-center gap-1.5 text-sm bg-background border px-2 py-1 rounded-md"
                         >
                           <span className="font-medium text-foreground">
                             {c.email}
                           </span>
                           {(c.firstName || c.lastName) && (
                             <span className="text-muted-foreground text-[11px]">
-                              ({[c.firstName, c.lastName].filter(Boolean).join(' ')})
+                              (
+                              {[c.firstName, c.lastName]
+                                .filter(Boolean)
+                                .join(' ')}
+                              )
                             </span>
                           )}
                         </div>
@@ -298,7 +305,7 @@ export function SegmentDialog({
                 )}
 
                 {showPreviewList && previewContacts.length === 0 && (
-                  <p className="text-xs text-muted-foreground italic">
+                  <p className="text-sm text-muted-foreground italic">
                     No contacts currently match these criteria.
                   </p>
                 )}

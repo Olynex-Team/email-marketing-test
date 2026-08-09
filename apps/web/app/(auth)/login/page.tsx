@@ -1,19 +1,26 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { LogIn } from "lucide-react";
-import { apiFetch } from "../../../lib/api";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@repo/ui/components/card";
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { LogIn } from 'lucide-react';
+import { apiFetch } from '../../../lib/api';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { Label } from '@repo/ui/components/label';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/ui/components/card';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -23,17 +30,17 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await apiFetch("/auth/login", {
-        method: "POST",
+      await apiFetch('/auth/login', {
+        method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      router.push("/profile");
+      router.push('/profile');
       router.refresh();
     } catch (err: unknown) {
       if (err instanceof Error) {
-        setError(err.message || "Failed to login");
+        setError(err.message || 'Failed to login');
       } else {
-        setError("Failed to login");
+        setError('Failed to login');
       }
     } finally {
       setLoading(false);
@@ -49,7 +56,7 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           {error && (
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
               {error}
             </div>
           )}
@@ -60,7 +67,7 @@ export default function LoginPage() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 required
               />
             </div>
@@ -70,25 +77,31 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 required
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               <LogIn className="mr-2 h-4 w-4" />
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-2 text-sm text-muted-foreground">
+        <CardFooter className="flex flex-col space-y-2 text-base text-muted-foreground">
           <div className="text-center">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-primary hover:underline font-medium">
+            Don&apos;t have an account?{' '}
+            <Link
+              href="/register"
+              className="text-primary hover:underline font-medium"
+            >
               Sign up
             </Link>
           </div>
           <div className="text-center">
-            <Link href="/forgot-password" className="text-primary hover:underline font-medium">
+            <Link
+              href="/forgot-password"
+              className="text-primary hover:underline font-medium"
+            >
               Forgot password?
             </Link>
           </div>

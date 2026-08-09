@@ -84,7 +84,9 @@ export function CampaignsTable({
   // Dialog & Action states
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
-  const [deletingCampaign, setDeletingCampaign] = useState<Campaign | null>(null);
+  const [deletingCampaign, setDeletingCampaign] = useState<Campaign | null>(
+    null,
+  );
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   const { data: campaigns, meta } = initialData;
@@ -180,28 +182,31 @@ export function CampaignsTable({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Search and Filters */}
         <div className="flex flex-1 items-center gap-2.5 flex-wrap">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-[220px] max-w-sm">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative flex-1 min-w-[220px] max-w-sm"
+          >
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Search campaigns..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-9 text-sm"
+              onChange={e => setSearch(e.target.value)}
+              className="pl-9 h-9 text-base"
             />
           </form>
 
           {/* Status Filter */}
           <select
             value={status}
-            onChange={(e) => {
+            onChange={e => {
               const val = e.target.value;
               setStatus(val);
               updateFilters(search, val, 1);
             }}
-            className="h-9 px-3 text-xs rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-ring"
+            className="h-9 px-3 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-ring"
           >
-            {STATUS_FILTER_OPTIONS.map((opt) => (
+            {STATUS_FILTER_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
@@ -213,14 +218,16 @@ export function CampaignsTable({
               variant="ghost"
               size="sm"
               onClick={handleResetFilters}
-              className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+              className="h-9 px-2.5 text-sm text-muted-foreground hover:text-foreground"
             >
               <RotateCcw className="h-3.5 w-3.5 mr-1" />
               Reset
             </Button>
           )}
 
-          {isPending && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+          {isPending && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          )}
         </div>
 
         {/* Primary Action: Create Campaign */}
@@ -244,7 +251,7 @@ export function CampaignsTable({
             <h3 className="text-base font-semibold text-foreground">
               {hasActiveFilters ? 'No matching campaigns' : 'No campaigns yet'}
             </h3>
-            <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-5">
+            <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-5">
               {hasActiveFilters
                 ? 'Try adjusting your search criteria or clear active filters to see all campaigns.'
                 : 'Create your first email campaign to engage with your subscribers.'}
@@ -262,8 +269,8 @@ export function CampaignsTable({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 border-b text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <table className="w-full text-left text-base">
+              <thead className="bg-muted/50 border-b text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 <tr>
                   <th scope="col" className="px-5 py-3">
                     Campaign
@@ -286,7 +293,7 @@ export function CampaignsTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {campaigns.map((camp) => (
+                {campaigns.map(camp => (
                   <tr
                     key={camp.id}
                     className="hover:bg-muted/30 transition-colors group"
@@ -302,7 +309,7 @@ export function CampaignsTable({
                           <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
                         </Link>
                         {camp.description ? (
-                          <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5 max-w-md">
+                          <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5 max-w-md">
                             {camp.description}
                           </p>
                         ) : (
@@ -324,35 +331,41 @@ export function CampaignsTable({
 
                     {/* Audience (Phase A representation) */}
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Users className="h-3.5 w-3.5" />
                         <span>All Contacts</span>
                       </div>
                     </td>
 
                     {/* Scheduled / Sent Date */}
-                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-muted-foreground">
                       {camp.sentAt ? (
                         <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
                           <Clock className="h-3.5 w-3.5" />
                           <span>
                             Sent on{' '}
-                            {new Date(camp.sentAt).toLocaleDateString(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                            })}
+                            {new Date(camp.sentAt).toLocaleDateString(
+                              undefined,
+                              {
+                                month: 'short',
+                                day: 'numeric',
+                              },
+                            )}
                           </span>
                         </div>
                       ) : camp.scheduledAt ? (
                         <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-medium">
                           <Calendar className="h-3.5 w-3.5" />
                           <span>
-                            {new Date(camp.scheduledAt).toLocaleDateString(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
+                            {new Date(camp.scheduledAt).toLocaleDateString(
+                              undefined,
+                              {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              },
+                            )}
                           </span>
                         </div>
                       ) : (
@@ -361,7 +374,7 @@ export function CampaignsTable({
                     </td>
 
                     {/* Created Date */}
-                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-muted-foreground">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-muted-foreground">
                       {new Date(camp.createdAt).toLocaleDateString(undefined, {
                         month: 'short',
                         day: 'numeric',
@@ -376,7 +389,7 @@ export function CampaignsTable({
                           asChild
                           variant="ghost"
                           size="sm"
-                          className="h-8 px-2.5 text-xs"
+                          className="h-8 px-2.5 text-sm"
                         >
                           <Link href={`/campaigns/${camp.id}/wizard`}>
                             <Edit2 className="h-3.5 w-3.5 mr-1" />
@@ -450,7 +463,7 @@ export function CampaignsTable({
 
         {/* Pagination Bar */}
         {meta.totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t bg-muted/20 text-xs text-muted-foreground">
+          <div className="flex items-center justify-between px-5 py-3 border-t bg-muted/20 text-sm text-muted-foreground">
             <span>
               Showing {campaigns.length} of {meta.total} campaigns (Page{' '}
               {meta.page} of {meta.totalPages})
@@ -459,7 +472,7 @@ export function CampaignsTable({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-sm"
                 disabled={meta.page <= 1 || isPending}
                 onClick={() => updateFilters(search, status, meta.page - 1)}
               >
@@ -468,7 +481,7 @@ export function CampaignsTable({
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs"
+                className="h-8 text-sm"
                 disabled={meta.page >= meta.totalPages || isPending}
                 onClick={() => updateFilters(search, status, meta.page + 1)}
               >
@@ -482,7 +495,7 @@ export function CampaignsTable({
       {/* Create / Edit Campaign Dialog */}
       <CampaignDialog
         open={isCreateOpen || !!editingCampaign}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) {
             setIsCreateOpen(false);
             setEditingCampaign(null);
@@ -499,7 +512,7 @@ export function CampaignsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingCampaign}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setDeletingCampaign(null);
         }}
       >
@@ -507,12 +520,14 @@ export function CampaignsTable({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Campaign</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{deletingCampaign?.name}&quot;?
-              This will remove the campaign from your active list.
+              Are you sure you want to delete &quot;{deletingCampaign?.name}
+              &quot;? This will remove the campaign from your active list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isActionLoading}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isActionLoading}>
+              Cancel
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               disabled={isActionLoading}

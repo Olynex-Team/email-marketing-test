@@ -1,0 +1,48 @@
+enum LandingPageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model LandingPage {
+  id             String              @id @default(cuid())
+  accountId      String
+  name           String
+  description    String?
+  slug           String
+  publicId       String              @unique @default(dbgenerated("gen_random_uuid()"))
+  status         LandingPageStatus   @default(DRAFT)
+  currentVersion Int                 @default(1)
+  publishedAt    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  deletedAt      DateTime?
+
+  versions       LandingPageVersion[]
+
+  @@unique([accountId, slug], name: "account_landing_page_slug_unique")
+  @@index([accountId])
+  @@index([slug])
+  @@index([publicId])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model LandingPageVersion {
+  id            String            @id @default(cuid())
+  landingPageId String
+  version       Int
+  status        LandingPageStatus @default(DRAFT)
+  builder       Json?             // Complete JSON snapshot of builder blocks
+  seo           Json?             // SEO settings
+  branding      Json?             // Branding settings
+  publishedAt   DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  landingPage   LandingPage       @relation(fields: [landingPageId], references: [id], onDelete: Cascade)
+
+  @@unique([landingPageId, version], name: "landing_page_version_unique")
+  @@index([landingPageId])
+  @@index([status])
+}

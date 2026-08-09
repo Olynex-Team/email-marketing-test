@@ -7,6 +7,14 @@ import { ContactsExportWorker } from "./contacts/contacts-export.worker";
 import { CampaignWorker } from "./campaign/campaign.worker";
 import { AutomationWorker } from "./automation/automation.worker";
 import { WebhookWorker } from "./webhook/webhook.worker";
+import { TrackingWorker } from "./tracking/tracking.worker";
+import { SuppressionImportWorker } from "./suppressions/suppression-import.worker";
+import { SuppressionExportWorker } from "./suppressions/suppression-export.worker";
+import { TriggerResolver } from "./automation/engine/trigger-resolver";
+import { TrackingTriggerListener } from "./automation/engine/listeners/tracking-trigger.listener";
+import { ContactTriggerListener } from "./automation/engine/listeners/contact-trigger.listener";
+import { CampaignTriggerListener } from "./automation/engine/listeners/campaign-trigger.listener";
+import { ManualTriggerListener } from "./automation/engine/listeners/manual-trigger.listener";
 
 @Module({
   imports: [
@@ -18,6 +26,8 @@ import { WebhookWorker } from "./webhook/webhook.worker";
     QueueModule.registerAutomationQueue(),
     QueueModule.registerWebhookQueue(),
     QueueModule.registerWebhookDlq(),
+    QueueModule.registerTrackingQueue(),
+    QueueModule.registerSuppressionQueues(),
     EmailModule.forRoot(), // Initializes email service with stub provider
   ],
   providers: [
@@ -27,6 +37,14 @@ import { WebhookWorker } from "./webhook/webhook.worker";
     CampaignWorker,
     AutomationWorker,
     WebhookWorker,
+    TrackingWorker,
+    SuppressionImportWorker,
+    SuppressionExportWorker,
+    TriggerResolver,
+    TrackingTriggerListener,
+    ContactTriggerListener,
+    CampaignTriggerListener,
+    ManualTriggerListener,
   ],
 })
 export class AppModule {}

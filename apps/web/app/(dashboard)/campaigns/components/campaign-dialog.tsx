@@ -15,7 +15,10 @@ import {
   DialogDescription,
 } from '@repo/ui/components/dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
-import { createCampaign, updateCampaign } from '../../../../lib/actions/campaigns';
+import {
+  createCampaign,
+  updateCampaign,
+} from '../../../../lib/actions/campaigns';
 import type { Campaign } from '../types';
 
 interface CampaignDialogProps {
@@ -121,7 +124,7 @@ export function CampaignDialog({
               <DialogTitle className="text-lg font-semibold">
                 {isEditing ? 'Edit Campaign' : 'Create Campaign'}
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+              <DialogDescription className="text-sm text-muted-foreground mt-0.5">
                 {isEditing
                   ? 'Update the campaign name and internal description.'
                   : 'Start a new email campaign. You can configure audience and content in the next steps.'}
@@ -133,18 +136,18 @@ export function CampaignDialog({
         <form onSubmit={handleSubmit} className="flex flex-col">
           <div className="px-6 py-5 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="camp-name" className="text-xs font-medium">
+              <Label htmlFor="camp-name" className="text-sm font-medium">
                 Campaign Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="camp-name"
                 value={name}
-                onChange={(e) => {
+                onChange={e => {
                   setName(e.target.value);
-                  if (errors.name) setErrors((p) => ({ ...p, name: '' }));
+                  if (errors.name) setErrors(p => ({ ...p, name: '' }));
                 }}
                 placeholder="e.g. Summer Promo Launch"
-                className={`h-9 text-sm ${errors.name ? 'border-destructive' : ''}`}
+                className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
                 disabled={isSubmitting}
                 autoFocus
               />
@@ -156,7 +159,7 @@ export function CampaignDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="camp-desc" className="text-xs font-medium">
+              <Label htmlFor="camp-desc" className="text-sm font-medium">
                 Internal Description{' '}
                 <span className="text-muted-foreground font-normal">
                   (optional)
@@ -165,15 +168,15 @@ export function CampaignDialog({
               <textarea
                 id="camp-desc"
                 value={description}
-                onChange={(e) => {
+                onChange={e => {
                   setDescription(e.target.value);
                   if (errors.description)
-                    setErrors((p) => ({ ...p, description: '' }));
+                    setErrors(p => ({ ...p, description: '' }));
                 }}
                 placeholder="Brief notes about the campaign goal or target audience..."
                 rows={3}
                 disabled={isSubmitting}
-                className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-xs shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
                   errors.description ? 'border-destructive' : 'border-input'
                 }`}
               />

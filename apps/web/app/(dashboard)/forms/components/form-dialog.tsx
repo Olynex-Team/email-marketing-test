@@ -13,7 +13,12 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@repo/ui/components/tabs';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from '@repo/ui/components/tabs';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { Sliders, Eye, Loader2 } from 'lucide-react';
 import { FormBuilder } from './form-builder';
@@ -56,7 +61,7 @@ export function FormDialog({
   // Load lists and tags on dialog open
   useEffect(() => {
     if (open) {
-      getFormOptions().then((res) => {
+      getFormOptions().then(res => {
         if (res.success && res.data) {
           setAvailableLists(res.data.lists || []);
           setAvailableTags(res.data.tags || []);
@@ -71,9 +76,7 @@ export function FormDialog({
       setName(form.name || '');
       setDescription(form.description || '');
       setFields(
-        form.fields && form.fields.length > 0
-          ? form.fields
-          : defaultFormFields,
+        form.fields && form.fields.length > 0 ? form.fields : defaultFormFields,
       );
       setSelectedListId(form.listId || null);
       setSelectedTagIds(form.tags || []);
@@ -97,7 +100,7 @@ export function FormDialog({
       return;
     }
 
-    const emailField = fields.find((f) => f.fieldKey === 'email');
+    const emailField = fields.find(f => f.fieldKey === 'email');
     if (!emailField || !emailField.enabled) {
       toast.error('Email field must be enabled.');
       return;
@@ -154,7 +157,7 @@ export function FormDialog({
           <DialogTitle className="text-xl">
             {isEditing ? 'Edit Web Form' : 'Create Web Form'}
           </DialogTitle>
-          <DialogDescription className="text-xs">
+          <DialogDescription className="text-sm">
             Design an embeddable signup form to capture subscribers and automate
             list assignments.
           </DialogDescription>
@@ -164,27 +167,27 @@ export function FormDialog({
           {/* Basic Form Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold">
+              <Label className="text-sm font-semibold">
                 Form Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 placeholder="e.g. Website Newsletter Signup"
                 required
-                className="h-9 text-sm"
+                className="h-9 text-base"
               />
             </div>
 
             {isEditing && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Status</Label>
+                <Label className="text-sm font-semibold">Status</Label>
                 <select
                   value={status}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                     setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')
                   }
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   <option value="ACTIVE">Active (Receiving submissions)</option>
                   <option value="ARCHIVED">Archived (Disabled)</option>
@@ -193,7 +196,7 @@ export function FormDialog({
             )}
 
             <div className="space-y-1.5 md:col-span-2">
-              <Label className="text-xs font-semibold">
+              <Label className="text-sm font-semibold">
                 Description (Optional)
               </Label>
               <textarea
@@ -203,7 +206,7 @@ export function FormDialog({
                 }
                 placeholder="Internal notes or description for this form..."
                 rows={2}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
               />
             </div>
           </div>
@@ -211,15 +214,15 @@ export function FormDialog({
           {/* Form Tabs: Builder vs. Live Preview */}
           <Tabs
             value={activeTab}
-            onValueChange={(val) => setActiveTab(val as 'builder' | 'preview')}
+            onValueChange={val => setActiveTab(val as 'builder' | 'preview')}
             className="w-full"
           >
             <TabsList className="grid w-full max-w-xs grid-cols-2">
-              <TabsTrigger value="builder" className="gap-1.5 text-xs">
+              <TabsTrigger value="builder" className="gap-1.5 text-sm">
                 <Sliders className="h-3.5 w-3.5" />
                 <span>Field Builder</span>
               </TabsTrigger>
-              <TabsTrigger value="preview" className="gap-1.5 text-xs">
+              <TabsTrigger value="preview" className="gap-1.5 text-sm">
                 <Eye className="h-3.5 w-3.5" />
                 <span>Live Preview</span>
               </TabsTrigger>
@@ -249,8 +252,8 @@ export function FormDialog({
         </div>
 
         <DialogFooter className="px-6 py-3 border-t bg-muted/20 flex sm:justify-between items-center gap-2">
-          <span className="text-xs text-muted-foreground hidden sm:inline">
-            {fields.filter((f) => f.enabled).length} fields enabled
+          <span className="text-sm text-muted-foreground hidden sm:inline">
+            {fields.filter(f => f.enabled).length} fields enabled
           </span>
           <div className="flex items-center gap-2">
             <Button

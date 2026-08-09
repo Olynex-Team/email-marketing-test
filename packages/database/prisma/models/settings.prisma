@@ -88,6 +88,7 @@ model AccountSettings {
   trackUnsubscribes        Boolean             @default(true)
   trackingDomainId         String?
   customTrackingDomain     String?
+  reactivateSuppressedContactsOnOptIn Boolean @default(true)
 
   // Security & Policies
   twoFactorRequired        Boolean             @default(false)

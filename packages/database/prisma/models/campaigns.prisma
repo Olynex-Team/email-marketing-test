@@ -23,6 +23,7 @@ model Campaign {
   campaignContent  CampaignContent?
   events           CampaignEvent[]
   trackingEvents   TrackingEvent[]
+  trackingTokens   TrackingToken[]
   senderIdentity   SenderIdentity?     @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
 
   @@unique([accountId, name], name: "account_campaign_name_unique")
@@ -71,6 +72,7 @@ model CampaignRecipient {
   campaign       Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   contact        Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
   trackingEvents TrackingEvent[]
+  trackingTokens TrackingToken[]
 
   @@unique([campaignId, contactId], name: "campaign_contact_unique")
   @@index([accountId])

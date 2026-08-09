@@ -25,10 +25,11 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "zod": "^4.4.3",
+    "@repo/typescript-config": "workspace:*",
+    "isomorphic-dompurify": "^3.22.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.2",
-    "@repo/typescript-config": "workspace:*"
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

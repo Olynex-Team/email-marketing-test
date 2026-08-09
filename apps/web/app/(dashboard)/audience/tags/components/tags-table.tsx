@@ -156,9 +156,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
         router.refresh();
       }
     } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to delete tag',
-      );
+      toast.error(err instanceof Error ? err.message : 'Failed to delete tag');
     } finally {
       setIsDeleting(false);
       setDeletingTag(null);
@@ -175,15 +173,15 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
             <Input
               placeholder="Search tags by name..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={e => setSearch(e.target.value)}
               className="pl-8"
             />
           </div>
 
           <select
             value={statusFilter}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onChange={e => handleStatusChange(e.target.value)}
+            className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -226,7 +224,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                 </TableCell>
               </TableRow>
             ) : (
-              tags.map((tag) => (
+              tags.map(tag => (
                 <TableRow key={tag.id}>
                   {/* Name with Color dot */}
                   <TableCell className="font-medium">
@@ -246,7 +244,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
 
                   {/* Color hex badge */}
                   <TableCell>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded-md border bg-muted/40">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-sm px-2 py-0.5 rounded-md border bg-muted/40">
                       <span
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: tag.color || '#3B82F6' }}
@@ -256,7 +254,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                   </TableCell>
 
                   {/* Total Contacts */}
-                  <TableCell className="text-muted-foreground text-sm">
+                  <TableCell className="text-muted-foreground text-base">
                     <div className="flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-muted-foreground/70" />
                       <span>{tag._count?.contacts ?? 0}</span>
@@ -275,7 +273,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                   </TableCell>
 
                   {/* Created At */}
-                  <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
+                  <TableCell className="text-muted-foreground text-base whitespace-nowrap">
                     {new Date(tag.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -350,7 +348,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} tags
           </p>
@@ -363,7 +361,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
             >
               Previous
             </Button>
-            <span className="text-sm font-medium">
+            <span className="text-base font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
@@ -389,14 +387,15 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingTag}
-        onOpenChange={(open) => !open && setDeletingTag(null)}
+        onOpenChange={open => !open && setDeletingTag(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Tag</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{deletingTag?.name}&quot;? Contacts
-              will not be deleted, but this tag will be removed from all associated contacts.
+              Are you sure you want to delete &quot;{deletingTag?.name}&quot;?
+              Contacts will not be deleted, but this tag will be removed from
+              all associated contacts.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

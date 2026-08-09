@@ -12,12 +12,20 @@ enum TrackingEventType {
   DROPPED
   SPAM
   REPLIED
+  SUPPRESSED
+  FORM_SUBMITTED
+  FORM_UPDATED_CONTACT
+  FORM_REACTIVATED
+  LANDING_PAGE_VIEWED
+  LANDING_PAGE_SUBMITTED
 }
 
 enum TrackingSource {
   WORKER
   WEBHOOK
   SYSTEM
+  WEB_FORM
+  LANDING_PAGE
 }
 
 model TrackingEvent {
@@ -25,7 +33,7 @@ model TrackingEvent {
   accountId           String
   campaignId          String?
   campaignRecipientId String?
-  contactId           String
+  contactId           String?
   senderIdentityId    String?
   providerId          String?
   type                TrackingEventType
@@ -37,7 +45,7 @@ model TrackingEvent {
 
   campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   campaignRecipient   CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
-  contact             Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contact             Contact?          @relation(fields: [contactId], references: [id], onDelete: Cascade)
   senderIdentity      SenderIdentity?   @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
   provider            EmailProvider?    @relation(fields: [providerId], references: [id], onDelete: SetNull)
 

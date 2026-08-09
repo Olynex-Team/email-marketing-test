@@ -12,9 +12,18 @@ import type {
   SubmitFormDto,
   FormFieldDto,
 } from './dto/forms.dto';
+import { DatabaseSuppressionEngine } from '@repo/email';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
+import { TRACKING_QUEUE_NAME, TrackingJobActions } from '@repo/queue';
 
 @Injectable()
 export class FormsService {
+  constructor(
+    private readonly suppressionEngine: DatabaseSuppressionEngine,
+    @InjectQueue(TRACKING_QUEUE_NAME) private readonly trackingQueue: Queue,
+  ) {}
+
   async create(accountId: string, dto: CreateFormDto) {
     const existing = await prisma.form.findFirst({
       where: {
@@ -344,17 +353,19 @@ export class FormsService {
     };
   }
 
-  async getPublicForm(formId: string) {
+  async getPublicForm(publicId: string) {
     const form = await prisma.form.findFirst({
       where: {
-        id: formId,
+        publicId,
         deletedAt: null,
       },
       select: {
         id: true,
+        publicId: true,
         name: true,
         description: true,
         fields: true,
+        successSettings: true,
         status: true,
       },
     });
@@ -370,10 +381,10 @@ export class FormsService {
     return form;
   }
 
-  async submitPublicForm(formId: string, dto: SubmitFormDto) {
+  async submitPublicForm(publicId: string, dto: SubmitFormDto) {
     const form = await prisma.form.findFirst({
       where: {
-        id: formId,
+        publicId,
         deletedAt: null,
       },
     });
@@ -448,6 +459,48 @@ export class FormsService {
       contactId = created.id;
     }
 
+    // Suppression Check
+    const suppressed = await this.suppressionEngine.getSuppressedEmails(
+      form.accountId,
+      [normalizedEmail],
+    );
+
+    let isReactivated = false;
+
+    if (suppressed.size > 0) {
+      // Reactivate suppressed contact based on settings
+      const settings = await prisma.accountSettings.findUnique({
+        where: { accountId: form.accountId },
+      });
+      
+      const formBehavior = form.behavior as Record<string, any> | undefined;
+      let reactivate = true; // Default
+
+      if (formBehavior?.reactivateSuppressedContacts !== undefined) {
+        reactivate = formBehavior.reactivateSuppressedContacts;
+      } else if (settings?.reactivateSuppressedContactsOnOptIn !== undefined) {
+        reactivate = settings.reactivateSuppressedContactsOnOptIn;
+      }
+
+      if (reactivate) {
+        await prisma.suppressionRecord.updateMany({
+          where: {
+            accountId: form.accountId,
+            email: normalizedEmail,
+            active: true,
+          },
+          data: {
+            active: false,
+            restoredAt: new Date(),
+            restoredBy: 'WEB_FORM',
+          },
+        });
+        isReactivated = true;
+      } else {
+        throw new BadRequestException('Compliance Error: This email address is suppressed and cannot be resubscribed via this form.');
+      }
+    }
+
     // Assign to configured list if list exists in account
     if (form.listId) {
       const listExists = await prisma.list.findFirst({
@@ -492,6 +545,29 @@ export class FormsService {
       data: {
         submissions: { increment: 1 },
       },
+    });
+
+    const trackingEvents: any[] = [];
+    const baseEvent = {
+      accountId: form.accountId,
+      contactId,
+      source: 'WEB_FORM',
+      occurredAt: new Date().toISOString(),
+      metadata: { formId: form.id },
+    };
+
+    if (isReactivated) {
+      trackingEvents.push({ ...baseEvent, type: 'FORM_REACTIVATED' });
+    }
+
+    if (existingContact) {
+      trackingEvents.push({ ...baseEvent, type: 'FORM_UPDATED_CONTACT' });
+    } else {
+      trackingEvents.push({ ...baseEvent, type: 'FORM_SUBMITTED' });
+    }
+
+    await this.trackingQueue.add(TrackingJobActions.PROCESS_EVENTS, {
+      events: trackingEvents,
     });
 
     return {

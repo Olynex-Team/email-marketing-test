@@ -105,8 +105,8 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
   // Metrics
   const totalCount = data.total;
-  const verifiedCount = data.items.filter((i) => i.status === 'VERIFIED').length;
-  const defaultSender = data.items.find((i) => i.isDefault);
+  const verifiedCount = data.items.filter(i => i.status === 'VERIFIED').length;
+  const defaultSender = data.items.find(i => i.isDefault);
 
   return (
     <div className="space-y-6">
@@ -114,14 +114,14 @@ export function SenderManager({ initialData }: SenderManagerProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-base font-medium text-muted-foreground">
               Total Senders
             </CardTitle>
             <UserCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalCount}</div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Configured From &amp; Reply-To identities
             </p>
           </CardContent>
@@ -129,7 +129,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-base font-medium text-muted-foreground">
               Default Dispatch Identity
             </CardTitle>
             <Star className="h-4 w-4 text-amber-500" />
@@ -138,15 +138,17 @@ export function SenderManager({ initialData }: SenderManagerProps) {
             <div className="text-lg font-bold truncate">
               {defaultSender ? defaultSender.name : 'None Configured'}
             </div>
-            <p className="text-xs text-muted-foreground mt-1 truncate">
-              {defaultSender ? defaultSender.email : 'Create a verified sender to set default'}
+            <p className="text-sm text-muted-foreground mt-1 truncate">
+              {defaultSender
+                ? defaultSender.email
+                : 'Create a verified sender to set default'}
             </p>
           </CardContent>
         </Card>
 
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-base font-medium text-muted-foreground">
               Verified Senders
             </CardTitle>
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
@@ -155,7 +157,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
             <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
               {verifiedCount}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Ready for campaign dispatch
             </p>
           </CardContent>
@@ -164,20 +166,23 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
       {/* Filter & Action Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <form onSubmit={handleSearch} className="flex gap-2 w-full sm:w-auto flex-1 max-w-md">
+        <form
+          onSubmit={handleSearch}
+          className="flex gap-2 w-full sm:w-auto flex-1 max-w-md"
+        >
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search sender name or email..."
               className="pl-9 h-9"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={e => setSearchTerm(e.target.value)}
             />
           </div>
           <select
-            className="px-3 h-9 text-xs border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="px-3 h-9 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
             value={statusFilter}
-            onChange={(e) => {
+            onChange={e => {
               setStatusFilter(e.target.value);
               startTransition(() => {
                 refreshData();
@@ -204,9 +209,12 @@ export function SenderManager({ initialData }: SenderManagerProps) {
               <UserCheck className="h-6 w-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-semibold">No Sender Identities Found</h3>
-              <p className="text-sm text-muted-foreground max-w-sm">
-                Add verified From email addresses to send campaigns using your configured email providers.
+              <h3 className="text-base font-semibold">
+                No Sender Identities Found
+              </h3>
+              <p className="text-base text-muted-foreground max-w-sm">
+                Add verified From email addresses to send campaigns using your
+                configured email providers.
               </p>
             </div>
             <Button onClick={() => setCreateOpen(true)} className="gap-2 mt-2">
@@ -216,7 +224,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3">
-          {data.items.map((sender) => (
+          {data.items.map(sender => (
             <Card
               key={sender.id}
               className="shadow-sm hover:border-primary/40 transition-colors"
@@ -228,13 +236,16 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-base">{sender.name}</span>
+                      <span className="font-semibold text-base">
+                        {sender.name}
+                      </span>
                       {sender.isDefault && (
                         <Badge
                           variant="secondary"
                           className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-[11px] gap-1"
                         >
-                          <Star className="h-3 w-3 fill-amber-500 text-amber-500" /> Default
+                          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />{' '}
+                          Default
                         </Badge>
                       )}
                       {sender.status === 'VERIFIED' ? (
@@ -246,20 +257,27 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                           <Clock className="h-3 w-3" /> Pending Verification
                         </Badge>
                       ) : (
-                        <Badge variant="destructive" className="text-[11px] gap-1">
+                        <Badge
+                          variant="destructive"
+                          className="text-[11px] gap-1"
+                        >
                           <AlertCircle className="h-3 w-3" /> {sender.status}
                         </Badge>
                       )}
                     </div>
-                    <div className="text-sm text-muted-foreground flex items-center gap-3 flex-wrap">
+                    <div className="text-base text-muted-foreground flex items-center gap-3 flex-wrap">
                       <span>{sender.email}</span>
                       {sender.replyTo && (
-                        <span className="text-xs text-muted-foreground/80">
+                        <span className="text-sm text-muted-foreground/80">
                           Reply-To: {sender.replyTo}
                         </span>
                       )}
-                      <span className="text-xs bg-muted px-2 py-0.5 rounded text-foreground/80 flex items-center gap-1">
-                        <Server className="h-3 w-3" /> {sender.provider?.name} ({sender.provider?.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'})
+                      <span className="text-sm bg-muted px-2 py-0.5 rounded text-foreground/80 flex items-center gap-1">
+                        <Server className="h-3 w-3" /> {sender.provider?.name} (
+                        {sender.provider?.type === 'AWS_SES'
+                          ? 'AWS SES'
+                          : 'SMTP'}
+                        )
                       </span>
                     </div>
                   </div>
@@ -271,7 +289,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => setTestSender(sender)}
-                      className="gap-1.5 h-8 text-xs"
+                      className="gap-1.5 h-8 text-sm"
                     >
                       <Send className="h-3.5 w-3.5" /> Test Send
                     </Button>
@@ -280,7 +298,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => setVerifySender(sender)}
-                      className="gap-1.5 h-8 text-xs text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
+                      className="gap-1.5 h-8 text-sm text-amber-600 border-amber-500/30 hover:bg-amber-500/10"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" /> Verify
                     </Button>
@@ -294,11 +312,15 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuItem onClick={() => setVerifySender(sender)}>
-                        <ShieldCheck className="h-4 w-4 mr-2" /> Check Verification
+                        <ShieldCheck className="h-4 w-4 mr-2" /> Check
+                        Verification
                       </DropdownMenuItem>
                       {sender.status === 'VERIFIED' && !sender.isDefault && (
-                        <DropdownMenuItem onClick={() => handleSetDefault(sender)}>
-                          <Star className="h-4 w-4 mr-2 text-amber-500" /> Set as Default
+                        <DropdownMenuItem
+                          onClick={() => handleSetDefault(sender)}
+                        >
+                          <Star className="h-4 w-4 mr-2 text-amber-500" /> Set
+                          as Default
                         </DropdownMenuItem>
                       )}
                       {sender.status === 'VERIFIED' && (
@@ -338,7 +360,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
       <EditSenderDialog
         sender={editSender}
         open={Boolean(editSender)}
-        onOpenChange={(open) => !open && setEditSender(null)}
+        onOpenChange={open => !open && setEditSender(null)}
         onSuccess={() => {
           refreshData();
           router.refresh();
@@ -348,7 +370,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
       <VerifySenderModal
         sender={verifySender}
         open={Boolean(verifySender)}
-        onOpenChange={(open) => !open && setVerifySender(null)}
+        onOpenChange={open => !open && setVerifySender(null)}
         onSuccess={() => {
           refreshData();
           router.refresh();
@@ -358,7 +380,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
       <TestSenderModal
         sender={testSender}
         open={Boolean(testSender)}
-        onOpenChange={(open) => !open && setTestSender(null)}
+        onOpenChange={open => !open && setTestSender(null)}
       />
     </div>
   );

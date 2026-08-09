@@ -20,7 +20,8 @@ import { WorkflowsClient } from './workflows-client';
 
 export const metadata = {
   title: 'Marketing Automation | Campaigns & Workflows',
-  description: 'Design visual event-driven workflows, nurture leads, and automate customer journeys.',
+  description:
+    'Design visual event-driven workflows, nurture leads, and automate customer journeys.',
 };
 
 export default async function AutomationPage({
@@ -34,7 +35,10 @@ export default async function AutomationPage({
   const status = resolvedParams.status as any;
 
   const result = await getWorkflows({ page, limit: 12, search, status });
-  const workflowsData = result.success && result.data ? result.data : { items: [], total: 0, page: 1, limit: 12, totalPages: 1 };
+  const workflowsData =
+    result.success && result.data
+      ? result.data
+      : { items: [], total: 0, page: 1, limit: 12, totalPages: 1 };
 
   return (
     <div className="space-y-8 p-6 lg:p-8 max-w-7xl mx-auto">
@@ -49,13 +53,18 @@ export default async function AutomationPage({
               Automations & Workflows
             </h1>
           </div>
-          <p className="text-sm text-muted-foreground mt-1.5">
-            Orchestrate visual drip campaigns, tag triggers, and customer journey automations.
+          <p className="text-base text-muted-foreground mt-1.5">
+            Orchestrate visual drip campaigns, tag triggers, and customer
+            journey automations.
           </p>
         </div>
       </div>
 
-      <WorkflowsClient initialData={workflowsData} initialSearch={search} initialStatus={status} />
+      <WorkflowsClient
+        initialData={workflowsData}
+        initialSearch={search}
+        initialStatus={status}
+      />
     </div>
   );
 }

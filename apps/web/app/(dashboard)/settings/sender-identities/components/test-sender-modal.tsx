@@ -54,7 +54,8 @@ export function TestSenderModal({
     if (res.success && res.data) {
       setResult({
         success: true,
-        message: res.data.message || `Test email dispatched to ${recipientEmail}`,
+        message:
+          res.data.message || `Test email dispatched to ${recipientEmail}`,
       });
     } else {
       setResult({
@@ -73,29 +74,38 @@ export function TestSenderModal({
               <Send className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold">Test Sender Identity</DialogTitle>
+              <DialogTitle className="text-xl font-bold">
+                Test Sender Identity
+              </DialogTitle>
               <DialogDescription>
-                Send a real test email to verify sender header rendering in your inbox.
+                Send a real test email to verify sender header rendering in your
+                inbox.
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <form onSubmit={handleSend} className="space-y-4 py-2">
-          <div className="p-3 border rounded-lg bg-muted/40 text-xs space-y-1">
+          <div className="p-3 border rounded-lg bg-muted/40 text-sm space-y-1">
             <div>
               <span className="font-semibold text-foreground">From: </span>
-              <span className="text-muted-foreground">{sender.name} &lt;{sender.email}&gt;</span>
+              <span className="text-muted-foreground">
+                {sender.name} &lt;{sender.email}&gt;
+              </span>
             </div>
             {sender.replyTo && (
               <div>
-                <span className="font-semibold text-foreground">Reply-To: </span>
+                <span className="font-semibold text-foreground">
+                  Reply-To:{' '}
+                </span>
                 <span className="text-muted-foreground">{sender.replyTo}</span>
               </div>
             )}
             <div>
               <span className="font-semibold text-foreground">Provider: </span>
-              <span className="text-muted-foreground">{sender.provider?.name} ({sender.provider?.type})</span>
+              <span className="text-muted-foreground">
+                {sender.provider?.name} ({sender.provider?.type})
+              </span>
             </div>
           </div>
 
@@ -106,7 +116,7 @@ export function TestSenderModal({
               type="email"
               placeholder="you@yourdomain.com"
               value={recipientEmail}
-              onChange={(e) => setRecipientEmail(e.target.value)}
+              onChange={e => setRecipientEmail(e.target.value)}
               required
             />
           </div>
@@ -117,13 +127,13 @@ export function TestSenderModal({
               id="test-subject"
               placeholder={`[TEST] Sender Identity test from ${sender.name}`}
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={e => setSubject(e.target.value)}
             />
           </div>
 
           {result && (
             <div
-              className={`p-3 rounded-lg border text-sm flex items-start gap-2 ${
+              className={`p-3 rounded-lg border text-base flex items-start gap-2 ${
                 result.success
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                   : 'border-destructive/30 bg-destructive/10 text-destructive'
@@ -147,7 +157,11 @@ export function TestSenderModal({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading || !recipientEmail.trim()} className="gap-1.5">
+            <Button
+              type="submit"
+              disabled={loading || !recipientEmail.trim()}
+              className="gap-1.5"
+            >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> Sending...

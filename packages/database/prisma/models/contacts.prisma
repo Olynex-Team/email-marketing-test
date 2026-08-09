@@ -15,7 +15,9 @@ model Contact {
   tags      ContactTag[]
   campaignRecipients CampaignRecipient[]
   trackingEvents     TrackingEvent[]
+  trackingTokens     TrackingToken[]
   workflowExecutions WorkflowExecution[]
+  suppressionRecords SuppressionRecord[]
 
   // A user could have multiple contacts in the same account? Wait, the rule is unique email per account.
   @@unique([accountId, email], name: "account_email_unique")

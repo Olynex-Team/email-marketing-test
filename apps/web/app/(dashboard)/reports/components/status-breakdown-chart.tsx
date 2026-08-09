@@ -1,5 +1,10 @@
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import { CheckCircle2, XCircle, Clock, Hourglass } from 'lucide-react';
 
 interface StatusBreakdownChartProps {
@@ -104,21 +109,23 @@ export function StatusBreakdownChart({
 
         {/* Detailed Metrics Grid */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {items.map((item) => {
+          {items.map(item => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
                 className="flex flex-col rounded-lg border border-border/50 bg-background/50 p-3"
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <span>{item.label}</span>
                   <Icon className={`h-3.5 w-3.5 ${item.textColor}`} />
                 </div>
                 <div className="mt-2 text-lg font-bold text-foreground">
                   {item.count.toLocaleString()}
                 </div>
-                <div className={`mt-0.5 text-xs font-semibold ${item.textColor}`}>
+                <div
+                  className={`mt-0.5 text-sm font-semibold ${item.textColor}`}
+                >
                   {item.percentage}%
                 </div>
               </div>

@@ -1,5 +1,10 @@
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from '@repo/ui/components/card';
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+} from '@repo/ui/components/card';
 import {
   Table,
   TableBody,
@@ -26,7 +31,7 @@ export function LinkAnalyticsTable({
         <CardHeader>
           <CardTitle className="text-base font-semibold">{title}</CardTitle>
         </CardHeader>
-        <CardContent className="flex h-32 items-center justify-center text-sm text-muted-foreground">
+        <CardContent className="flex h-32 items-center justify-center text-base text-muted-foreground">
           No link clicks have been recorded for this campaign yet.
         </CardContent>
       </Card>
@@ -37,13 +42,19 @@ export function LinkAnalyticsTable({
     <Card className="border-border/60 bg-card/50 shadow-sm backdrop-blur-sm">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <CardTitle className="text-base font-semibold">{title}</CardTitle>
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1.5 font-medium">
             <MousePointerClick className="h-3.5 w-3.5 text-primary" />
-            <span>Total Clicks: <strong className="text-foreground">{data.totalClicks}</strong></span>
+            <span>
+              Total Clicks:{' '}
+              <strong className="text-foreground">{data.totalClicks}</strong>
+            </span>
           </div>
           <div>
-            <span>Unique Clicks: <strong className="text-foreground">{data.uniqueClicks}</strong></span>
+            <span>
+              Unique Clicks:{' '}
+              <strong className="text-foreground">{data.uniqueClicks}</strong>
+            </span>
           </div>
         </div>
       </CardHeader>
@@ -61,8 +72,11 @@ export function LinkAnalyticsTable({
             </TableHeader>
             <TableBody>
               {data.items.map((item, idx) => (
-                <TableRow key={item.url || idx} className="hover:bg-muted/40 transition-colors">
-                  <TableCell className="font-mono text-xs max-w-md truncate">
+                <TableRow
+                  key={item.url || idx}
+                  className="hover:bg-muted/40 transition-colors"
+                >
+                  <TableCell className="font-mono text-sm max-w-md truncate">
                     <a
                       href={item.url}
                       target="_blank"

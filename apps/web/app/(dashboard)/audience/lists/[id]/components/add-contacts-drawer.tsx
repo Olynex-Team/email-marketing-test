@@ -101,7 +101,7 @@ export function AddContactsDrawer({
     if (selectedIds.size === contacts.length && contacts.length > 0) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(contacts.map((c) => c.id)));
+      setSelectedIds(new Set(contacts.map(c => c.id)));
     }
   };
 
@@ -160,12 +160,12 @@ export function AddContactsDrawer({
             <Input
               placeholder="Search contacts by name or email..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={e => setSearch(e.target.value)}
               className="pl-8"
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
               {contacts.length} contact{contacts.length === 1 ? '' : 's'}{' '}
               available
@@ -185,7 +185,7 @@ export function AddContactsDrawer({
         </div>
 
         {error && (
-          <div className="my-2 rounded-md bg-destructive/15 p-3 text-xs text-destructive">
+          <div className="my-2 rounded-md bg-destructive/15 p-3 text-sm text-destructive">
             {error}
           </div>
         )}
@@ -195,18 +195,18 @@ export function AddContactsDrawer({
           {loading ? (
             <div className="flex flex-col items-center justify-center h-48 gap-2 text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              <span className="text-xs">Loading available contacts...</span>
+              <span className="text-sm">Loading available contacts...</span>
             </div>
           ) : contacts.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center p-4">
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="text-base font-medium text-muted-foreground">
                 {search
                   ? 'No matching contacts found.'
                   : 'All audience contacts are already in this list.'}
               </p>
             </div>
           ) : (
-            contacts.map((contact) => {
+            contacts.map(contact => {
               const isSelected = selectedIds.has(contact.id);
               const fullName = [contact.firstName, contact.lastName]
                 .filter(Boolean)
@@ -223,11 +223,11 @@ export function AddContactsDrawer({
                   }`}
                 >
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-sm font-medium text-foreground truncate">
+                    <span className="text-base font-medium text-foreground truncate">
                       {contact.email}
                     </span>
                     {fullName && (
-                      <span className="text-xs text-muted-foreground truncate">
+                      <span className="text-sm text-muted-foreground truncate">
                         {fullName}
                       </span>
                     )}
@@ -247,7 +247,9 @@ export function AddContactsDrawer({
                           : 'border-muted-foreground/40'
                       }`}
                     >
-                      {isSelected && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                      {isSelected && (
+                        <Check className="h-3.5 w-3.5 stroke-[3]" />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -259,7 +261,7 @@ export function AddContactsDrawer({
         {/* Footer Actions */}
         <SheetFooter className="border-t pt-4 mt-auto">
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {selectedIds.size} contact{selectedIds.size === 1 ? '' : 's'}{' '}
               selected
             </span>

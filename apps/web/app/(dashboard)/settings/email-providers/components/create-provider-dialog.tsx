@@ -40,7 +40,10 @@ const AWS_REGIONS = [
   { value: 'us-west-2', label: 'US West (Oregon) [us-west-2]' },
   { value: 'eu-west-1', label: 'EU (Ireland) [eu-west-1]' },
   { value: 'eu-central-1', label: 'EU (Frankfurt) [eu-central-1]' },
-  { value: 'ap-southeast-1', label: 'Asia Pacific (Singapore) [ap-southeast-1]' },
+  {
+    value: 'ap-southeast-1',
+    label: 'Asia Pacific (Singapore) [ap-southeast-1]',
+  },
   { value: 'ap-southeast-2', label: 'Asia Pacific (Sydney) [ap-southeast-2]' },
   { value: 'ap-south-1', label: 'Asia Pacific (Mumbai) [ap-south-1]' },
 ];
@@ -125,7 +128,12 @@ export function CreateProviderDialog({
         configurationSet: sesConfigurationSet.trim() || undefined,
       };
     } else {
-      if (!smtpHost.trim() || !smtpPort || !smtpUsername.trim() || !smtpPassword) {
+      if (
+        !smtpHost.trim() ||
+        !smtpPort ||
+        !smtpUsername.trim() ||
+        !smtpPassword
+      ) {
         setError('Please fill in all required SMTP server fields.');
         setIsLoading(false);
         return;
@@ -163,9 +171,11 @@ export function CreateProviderDialog({
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle className="text-xl font-bold">
-              {step === 1 ? 'Select Email Provider' : `Configure ${type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}`}
+              {step === 1
+                ? 'Select Email Provider'
+                : `Configure ${type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}`}
             </DialogTitle>
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-sm">
               Step {step} of 2
             </Badge>
           </div>
@@ -177,7 +187,7 @@ export function CreateProviderDialog({
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+          <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-base text-rose-600 dark:text-rose-400">
             {error}
           </div>
         )}
@@ -210,8 +220,9 @@ export function CreateProviderDialog({
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Amazon Simple Email Service. High-deliverability cloud infrastructure.
+                <p className="text-sm text-muted-foreground mt-1">
+                  Amazon Simple Email Service. High-deliverability cloud
+                  infrastructure.
                 </p>
               </div>
             </button>
@@ -242,8 +253,9 @@ export function CreateProviderDialog({
                     <CheckCircle2 className="h-4 w-4 text-primary" />
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Connect any standard SMTP server (SendGrid, Mailgun, Postmark, Self-hosted).
+                <p className="text-sm text-muted-foreground mt-1">
+                  Connect any standard SMTP server (SendGrid, Mailgun, Postmark,
+                  Self-hosted).
                 </p>
               </div>
             </button>
@@ -251,14 +263,16 @@ export function CreateProviderDialog({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label htmlFor="providerName" className="text-xs font-semibold">
+              <Label htmlFor="providerName" className="text-sm font-semibold">
                 Provider Name *
               </Label>
               <Input
                 id="providerName"
-                placeholder={type === 'AWS_SES' ? 'AWS SES Primary' : 'Corporate SMTP'}
+                placeholder={
+                  type === 'AWS_SES' ? 'AWS SES Primary' : 'Corporate SMTP'
+                }
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 required
               />
             </div>
@@ -266,16 +280,16 @@ export function CreateProviderDialog({
             {type === 'AWS_SES' ? (
               <>
                 <div className="space-y-1.5">
-                  <Label htmlFor="sesRegion" className="text-xs font-semibold">
+                  <Label htmlFor="sesRegion" className="text-sm font-semibold">
                     AWS Region *
                   </Label>
                   <select
                     id="sesRegion"
                     value={sesRegion}
-                    onChange={(e) => setSesRegion(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    onChange={e => setSesRegion(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
-                    {AWS_REGIONS.map((r) => (
+                    {AWS_REGIONS.map(r => (
                       <option key={r.value} value={r.value}>
                         {r.label}
                       </option>
@@ -284,20 +298,26 @@ export function CreateProviderDialog({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="accessKeyId" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="accessKeyId"
+                    className="text-sm font-semibold"
+                  >
                     Access Key ID *
                   </Label>
                   <Input
                     id="accessKeyId"
                     placeholder="AKIAIOSFODNN7EXAMPLE"
                     value={sesAccessKeyId}
-                    onChange={(e) => setSesAccessKeyId(e.target.value)}
+                    onChange={e => setSesAccessKeyId(e.target.value)}
                     required
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="secretAccessKey" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="secretAccessKey"
+                    className="text-sm font-semibold"
+                  >
                     Secret Access Key *
                   </Label>
                   <div className="relative">
@@ -306,7 +326,7 @@ export function CreateProviderDialog({
                       type={showPassword ? 'text' : 'password'}
                       placeholder="wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
                       value={sesSecretAccessKey}
-                      onChange={(e) => setSesSecretAccessKey(e.target.value)}
+                      onChange={e => setSesSecretAccessKey(e.target.value)}
                       required
                       className="pr-10"
                     />
@@ -325,14 +345,17 @@ export function CreateProviderDialog({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="configurationSet" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="configurationSet"
+                    className="text-sm font-semibold"
+                  >
                     Configuration Set (Optional)
                   </Label>
                   <Input
                     id="configurationSet"
                     placeholder="my-configuration-set"
                     value={sesConfigurationSet}
-                    onChange={(e) => setSesConfigurationSet(e.target.value)}
+                    onChange={e => setSesConfigurationSet(e.target.value)}
                   />
                 </div>
               </>
@@ -340,19 +363,19 @@ export function CreateProviderDialog({
               <>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="col-span-2 space-y-1.5">
-                    <Label htmlFor="smtpHost" className="text-xs font-semibold">
+                    <Label htmlFor="smtpHost" className="text-sm font-semibold">
                       Host *
                     </Label>
                     <Input
                       id="smtpHost"
                       placeholder="smtp.mailgun.org"
                       value={smtpHost}
-                      onChange={(e) => setSmtpHost(e.target.value)}
+                      onChange={e => setSmtpHost(e.target.value)}
                       required
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="smtpPort" className="text-xs font-semibold">
+                    <Label htmlFor="smtpPort" className="text-sm font-semibold">
                       Port *
                     </Label>
                     <Input
@@ -360,7 +383,7 @@ export function CreateProviderDialog({
                       type="number"
                       placeholder="587"
                       value={smtpPort}
-                      onChange={(e) => setSmtpPort(Number(e.target.value))}
+                      onChange={e => setSmtpPort(Number(e.target.value))}
                       required
                     />
                   </div>
@@ -371,7 +394,7 @@ export function CreateProviderDialog({
                     { port: 587, secure: false, label: '587 (STARTTLS)' },
                     { port: 465, secure: true, label: '465 (SSL/TLS)' },
                     { port: 25, secure: false, label: '25 (Plain)' },
-                  ].map((preset) => (
+                  ].map(preset => (
                     <button
                       key={preset.port}
                       type="button"
@@ -379,7 +402,7 @@ export function CreateProviderDialog({
                         setSmtpPort(preset.port);
                         setSmtpSecure(preset.secure);
                       }}
-                      className={`text-xs px-2.5 py-1 rounded-md border transition-colors ${
+                      className={`text-sm px-2.5 py-1 rounded-md border transition-colors ${
                         smtpPort === preset.port
                           ? 'border-primary bg-primary/10 text-primary font-medium'
                           : 'border-border bg-muted/50 text-muted-foreground'
@@ -391,20 +414,26 @@ export function CreateProviderDialog({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="smtpUsername" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="smtpUsername"
+                    className="text-sm font-semibold"
+                  >
                     Username *
                   </Label>
                   <Input
                     id="smtpUsername"
                     placeholder="apikey or user@example.com"
                     value={smtpUsername}
-                    onChange={(e) => setSmtpUsername(e.target.value)}
+                    onChange={e => setSmtpUsername(e.target.value)}
                     required
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="smtpPassword" className="text-xs font-semibold">
+                  <Label
+                    htmlFor="smtpPassword"
+                    className="text-sm font-semibold"
+                  >
                     Password *
                   </Label>
                   <div className="relative">
@@ -413,7 +442,7 @@ export function CreateProviderDialog({
                       type={showPassword ? 'text' : 'password'}
                       placeholder="••••••••••••••••"
                       value={smtpPassword}
-                      onChange={(e) => setSmtpPassword(e.target.value)}
+                      onChange={e => setSmtpPassword(e.target.value)}
                       required
                       className="pr-10"
                     />
@@ -432,21 +461,21 @@ export function CreateProviderDialog({
                 </div>
 
                 <div className="flex items-center gap-4 pt-1">
-                  <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
                     <input
                       type="checkbox"
                       checked={smtpSecure}
-                      onChange={(e) => setSmtpSecure(e.target.checked)}
+                      onChange={e => setSmtpSecure(e.target.checked)}
                       className="rounded border-input text-primary focus:ring-primary"
                     />
                     <span>SSL/TLS (Secure Connection)</span>
                   </label>
 
-                  <label className="flex items-center gap-2 text-xs cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer">
                     <input
                       type="checkbox"
                       checked={smtpIgnoreTls}
-                      onChange={(e) => setSmtpIgnoreTls(e.target.checked)}
+                      onChange={e => setSmtpIgnoreTls(e.target.checked)}
                       className="rounded border-input text-primary focus:ring-primary"
                     />
                     <span>Ignore TLS Certificate Errors</span>
@@ -456,11 +485,11 @@ export function CreateProviderDialog({
             )}
 
             <div className="pt-2 border-t">
-              <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
+                  onChange={e => setIsDefault(e.target.checked)}
                   className="rounded border-input text-primary focus:ring-primary"
                 />
                 <span>Set as default email provider for this account</span>
@@ -488,10 +517,7 @@ export function CreateProviderDialog({
 
         {step === 1 && (
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => handleOpenChange(false)}
-            >
+            <Button variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
             <Button onClick={handleNext} className="gap-1.5">

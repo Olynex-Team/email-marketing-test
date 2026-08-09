@@ -6,11 +6,14 @@ Version: 1.0 (MVP)
 
 # Purpose
 
-This document defines the Next.js frontend architecture standards for the Email Marketing Platform.
+This document defines the Next.js frontend architecture standards for the Email
+Marketing Platform.
 
-All frontend implementations must follow these patterns to ensure production-grade performance, proper SSR/CSR boundaries, and optimal caching.
+All frontend implementations must follow these patterns to ensure
+production-grade performance, proper SSR/CSR boundaries, and optimal caching.
 
-These rules are derived from the patterns established in the olynex-portfolio-redesign project and adapted for this monorepo architecture.
+These rules are derived from the patterns established in the
+olynex-portfolio-redesign project and adapted for this monorepo architecture.
 
 ---
 
@@ -23,6 +26,7 @@ Every page and layout is a **Server Component** by default.
 Never add `'use client'` to a page or layout file unless absolutely necessary.
 
 If a page needs client-side interactivity:
+
 - Extract the interactive part into a **separate client component**.
 - Import that client component from the server page.
 - The page itself remains a Server Component.
@@ -66,7 +70,8 @@ export default async function DashboardPage() {
 
 ### Pattern: Server-Side API Calls
 
-Create a dedicated server-side API utility that calls the NestJS backend using `fetch` with proper caching:
+Create a dedicated server-side API utility that calls the NestJS backend using
+`fetch` with proper caching:
 
 ```tsx
 // lib/api/server.ts — runs on the server only
@@ -101,10 +106,14 @@ export async function serverFetch<T>(
 
 ### Caching Rules
 
-- Use `next: { revalidate: 60 }` for dashboard summary data (revalidate every 60 seconds).
-- Use `next: { revalidate: 0 }` or `cache: 'no-store'` for data that must always be fresh (e.g., current user session).
-- Use `next: { tags: ['campaigns'] }` for tag-based revalidation after mutations.
-- Call `revalidateTag('campaigns')` or `revalidatePath('/dashboard')` after server actions that mutate data.
+- Use `next: { revalidate: 60 }` for dashboard summary data (revalidate every 60
+  seconds).
+- Use `next: { revalidate: 0 }` or `cache: 'no-store'` for data that must always
+  be fresh (e.g., current user session).
+- Use `next: { tags: ['campaigns'] }` for tag-based revalidation after
+  mutations.
+- Call `revalidateTag('campaigns')` or `revalidatePath('/dashboard')` after
+  server actions that mutate data.
 
 ## Client-Side Data Fetching (Only When Necessary)
 
@@ -115,7 +124,8 @@ Use client-side fetching only for:
 - Infinite scroll / load more
 - Optimistic UI updates
 
-For these cases, use the existing `lib/api.ts` client utility with `'use client'` components.
+For these cases, use the existing `lib/api.ts` client utility with
+`'use client'` components.
 
 ---
 
@@ -123,7 +133,8 @@ For these cases, use the existing `lib/api.ts` client utility with `'use client'
 
 ## Pattern: Server-Side Auth Guard
 
-Authentication checks must happen on the server using an async component wrapper, never with `useEffect` in the layout.
+Authentication checks must happen on the server using an async component
+wrapper, never with `useEffect` in the layout.
 
 ```tsx
 // app/(dashboard)/layout.tsx — NO 'use client'
@@ -138,7 +149,9 @@ function DashboardLoading() {
     <div className="flex h-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-2">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        <p className="text-sm font-medium text-muted-foreground">Loading...</p>
+        <p className="text-base font-medium text-muted-foreground">
+          Loading...
+        </p>
       </div>
     </div>
   );
@@ -150,7 +163,11 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <Suspense fallback={<DashboardLoading />}>
       <AuthGuard>
@@ -175,7 +192,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
 ## Use `loading.tsx` Files
 
-Every route segment should have a `loading.tsx` file that provides an instant loading skeleton.
+Every route segment should have a `loading.tsx` file that provides an instant
+loading skeleton.
 
 ```tsx
 // app/(dashboard)/dashboard/loading.tsx — NO 'use client'
@@ -200,7 +218,8 @@ export default function DashboardLoading() {
 
 ## Suspense Boundaries
 
-Use `<Suspense>` to wrap async sub-sections within a page for progressive rendering:
+Use `<Suspense>` to wrap async sub-sections within a page for progressive
+rendering:
 
 ```tsx
 export default async function DashboardPage() {

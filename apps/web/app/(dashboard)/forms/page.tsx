@@ -5,7 +5,8 @@ import type { FormsResponse } from './types';
 
 export const metadata = {
   title: 'Web Forms | Olynex',
-  description: 'Create embeddable signup forms to capture subscribers automatically.',
+  description:
+    'Create embeddable signup forms to capture subscribers automatically.',
 };
 
 export default async function FormsPage({
@@ -35,12 +36,9 @@ export default async function FormsPage({
     if (search) query.set('search', search);
     if (status) query.set('status', status);
 
-    formsRes = await serverFetch<FormsResponse>(
-      `/forms?${query.toString()}`,
-      {
-        cache: 'no-store',
-      },
-    );
+    formsRes = await serverFetch<FormsResponse>(`/forms?${query.toString()}`, {
+      cache: 'no-store',
+    });
   } catch {
     formsRes = {
       data: [],
@@ -58,8 +56,9 @@ export default async function FormsPage({
       {/* Page Header */}
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">Web Forms</h1>
-        <p className="text-muted-foreground text-sm">
-          Design and embed signup forms to collect subscriber information and grow your audience.
+        <p className="text-muted-foreground text-base">
+          Design and embed signup forms to collect subscriber information and
+          grow your audience.
         </p>
       </div>
 
