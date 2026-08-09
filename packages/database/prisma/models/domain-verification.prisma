@@ -18,6 +18,7 @@ model DomainVerification {
   deletedAt          DateTime?
   
   provider           EmailProvider?           @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  accountSettings    AccountSettings[]        @relation("TrackingDomain")
 
   @@index([accountId])
   @@index([accountId, deletedAt])

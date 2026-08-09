@@ -98,6 +98,10 @@ export class DnsVerificationService {
       },
     });
 
+    if (!isVerified) {
+      await this.domainsService.invalidateTrackingConfiguration(accountId, domainId);
+    }
+
     await prisma.settingsAuditLog.create({
       data: {
         accountId,
@@ -169,6 +173,27 @@ export class DnsVerificationService {
       }
     }
 
+    if (domain.purposes.includes('TRACKING')) {
+      const trackingCnameTarget = process.env.TRACKING_CNAME_TARGET;
+      if (!trackingCnameTarget) {
+        expectedRecords.push({
+          type: 'CNAME',
+          hostname: domain.domain,
+          value: 'MISSING_TRACKING_CNAME_TARGET',
+          purpose: 'TRACKING',
+          _isPlatformError: true,
+        });
+      } else {
+        expectedRecords.push({
+          type: 'CNAME',
+          hostname: domain.domain,
+          value: trackingCnameTarget,
+          purpose: 'TRACKING',
+          _isPlatformError: false,
+        });
+      }
+    }
+
     // 4. Verify expected records (live resolution)
     const verifiedExpectedRecords = await Promise.all(
       expectedRecords.map(async (record) => {
@@ -205,7 +230,8 @@ export class DnsVerificationService {
         }
         
         let status = 'MISSING';
-        if (isError) status = 'ERROR';
+        if (record._isPlatformError) status = 'ERROR';
+        else if (isError) status = 'ERROR';
         else if (isMatch) status = 'VERIFIED';
         else if (isFound) status = 'INVALID';
 
@@ -251,6 +277,11 @@ export class DnsVerificationService {
         lastCheckedAt: new Date(),
       },
     });
+
+    const trackingRecord = verifiedExpectedRecords.find((r) => r.purpose === 'TRACKING');
+    if (trackingRecord && trackingRecord.status !== 'VERIFIED' && !trackingRecord._isPlatformError) {
+      await this.domainsService.invalidateTrackingConfiguration(accountId, domainId);
+    }
 
     return {
       success: true,

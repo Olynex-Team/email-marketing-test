@@ -490,13 +490,20 @@ export function DomainsClient({ initialDomains, providers = [] }: { initialDomai
                       </Button>
                     </div>
                     
-                    <div className="grid grid-cols-[80px_1fr_auto] gap-2 items-center">
-                      <span className="text-sm text-muted-foreground font-medium">Value</span>
-                      <Input readOnly value={record.value} className="font-mono text-xs bg-card" />
-                      <Button variant="outline" size="icon" onClick={() => copyText(record.value, 'value')}>
-                        {copiedValue ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-                      </Button>
-                    </div>
+                    {record.value === 'MISSING_TRACKING_CNAME_TARGET' ? (
+                      <div className="col-span-3 p-3 mt-2 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-start gap-2">
+                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <span>Platform configuration error: The tracking CNAME target is not configured on the server. Tracking verification is suspended.</span>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-[80px_1fr_auto] gap-2 items-center">
+                        <span className="text-sm text-muted-foreground font-medium">Value</span>
+                        <Input readOnly value={record.value} className="font-mono text-xs bg-card" />
+                        <Button variant="outline" size="icon" onClick={() => copyText(record.value, 'value')}>
+                          {copiedValue ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

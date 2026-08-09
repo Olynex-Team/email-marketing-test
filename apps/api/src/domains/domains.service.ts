@@ -90,6 +90,10 @@ export class DomainsService {
       },
     });
     
+    if (data.purposes && !data.purposes.includes('TRACKING')) {
+      await this.invalidateTrackingConfiguration(accountId, id);
+    }
+    
     const { verificationToken: _, ...safeDomain } = updated;
     return safeDomain;
   }
@@ -102,8 +106,17 @@ export class DomainsService {
       data: { deletedAt: new Date() },
     });
     
+    await this.invalidateTrackingConfiguration(accountId, id);
+    
     const { verificationToken: _, ...safeDomain } = deleted;
     return safeDomain;
+  }
+  
+  async invalidateTrackingConfiguration(accountId: string, domainId: string) {
+    await prisma.accountSettings.updateMany({
+      where: { accountId, trackingDomainId: domainId },
+      data: { trackingDomainId: null, customTrackingDomain: null }
+    });
   }
   
   async getDnsRecords(accountId: string, id: string) {
@@ -166,5 +179,46 @@ export class DomainsService {
     }
 
     return { isEligible: true, hasRecord: true };
+  }
+
+  async checkTrackingEligibility(accountId: string, domainId: string): Promise<{
+    isEligible: boolean;
+    reason?: string;
+  }> {
+    const record = await prisma.domainVerification.findFirst({
+      where: {
+        id: domainId,
+        accountId,
+        deletedAt: null,
+      },
+    });
+
+    if (!record) {
+      return { isEligible: false, reason: 'Domain not found' };
+    }
+
+    if (record.status !== 'ACTIVE') {
+      return { isEligible: false, reason: `Domain is ${record.status.toLowerCase()}` };
+    }
+
+    if (record.verificationStatus !== 'VERIFIED') {
+      return { isEligible: false, reason: 'Domain ownership has not been verified' };
+    }
+
+    const purposes = record.purposes as string[];
+    if (!purposes.includes('TRACKING')) {
+      return { isEligible: false, reason: 'Domain is not authorized for tracking' };
+    }
+
+    const dnsRecords = Array.isArray(record.dnsRecords) ? record.dnsRecords : [];
+    const trackingCname = dnsRecords.find(
+      (r: any) => r.type === 'CNAME' && r.purpose === 'TRACKING' && r.status === 'VERIFIED'
+    );
+
+    if (!trackingCname) {
+      return { isEligible: false, reason: 'Tracking CNAME record is not verified' };
+    }
+
+    return { isEligible: true };
   }
 }

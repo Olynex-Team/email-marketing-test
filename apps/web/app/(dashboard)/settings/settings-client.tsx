@@ -67,6 +67,7 @@ interface SettingsClientProps {
   initialSettings: AccountSettingsResponse;
   verifiedSenders: SenderOption[];
   activeProviders: ProviderOption[];
+  verifiedTrackingDomains?: { id: string; domain: string }[];
 }
 
 type TabType =
@@ -102,6 +103,7 @@ export function SettingsClient({
   initialSettings,
   verifiedSenders,
   activeProviders,
+  verifiedTrackingDomains = [],
 }: SettingsClientProps) {
   const [settings, setSettings] =
     useState<AccountSettingsResponse>(initialSettings);
@@ -1228,33 +1230,59 @@ export function SettingsClient({
 
             <div className="pt-4 border-t border-border/60">
               <label className="block text-sm font-medium text-foreground mb-1.5">
-                Custom Tracking Domain (CNAME)
+                Tracking Domain
               </label>
-              <input
-                type="text"
-                defaultValue={settings.customTrackingDomain || ''}
-                onBlur={e => {
-                  if (
-                    e.target.value !== (settings.customTrackingDomain || '')
-                  ) {
-                    startTransition(async () => {
-                      const res = await updateTrackingSettings({
-                        customTrackingDomain: e.target.value,
+              
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="w-full md:w-1/2">
+                  <select
+                    value={settings.trackingDomainId || ''}
+                    onChange={e => {
+                      const newId = e.target.value || null;
+                      const updated = { ...settings, trackingDomainId: newId };
+                      setSettings(updated);
+                      startTransition(async () => {
+                        const res = await updateTrackingSettings({
+                          trackingDomainId: newId,
+                        });
+                        if (res.success && res.data) {
+                          setSettings(res.data);
+                          showToast('success', 'Tracking domain updated.');
+                        } else {
+                          showToast('error', res.error || 'Failed to update tracking domain.');
+                          setSettings(settings); // rollback
+                        }
                       });
-                      if (res.success && res.data) {
-                        setSettings(res.data);
-                        showToast('success', 'Custom tracking domain updated.');
-                      }
-                    });
-                  }
-                }}
-                placeholder="e.g. click.yourdomain.com"
-                className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              <p className="text-sm text-muted-foreground mt-1">
-                Points your custom branded domain to the tracking engine to
-                improve deliverability and trust.
-              </p>
+                    }}
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="">-- No Tracking Domain --</option>
+                    {verifiedTrackingDomains.map(d => (
+                      <option key={d.id} value={d.id}>
+                        {d.domain}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Select a verified domain with TRACKING purpose to improve deliverability and trust.
+                  </p>
+                </div>
+                
+                <div className="w-full md:w-1/2">
+                  <label className="block text-sm font-medium text-muted-foreground mb-1">
+                    Computed CNAME Target
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={settings.customTrackingDomain || 'N/A'}
+                    className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-base font-mono text-muted-foreground"
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">
+                    This value is automatically computed by the system based on your selection.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         )}
