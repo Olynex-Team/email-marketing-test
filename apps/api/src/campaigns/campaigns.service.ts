@@ -49,11 +49,15 @@ import type {
   SendTestEmailDto,
   ScheduleCampaignDto,
 } from './dto/campaigns.dto';
+import { DomainsService } from '../domains/domains.service';
+import { SenderIdentitiesService } from '../sender-identities/sender-identities.service';
 
 @Injectable()
 export class CampaignsService {
   constructor(
     private readonly segmentsService: SegmentsService,
+    private readonly domainsService: DomainsService,
+    private readonly senderIdentitiesService: SenderIdentitiesService,
     @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
     @InjectQueue(CAMPAIGN_QUEUE_NAME) private readonly campaignQueue: Queue,
   ) {}
@@ -1122,6 +1126,22 @@ export class CampaignsService {
     return { success: true, message: 'Test email queued' };
   }
 
+  private async checkCampaignEligibility(accountId: string, campaign: any): Promise<void> {
+    const senderIdentity = campaign.senderIdentityId 
+      ? await prisma.senderIdentity.findFirst({ where: { id: campaign.senderIdentityId, accountId, status: 'VERIFIED', deletedAt: null } })
+      : (await prisma.senderIdentity.findFirst({ where: { accountId, isDefault: true, status: 'VERIFIED', deletedAt: null } })
+        || await prisma.senderIdentity.findFirst({ where: { accountId, status: 'VERIFIED', deletedAt: null } }));
+    
+    if (!senderIdentity || !senderIdentity.email) return;
+
+    const domain = senderIdentity.email.substring(senderIdentity.email.lastIndexOf('@') + 1).toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
+
+    if (eligibility.hasRecord && !eligibility.isEligible) {
+      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
+    }
+  }
+
   async sendCampaign(accountId: string, id: string) {
     const campaign = await prisma.campaign.findUnique({
       where: { id, accountId },
@@ -1153,6 +1173,8 @@ export class CampaignsService {
         'Campaign content (subject and HTML) is missing.',
       );
     }
+
+    await this.checkCampaignEligibility(accountId, campaign);
 
     // Transition to QUEUED
     const updated = await prisma.campaign.update({
@@ -1211,6 +1233,8 @@ export class CampaignsService {
         'Campaign content (subject and HTML) is missing.',
       );
     }
+
+    await this.checkCampaignEligibility(accountId, campaign);
 
     // Transition to SCHEDULED
     const updated = await prisma.campaign.update({

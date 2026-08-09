@@ -122,4 +122,49 @@ export class DomainsService {
     
     return [platformRecord, ...records];
   }
+
+  async checkSendingEligibility(accountId: string, domain: string): Promise<{
+    isEligible: boolean;
+    reason?: string;
+    hasRecord: boolean;
+  }> {
+    const record = await prisma.domainVerification.findFirst({
+      where: {
+        accountId,
+        domain: domain.toLowerCase(),
+        deletedAt: null,
+      },
+    });
+
+    if (!record) {
+      return { isEligible: false, hasRecord: false };
+    }
+
+    if (record.status === 'SUSPENDED' || record.status === 'ARCHIVED') {
+      return {
+        isEligible: false,
+        hasRecord: true,
+        reason: `Domain is ${record.status.toLowerCase()}`,
+      };
+    }
+
+    if (record.verificationStatus !== 'VERIFIED') {
+      return {
+        isEligible: false,
+        hasRecord: true,
+        reason: 'Domain ownership has not been verified',
+      };
+    }
+
+    const purposes = record.purposes as string[];
+    if (!purposes.includes('SENDING')) {
+      return {
+        isEligible: false,
+        hasRecord: true,
+        reason: 'Domain is not authorized for sending',
+      };
+    }
+
+    return { isEligible: true, hasRecord: true };
+  }
 }
