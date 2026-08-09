@@ -8,10 +8,6 @@ import { FormsModule } from '../forms/forms.module'; // Import to use FormsServi
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 10,
-    }]),
     QueueModule.registerTrackingQueue(),
     FormsModule,
   ],

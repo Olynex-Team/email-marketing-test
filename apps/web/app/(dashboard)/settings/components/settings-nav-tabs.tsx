@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@repo/ui/lib/utils';
-import { Settings, Server, UserCheck, Key } from 'lucide-react';
+import { Settings, Server, UserCheck, Key, Globe } from 'lucide-react';
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
@@ -14,6 +14,12 @@ export function SettingsNavTabs() {
       href: '/settings',
       icon: Settings,
       active: pathname === '/settings',
+    },
+    {
+      name: 'Domains',
+      href: '/settings/domains',
+      icon: Globe,
+      active: pathname.startsWith('/settings/domains'),
     },
     {
       name: 'Email Providers',

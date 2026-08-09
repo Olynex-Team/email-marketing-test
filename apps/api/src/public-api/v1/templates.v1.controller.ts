@@ -8,6 +8,7 @@ import {
   UseFilters,
   UsePipes,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { ApiKeyGuard } from '../../auth/guards/api-key.guard';
 import { ScopesGuard } from '../../auth/guards/scopes.guard';
 import { RequireScopes } from '../../auth/decorators/require-scopes.decorator';
@@ -23,6 +24,7 @@ import {
   type QueryTemplatesDto,
 } from '@repo/validation';
 
+@Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/templates')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
 @UseInterceptors(

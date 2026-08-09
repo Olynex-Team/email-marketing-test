@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { prisma, DomainStatus, DomainVerificationStatus } from '@repo/database';
 import type { CreateDomainInput, UpdateDomainInput } from '@repo/validation';
+import * as crypto from 'crypto';
 
 @Injectable()
 export class DomainsService {
   async createDomain(accountId: string, data: CreateDomainInput) {
-    // Check for duplicate active domain
     const existing = await prisma.domainVerification.findFirst({
       where: {
         accountId,
@@ -18,7 +18,9 @@ export class DomainsService {
       throw new ConflictException(`Domain ${data.domain} already exists in this account.`);
     }
 
-    return prisma.domainVerification.create({
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+
+    const domain = await prisma.domainVerification.create({
       data: {
         accountId,
         domain: data.domain,
@@ -26,18 +28,37 @@ export class DomainsService {
         providerId: data.providerId,
         status: DomainStatus.ACTIVE,
         verificationStatus: DomainVerificationStatus.PENDING,
+        verificationToken,
       },
     });
+    
+    const { verificationToken: _token, ...safeDomain } = domain;
+    return safeDomain;
   }
 
   async getDomains(accountId: string) {
-    return prisma.domainVerification.findMany({
+    const domains = await prisma.domainVerification.findMany({
       where: { accountId, deletedAt: null },
       orderBy: { createdAt: 'desc' },
     });
+    
+    return domains.map(({ verificationToken: _, ...d }) => d);
   }
 
   async getDomain(accountId: string, id: string) {
+    const domain = await prisma.domainVerification.findFirst({
+      where: { id, accountId, deletedAt: null },
+    });
+
+    if (!domain) {
+      throw new NotFoundException('Domain not found');
+    }
+
+    const { verificationToken: _, ...safeDomain } = domain;
+    return safeDomain;
+  }
+  
+  async getDomainWithToken(accountId: string, id: string) {
     const domain = await prisma.domainVerification.findFirst({
       where: { id, accountId, deletedAt: null },
     });
@@ -52,21 +73,41 @@ export class DomainsService {
   async updateDomain(accountId: string, id: string, data: UpdateDomainInput) {
     const domain = await this.getDomain(accountId, id);
 
-    return prisma.domainVerification.update({
+    const updated = await prisma.domainVerification.update({
       where: { id: domain.id },
       data: {
         purposes: data.purposes !== undefined ? data.purposes : undefined,
         providerId: data.providerId !== undefined ? data.providerId : undefined,
       },
     });
+    
+    const { verificationToken: _, ...safeDomain } = updated;
+    return safeDomain;
   }
 
   async deleteDomain(accountId: string, id: string) {
     const domain = await this.getDomain(accountId, id);
 
-    return prisma.domainVerification.update({
+    const deleted = await prisma.domainVerification.update({
       where: { id: domain.id },
       data: { deletedAt: new Date() },
     });
+    
+    const { verificationToken: _, ...safeDomain } = deleted;
+    return safeDomain;
+  }
+  
+  async getDnsRecords(accountId: string, id: string) {
+    const domain = await this.getDomainWithToken(accountId, id);
+    
+    return [
+      {
+        type: 'TXT',
+        hostname: `_platform-verify.${domain.domain}`,
+        value: `v=platform-verify token=${domain.verificationToken}`,
+        purpose: 'PLATFORM_OWNERSHIP',
+        status: domain.verificationStatus
+      }
+    ];
   }
 }

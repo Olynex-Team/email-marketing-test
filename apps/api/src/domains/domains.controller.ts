@@ -1,15 +1,20 @@
 import { Controller, Get, Post, Body, Param, Delete, UseGuards, Patch } from '@nestjs/common';
 import { DomainsService } from './domains.service';
+import { DnsVerificationService } from './dns-verification.service';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentAccountId } from '../auth/decorators/current-account-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { createDomainSchema, updateDomainSchema } from '@repo/validation';
 import type { CreateDomainInput, UpdateDomainInput } from '@repo/validation';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('domains')
 @UseGuards(AuthGuard)
 export class DomainsController {
-  constructor(private readonly domainsService: DomainsService) {}
+  constructor(
+    private readonly domainsService: DomainsService,
+    private readonly dnsVerificationService: DnsVerificationService,
+  ) {}
 
   @Post()
   async createDomain(
@@ -32,6 +37,25 @@ export class DomainsController {
     @Param('id') id: string,
   ) {
     const data = await this.domainsService.getDomain(accountId, id);
+    return { success: true, data };
+  }
+
+  @Get(':id/dns-records')
+  async getDnsRecords(
+    @CurrentAccountId() accountId: string,
+    @Param('id') id: string,
+  ) {
+    const data = await this.domainsService.getDnsRecords(accountId, id);
+    return { success: true, data };
+  }
+
+  @Post(':id/verify')
+  @UseGuards(ThrottlerGuard)
+  async verifyDomain(
+    @CurrentAccountId() accountId: string,
+    @Param('id') id: string,
+  ) {
+    const data = await this.dnsVerificationService.verifyOwnership(accountId, id);
     return { success: true, data };
   }
 
