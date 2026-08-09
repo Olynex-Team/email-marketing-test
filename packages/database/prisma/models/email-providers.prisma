@@ -13,9 +13,10 @@ model EmailProvider {
   updatedAt        DateTime         @updatedAt
   deletedAt        DateTime?
 
-  senderIdentities SenderIdentity[]
-  trackingEvents   TrackingEvent[]
-  accountSettings  AccountSettings[] @relation("DefaultEmailProvider")
+  senderIdentities    SenderIdentity[]
+  trackingEvents      TrackingEvent[]
+  accountSettings     AccountSettings[] @relation("DefaultEmailProvider")
+  domainVerifications DomainVerification[]
 
   @@unique([accountId, name], name: "account_provider_name_unique")
   @@index([accountId])

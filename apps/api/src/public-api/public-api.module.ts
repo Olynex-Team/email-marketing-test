@@ -35,13 +35,6 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
 
 @Module({
   imports: [
-    ThrottlerModule.forRoot([
-      {
-        name: 'public_api',
-        ttl: 60000, // 60 seconds
-        limit: 120, // 120 requests per minute
-      },
-    ]),
     ApiKeysModule,
     ContactsModule,
     ListsModule,

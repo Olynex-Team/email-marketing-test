@@ -17,4 +17,4 @@ export * from "./suppressions";
 export * from './landing-pages';
 export * from './sanitize-html';
 export * from './api-keys';
-
+export * from './domains';
