@@ -38,3 +38,9 @@ export const queryListContactsSchema = z.object({
 });
 
 export type QueryListContactsInput = z.infer<typeof queryListContactsSchema>;
+
+export type CreateListDto = CreateListInput;
+export type UpdateListDto = UpdateListInput;
+export type QueryListsDto = QueryListsInput;
+export type AddContactsToListDto = AddContactsToListInput;
+export type QueryListContactsDto = QueryListContactsInput;

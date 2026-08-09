@@ -111,7 +111,7 @@ describe('LandingPagesService', () => {
       const result = await service.findAll('acc-1', { page: 1, limit: 10 });
 
       expect(result.data).toHaveLength(1);
-      expect(result.data[0].metrics).toEqual({
+      expect(result.data[0]!.metrics).toEqual({
         views: 2,
         submissions: 1,
         conversionRate: 50,

@@ -67,3 +67,8 @@ export type TemplateStatus = z.infer<typeof templateStatusSchema>;
 export type CreateTemplateInput = z.infer<typeof createTemplateSchema>;
 export type UpdateTemplateInput = z.infer<typeof updateTemplateSchema>;
 export type QueryTemplatesInput = z.infer<typeof queryTemplatesSchema>;
+
+export type CreateTemplateDto = CreateTemplateInput;
+export type UpdateTemplateDto = UpdateTemplateInput;
+export type QueryTemplatesDto = QueryTemplatesInput;
+

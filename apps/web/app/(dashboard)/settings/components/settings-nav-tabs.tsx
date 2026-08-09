@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@repo/ui/lib/utils';
-import { Settings, Server, UserCheck } from 'lucide-react';
+import { Settings, Server, UserCheck, Key } from 'lucide-react';
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
@@ -27,7 +27,14 @@ export function SettingsNavTabs() {
       icon: UserCheck,
       active: pathname.startsWith('/settings/sender-identities'),
     },
+    {
+      name: 'API Keys & Access',
+      href: '/settings/api-keys',
+      icon: Key,
+      active: pathname.startsWith('/settings/api-keys'),
+    },
   ];
+
 
   return (
     <div className="flex border-b border-border mb-6">

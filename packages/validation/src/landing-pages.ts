@@ -74,3 +74,9 @@ export type CreateLandingPageInput = z.infer<typeof createLandingPageSchema>;
 export type UpdateLandingPageInput = z.infer<typeof updateLandingPageSchema>;
 export type UpdateLandingPageBuilderInput = z.infer<typeof updateLandingPageBuilderSchema>;
 export type QueryLandingPagesInput = z.infer<typeof queryLandingPagesSchema>;
+
+export type CreateLandingPageDto = CreateLandingPageInput;
+export type UpdateLandingPageDto = UpdateLandingPageInput;
+export type UpdateLandingPageBuilderDto = UpdateLandingPageBuilderInput;
+export type QueryLandingPagesDto = QueryLandingPagesInput;
+

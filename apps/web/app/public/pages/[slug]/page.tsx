@@ -5,7 +5,8 @@ import { PublicFormRenderer } from '../../../../components/forms/public-form-ren
 const API_URL =
   process.env.API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  'http://localhost:4000/api/v1';
+  'http://localhost:4000/api';
+
 
 /** Lightweight fetch for public endpoints that don't require auth cookies. */
 async function publicFetch<T>(endpoint: string): Promise<T> {

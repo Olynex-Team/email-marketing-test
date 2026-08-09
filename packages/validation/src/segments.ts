@@ -93,3 +93,10 @@ export type UpdateSegmentInput = z.infer<typeof updateSegmentSchema>;
 export type QuerySegmentsInput = z.infer<typeof querySegmentsSchema>;
 export type PreviewSegmentRulesInput = z.infer<typeof previewSegmentRulesSchema>;
 export type QuerySegmentContactsInput = z.infer<typeof querySegmentContactsSchema>;
+
+export type CreateSegmentDto = CreateSegmentInput;
+export type UpdateSegmentDto = UpdateSegmentInput;
+export type QuerySegmentsDto = QuerySegmentsInput;
+export type PreviewSegmentRulesDto = PreviewSegmentRulesInput;
+export type QuerySegmentContactsDto = QuerySegmentContactsInput;
+

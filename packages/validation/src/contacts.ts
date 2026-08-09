@@ -36,3 +36,9 @@ export const exportContactsSchema = z.object({
 });
 export type ExportContactsInput = z.infer<typeof exportContactsSchema>;
 
+export type CreateContactDto = CreateContactInput;
+export type UpdateContactDto = UpdateContactInput;
+export type QueryContactsDto = QueryContactsInput;
+export type ImportContactsDto = ImportContactsInput;
+export type ExportContactsDto = ExportContactsInput;
+

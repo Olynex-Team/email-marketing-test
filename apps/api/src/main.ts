@@ -12,8 +12,9 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Versioned API prefix per ARCHITECTURE.md
-  app.setGlobalPrefix('api/v1');
+  // Global API prefix (v1 controllers specify 'v1/...')
+  app.setGlobalPrefix('api');
+
 
   // Standardized response format per ARCHITECTURE.md
   app.useGlobalFilters(new GlobalExceptionFilter());

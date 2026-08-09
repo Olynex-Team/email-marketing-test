@@ -1,0 +1,75 @@
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+model ApiKey {
+  id          String       @id @default(cuid())
+  accountId   String
+  name        String
+  keyPrefix   String       // e.g. "emp_live_abc12345"
+  keyHash     String       @unique // SHA-256 hash of secret key
+  scopes      String[]     // Array of allowed scopes e.g. ["contacts:read", "contacts:write"]
+  status      ApiKeyStatus @default(ACTIVE)
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  revokedAt   DateTime?
+  createdById String?
+
+  @@index([accountId])
+  @@index([keyHash])
+  @@index([accountId, status])
+}
+
+model ApiAuditLog {
+  id        String   @id @default(cuid())
+  accountId String
+  apiKeyId  String?
+  action    String   // "API_KEY_CREATED", "API_KEY_REVOKED", "API_KEY_ROTATED", "AUTH_FAILURE"
+  actorId   String?
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([accountId])
+  @@index([apiKeyId])
+  @@index([createdAt])
+}
+
+model ApiUsageLog {
+  id           String   @id @default(cuid())
+  accountId    String
+  apiKeyId     String
+  endpoint     String
+  method       String
+  statusCode   Int
+  responseTime Int      // Request duration in ms
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  @@index([accountId, createdAt])
+  @@index([apiKeyId, createdAt])
+  @@index([createdAt])
+}
+
+model ApiIdempotencyRecord {
+  id             String   @id @default(cuid())
+  accountId      String
+  idempotencyKey String
+  endpoint       String
+  method         String
+  requestHash    String   // SHA-256 hash of serialized request payload
+  statusCode     Int
+  responseBody   Json
+  status         String   @default("COMPLETED") // "PENDING" or "COMPLETED"
+  createdAt      DateTime @default(now())
+  expiresAt      DateTime // TTL timestamp for cleanup
+
+  @@unique([accountId, idempotencyKey], name: "account_idempotency_unique")
+  @@index([accountId])
+  @@index([expiresAt])
+}

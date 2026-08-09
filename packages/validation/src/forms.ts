@@ -180,3 +180,9 @@ export type CreateFormInput = z.infer<typeof createFormSchema>;
 export type UpdateFormInput = z.infer<typeof updateFormSchema>;
 export type QueryFormsInput = z.infer<typeof queryFormsSchema>;
 export type SubmitFormInput = z.infer<typeof submitFormSchema>;
+
+export type CreateFormDto = CreateFormInput;
+export type UpdateFormDto = UpdateFormInput;
+export type QueryFormsDto = QueryFormsInput;
+export type SubmitFormDto = SubmitFormInput;
+
