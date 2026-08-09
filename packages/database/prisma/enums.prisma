@@ -108,3 +108,22 @@ enum SenderIdentityStatus {
   FAILED
   DISABLED
 }
+
+enum DomainStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum DomainVerificationStatus {
+  PENDING
+  VERIFYING
+  VERIFIED
+  FAILED
+}
+
+enum DomainPurpose {
+  SENDING
+  TRACKING
+  MAIL_FROM
+}

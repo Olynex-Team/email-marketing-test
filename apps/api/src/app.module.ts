@@ -22,6 +22,7 @@ import { SuppressionsModule } from './suppressions/suppressions.module';
 import { LandingPagesModule } from './landing-pages/landing-pages.module';
 import { ApiKeysModule } from './api-keys/api-keys.module';
 import { PublicApiModule } from './public-api/public-api.module';
+import { DomainsModule } from './domains/domains.module';
 import { QueueModule } from '@repo/queue';
 
 @Module({
@@ -47,6 +48,7 @@ import { QueueModule } from '@repo/queue';
     LandingPagesModule,
     ApiKeysModule,
     PublicApiModule,
+    DomainsModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],
