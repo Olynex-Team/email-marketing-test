@@ -33,66 +33,104 @@ export interface DomainDnsRecord {
 }
 
 export async function getDomains(): Promise<{ success: boolean; data: DomainItem[] }> {
-  return serverFetch<{ success: boolean; data: DomainItem[] }>('/domains', {
-    cache: 'no-store',
-  });
+  try {
+    const result = await serverFetch<DomainItem[]>('/domains', {
+      cache: 'no-store',
+    });
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch domains';
+    return { success: false, data: [], error: message } as any;
+  }
 }
 
 export async function getDomain(id: string): Promise<{ success: boolean; data: DomainItem }> {
-  return serverFetch<{ success: boolean; data: DomainItem }>(`/domains/${id}`, {
-    cache: 'no-store',
-  });
+  try {
+    const result = await serverFetch<DomainItem>(`/domains/${id}`, {
+      cache: 'no-store',
+    });
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch domain';
+    throw new Error(message);
+  }
 }
 
 export async function createDomain(dto: CreateDomainInput): Promise<{ success: boolean; data: DomainItem }> {
-  const result = await serverFetch<{ success: boolean; data: DomainItem }>('/domains', {
-    method: 'POST',
-    body: dto,
-  });
-
-  revalidatePath('/settings/domains');
-  return result;
+  try {
+    const result = await serverFetch<DomainItem>('/domains', {
+      method: 'POST',
+      body: dto,
+    });
+    revalidatePath('/settings/domains');
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to create domain';
+    throw new Error(message);
+  }
 }
 
 export async function updateDomain(id: string, dto: UpdateDomainInput): Promise<{ success: boolean; data: DomainItem }> {
-  const result = await serverFetch<{ success: boolean; data: DomainItem }>(`/domains/${id}`, {
-    method: 'PATCH',
-    body: dto,
-  });
-
-  revalidatePath('/settings/domains');
-  return result;
+  try {
+    const result = await serverFetch<DomainItem>(`/domains/${id}`, {
+      method: 'PATCH',
+      body: dto,
+    });
+    revalidatePath('/settings/domains');
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to update domain';
+    throw new Error(message);
+  }
 }
 
 export async function deleteDomain(id: string): Promise<{ success: boolean }> {
-  const result = await serverFetch<{ success: boolean }>(`/domains/${id}`, {
-    method: 'DELETE',
-  });
-
-  revalidatePath('/settings/domains');
-  return result;
+  try {
+    await serverFetch<any>(`/domains/${id}`, {
+      method: 'DELETE',
+    });
+    revalidatePath('/settings/domains');
+    return { success: true };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to delete domain';
+    throw new Error(message);
+  }
 }
 
 export async function getDnsRecords(id: string): Promise<{ success: boolean; data: DomainDnsRecord[] }> {
-  return serverFetch<{ success: boolean; data: DomainDnsRecord[] }>(`/domains/${id}/dns-records`, {
-    cache: 'no-store',
-  });
+  try {
+    const result = await serverFetch<DomainDnsRecord[]>(`/domains/${id}/dns-records`, {
+      cache: 'no-store',
+    });
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to fetch DNS records';
+    return { success: false, data: [], error: message } as any;
+  }
 }
 
 export async function verifyDomain(id: string): Promise<{ success: boolean; data: { status: DomainVerificationStatus } }> {
-  const result = await serverFetch<{ success: boolean; data: { status: DomainVerificationStatus } }>(`/domains/${id}/verify`, {
-    method: 'POST',
-  });
-
-  revalidatePath('/settings/domains');
-  return result;
+  try {
+    const result = await serverFetch<{ status: DomainVerificationStatus }>(`/domains/${id}/verify`, {
+      method: 'POST',
+    });
+    revalidatePath('/settings/domains');
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to verify domain';
+    throw new Error(message);
+  }
 }
 
 export async function checkDns(id: string): Promise<{ success: boolean; data: any }> {
-  const result = await serverFetch<{ success: boolean; data: any }>(`/domains/${id}/check-dns`, {
-    method: 'POST',
-  });
-
-  revalidatePath('/settings/domains');
-  return result;
+  try {
+    const result = await serverFetch<any>(`/domains/${id}/check-dns`, {
+      method: 'POST',
+    });
+    revalidatePath('/settings/domains');
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to check DNS';
+    throw new Error(message);
+  }
 }
