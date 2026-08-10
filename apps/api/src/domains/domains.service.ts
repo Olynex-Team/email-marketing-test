@@ -2,9 +2,11 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { prisma, DomainStatus, DomainVerificationStatus } from '@repo/database';
 import type { CreateDomainInput, UpdateDomainInput } from '@repo/validation';
 import * as crypto from 'crypto';
+import { EmailProvidersService } from '../email-providers/email-providers.service';
 
 @Injectable()
 export class DomainsService {
+  constructor(private readonly emailProvidersService: EmailProvidersService) {}
   async createDomain(accountId: string, data: CreateDomainInput) {
     const existing = await prisma.domainVerification.findFirst({
       where: {
@@ -82,11 +84,18 @@ export class DomainsService {
   async updateDomain(accountId: string, id: string, data: UpdateDomainInput) {
     const domain = await this.getDomain(accountId, id);
 
+    let dnsRecordsToUpdate = undefined;
+    if (data.providerId !== undefined && data.providerId !== domain.providerId) {
+      const currentRecords = Array.isArray(domain.dnsRecords) ? domain.dnsRecords : [];
+      dnsRecordsToUpdate = currentRecords.filter((r: any) => r.purpose === 'TRACKING');
+    }
+
     const updated = await prisma.domainVerification.update({
       where: { id: domain.id },
       data: {
         purposes: data.purposes !== undefined ? data.purposes : undefined,
         providerId: data.providerId !== undefined ? data.providerId : undefined,
+        dnsRecords: dnsRecordsToUpdate !== undefined ? dnsRecordsToUpdate : undefined,
       },
     });
     
@@ -176,6 +185,53 @@ export class DomainsService {
         hasRecord: true,
         reason: 'Domain is not authorized for sending',
       };
+    }
+
+    if (record.providerId) {
+      try {
+        const provider = await this.emailProvidersService.getProviderInstance(
+          accountId,
+          record.providerId,
+        );
+        const capabilities = provider.getCapabilities();
+        const dnsRecords = Array.isArray(record.dnsRecords) ? record.dnsRecords : [];
+
+        const hasMissingRequired = dnsRecords.some(
+          (r: any) => r.required === true && r.status !== 'VERIFIED',
+        );
+        if (hasMissingRequired) {
+          return {
+            isEligible: false,
+            hasRecord: true,
+            reason: 'Required provider DNS records have not been verified',
+          };
+        }
+
+        if (capabilities.supportsDkimGeneration === true) {
+          const dkimRecords = dnsRecords.filter((r: any) => r.purpose === 'DKIM');
+          if (dkimRecords.length === 0) {
+            return {
+              isEligible: false,
+              hasRecord: true,
+              reason: 'DKIM verification is incomplete',
+            };
+          }
+          const hasUnverifiedDkim = dkimRecords.some((r: any) => r.status !== 'VERIFIED');
+          if (hasUnverifiedDkim) {
+            return {
+              isEligible: false,
+              hasRecord: true,
+              reason: 'DKIM verification is incomplete',
+            };
+          }
+        }
+      } catch (error) {
+        return {
+          isEligible: false,
+          hasRecord: true,
+          reason: 'Failed to resolve email provider configuration',
+        };
+      }
     }
 
     return { isEligible: true, hasRecord: true };

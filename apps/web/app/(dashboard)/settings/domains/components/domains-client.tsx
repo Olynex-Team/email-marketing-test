@@ -436,7 +436,7 @@ export function DomainsClient({ initialDomains, providers = [] }: { initialDomai
       
       {/* Verification Details Modal */}
       <Dialog open={!!selectedDomain} onOpenChange={() => setSelectedDomain(null)}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Domain Verification: {selectedDomain?.domain}</DialogTitle>
             <DialogDescription>
