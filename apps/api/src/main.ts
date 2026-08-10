@@ -13,7 +13,9 @@ async function bootstrap() {
   });
 
   // Global API prefix (v1 controllers specify 'v1/...')
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api', {
+    exclude: ['track/(.*)'],
+  });
 
 
   // Standardized response format per ARCHITECTURE.md
