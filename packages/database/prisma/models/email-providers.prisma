@@ -1,21 +1,21 @@
 model EmailProvider {
-  id               String           @id @default(cuid())
-  accountId        String
-  name             String
-  type             EmailProviderType
-  status           EmailProviderStatus @default(ACTIVE)
-  isDefault        Boolean          @default(false)
-  credentials      String
-  verifiedAt       DateTime?
-  lastTestedAt     DateTime?
-  lastError        String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  deletedAt        DateTime?
+  id           String              @id @default(cuid())
+  accountId    String
+  name         String
+  type         EmailProviderType
+  status       EmailProviderStatus @default(ACTIVE)
+  isDefault    Boolean             @default(false)
+  credentials  String
+  verifiedAt   DateTime?
+  lastTestedAt DateTime?
+  lastError    String?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  deletedAt    DateTime?
 
   senderIdentities    SenderIdentity[]
   trackingEvents      TrackingEvent[]
-  accountSettings     AccountSettings[] @relation("DefaultEmailProvider")
+  accountSettings     AccountSettings[]    @relation("DefaultEmailProvider")
   domainVerifications DomainVerification[]
 
   @@unique([accountId, name], name: "account_provider_name_unique")

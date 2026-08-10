@@ -15,10 +15,10 @@ model SenderIdentity {
   updatedAt               DateTime             @updatedAt
   deletedAt               DateTime?
 
-  provider                EmailProvider        @relation(fields: [providerId], references: [id], onDelete: Restrict)
-  campaigns               Campaign[]
-  trackingEvents          TrackingEvent[]
-  accountSettings         AccountSettings[]    @relation("DefaultSenderIdentity")
+  provider        EmailProvider     @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  campaigns       Campaign[]
+  trackingEvents  TrackingEvent[]
+  accountSettings AccountSettings[] @relation("DefaultSenderIdentity")
 
   @@unique([accountId, email], name: "account_sender_email_unique")
   @@index([accountId])

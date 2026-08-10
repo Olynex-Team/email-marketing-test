@@ -12,6 +12,7 @@ import { LandingPagesModule } from '../landing-pages/landing-pages.module';
 import { ReportsModule } from '../reports/reports.module';
 import { TrackingModule } from '../tracking/tracking.module';
 import { SuppressionsModule } from '../suppressions/suppressions.module';
+import { TransactionalEmailsModule } from '../transactional-emails/transactional-emails.module';
 
 import { ContactsV1Controller } from './v1/contacts.v1.controller';
 import { ListsV1Controller } from './v1/lists.v1.controller';
@@ -24,6 +25,7 @@ import { LandingPagesV1Controller } from './v1/landing-pages.v1.controller';
 import { ReportsV1Controller } from './v1/reports.v1.controller';
 import { TrackingV1Controller } from './v1/tracking.v1.controller';
 import { SuppressionsV1Controller } from './v1/suppressions.v1.controller';
+import { EmailsV1Controller } from './v1/emails.v1.controller';
 
 import { ApiKeyGuard } from '../auth/guards/api-key.guard';
 import { ScopesGuard } from '../auth/guards/scopes.guard';
@@ -47,6 +49,7 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
     ReportsModule,
     TrackingModule,
     SuppressionsModule,
+    TransactionalEmailsModule,
   ],
   controllers: [
     ContactsV1Controller,
@@ -60,6 +63,7 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
     ReportsV1Controller,
     TrackingV1Controller,
     SuppressionsV1Controller,
+    EmailsV1Controller,
   ],
   providers: [
     ApiKeyGuard,

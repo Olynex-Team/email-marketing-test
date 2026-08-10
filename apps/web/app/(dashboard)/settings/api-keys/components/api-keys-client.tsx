@@ -63,6 +63,10 @@ const SCOPE_GROUPS: { name: string; scopes: ApiKeyScope[] }[] = [
     name: 'Analytics & Tracking',
     scopes: ['reports:read', 'tracking:read'],
   },
+  {
+    name: 'Transactional Email',
+    scopes: ['emails:send'],
+  },
 ];
 
 export function ApiKeysClient({

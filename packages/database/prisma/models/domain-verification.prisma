@@ -8,17 +8,17 @@ model DomainVerification {
   purposes           DomainPurpose[]          @default([])
   verificationToken  String?
   dnsRecords         Json                     @default("[]")
-  
-  verifiedAt         DateTime?
-  lastCheckedAt      DateTime?
-  failureReason      String?
-  
-  createdAt          DateTime                 @default(now())
-  updatedAt          DateTime                 @updatedAt
-  deletedAt          DateTime?
-  
-  provider           EmailProvider?           @relation(fields: [providerId], references: [id], onDelete: SetNull)
-  accountSettings    AccountSettings[]        @relation("TrackingDomain")
+
+  verifiedAt    DateTime?
+  lastCheckedAt DateTime?
+  failureReason String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  provider        EmailProvider?    @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  accountSettings AccountSettings[] @relation("TrackingDomain")
 
   @@index([accountId])
   @@index([accountId, deletedAt])
