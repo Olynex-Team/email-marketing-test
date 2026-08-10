@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { SettingsService } from './settings.service';
 import { prisma } from '@repo/database';
 import { BadRequestException } from '@nestjs/common';
+import { DomainsService } from '../domains/domains.service';
 
 jest.mock('@repo/database', () => ({
   prisma: {
@@ -102,10 +103,17 @@ describe('SettingsService', () => {
     updatedAt: new Date(),
   };
 
+  const mockDomainsService = {
+    checkSendingEligibility: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SettingsService],
+      providers: [
+        SettingsService,
+        { provide: DomainsService, useValue: mockDomainsService },
+      ],
     }).compile();
 
     service = module.get<SettingsService>(SettingsService);
@@ -325,6 +333,7 @@ describe('SettingsService', () => {
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
         mockSettings,
       );
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
 
       const result = await service.updateDelivery(
         mockAccountId,
@@ -368,6 +377,76 @@ describe('SettingsService', () => {
           mockUserId,
         ),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('should accept a valid verified sending domain', async () => {
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
+
+      const result = await service.updateDelivery(
+        mockAccountId,
+        { defaultSendingDomain: 'valid.com' },
+        mockUserId,
+      );
+
+      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(mockAccountId, 'valid.com');
+      expect(prisma.accountSettings.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ defaultSendingDomain: 'valid.com' }),
+        })
+      );
+      expect(result).toBeDefined();
+    });
+
+    it('should throw BadRequestException for an unverified sending domain', async () => {
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: false, hasRecord: true, reason: 'Domain not verified' });
+
+      await expect(
+        service.updateDelivery(
+          mockAccountId,
+          { defaultSendingDomain: 'invalid.com' },
+          mockUserId,
+        ),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(mockAccountId, 'invalid.com');
+    });
+
+    it('should accept clearing the default sending domain when null is passed', async () => {
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
+
+      await service.updateDelivery(
+        mockAccountId,
+        { defaultSendingDomain: null },
+        mockUserId,
+      );
+
+      expect(prisma.accountSettings.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ defaultSendingDomain: null }),
+        })
+      );
+      expect(mockDomainsService.checkSendingEligibility).not.toHaveBeenCalled();
+    });
+
+    it('should preserve existing sending domain when omitted', async () => {
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
+
+      await service.updateDelivery(
+        mockAccountId,
+        {},
+        mockUserId,
+      );
+
+      expect(prisma.accountSettings.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.not.objectContaining({ defaultSendingDomain: expect.anything() }),
+        })
+      );
+      expect(mockDomainsService.checkSendingEligibility).not.toHaveBeenCalled();
     });
   });
 

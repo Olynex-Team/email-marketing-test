@@ -14,10 +14,13 @@ describe('DnsVerificationService', () => {
 
   const mockDomain = {
     id: 'domain_123',
-    domain: 'example.com',
-    verificationToken: 'token123',
     accountId: 'account_123',
+    domain: 'example.com',
     providerId: 'provider_123',
+    purposes: ['SENDING'],
+    verificationToken: 'test-token-123',
+    verificationStatus: 'PENDING',
+    status: 'ACTIVE',
   };
 
   beforeEach(async () => {

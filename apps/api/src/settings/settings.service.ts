@@ -604,6 +604,25 @@ export class SettingsService {
         );
       }
     }
+    // Validate Sending Domain if specified
+    let finalDefaultSendingDomain = dto.defaultSendingDomain !== undefined ? dto.defaultSendingDomain : current.defaultSendingDomain;
+
+    if (dto.defaultSendingDomain !== undefined && dto.defaultSendingDomain !== null && dto.defaultSendingDomain.trim() !== '') {
+      const normalizedDomain = dto.defaultSendingDomain.trim().toLowerCase();
+      const eligibility = await this.domainsService.checkSendingEligibility(
+        accountId,
+        normalizedDomain
+      );
+
+      if (!eligibility.isEligible) {
+        throw new BadRequestException(
+          `The default sending domain is not authorized for sending: ${eligibility.reason || 'Verification missing'}`,
+        );
+      }
+      finalDefaultSendingDomain = normalizedDomain;
+    } else if (dto.defaultSendingDomain === '' || dto.defaultSendingDomain === null) {
+      finalDefaultSendingDomain = null;
+    }
 
     const updated = await prisma.accountSettings.update({
       where: { accountId },
@@ -615,7 +634,7 @@ export class SettingsService {
           defaultEmailProviderId: dto.defaultEmailProviderId || null,
         }),
         ...(dto.defaultSendingDomain !== undefined && {
-          defaultSendingDomain: dto.defaultSendingDomain || null,
+          defaultSendingDomain: finalDefaultSendingDomain,
         }),
       },
       include: {

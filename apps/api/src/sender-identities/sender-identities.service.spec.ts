@@ -6,6 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { EmailProviderFactory, encryptCredentials } from '@repo/email';
+import { DomainsService } from '../domains/domains.service';
 
 // Mock prisma
 jest.mock('@repo/database', () => ({
@@ -46,11 +47,18 @@ describe('SenderIdentitiesService', () => {
     deletedAt: null,
   };
 
+  const mockDomainsService = {
+    checkSendingEligibility: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [SenderIdentitiesService],
+      providers: [
+        SenderIdentitiesService,
+        { provide: DomainsService, useValue: mockDomainsService },
+      ],
     }).compile();
 
     service = module.get<SenderIdentitiesService>(SenderIdentitiesService);
@@ -91,6 +99,7 @@ describe('SenderIdentitiesService', () => {
         mockActiveProvider,
       );
       (prisma.senderIdentity.count as jest.Mock).mockResolvedValue(0);
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
 
       const createdRecord = {
         id: mockSenderId,
