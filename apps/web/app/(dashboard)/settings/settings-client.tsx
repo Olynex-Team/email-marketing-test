@@ -68,6 +68,7 @@ interface SettingsClientProps {
   verifiedSenders: SenderOption[];
   activeProviders: ProviderOption[];
   verifiedTrackingDomains?: { id: string; domain: string }[];
+  verifiedSendingDomains?: { id: string; domain: string }[];
 }
 
 type TabType =
@@ -104,6 +105,7 @@ export function SettingsClient({
   verifiedSenders,
   activeProviders,
   verifiedTrackingDomains = [],
+  verifiedSendingDomains = [],
 }: SettingsClientProps) {
   const [settings, setSettings] =
     useState<AccountSettingsResponse>(initialSettings);
@@ -1514,21 +1516,34 @@ export function SettingsClient({
                 <label className="block text-sm font-medium text-foreground mb-1.5">
                   Default Sending Domain
                 </label>
-                <input
-                  type="text"
-                  value={deliveryForm.defaultSendingDomain}
+                <select
+                  value={deliveryForm.defaultSendingDomain || ''}
                   onChange={e =>
                     setDeliveryForm({
                       ...deliveryForm,
                       defaultSendingDomain: e.target.value,
                     })
                   }
-                  placeholder="e.g. mail.acme.com"
-                  className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base font-mono focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <p className="text-sm text-muted-foreground mt-1">
-                  Verified sending domain used for DKIM signature alignment.
-                </p>
+                  className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">-- No Default Sending Domain --</option>
+                  {verifiedSendingDomains.map(d => (
+                    <option key={d.id} value={d.domain}>
+                      {d.domain}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center justify-between w-full md:w-1/2 mt-1.5">
+                  <span className="text-sm text-muted-foreground">
+                    Verified sending domain used for DKIM signature alignment.
+                  </span>
+                  <Link
+                    href="/settings/domains"
+                    className="text-sm text-primary hover:underline ml-4"
+                  >
+                    Manage Domains &rarr;
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

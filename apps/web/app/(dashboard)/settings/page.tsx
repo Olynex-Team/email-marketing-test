@@ -115,6 +115,21 @@ export default async function SettingsPage() {
           }))
       : [];
 
+  const verifiedSendingDomains =
+    domainsRes.success && domainsRes.data
+      ? domainsRes.data
+          .filter(
+            (d) =>
+              d.status === 'ACTIVE' &&
+              d.verificationStatus === 'VERIFIED' &&
+              d.purposes.includes('SENDING')
+          )
+          .map((d) => ({
+            id: d.id,
+            domain: d.domain,
+          }))
+      : [];
+
   return (
     <div className="container max-w-6xl mx-auto py-6">
       <SettingsClient
@@ -122,6 +137,7 @@ export default async function SettingsPage() {
         verifiedSenders={verifiedSenders}
         activeProviders={activeProviders}
         verifiedTrackingDomains={verifiedTrackingDomains}
+        verifiedSendingDomains={verifiedSendingDomains}
       />
     </div>
   );
