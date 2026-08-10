@@ -540,4 +540,15 @@ export class SenderIdentitiesService {
       message: `Test email successfully sent to ${dto.testEmail}`,
     };
   }
+
+  async findByEmail(accountId: string, email: string) {
+    return prisma.senderIdentity.findFirst({
+      where: {
+        accountId,
+        email,
+        deletedAt: null,
+      },
+      include: { provider: true },
+    });
+  }
 }

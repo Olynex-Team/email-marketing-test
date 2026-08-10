@@ -13,14 +13,14 @@ model TrackingToken {
   contactId           String
   senderIdentityId    String?
   providerId          String?
-  targetUrl           String?           // Original URL for CLICK tokens
-  metadata            Json?             // Link index, anchor text, tag
+  targetUrl           String? // Original URL for CLICK tokens
+  metadata            Json? // Link index, anchor text, tag
   expiresAt           DateTime?
   createdAt           DateTime          @default(now())
 
-  campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  campaignRecipient   CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
-  contact             Contact           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  campaign          Campaign?          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRecipient CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
+  contact           Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
 
   @@index([accountId])
   @@index([campaignId])

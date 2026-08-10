@@ -1,14 +1,14 @@
 model Tag {
-  id          String        @id @default(cuid())
-  accountId   String
-  name        String
-  color       String        @default("#3B82F6")
-  status      TagStatus     @default(ACTIVE)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  deletedAt   DateTime?
+  id        String    @id @default(cuid())
+  accountId String
+  name      String
+  color     String    @default("#3B82F6")
+  status    TagStatus @default(ACTIVE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  contacts    ContactTag[]
+  contacts ContactTag[]
 
   @@unique([accountId, name], name: "account_tag_name_unique")
   @@index([accountId])
@@ -16,12 +16,12 @@ model Tag {
 }
 
 model ContactTag {
-  contactId   String
-  tagId       String
-  createdAt   DateTime      @default(now())
+  contactId String
+  tagId     String
+  createdAt DateTime @default(now())
 
-  contact     Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  tag         Tag           @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([contactId, tagId])
   @@index([tagId])

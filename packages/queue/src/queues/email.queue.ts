@@ -28,3 +28,18 @@ export interface SendTestEmailPayload {
   accountId: string;
   testEmail: string;
 }
+
+/** Payload for sending a transactional email */
+export interface SendTransactionalEmailPayload {
+  transactionalEmailId: string;
+  messageId: string;
+  accountId: string;
+  senderIdentityId: string;
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+  previewText?: string;
+  trackOpens?: boolean;
+  trackClicks?: boolean;
+}

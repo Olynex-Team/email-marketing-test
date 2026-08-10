@@ -43,11 +43,11 @@ model TrackingEvent {
   occurredAt          DateTime          @default(now())
   createdAt           DateTime          @default(now())
 
-  campaign            Campaign?         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  campaignRecipient   CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
-  contact             Contact?          @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  senderIdentity      SenderIdentity?   @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
-  provider            EmailProvider?    @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  campaign          Campaign?          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignRecipient CampaignRecipient? @relation(fields: [campaignRecipientId], references: [id], onDelete: SetNull)
+  contact           Contact?           @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  senderIdentity    SenderIdentity?    @relation(fields: [senderIdentityId], references: [id], onDelete: SetNull)
+  provider          EmailProvider?     @relation(fields: [providerId], references: [id], onDelete: SetNull)
 
   @@index([accountId])
   @@index([campaignId])

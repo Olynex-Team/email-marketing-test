@@ -1,15 +1,15 @@
 model List {
-  id          String        @id @default(cuid())
+  id          String     @id @default(cuid())
   accountId   String
   name        String
   description String?
-  status      ListStatus    @default(ACTIVE)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  status      ListStatus @default(ACTIVE)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
   deletedAt   DateTime?
 
-  contacts    ContactList[]
-  forms       Form[]
+  contacts ContactList[]
+  forms    Form[]
 
   @@unique([accountId, name], name: "account_list_name_unique")
   @@index([accountId])
@@ -17,12 +17,12 @@ model List {
 }
 
 model ContactList {
-  contactId   String
-  listId      String
-  createdAt   DateTime      @default(now())
+  contactId String
+  listId    String
+  createdAt DateTime @default(now())
 
-  contact     Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  list        List          @relation(fields: [listId], references: [id], onDelete: Cascade)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  list    List    @relation(fields: [listId], references: [id], onDelete: Cascade)
 
   @@id([contactId, listId])
   @@index([listId])

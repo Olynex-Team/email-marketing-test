@@ -11,8 +11,8 @@ model Contact {
   updatedAt DateTime      @updatedAt
   deletedAt DateTime?
 
-  lists     ContactList[]
-  tags      ContactTag[]
+  lists              ContactList[]
+  tags               ContactTag[]
   campaignRecipients CampaignRecipient[]
   trackingEvents     TrackingEvent[]
   trackingTokens     TrackingToken[]
@@ -33,7 +33,7 @@ model ImportJob {
   processed Int      @default(0)
   valid     Int      @default(0)
   invalid   Int      @default(0)
-  errors    Json?    
+  errors    Json?
   fileUrl   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

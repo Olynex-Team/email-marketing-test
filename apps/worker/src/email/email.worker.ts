@@ -5,6 +5,7 @@ import {
   EmailJobActions,
   type SendCampaignChunkPayload,
   type SendTestEmailPayload,
+  type SendTransactionalEmailPayload,
 } from "@repo/queue";
 import {
   EmailProviderFactory,
@@ -42,6 +43,9 @@ export class EmailWorker extends WorkerHost {
         break;
       case EmailJobActions.SEND_TEST_EMAIL as string:
         await this.handleTestEmail(job.data as SendTestEmailPayload);
+        break;
+      case EmailJobActions.SEND_TRANSACTIONAL as string:
+        await this.handleTransactionalEmail(job.data as SendTransactionalEmailPayload);
         break;
       default:
         this.logger.warn(`Unknown job name: ${job.name}`);
@@ -547,6 +551,87 @@ export class EmailWorker extends WorkerHost {
           metadata: { sentCount, failedCount },
         },
       });
+    }
+  }
+
+  private async handleTransactionalEmail(payload: SendTransactionalEmailPayload) {
+    const { transactionalEmailId, accountId, senderIdentityId, to, subject, html, replyTo, previewText, trackOpens, trackClicks } = payload;
+    this.logger.log(`Processing transactional email for record ${transactionalEmailId}`);
+
+    try {
+      // 1. Resolve Sender Identity and Provider
+      const senderRecord = await prisma.senderIdentity.findFirst({
+        where: { id: senderIdentityId, accountId, status: "VERIFIED", deletedAt: null },
+        include: { provider: true },
+      });
+
+      if (!senderRecord || !senderRecord.provider || senderRecord.provider.status !== "ACTIVE") {
+        throw new Error("Verified sender identity or active provider not found");
+      }
+
+      const credentials = decryptCredentials<Record<string, unknown>>(senderRecord.provider.credentials);
+      const emailProvider = EmailProviderFactory.create(senderRecord.provider.type as EmailProviderType, credentials);
+      const from = `"${senderRecord.name}" <${senderRecord.email}>`;
+      const finalReplyTo = replyTo || senderRecord.replyTo || undefined;
+
+      // 2. Track & Rewrite HTML
+      let processedHtml = html;
+      if (trackOpens || trackClicks) {
+        // We use LinkRewriteService with campaignId = null
+        processedHtml = await this.linkRewriter.processEmailContent(
+          html,
+          {
+            accountId,
+            contactId: "transactional", // Placeholder since we don't have a contactId for purely transactional sends
+            senderIdentityId,
+            providerId: senderRecord.provider.id,
+          },
+          {
+            trackOpens: trackOpens || false,
+            trackClicks: trackClicks || false,
+            trackingBaseUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000", // Fallback to APP_URL
+          }
+        );
+      }
+
+      // 3. Send
+      const result = await emailProvider.sendEmail({
+        to,
+        from,
+        replyTo: finalReplyTo,
+        subject,
+        html: processedHtml,
+        previewText,
+      });
+
+      if (!result.success) {
+        throw new Error(result.error || "Provider rejected the email without a specific error message");
+      }
+
+      // 4. Update Database Success
+      await prisma.transactionalEmail.update({
+        where: { id: transactionalEmailId },
+        data: {
+          status: "SENT",
+          providerMessageId: result.messageId || null,
+        },
+      });
+
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : "Unknown transactional email error";
+      this.logger.error(`Failed to send transactional email ${transactionalEmailId}: ${errorMsg}`, error);
+      
+      // Update Database Failure
+      await prisma.transactionalEmail.update({
+        where: { id: transactionalEmailId },
+        data: {
+          status: "FAILED",
+          error: errorMsg,
+        },
+      });
+      
+      // We throw to allow BullMQ to retry according to the queue's retry config
+      throw error;
     }
   }
 }

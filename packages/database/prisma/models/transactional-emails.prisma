@@ -1,0 +1,21 @@
+model TransactionalEmail {
+  id                String   @id @default(cuid())
+  messageId         String   @unique
+  accountId         String
+  senderIdentityId  String
+  providerId        String
+  from              String
+  to                String
+  subject           String
+  status            String // 'QUEUED', 'SENT', 'FAILED'
+  providerMessageId String?
+  error             String?
+  trackOpens        Boolean  @default(false)
+  trackClicks       Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([accountId])
+  @@index([messageId])
+  @@index([status])
+}

@@ -58,19 +58,19 @@ enum ActionType {
 }
 
 model Workflow {
-  id             String          @id @default(cuid())
+  id             String         @id @default(cuid())
   accountId      String
   name           String
   description    String?
-  status         WorkflowStatus  @default(DRAFT)
-  currentVersion Int             @default(1)
+  status         WorkflowStatus @default(DRAFT)
+  currentVersion Int            @default(1)
   publishedAt    DateTime?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
   deletedAt      DateTime?
 
-  versions       WorkflowVersion[]
-  executions     WorkflowExecution[]
+  versions   WorkflowVersion[]
+  executions WorkflowExecution[]
 
   @@unique([accountId, name], name: "account_workflow_name_unique")
   @@index([accountId])
@@ -79,19 +79,19 @@ model Workflow {
 }
 
 model WorkflowVersion {
-  id          String          @id @default(cuid())
+  id          String         @id @default(cuid())
   workflowId  String
   version     Int
-  status      WorkflowStatus  @default(DRAFT)
-  definition  Json?           // Complete JSON snapshot of nodes and edges for deterministic execution
+  status      WorkflowStatus @default(DRAFT)
+  definition  Json? // Complete JSON snapshot of nodes and edges for deterministic execution
   publishedAt DateTime?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 
-  workflow    Workflow        @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-  nodes       WorkflowNode[]
-  edges       WorkflowEdge[]
-  executions  WorkflowExecution[]
+  workflow   Workflow            @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  nodes      WorkflowNode[]
+  edges      WorkflowEdge[]
+  executions WorkflowExecution[]
 
   @@unique([workflowId, version], name: "workflow_version_unique")
   @@index([workflowId])
@@ -101,18 +101,18 @@ model WorkflowVersion {
 model WorkflowNode {
   id                String           @id @default(cuid())
   workflowVersionId String
-  nodeId            String           // Canvas node ID (e.g., "node_1")
+  nodeId            String // Canvas node ID (e.g., "node_1")
   type              WorkflowNodeType
-  subType           String           // Specific trigger/action/condition type string (e.g. "CONTACT_ADDED", "SEND_CAMPAIGN")
+  subType           String // Specific trigger/action/condition type string (e.g. "CONTACT_ADDED", "SEND_CAMPAIGN")
   name              String
-  config            Json             // Node configuration payload (e.g., listId, tagId, campaignId, delayMinutes)
+  config            Json // Node configuration payload (e.g., listId, tagId, campaignId, delayMinutes)
   positionX         Float            @default(0)
   positionY         Float            @default(0)
   createdAt         DateTime         @default(now())
 
-  workflowVersion   WorkflowVersion  @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
-  sourceEdges       WorkflowEdge[]   @relation("SourceNodeEdges")
-  targetEdges       WorkflowEdge[]   @relation("TargetNodeEdges")
+  workflowVersion WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  sourceEdges     WorkflowEdge[]  @relation("SourceNodeEdges")
+  targetEdges     WorkflowEdge[]  @relation("TargetNodeEdges")
 
   @@unique([workflowVersionId, nodeId], name: "version_node_id_unique")
   @@index([workflowVersionId])
@@ -120,17 +120,17 @@ model WorkflowNode {
 }
 
 model WorkflowEdge {
-  id                String          @id @default(cuid())
+  id                String   @id @default(cuid())
   workflowVersionId String
-  edgeId            String          // Canvas edge ID (e.g., "edge_1_2")
+  edgeId            String // Canvas edge ID (e.g., "edge_1_2")
   sourceNodeId      String
   targetNodeId      String
-  sourceHandle      String?         // "true", "false", "default", or custom handle name
-  createdAt         DateTime        @default(now())
+  sourceHandle      String? // "true", "false", "default", or custom handle name
+  createdAt         DateTime @default(now())
 
-  workflowVersion   WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
-  sourceNode        WorkflowNode    @relation("SourceNodeEdges", fields: [sourceNodeId], references: [id], onDelete: Cascade)
-  targetNode        WorkflowNode    @relation("TargetNodeEdges", fields: [targetNodeId], references: [id], onDelete: Cascade)
+  workflowVersion WorkflowVersion @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  sourceNode      WorkflowNode    @relation("SourceNodeEdges", fields: [sourceNodeId], references: [id], onDelete: Cascade)
+  targetNode      WorkflowNode    @relation("TargetNodeEdges", fields: [targetNodeId], references: [id], onDelete: Cascade)
 
   @@index([workflowVersionId])
   @@index([sourceNodeId])
@@ -144,19 +144,19 @@ model WorkflowExecution {
   workflowVersionId String
   contactId         String
   status            WorkflowExecutionStatus @default(PENDING)
-  currentNodeId     String?                 // ID of the node currently executing or waiting
-  idempotencyKey    String?                 // Hash / key preventing duplicate trigger runs
+  currentNodeId     String? // ID of the node currently executing or waiting
+  idempotencyKey    String? // Hash / key preventing duplicate trigger runs
   error             String?
-  metadata          Json?                   // Runtime context variables (trigger event data, etc.)
+  metadata          Json? // Runtime context variables (trigger event data, etc.)
   startedAt         DateTime?
   completedAt       DateTime?
   createdAt         DateTime                @default(now())
   updatedAt         DateTime                @updatedAt
 
-  workflow          Workflow                @relation(fields: [workflowId], references: [id], onDelete: Cascade)
-  workflowVersion   WorkflowVersion         @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
-  contact           Contact                 @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  steps             WorkflowExecutionStep[]
+  workflow        Workflow                @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  workflowVersion WorkflowVersion         @relation(fields: [workflowVersionId], references: [id], onDelete: Cascade)
+  contact         Contact                 @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  steps           WorkflowExecutionStep[]
 
   @@unique([accountId, idempotencyKey], name: "account_execution_idempotency_unique")
   @@index([accountId])
@@ -173,18 +173,18 @@ model WorkflowExecutionStep {
   id          String             @id @default(cuid())
   accountId   String
   executionId String
-  nodeId      String             // Node ID that was executed
+  nodeId      String // Node ID that was executed
   nodeType    WorkflowNodeType
-  subType     String?            // Subtype (e.g. SEND_CAMPAIGN, HAS_TAG)
+  subType     String? // Subtype (e.g. SEND_CAMPAIGN, HAS_TAG)
   status      WorkflowStepStatus @default(PENDING)
-  input       Json?              // Structured input payload
-  output      Json?              // Structured output payload (campaignId, tagId, branch, delayUntil, etc.)
+  input       Json? // Structured input payload
+  output      Json? // Structured output payload (campaignId, tagId, branch, delayUntil, etc.)
   error       String?
   startedAt   DateTime           @default(now())
   completedAt DateTime?
   createdAt   DateTime           @default(now())
 
-  execution   WorkflowExecution  @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
 
   @@index([accountId])
   @@index([executionId])
