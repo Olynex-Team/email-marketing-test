@@ -17,6 +17,7 @@ import { ReportsModule } from './reports/reports.module';
 import { AutomationModule } from './automation/automation.module';
 import { SettingsModule } from './settings/settings.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
+import { OutboundWebhooksModule } from './outbound-webhooks/outbound-webhooks.module';
 import { InboxTrackingModule } from './inbox-tracking/inbox-tracking.module';
 import { SuppressionsModule } from './suppressions/suppressions.module';
 import { LandingPagesModule } from './landing-pages/landing-pages.module';
@@ -51,6 +52,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
     AutomationModule,
     SettingsModule,
     WebhooksModule,
+    OutboundWebhooksModule,
     InboxTrackingModule,
     SuppressionsModule,
     LandingPagesModule,
