@@ -43,10 +43,16 @@ import {
   deleteCampaign,
   duplicateCampaign,
   archiveCampaign,
-} from '../../../../lib/actions/campaigns';
+} from '../../../lib/actions/campaigns';
 import { CampaignDialog } from './campaign-dialog';
-import { CAMPAIGN_STATUS_COLORS, CAMPAIGN_STATUS_LABELS } from '../utils';
-import type { Campaign, CampaignsResponse } from '../types';
+import {
+  CAMPAIGN_STATUS_COLORS,
+  CAMPAIGN_STATUS_LABELS,
+} from '../../../app/(dashboard)/campaigns/utils';
+import type {
+  Campaign,
+  CampaignsResponse,
+} from '../../../app/(dashboard)/campaigns/types';
 
 interface CampaignsTableProps {
   initialData: CampaignsResponse;

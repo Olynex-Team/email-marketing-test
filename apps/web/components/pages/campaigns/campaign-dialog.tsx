@@ -15,11 +15,8 @@ import {
   DialogDescription,
 } from '@repo/ui/components/dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
-import {
-  createCampaign,
-  updateCampaign,
-} from '../../../../lib/actions/campaigns';
-import type { Campaign } from '../types';
+import { createCampaign, updateCampaign } from '../../../lib/actions/campaigns';
+import type { Campaign } from '../../../app/(dashboard)/campaigns/types';
 
 interface CampaignDialogProps {
   open: boolean;
