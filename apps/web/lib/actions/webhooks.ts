@@ -14,6 +14,18 @@ export interface WebhookEndpoint {
   updatedAt: string;
 }
 
+export interface WebhookDelivery {
+  id: string;
+  eventId: string;
+  eventType: string;
+  attempt: number;
+  requestPayload?: any;
+  responseStatus?: number;
+  responseError?: string;
+  durationMs?: number;
+  createdAt: string;
+}
+
 export async function getWebhooks() {
   const response = await serverFetch<{ data: WebhookEndpoint[] }>(
     "/outbound-webhooks",
@@ -80,5 +92,42 @@ export async function regenerateWebhookSecret(id: string) {
   );
 
   revalidatePath("/settings/webhooks");
+  return response;
+}
+
+export async function getWebhookById(id: string) {
+  const response = await serverFetch<WebhookEndpoint>(`/outbound-webhooks/${id}`, {
+    cache: "no-store",
+  });
+  return response;
+}
+
+export async function listWebhookDeliveries(id: string, page = 1, limit = 10) {
+  const response = await serverFetch<{ items: WebhookDelivery[]; total: number; page: number; limit: number; totalPages: number }>(
+    `/outbound-webhooks/${id}/deliveries?page=${page}&limit=${limit}`,
+    {
+      cache: "no-store",
+    },
+  );
+  return response;
+}
+
+export async function getWebhookDeliveryDetail(id: string, deliveryId: string) {
+  const response = await serverFetch<WebhookDelivery>(
+    `/outbound-webhooks/${id}/deliveries/${deliveryId}`,
+    {
+      cache: "no-store",
+    },
+  );
+  return response;
+}
+
+export async function triggerTestWebhook(id: string) {
+  const response = await serverFetch<{ success: boolean; eventId: string }>(
+    `/outbound-webhooks/${id}/test`,
+    {
+      method: "POST",
+    },
+  );
   return response;
 }

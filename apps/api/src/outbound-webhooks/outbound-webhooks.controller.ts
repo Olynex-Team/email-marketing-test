@@ -8,7 +8,10 @@ import {
   Param,
   UseGuards,
   UsePipes,
+  Query,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { InternalThrottlerGuard } from '../common/guards/internal-throttler.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -73,6 +76,46 @@ export class OutboundWebhooksController {
   @Post(':id/secret/regenerate')
   regenerateSecret(@CurrentUser() user: any, @Param('id') id: string) {
     return this.outboundWebhooksService.regenerateSecret(
+      user.accountId || user.id,
+      id,
+    );
+  }
+
+  @Get(':id/deliveries')
+  listDeliveries(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const pageNum = page ? parseInt(page, 10) : 1;
+    const limitNum = limit ? parseInt(limit, 10) : 10;
+    return this.outboundWebhooksService.listDeliveries(
+      user.accountId || user.id,
+      id,
+      pageNum,
+      limitNum,
+    );
+  }
+
+  @Get(':id/deliveries/:deliveryId')
+  getDeliveryDetail(
+    @CurrentUser() user: any,
+    @Param('id') id: string,
+    @Param('deliveryId') deliveryId: string,
+  ) {
+    return this.outboundWebhooksService.getDeliveryDetail(
+      user.accountId || user.id,
+      id,
+      deliveryId,
+    );
+  }
+
+  @Post(':id/test')
+  @UseGuards(InternalThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } }) // 5 requests per minute
+  triggerTestWebhook(@CurrentUser() user: any, @Param('id') id: string) {
+    return this.outboundWebhooksService.triggerTestWebhook(
       user.accountId || user.id,
       id,
     );

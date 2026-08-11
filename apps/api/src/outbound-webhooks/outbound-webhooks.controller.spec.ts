@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { OutboundWebhooksController } from './outbound-webhooks.controller';
 import { OutboundWebhooksService } from './outbound-webhooks.service';
 import type {
@@ -12,6 +13,7 @@ describe('OutboundWebhooksController', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot()],
       controllers: [OutboundWebhooksController],
       providers: [
         {
@@ -23,6 +25,9 @@ describe('OutboundWebhooksController', () => {
             updateWebhook: jest.fn(),
             deleteWebhook: jest.fn(),
             regenerateSecret: jest.fn(),
+            listDeliveries: jest.fn(),
+            getDeliveryDetail: jest.fn(),
+            triggerTestWebhook: jest.fn(),
           },
         },
       ],
@@ -77,5 +82,20 @@ describe('OutboundWebhooksController', () => {
     const fallbackUser = { id: 'fallback_acc' };
     await controller.findAll(fallbackUser);
     expect(service.listWebhooks).toHaveBeenCalledWith('fallback_acc');
+  });
+
+  it('should call listDeliveries with accountId from user', async () => {
+    await controller.listDeliveries(mockUser, 'wh_1', '2', '20');
+    expect(service.listDeliveries).toHaveBeenCalledWith('acc_1', 'wh_1', 2, 20);
+  });
+
+  it('should call getDeliveryDetail with accountId from user', async () => {
+    await controller.getDeliveryDetail(mockUser, 'wh_1', 'del_1');
+    expect(service.getDeliveryDetail).toHaveBeenCalledWith('acc_1', 'wh_1', 'del_1');
+  });
+
+  it('should call triggerTestWebhook with accountId from user', async () => {
+    await controller.triggerTestWebhook(mockUser, 'wh_1');
+    expect(service.triggerTestWebhook).toHaveBeenCalledWith('acc_1', 'wh_1');
   });
 });

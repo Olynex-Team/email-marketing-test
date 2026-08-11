@@ -129,7 +129,16 @@ export class QueueModule {
   }
 
   static registerOutboundWebhookQueue(): DynamicModule {
-    const q = BullModule.registerQueue({ name: OUTBOUND_WEBHOOK_QUEUE_NAME });
+    const q = BullModule.registerQueue({
+      name: OUTBOUND_WEBHOOK_QUEUE_NAME,
+      defaultJobOptions: {
+        attempts: 5,
+        backoff: {
+          type: "exponential",
+          delay: 10000,
+        },
+      },
+    });
     return {
       module: QueueModule,
       imports: [q],

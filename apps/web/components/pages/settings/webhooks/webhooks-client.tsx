@@ -22,6 +22,7 @@ import {
 import { Badge } from "@repo/ui/components/badge";
 import { format } from "date-fns";
 import { useToast } from "@repo/ui/hooks/use-toast";
+import Link from "next/link";
 import {
   WebhookEndpoint,
   deleteWebhook,
@@ -178,6 +179,11 @@ export function WebhooksClient({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/settings/webhooks/${webhook.id}`}>
+                            View Details
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setEditingWebhook(webhook)}
                         >
