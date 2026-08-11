@@ -35,17 +35,16 @@ import {
   deleteContact,
   bulkDeleteContacts,
   exportContacts,
-} from '../../../../../lib/actions/contacts';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
+} from '../../../lib/actions/contacts';
+import { EmptyState } from '../../ui/EmptyState';
 import { ExportProgressModal } from './export-progress-modal';
-
-import type { Contact, ContactsMeta } from '../types';
+import { ContactsMeta, ContactT } from '@/types/contacts';
 
 export function ContactsTable({
   contacts,
   meta,
 }: {
-  contacts: Contact[];
+  contacts: ContactT[];
   meta: ContactsMeta;
 }) {
   const router = useRouter();

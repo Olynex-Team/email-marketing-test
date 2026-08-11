@@ -1,15 +1,20 @@
 'use client';
 
 import React from 'react';
-import { Plus, Trash2, Tag as TagIcon, ListFilter } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  Tag as TagIcon,
+  ListFilter,
+} from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Badge } from '@repo/ui/components/badge';
 import type {
   SegmentRules,
-  SegmentCondition,
   FilterOptionsResponse,
-} from '../types';
+  SegmentCondition,
+} from '../../../types/segments';
 
 interface RuleBuilderProps {
   rules: SegmentRules;

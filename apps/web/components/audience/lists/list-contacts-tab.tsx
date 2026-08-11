@@ -26,10 +26,10 @@ import {
   AlertDialogTitle,
 } from '@repo/ui/components/alert-dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
-import { removeContactFromList } from '../../../../../../lib/actions/lists';
-import { EmptyState } from '../../../../../../components/ui/EmptyState';
+import { removeContactFromList } from '../../../lib/actions/lists';
+import { EmptyState } from '../../ui/EmptyState';
 import { AddContactsDrawer } from './add-contacts-drawer';
-import type { ListContact } from '../../types';
+import { ListContact } from '@/types/lists';
 
 interface ListContactsTabProps {
   listId: string;

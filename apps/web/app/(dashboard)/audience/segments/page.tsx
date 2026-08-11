@@ -1,7 +1,7 @@
 import React from 'react';
-import { SegmentsTable } from './components/segments-table';
+import { SegmentsTable } from '../../../../components/audience/segments/segments-table';
 import { serverFetch } from '../../../../lib/api/server';
-import type { SegmentsResponse } from './types';
+import type { SegmentsResponseT } from '../../../../types/segments';
 
 export const metadata = {
   title: 'Segments | Olynex',
@@ -19,7 +19,7 @@ export default async function SegmentsPage({
   const search = (resolvedSearchParams.search as string) || '';
   const status = (resolvedSearchParams.status as string) || '';
 
-  let segmentsRes: SegmentsResponse = {
+  let segmentsRes: SegmentsResponseT = {
     data: [],
     meta: {
       total: 0,
@@ -36,7 +36,7 @@ export default async function SegmentsPage({
     if (search) query.set('search', search);
     if (status && status !== 'ALL') query.set('status', status);
 
-    segmentsRes = await serverFetch<SegmentsResponse>(
+    segmentsRes = await serverFetch<SegmentsResponseT>(
       `/segments?${query.toString()}`,
       {
         cache: 'no-store',

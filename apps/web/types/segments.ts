@@ -28,7 +28,7 @@ export interface SegmentRules {
   conditions: SegmentCondition[];
 }
 
-export interface Segment {
+export interface SegmentT {
   id: string;
   accountId: string;
   name: string;
@@ -41,8 +41,8 @@ export interface Segment {
   deletedAt: string | null;
 }
 
-export interface SegmentsResponse {
-  data: Segment[];
+export interface SegmentsResponseT {
+  data: SegmentT[];
   meta: {
     total: number;
     page: number;
@@ -74,7 +74,7 @@ export interface SegmentContact {
   }>;
 }
 
-export interface SegmentContactsResponse {
+export interface SegmentContactsResponseT {
   data: SegmentContact[];
   meta: {
     total: number;

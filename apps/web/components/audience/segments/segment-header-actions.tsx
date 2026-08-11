@@ -15,14 +15,11 @@ import {
 } from '@repo/ui/components/alert-dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { Pencil, Trash2, Archive, ArchiveRestore } from 'lucide-react';
-import { SegmentDialog } from '../../components/segment-dialog';
-import {
-  deleteSegment,
-  updateSegment,
-} from '../../../../../../lib/actions/segments';
-import type { Segment } from '../../types';
+import { SegmentDialog } from './segment-dialog';
+import { deleteSegment, updateSegment } from '../../../lib/actions/segments';
+import { SegmentT } from '@/types/segments';
 
-export function SegmentHeaderActions({ segment }: { segment: Segment }) {
+export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -121,7 +118,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Segment</AlertDialogTitle>
+            <AlertDialogTitle>Delete SegmentT</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete the segment &ldquo;{segment.name}
               &rdquo;? All contacts in your audience will remain untouched.
@@ -137,7 +134,7 @@ export function SegmentHeaderActions({ segment }: { segment: Segment }) {
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete Segment'}
+              {isDeleting ? 'Deleting...' : 'Delete SegmentT'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

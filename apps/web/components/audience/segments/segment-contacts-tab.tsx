@@ -22,8 +22,8 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react';
-import { EmptyState } from '../../../../../../components/ui/EmptyState';
-import type { SegmentContact } from '../../types';
+import { EmptyState } from '../../ui/EmptyState';
+import { SegmentContact } from '@/types/segments';
 
 interface SegmentContactsTabProps {
   contacts: SegmentContact[];

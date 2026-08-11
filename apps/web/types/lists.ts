@@ -1,4 +1,4 @@
-export interface List {
+export interface ListT {
   id: string;
   accountId: string;
   name: string;
@@ -11,8 +11,8 @@ export interface List {
   };
 }
 
-export interface ListsResponse {
-  data: List[];
+export interface ListsResponseT {
+  data: ListT[];
   meta: {
     total: number;
     page: number;
@@ -33,7 +33,7 @@ export interface ListContact {
   addedAt: string;
 }
 
-export interface ListContactsResponse {
+export interface ListContactsResponseT {
   data: ListContact[];
   meta: {
     total: number;

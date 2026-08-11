@@ -18,13 +18,13 @@ import {
   TabsContent,
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
-import { SegmentHeaderActions } from './components/segment-header-actions';
-import { SegmentRulesTab } from './components/segment-rules-tab';
-import { SegmentContactsTab } from './components/segment-contacts-tab';
-import type { Segment, SegmentContactsResponse } from '../types';
+import { SegmentHeaderActions } from '../../../../../components/audience/segments/segment-header-actions';
+import { SegmentRulesTab } from '../../../../../components/audience/segments/segment-rules-tab';
+import { SegmentContactsTab } from '../../../../../components/audience/segments/segment-contacts-tab';
+import type { SegmentT, SegmentContactsResponseT } from '../../../../../types/segments';
 
 export const metadata = {
-  title: 'Segment Details | Olynex',
+  title: 'SegmentT Details | Olynex',
 };
 
 export default async function SegmentDetailsPage({
@@ -39,16 +39,16 @@ export default async function SegmentDetailsPage({
   const page = Number(resolvedSearchParams.page) || 1;
   const search = (resolvedSearchParams.search as string) || '';
 
-  let segment: Segment | null = null;
-  let contactsRes: SegmentContactsResponse = {
+  let segment: SegmentT | null = null;
+  let contactsRes: SegmentContactsResponseT = {
     data: [],
     meta: { total: 0, page: 1, limit: 10, totalPages: 1 },
   };
 
   try {
     const [segmentData, contactsData] = await Promise.all([
-      serverFetch<Segment>(`/segments/${id}`, { cache: 'no-store' }),
-      serverFetch<SegmentContactsResponse>(
+      serverFetch<SegmentT>(`/segments/${id}`, { cache: 'no-store' }),
+      serverFetch<SegmentContactsResponseT>(
         `/segments/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
         { cache: 'no-store' },
       ),
@@ -83,7 +83,7 @@ export default async function SegmentDetailsPage({
         </Button>
       </div>
 
-      {/* Segment Header Card */}
+      {/* SegmentT Header Card */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4">
           <div className="flex flex-col gap-1.5">

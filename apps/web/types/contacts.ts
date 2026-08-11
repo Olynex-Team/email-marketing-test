@@ -1,4 +1,4 @@
-export interface Contact {
+export interface ContactT {
   id: string;
   firstName?: string;
   lastName?: string;
@@ -17,7 +17,7 @@ export interface ContactsMeta {
   totalPages: number;
 }
 
-export interface ContactsResponse {
-  data: Contact[];
+export interface ContactsResponseT {
+  data: ContactT[];
   meta: ContactsMeta;
 }

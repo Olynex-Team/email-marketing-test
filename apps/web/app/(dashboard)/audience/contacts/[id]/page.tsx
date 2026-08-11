@@ -1,6 +1,4 @@
-import React from 'react';
 import { serverFetch } from '../../../../../lib/api/server';
-import type { Contact } from '../types';
 import { notFound } from 'next/navigation';
 import { Badge } from '@repo/ui/components/badge';
 import { Button } from '@repo/ui/components/button';
@@ -13,6 +11,7 @@ import {
   CardTitle,
 } from '@repo/ui/components/card';
 import { Separator } from '@repo/ui/components/separator';
+import { ContactT } from '@/types/contacts';
 
 export const metadata = {
   title: 'Contact Details | Olynex',
@@ -27,7 +26,7 @@ export default async function ContactDetailsPage({
 
   let contact;
   try {
-    contact = await serverFetch<Contact>(`/contacts/${id}`, {
+    contact = await serverFetch<ContactT>(`/contacts/${id}`, {
       tags: [`contact-${id}`],
     });
   } catch {

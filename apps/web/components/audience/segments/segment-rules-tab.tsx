@@ -11,12 +11,12 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Pencil, Filter, Sparkles } from 'lucide-react';
 import { Badge } from '@repo/ui/components/badge';
-import { RuleBuilder } from '../../components/rule-builder';
-import { SegmentDialog } from '../../components/segment-dialog';
-import { getSegmentFilterOptions } from '../../../../../../lib/actions/segments';
-import type { Segment, FilterOptionsResponse } from '../../types';
+import { RuleBuilder } from './rule-builder';
+import { SegmentDialog } from './segment-dialog';
+import { getSegmentFilterOptions } from '../../../lib/actions/segments';
+import { FilterOptionsResponse, SegmentT } from '@/types/segments';
 
-export function SegmentRulesTab({ segment }: { segment: Segment }) {
+export function SegmentRulesTab({ segment }: { segment: SegmentT }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [filterOptions, setFilterOptions] = useState<FilterOptionsResponse>({
     lists: [],

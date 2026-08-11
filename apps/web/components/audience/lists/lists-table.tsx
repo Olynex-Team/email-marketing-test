@@ -41,16 +41,16 @@ import {
   AlertDialogTitle,
 } from '@repo/ui/components/alert-dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
-import { deleteList } from '../../../../../lib/actions/lists';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
+import { deleteList } from '../../../lib/actions/lists';
+import { EmptyState } from '../../ui/EmptyState';
 import { ListDialog } from './list-dialog';
-import type { List } from '../types';
+import type { ListT } from '../../../types/lists';
 
 export function ListsTable({
   lists,
   meta,
 }: {
-  lists: List[];
+  lists: ListT[];
   meta: {
     total: number;
     page: number;
@@ -63,8 +63,8 @@ export function ListsTable({
   const searchParams = useSearchParams();
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingList, setEditingList] = useState<List | null>(null);
-  const [deletingList, setDeletingList] = useState<List | null>(null);
+  const [editingList, setEditingList] = useState<ListT | null>(null);
+  const [deletingList, setDeletingList] = useState<ListT | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
@@ -96,7 +96,7 @@ export function ListsTable({
     setIsDialogOpen(true);
   };
 
-  const handleEdit = (list: List) => {
+  const handleEdit = (list: ListT) => {
     setEditingList(list);
     setIsDialogOpen(true);
   };

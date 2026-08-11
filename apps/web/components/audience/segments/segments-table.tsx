@@ -48,16 +48,16 @@ import {
   ChevronRight,
   Filter,
 } from 'lucide-react';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
+import { EmptyState } from '../../ui/EmptyState';
 import { SegmentDialog } from './segment-dialog';
 import {
   deleteSegment,
   updateSegment,
-} from '../../../../../lib/actions/segments';
-import type { Segment } from '../types';
+} from '../../../lib/actions/segments';
+import type { SegmentT } from '../../../types/segments';
 
 interface SegmentsTableProps {
-  segments: Segment[];
+  segments: SegmentT[];
   meta: {
     total: number;
     page: number;
@@ -77,10 +77,10 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
 
   const [searchValue, setSearchValue] = useState(currentSearch);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editingSegment, setEditingSegment] = useState<Segment | null>(null);
+  const [editingSegment, setEditingSegment] = useState<SegmentT | null>(null);
 
   // Delete Dialog state
-  const [deleteTarget, setDeleteTarget] = useState<Segment | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<SegmentT | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Update URL params
@@ -140,7 +140,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
     }
   };
 
-  const handleToggleStatus = async (segment: Segment) => {
+  const handleToggleStatus = async (segment: SegmentT) => {
     const newStatus = segment.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
     try {
       const res = await updateSegment(segment.id, { status: newStatus });
@@ -193,7 +193,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           className="gap-2 shrink-0 h-9 font-medium shadow-xs"
         >
           <Plus className="h-4 w-4" />
-          Create Segment
+          Create SegmentT
         </Button>
       </div>
 
@@ -219,7 +219,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[300px]">Segment Name</TableHead>
+                <TableHead className="w-[300px]">SegmentT Name</TableHead>
                 <TableHead>Rules Condition</TableHead>
                 <TableHead>Total Contacts</TableHead>
                 <TableHead>Status</TableHead>
@@ -338,12 +338,12 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                             {segment.status === 'ACTIVE' ? (
                               <>
                                 <Archive className="h-3.5 w-3.5 mr-2 text-amber-500" />
-                                <span>Archive Segment</span>
+                                <span>Archive SegmentT</span>
                               </>
                             ) : (
                               <>
                                 <ArchiveRestore className="h-3.5 w-3.5 mr-2 text-emerald-500" />
-                                <span>Reactivate Segment</span>
+                                <span>Reactivate SegmentT</span>
                               </>
                             )}
                           </DropdownMenuItem>
@@ -353,7 +353,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                             className="text-sm text-destructive focus:text-destructive cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5 mr-2" />
-                            Delete Segment
+                            Delete SegmentT
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -424,7 +424,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Segment</AlertDialogTitle>
+            <AlertDialogTitle>Delete SegmentT</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete the segment &ldquo;
               {deleteTarget?.name}&rdquo;? Contacts in your audience will not be
@@ -441,7 +441,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete Segment'}
+              {isDeleting ? 'Deleting...' : 'Delete SegmentT'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

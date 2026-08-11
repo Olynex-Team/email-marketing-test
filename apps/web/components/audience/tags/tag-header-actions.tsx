@@ -15,12 +15,12 @@ import {
 import { toast } from '@repo/ui/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { FileEdit, Trash2, Archive, ArchiveRestore } from 'lucide-react';
-import { deleteTag, updateTag } from '../../../../../../lib/actions/tags';
-import { TagDialog } from '../../components/tag-dialog';
-import type { Tag } from '../../types';
+import { deleteTag, updateTag } from '../../../lib/actions/tags';
+import { TagDialog } from './tag-dialog';
+import { TagT } from '@/types/tags';
 
 interface TagHeaderActionsProps {
-  tag: Tag;
+  tag: TagT;
 }
 
 export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
@@ -64,9 +64,7 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
         router.push('/audience/tags');
       }
     } catch (err: unknown) {
-      toast.error(
-        err instanceof Error ? err.message : 'Failed to delete tag',
-      );
+      toast.error(err instanceof Error ? err.message : 'Failed to delete tag');
       setIsDeleting(false);
     }
   };
@@ -135,8 +133,9 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Tag</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{tag.name}&quot;? This action cannot be
-              undone. The contacts will remain in your audience, but will no longer have this tag.
+              Are you sure you want to delete &quot;{tag.name}&quot;? This
+              action cannot be undone. The contacts will remain in your
+              audience, but will no longer have this tag.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

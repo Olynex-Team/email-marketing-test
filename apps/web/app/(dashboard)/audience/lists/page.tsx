@@ -1,7 +1,7 @@
 import React from 'react';
 import { serverFetch } from '../../../../lib/api/server';
-import type { ListsResponse } from './types';
-import { ListsTable } from './components/lists-table';
+import type { ListsResponseT } from '../../../../types/lists';
+import { ListsTable } from '../../../../components/audience/lists/lists-table';
 
 export const metadata = {
   title: 'Lists | Olynex',
@@ -16,7 +16,7 @@ export default async function ListsPage({
   const page = Number(resolvedParams.page) || 1;
   const search = (resolvedParams.search as string) || '';
 
-  const res = await serverFetch<ListsResponse>(
+  const res = await serverFetch<ListsResponseT>(
     `/lists?page=${page}&search=${encodeURIComponent(search)}`,
     {
       cache: 'no-store', // Always fetch fresh data

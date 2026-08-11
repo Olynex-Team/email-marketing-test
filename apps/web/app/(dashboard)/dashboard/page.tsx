@@ -18,7 +18,7 @@ interface Campaign {
   sentAt: string | null;
 }
 
-interface Contact {
+interface ContactT {
   id: string;
   name: string;
   email: string;
@@ -43,7 +43,7 @@ interface Contact {
 export default async function DashboardPage() {
   let summary: DashboardSummary | null = null;
   let campaigns: Campaign[] = [];
-  let contacts: Contact[] = [];
+  let contacts: ContactT[] = [];
   let error: string | null = null;
 
   try {
@@ -56,7 +56,7 @@ export default async function DashboardPage() {
         revalidate: 60,
         tags: ['dashboard-campaigns'],
       }),
-      serverFetch<Contact[]>('/dashboard/recent-contacts', {
+      serverFetch<ContactT[]>('/dashboard/recent-contacts', {
         revalidate: 60,
         tags: ['dashboard-contacts'],
       }),

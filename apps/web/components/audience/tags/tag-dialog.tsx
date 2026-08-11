@@ -14,14 +14,14 @@ import {
 } from '@repo/ui/components/dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { Check } from 'lucide-react';
-import { createTag, updateTag } from '../../../../../lib/actions/tags';
-import type { Tag } from '../types';
+import { createTag, updateTag } from '../../../lib/actions/tags';
+import type { TagT } from '../../../types/tags';
 
 interface TagDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  tag?: Tag | null;
+  tag?: TagT | null;
 }
 
 const PRESET_COLORS = [

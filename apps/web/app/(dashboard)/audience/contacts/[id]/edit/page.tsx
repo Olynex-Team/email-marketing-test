@@ -1,11 +1,10 @@
-import React from 'react';
 import { serverFetch } from '../../../../../../lib/api/server';
-import type { Contact } from '../../types';
-import { ContactForm } from '../../components/contact-form';
 import { notFound } from 'next/navigation';
+import { ContactT } from '@/types/contacts';
+import { ContactForm } from '@/components/audience/contacts/contact-form';
 
 export const metadata = {
-  title: 'Edit Contact | Olynex',
+  title: 'Edit ContactT | Olynex',
 };
 
 export default async function EditContactPage({
@@ -14,10 +13,10 @@ export default async function EditContactPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  
+
   let contact;
   try {
-    contact = await serverFetch<Contact>(`/contacts/${id}`, {
+    contact = await serverFetch<ContactT>(`/contacts/${id}`, {
       tags: [`contact-${id}`],
     });
   } catch {
@@ -27,10 +26,8 @@ export default async function EditContactPage({
   return (
     <div className="flex flex-col gap-6 w-full">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Edit Contact</h1>
-        <p className="text-muted-foreground">
-          Update subscriber information.
-        </p>
+        <h1 className="text-3xl font-bold tracking-tight">Edit ContactT</h1>
+        <p className="text-muted-foreground">Update subscriber information.</p>
       </div>
 
       <div className="mt-4">

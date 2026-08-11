@@ -48,10 +48,10 @@ import {
   disableEmailProvider,
   deleteEmailProvider,
 } from '../../../lib/actions/email-providers';
-import type { EmailProviderT, EmailProvidersResponse } from '../../../types/email-providers';
+import type { EmailProviderT, EmailProvidersResponseT } from '../../../types/email-providers';
 
 interface ProviderManagerProps {
-  initialData: EmailProvidersResponse;
+  initialData: EmailProvidersResponseT;
 }
 
 export function ProviderManager({ initialData }: ProviderManagerProps) {

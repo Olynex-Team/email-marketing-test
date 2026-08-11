@@ -8,16 +8,13 @@ import { createContactSchema, type CreateContactInput } from '@repo/validation';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import {
-  createContact,
-  updateContact,
-} from '../../../../../lib/actions/contacts';
-import type { Contact } from '../types';
+import { createContact, updateContact } from '../../../lib/actions/contacts';
+import type { ContactT } from '../../../types/contacts';
 import { z } from 'zod';
 
 type ContactFormData = z.input<typeof createContactSchema>;
 
-export function ContactForm({ initialData }: { initialData?: Contact }) {
+export function ContactForm({ initialData }: { initialData?: ContactT }) {
   const router = useRouter();
 
   const {
@@ -42,7 +39,7 @@ export function ContactForm({ initialData }: { initialData?: Contact }) {
       if (initialData?.id) {
         const res = await updateContact(initialData.id, data);
         if (res.success) {
-          alert('Contact updated successfully');
+          alert('ContactT updated successfully');
           router.push(`/audience/contacts/${initialData.id}`);
         } else {
           alert(res.error);
@@ -50,7 +47,7 @@ export function ContactForm({ initialData }: { initialData?: Contact }) {
       } else {
         const res = await createContact(data as CreateContactInput);
         if (res.success) {
-          alert('Contact created successfully');
+          alert('ContactT created successfully');
           router.push('/audience/contacts');
         } else {
           alert(res.error);
@@ -150,8 +147,8 @@ export function ContactForm({ initialData }: { initialData?: Contact }) {
           {isSubmitting
             ? 'Saving...'
             : initialData?.id
-              ? 'Update Contact'
-              : 'Create Contact'}
+              ? 'Update ContactT'
+              : 'Create ContactT'}
         </Button>
         <Button type="button" variant="outline" onClick={() => router.back()}>
           Cancel

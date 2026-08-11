@@ -65,7 +65,7 @@ export interface RecipientTrackingTimelineResponse {
 }
 
 /**
- * List and filter tracking events across the account.
+ * ListT and filter tracking events across the account.
  */
 export async function getTrackingEvents(query?: Partial<QueryTrackingEventsDto>) {
   try {

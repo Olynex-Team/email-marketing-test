@@ -1,7 +1,7 @@
 import React from 'react';
 import { serverFetch } from '../../../../lib/api/server';
-import type { TagsResponse } from './types';
-import { TagsTable } from './components/tags-table';
+import type { TagsResponseT } from '../../../../types/tags';
+import { TagsTable } from '../../../../components/audience/tags/tags-table';
 
 export const metadata = {
   title: 'Tags | Olynex',
@@ -23,7 +23,7 @@ export default async function TagsPage({
     ...(status ? { status } : {}),
   });
 
-  const res = await serverFetch<TagsResponse>(
+  const res = await serverFetch<TagsResponseT>(
     `/tags?${queryParams.toString()}`,
     {
       cache: 'no-store',

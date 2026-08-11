@@ -10,8 +10,8 @@ import {
   CardTitle,
 } from '@repo/ui/components/card';
 import { Button } from '@repo/ui/components/button';
-import { getExportJobStatus } from '../../../../../lib/actions/contacts';
-import { API_URL } from '../../../../../lib/api';
+import { getExportJobStatus } from '../../../lib/actions/contacts';
+import { API_URL } from '../../../lib/api';
 import { CheckCircle2, Download, Loader2, XCircle, X } from 'lucide-react';
 
 interface ExportProgressModalProps {

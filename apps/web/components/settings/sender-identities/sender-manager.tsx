@@ -18,7 +18,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@repo/ui/components/dropdown-menu';
-import type { SenderIdentityT, SenderIdentitiesResponse } from '../../../types/sender-identities';
+import type { SenderIdentityT, SenderIdentitiesResponseT } from '../../../types/sender-identities';
 import {
   getSenderIdentities,
   setDefaultSenderIdentity,
@@ -46,14 +46,14 @@ import {
 } from 'lucide-react';
 
 interface SenderManagerProps {
-  initialData: SenderIdentitiesResponse;
+  initialData: SenderIdentitiesResponseT;
 }
 
 export function SenderManager({ initialData }: SenderManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const [data, setData] = useState<SenderIdentitiesResponse>(initialData);
+  const [data, setData] = useState<SenderIdentitiesResponseT>(initialData);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 

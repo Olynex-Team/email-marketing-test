@@ -119,7 +119,7 @@ const PALETTE_ITEMS: {
   {
     type: 'CONDITION',
     subType: 'HAS_TAG',
-    name: 'Has Tag?',
+    name: 'Has TagT?',
     category: 'CONDITION',
     description: 'Check if contact possesses a specific tag',
     defaultConfig: { tagId: '' },

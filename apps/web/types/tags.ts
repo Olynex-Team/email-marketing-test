@@ -1,4 +1,4 @@
-export interface Tag {
+export interface TagT {
   id: string;
   accountId: string;
   name: string;
@@ -11,8 +11,8 @@ export interface Tag {
   };
 }
 
-export interface TagsResponse {
-  data: Tag[];
+export interface TagsResponseT {
+  data: TagT[];
   meta: {
     total: number;
     page: number;
@@ -33,7 +33,7 @@ export interface TagContact {
   addedAt: string;
 }
 
-export interface TagContactsResponse {
+export interface TagContactsResponseT {
   data: TagContact[];
   meta: {
     total: number;

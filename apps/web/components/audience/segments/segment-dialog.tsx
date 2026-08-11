@@ -21,19 +21,19 @@ import {
   updateSegment,
   previewSegmentRules,
   getSegmentFilterOptions,
-} from '../../../../../lib/actions/segments';
+} from '../../../lib/actions/segments';
 import { RuleBuilder } from './rule-builder';
 import type {
-  Segment,
+  SegmentT,
   SegmentRules,
   FilterOptionsResponse,
   SegmentContact,
-} from '../types';
+} from '../../../types/segments';
 
 interface SegmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  segment?: Segment | null;
+  segment?: SegmentT | null;
 }
 
 const DEFAULT_RULES: SegmentRules = {
@@ -138,7 +138,7 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success('Segment updated successfully');
+          toast.success('SegmentT updated successfully');
           onOpenChange(false);
           router.refresh();
         } else {
@@ -152,7 +152,7 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success('Segment created successfully');
+          toast.success('SegmentT created successfully');
           onOpenChange(false);
           router.refresh();
         } else {
@@ -172,7 +172,7 @@ export function SegmentDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {isEditing ? 'Edit Segment' : 'Create New Segment'}
+              {isEditing ? 'Edit SegmentT' : 'Create New SegmentT'}
             </DialogTitle>
             <DialogDescription>
               {isEditing
@@ -182,10 +182,10 @@ export function SegmentDialog({
           </DialogHeader>
 
           <div className="flex flex-col gap-5 py-4">
-            {/* Segment Name */}
+            {/* SegmentT Name */}
             <div className="flex flex-col gap-2">
               <Label htmlFor="segment-name" className="text-base font-medium">
-                Segment Name <span className="text-destructive">*</span>
+                SegmentT Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="segment-name"
@@ -197,7 +197,7 @@ export function SegmentDialog({
               />
             </div>
 
-            {/* Segment Description */}
+            {/* SegmentT Description */}
             <div className="flex flex-col gap-2">
               <Label htmlFor="segment-desc" className="text-base font-medium">
                 Description{' '}
@@ -326,10 +326,10 @@ export function SegmentDialog({
               {isSubmitting
                 ? isEditing
                   ? 'Saving Changes...'
-                  : 'Creating Segment...'
+                  : 'Creating SegmentT...'
                 : isEditing
                   ? 'Save Changes'
-                  : 'Create Segment'}
+                  : 'Create SegmentT'}
             </Button>
           </DialogFooter>
         </form>

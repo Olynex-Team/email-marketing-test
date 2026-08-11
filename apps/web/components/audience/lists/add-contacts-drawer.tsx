@@ -15,9 +15,9 @@ import { Badge } from '@repo/ui/components/badge';
 import { toast } from '@repo/ui/hooks/use-toast';
 import { Search, UserPlus, Check, Loader2 } from 'lucide-react';
 import {
-  getAvailableContactsForTag,
-  addContactsToTag,
-} from '../../../../../../lib/actions/tags';
+  getAvailableContacts,
+  addContactsToList,
+} from '../../../lib/actions/lists';
 
 interface AvailableContact {
   id: string;
@@ -30,14 +30,14 @@ interface AvailableContact {
 }
 
 interface AddContactsDrawerProps {
-  tagId: string;
+  listId: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
 }
 
 export function AddContactsDrawer({
-  tagId,
+  listId,
   isOpen,
   onOpenChange,
   onSuccess,
@@ -54,12 +54,7 @@ export function AddContactsDrawer({
       try {
         setLoading(true);
         setError(null);
-        const res = await getAvailableContactsForTag(
-          tagId,
-          searchQuery,
-          1,
-          100,
-        );
+        const res = await getAvailableContacts(listId, searchQuery, 1, 100);
         if (res.success && res.data) {
           setContacts(res.data);
         } else {
@@ -73,7 +68,7 @@ export function AddContactsDrawer({
         setLoading(false);
       }
     },
-    [tagId],
+    [listId],
   );
 
   useEffect(() => {
@@ -116,16 +111,16 @@ export function AddContactsDrawer({
     try {
       setSubmitting(true);
       setError(null);
-      const res = await addContactsToTag(tagId, Array.from(selectedIds));
+      const res = await addContactsToList(listId, Array.from(selectedIds));
 
       if (!res.success) {
-        setError(res.error || 'Failed to assign tag to contacts');
-        toast.error(res.error || 'Failed to assign tag to contacts');
+        setError(res.error || 'Failed to add contacts to list');
+        toast.error(res.error || 'Failed to add contacts to list');
         return;
       }
 
       toast.success(
-        `Added tag to ${selectedIds.size} contact${selectedIds.size === 1 ? '' : 's'}`,
+        `Added ${selectedIds.size} contact${selectedIds.size === 1 ? '' : 's'} to list`,
       );
       onSuccess();
       onOpenChange(false);
@@ -133,7 +128,7 @@ export function AddContactsDrawer({
       const errMsg =
         err instanceof Error
           ? err.message
-          : 'An error occurred while assigning tag';
+          : 'An error occurred while adding contacts';
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -150,10 +145,11 @@ export function AddContactsDrawer({
         <SheetHeader className="gap-1 mb-4">
           <SheetTitle className="flex items-center gap-2 text-xl font-semibold">
             <UserPlus className="h-5 w-5 text-primary" />
-            Add Contacts to Tag
+            Add Contacts to List
           </SheetTitle>
           <SheetDescription>
-            Select existing contacts from your audience to assign them this tag.
+            Select existing contacts from your audience to assign them to this
+            list.
           </SheetDescription>
         </SheetHeader>
 
@@ -206,7 +202,7 @@ export function AddContactsDrawer({
               <p className="text-base font-medium text-muted-foreground">
                 {search
                   ? 'No matching contacts found.'
-                  : 'All audience contacts already have this tag.'}
+                  : 'All audience contacts are already in this list.'}
               </p>
             </div>
           ) : (

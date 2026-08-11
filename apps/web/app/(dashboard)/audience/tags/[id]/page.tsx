@@ -25,9 +25,9 @@ import {
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { TagContactsTab } from './components/tag-contacts-tab';
-import { TagHeaderActions } from './components/tag-header-actions';
-import type { Tag, TagContactsResponse } from '../types';
+import { TagContactsTab } from '../../../../../components/audience/tags/tag-contacts-tab';
+import { TagHeaderActions } from '../../../../../components/audience/tags/tag-header-actions';
+import type { TagT, TagContactsResponseT } from '../../../../../types/tags';
 
 export const metadata = {
   title: 'Tag Details | Olynex',
@@ -45,16 +45,16 @@ export default async function TagDetailsPage({
   const page = Number(resolvedSearchParams.page) || 1;
   const search = (resolvedSearchParams.search as string) || '';
 
-  let tag: Tag | null = null;
-  let contactsRes: TagContactsResponse = {
+  let tag: TagT | null = null;
+  let contactsRes: TagContactsResponseT = {
     data: [],
     meta: { total: 0, page: 1, limit: 10, totalPages: 1 },
   };
 
   try {
     const [tagData, contactsData] = await Promise.all([
-      serverFetch<Tag>(`/tags/${id}`, { cache: 'no-store' }),
-      serverFetch<TagContactsResponse>(
+      serverFetch<TagT>(`/tags/${id}`, { cache: 'no-store' }),
+      serverFetch<TagContactsResponseT>(
         `/tags/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
         { cache: 'no-store' },
       ),

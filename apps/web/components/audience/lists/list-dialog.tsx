@@ -13,14 +13,14 @@ import {
   DialogFooter,
 } from '@repo/ui/components/dialog';
 import { toast } from '@repo/ui/hooks/use-toast';
-import { createList, updateList } from '../../../../../lib/actions/lists';
-import type { List } from '../types';
+import { createList, updateList } from '../../../lib/actions/lists';
+import type { ListT } from '../../../types/lists';
 
 interface ListDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  list?: List | null;
+  list?: ListT | null;
 }
 
 export function ListDialog({
@@ -52,7 +52,7 @@ export function ListDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('List name is required');
+      setError('ListT name is required');
       return;
     }
 
@@ -73,7 +73,7 @@ export function ListDialog({
           return;
         }
 
-        toast.success('List updated successfully');
+        toast.success('ListT updated successfully');
       } else {
         const res = await createList({
           name: name.trim(),
@@ -87,7 +87,7 @@ export function ListDialog({
           return;
         }
 
-        toast.success('List created successfully');
+        toast.success('ListT created successfully');
       }
 
       onSuccess();
@@ -106,7 +106,7 @@ export function ListDialog({
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit List' : 'Create List'}</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit ListT' : 'Create ListT'}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? 'Update list details and subscriber preferences.'
@@ -184,7 +184,7 @@ export function ListDialog({
                   : 'Creating...'
                 : isEditing
                   ? 'Save Changes'
-                  : 'Create List'}
+                  : 'Create ListT'}
             </Button>
           </DialogFooter>
         </form>

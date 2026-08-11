@@ -15,11 +15,11 @@ import {
 import { toast } from '@repo/ui/hooks/use-toast';
 import { FileEdit, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { deleteList } from '../../../../../../lib/actions/lists';
-import { ListDialog } from '../../components/list-dialog';
-import type { List } from '../../types';
+import { deleteList } from '../../../lib/actions/lists';
+import { ListDialog } from './list-dialog';
+import { ListT } from '@/types/lists';
 
-export function ListHeaderActions({ list }: { list: List }) {
+export function ListHeaderActions({ list }: { list: ListT }) {
   const router = useRouter();
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -82,8 +82,9 @@ export function ListHeaderActions({ list }: { list: List }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete List</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &quot;{list.name}&quot;? All contacts will remain in your
-              audience, but will be unassigned from this list.
+              Are you sure you want to delete &quot;{list.name}&quot;? All
+              contacts will remain in your audience, but will be unassigned from
+              this list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

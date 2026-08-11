@@ -23,7 +23,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { testEmailProvider } from '../../../lib/actions/email-providers';
-import type { EmailProviderT, TestConnectionResult } from '../../../types/email-providers';
+import type { EmailProviderT, TestConnectionResultT } from '../../../types/email-providers';
 
 interface TestConnectionModalProps {
   provider: EmailProviderT | null;
@@ -40,7 +40,7 @@ export function TestConnectionModal({
 }: TestConnectionModalProps) {
   const [recipientEmail, setRecipientEmail] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<TestConnectionResult | null>(null);
+  const [result, setResult] = useState<TestConnectionResultT | null>(null);
 
   if (!provider) return null;
 

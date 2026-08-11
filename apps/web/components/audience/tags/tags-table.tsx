@@ -44,13 +44,13 @@ import {
   ArchiveRestore,
   Users,
 } from 'lucide-react';
-import { deleteTag, updateTag } from '../../../../../lib/actions/tags';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
+import { deleteTag, updateTag } from '../../../lib/actions/tags';
+import { EmptyState } from '../../ui/EmptyState';
 import { TagDialog } from './tag-dialog';
-import type { Tag } from '../types';
+import type { TagT } from '../../../types/tags';
 
 interface TagsTableProps {
-  tags: Tag[];
+  tags: TagT[];
   meta: {
     total: number;
     page: number;
@@ -71,10 +71,10 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
 
   // Dialog State
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingTag, setEditingTag] = useState<Tag | null>(null);
+  const [editingTag, setEditingTag] = useState<TagT | null>(null);
 
   // Alert Dialog State (Delete confirmation)
-  const [deletingTag, setDeletingTag] = useState<Tag | null>(null);
+  const [deletingTag, setDeletingTag] = useState<TagT | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Debounced search sync with URL
@@ -119,12 +119,12 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
     setIsDialogOpen(true);
   };
 
-  const handleEdit = (tag: Tag) => {
+  const handleEdit = (tag: TagT) => {
     setEditingTag(tag);
     setIsDialogOpen(true);
   };
 
-  const handleToggleArchive = async (tag: Tag) => {
+  const handleToggleArchive = async (tag: TagT) => {
     const nextStatus = tag.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
     try {
       const res = await updateTag(tag.id, { status: nextStatus });
