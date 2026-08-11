@@ -19,8 +19,8 @@ import {
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ListContactsTab } from '../../../../../components/audience/lists/list-contacts-tab';
-import { ListHeaderActions } from '../../../../../components/audience/lists/list-header-actions';
+import { ListContactsTab } from '../../../../../components/pages/audience/lists/list-contacts-tab';
+import { ListHeaderActions } from '../../../../../components/pages/audience/lists/list-header-actions';
 import type { ListT, ListContactsResponseT } from '../../../../../types/lists';
 
 export const metadata = {

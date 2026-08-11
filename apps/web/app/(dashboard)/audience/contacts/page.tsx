@@ -1,7 +1,7 @@
 import React from 'react';
 import { serverFetch } from '../../../../lib/api/server';
 import type { ContactsResponseT } from '../../../../types/contacts';
-import { ContactsTable } from '@/components/audience/contacts/contacts-table';
+import { ContactsTable } from '@/components/pages/audience/contacts/contacts-table';
 
 export const metadata = {
   title: 'Contacts | Olynex',

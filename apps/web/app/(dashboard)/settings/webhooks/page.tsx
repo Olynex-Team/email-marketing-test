@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { getWebhooks } from '../../../../lib/actions/webhooks';
-import { WebhooksClient } from '../../../../components/settings/webhooks/webhooks-client';
+import { WebhooksClient } from '../../../../components/pages/settings/webhooks/webhooks-client';
 
 export const metadata: Metadata = {
   title: 'Webhooks | Settings',
@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 };
 
 export default async function WebhooksPage() {
-  let webhooks: import('../../../../lib/actions/webhooks').WebhookEndpoint[] = [];
+  let webhooks: import('../../../../lib/actions/webhooks').WebhookEndpoint[] =
+    [];
   try {
     webhooks = await getWebhooks();
   } catch (error) {

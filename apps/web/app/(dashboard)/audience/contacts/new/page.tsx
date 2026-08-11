@@ -1,4 +1,4 @@
-import { ContactForm } from '@/components/audience/contacts/contact-form';
+import { ContactForm } from '@/components/pages/audience/contacts/contact-form';
 
 export const metadata = {
   title: 'Add ContactT | Olynex',

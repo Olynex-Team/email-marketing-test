@@ -1,6 +1,6 @@
 import React from 'react';
-import { SettingsHeader } from '../../../components/settings/settings-header';
-import { SettingsNavTabs } from '../../../components/settings/settings-nav-tabs';
+import { SettingsHeader } from '../../../components/pages/settings/settings-header';
+import { SettingsNavTabs } from '../../../components/pages/settings/settings-nav-tabs';
 
 export default function SettingsLayout({
   children,

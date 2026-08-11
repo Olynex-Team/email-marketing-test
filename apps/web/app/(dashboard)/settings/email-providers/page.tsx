@@ -1,6 +1,6 @@
 import React from 'react';
 import { getEmailProviders } from '../../../../lib/actions/email-providers';
-import { ProviderManager } from '../../../../components/settings/email-providers/provider-manager';
+import { ProviderManager } from '../../../../components/pages/settings/email-providers/provider-manager';
 import type { EmailProvidersResponseT } from '../../../../types/email-providers';
 
 export const metadata = {

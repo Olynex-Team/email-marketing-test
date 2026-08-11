@@ -1,7 +1,7 @@
-import { SummaryCards } from '../../../components/dashboard/SummaryCards';
-import { QuickActions } from '../../../components/dashboard/QuickActions';
-import { RecentCampaigns } from '../../../components/dashboard/RecentCampaigns';
-import { RecentContacts } from '../../../components/dashboard/RecentContacts';
+import { SummaryCards } from '../../../components/pages/dashboard/SummaryCards';
+import { QuickActions } from '../../../components/pages/dashboard/QuickActions';
+import { RecentCampaigns } from '../../../components/pages/dashboard/RecentCampaigns';
+import { RecentContacts } from '../../../components/pages/dashboard/RecentContacts';
 import { serverFetch } from '../../../lib/api/server';
 
 interface DashboardSummary {

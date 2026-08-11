@@ -1,6 +1,6 @@
 import React from 'react';
 import { getSenderIdentities } from '../../../../lib/actions/sender-identities';
-import { SenderManager } from '../../../../components/settings/sender-identities/sender-manager';
+import { SenderManager } from '../../../../components/pages/settings/sender-identities/sender-manager';
 import type { SenderIdentitiesResponseT } from '../../../../types/sender-identities';
 
 export const metadata = {

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getWorkflow } from '@/lib/actions/automation';
-import { WorkflowBuilder } from './workflow-builder';
+import { WorkflowBuilder } from '../../../../../components/pages/automation/workflow-builder';
 
 export const metadata = {
   title: 'Visual Workflow Builder | Marketing Automation',

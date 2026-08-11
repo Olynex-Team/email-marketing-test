@@ -1,5 +1,5 @@
 import React from 'react';
-import { SegmentsTable } from '../../../../components/audience/segments/segments-table';
+import { SegmentsTable } from '../../../../components/pages/audience/segments/segments-table';
 import { serverFetch } from '../../../../lib/api/server';
 import type { SegmentsResponseT } from '../../../../types/segments';
 

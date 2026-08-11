@@ -2,17 +2,19 @@ import { getAccountSettings } from '../../../lib/actions/settings';
 import { getSenderIdentities } from '../../../lib/actions/sender-identities';
 import { getEmailProviders } from '../../../lib/actions/email-providers';
 import { getDomains } from '../../../lib/actions/domains';
-import { SettingsClient } from '../../../components/settings/settings-client';
+import { SettingsClient } from '../../../components/pages/settings/settings-client';
 
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage() {
-  const [settingsRes, sendersRes, providersRes, domainsRes] = await Promise.all([
-    getAccountSettings(),
-    getSenderIdentities({ limit: 100 }),
-    getEmailProviders({ limit: 100 }),
-    getDomains(),
-  ]);
+  const [settingsRes, sendersRes, providersRes, domainsRes] = await Promise.all(
+    [
+      getAccountSettings(),
+      getSenderIdentities({ limit: 100 }),
+      getEmailProviders({ limit: 100 }),
+      getDomains(),
+    ],
+  );
 
   const defaultFallbackSettings = {
     id: '',
@@ -74,7 +76,10 @@ export default async function SettingsPage() {
     updatedAt: new Date(),
   };
 
-  const initialSettings = settingsRes.success && settingsRes.data ? settingsRes.data : defaultFallbackSettings;
+  const initialSettings =
+    settingsRes.success && settingsRes.data
+      ? settingsRes.data
+      : defaultFallbackSettings;
 
   const verifiedSenders =
     sendersRes.success && sendersRes.data?.items
@@ -107,7 +112,7 @@ export default async function SettingsPage() {
             (d: any) =>
               d.status === 'ACTIVE' &&
               d.verificationStatus === 'VERIFIED' &&
-              d.purposes.includes('TRACKING')
+              d.purposes.includes('TRACKING'),
           )
           .map((d: any) => ({
             id: d.id,
@@ -122,7 +127,7 @@ export default async function SettingsPage() {
             (d: any) =>
               d.status === 'ACTIVE' &&
               d.verificationStatus === 'VERIFIED' &&
-              d.purposes.includes('SENDING')
+              d.purposes.includes('SENDING'),
           )
           .map((d: any) => ({
             id: d.id,

@@ -25,8 +25,8 @@ import {
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { TagContactsTab } from '../../../../../components/audience/tags/tag-contacts-tab';
-import { TagHeaderActions } from '../../../../../components/audience/tags/tag-header-actions';
+import { TagContactsTab } from '../../../../../components/pages/audience/tags/tag-contacts-tab';
+import { TagHeaderActions } from '../../../../../components/pages/audience/tags/tag-header-actions';
 import type { TagT, TagContactsResponseT } from '../../../../../types/tags';
 
 export const metadata = {

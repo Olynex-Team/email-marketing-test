@@ -1,7 +1,7 @@
 import React from 'react';
 import { serverFetch } from '../../../../lib/api/server';
 import type { TagsResponseT } from '../../../../types/tags';
-import { TagsTable } from '../../../../components/audience/tags/tags-table';
+import { TagsTable } from '../../../../components/pages/audience/tags/tags-table';
 
 export const metadata = {
   title: 'Tags | Olynex',
@@ -35,7 +35,8 @@ export default async function TagsPage({
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Tags</h1>
         <p className="text-muted-foreground">
-          Categorize and label contacts across your audience for targeted segmenting and automation.
+          Categorize and label contacts across your audience for targeted
+          segmenting and automation.
         </p>
       </div>
 

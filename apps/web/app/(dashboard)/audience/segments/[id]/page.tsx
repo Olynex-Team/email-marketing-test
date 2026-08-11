@@ -18,10 +18,13 @@ import {
   TabsContent,
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
-import { SegmentHeaderActions } from '../../../../../components/audience/segments/segment-header-actions';
-import { SegmentRulesTab } from '../../../../../components/audience/segments/segment-rules-tab';
-import { SegmentContactsTab } from '../../../../../components/audience/segments/segment-contacts-tab';
-import type { SegmentT, SegmentContactsResponseT } from '../../../../../types/segments';
+import { SegmentHeaderActions } from '../../../../../components/pages/audience/segments/segment-header-actions';
+import { SegmentRulesTab } from '../../../../../components/pages/audience/segments/segment-rules-tab';
+import { SegmentContactsTab } from '../../../../../components/pages/audience/segments/segment-contacts-tab';
+import type {
+  SegmentT,
+  SegmentContactsResponseT,
+} from '../../../../../types/segments';
 
 export const metadata = {
   title: 'SegmentT Details | Olynex',
