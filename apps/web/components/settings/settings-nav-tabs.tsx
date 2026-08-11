@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@repo/ui/lib/utils';
-import { Settings, Server, UserCheck, Key, Globe } from 'lucide-react';
+import { Settings, Server, UserCheck, Key, Globe, Webhook } from 'lucide-react';
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
@@ -38,6 +38,12 @@ export function SettingsNavTabs() {
       href: '/settings/api-keys',
       icon: Key,
       active: pathname.startsWith('/settings/api-keys'),
+    },
+    {
+      name: 'Webhooks',
+      href: '/settings/webhooks',
+      icon: Webhook,
+      active: pathname.startsWith('/settings/webhooks'),
     },
   ];
 

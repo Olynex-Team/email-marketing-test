@@ -45,8 +45,7 @@ import {
   updateFeatureFlags,
   updatePreferences,
   getSettingsAuditLogs,
-} from '../../../lib/actions/settings';
-import { SettingsNavTabs } from './components/settings-nav-tabs';
+} from '../../lib/actions/settings';
 import Link from 'next/link';
 
 interface SenderOption {
@@ -381,22 +380,6 @@ export function SettingsClient({
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Settings & Preferences
-          </h1>
-          <p className="text-base text-muted-foreground">
-            Manage your account details, organization profile, branding,
-            defaults, and platform policies.
-          </p>
-        </div>
-      </div>
-
-      {/* Top Navigation Tabs */}
-      <SettingsNavTabs />
-
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -1234,7 +1217,7 @@ export function SettingsClient({
               <label className="block text-sm font-medium text-foreground mb-1.5">
                 Tracking Domain
               </label>
-              
+
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="w-full md:w-1/2">
                   <select
@@ -1251,7 +1234,10 @@ export function SettingsClient({
                           setSettings(res.data);
                           showToast('success', 'Tracking domain updated.');
                         } else {
-                          showToast('error', res.error || 'Failed to update tracking domain.');
+                          showToast(
+                            'error',
+                            res.error || 'Failed to update tracking domain.',
+                          );
                           setSettings(settings); // rollback
                         }
                       });
@@ -1266,10 +1252,11 @@ export function SettingsClient({
                     ))}
                   </select>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Select a verified domain with TRACKING purpose to improve deliverability and trust.
+                    Select a verified domain with TRACKING purpose to improve
+                    deliverability and trust.
                   </p>
                 </div>
-                
+
                 <div className="w-full md:w-1/2">
                   <label className="block text-sm font-medium text-muted-foreground mb-1">
                     Computed CNAME Target
@@ -1281,7 +1268,8 @@ export function SettingsClient({
                     className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-base font-mono text-muted-foreground"
                   />
                   <p className="text-sm text-muted-foreground mt-1">
-                    This value is automatically computed by the system based on your selection.
+                    This value is automatically computed by the system based on
+                    your selection.
                   </p>
                 </div>
               </div>

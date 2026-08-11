@@ -47,8 +47,8 @@ import {
   enableEmailProvider,
   disableEmailProvider,
   deleteEmailProvider,
-} from '../../../../../lib/actions/email-providers';
-import type { EmailProvider, EmailProvidersResponse } from '../types';
+} from '../../../lib/actions/email-providers';
+import type { EmailProviderT, EmailProvidersResponse } from '../../../types/email-providers';
 
 interface ProviderManagerProps {
   initialData: EmailProvidersResponse;
@@ -65,8 +65,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
   >('ALL');
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [editProvider, setEditProvider] = useState<EmailProvider | null>(null);
-  const [testProvider, setTestProvider] = useState<EmailProvider | null>(null);
+  const [editProvider, setEditProvider] = useState<EmailProviderT | null>(null);
+  const [testProvider, setTestProvider] = useState<EmailProviderT | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   const items = initialData.items || [];
@@ -95,7 +95,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
     router.refresh();
   };
 
-  const handleToggleStatus = async (provider: EmailProvider) => {
+  const handleToggleStatus = async (provider: EmailProviderT) => {
     setActionLoading(provider.id);
     if (provider.status === 'ACTIVE') {
       await disableEmailProvider(provider.id);
@@ -106,7 +106,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
     router.refresh();
   };
 
-  const handleDelete = async (provider: EmailProvider) => {
+  const handleDelete = async (provider: EmailProviderT) => {
     if (
       !confirm(
         `Are you sure you want to delete "${provider.name}"? This action cannot be undone.`,

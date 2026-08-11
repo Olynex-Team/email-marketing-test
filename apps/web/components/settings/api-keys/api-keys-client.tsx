@@ -35,7 +35,7 @@ import {
   rotateApiKey,
   type ApiKeyItem,
   type ApiKeyCreatedResult,
-} from '../../../../../lib/actions/api-keys';
+} from '../../../lib/actions/api-keys';
 import type { ApiKeyScope } from '@repo/validation';
 
 interface ApiKeysClientProps {

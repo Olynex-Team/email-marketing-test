@@ -12,14 +12,14 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { updateSenderIdentity } from '../../../../../lib/actions/sender-identities';
-import { getEmailProviders } from '../../../../../lib/actions/email-providers';
-import type { SenderIdentity } from '../types';
-import type { EmailProvider } from '../../email-providers/types';
+import { updateSenderIdentity } from '../../../lib/actions/sender-identities';
+import { getEmailProviders } from '../../../lib/actions/email-providers';
+import type { SenderIdentityT } from '../../../types/sender-identities';
+import type { EmailProviderT } from '../../../types/email-providers';
 import { Loader2, AlertCircle, Edit3 } from 'lucide-react';
 
 interface EditSenderDialogProps {
-  sender: SenderIdentity | null;
+  sender: SenderIdentityT | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
@@ -32,7 +32,7 @@ export function EditSenderDialog({
   onSuccess,
 }: EditSenderDialogProps) {
   const [loading, setLoading] = useState(false);
-  const [providers, setProviders] = useState<EmailProvider[]>([]);
+  const [providers, setProviders] = useState<EmailProviderT[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const [name, setName] = useState('');

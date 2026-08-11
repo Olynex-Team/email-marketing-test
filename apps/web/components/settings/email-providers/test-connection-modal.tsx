@@ -22,11 +22,11 @@ import {
   Clock,
   AlertTriangle,
 } from 'lucide-react';
-import { testEmailProvider } from '../../../../../lib/actions/email-providers';
-import type { EmailProvider, TestConnectionResult } from '../types';
+import { testEmailProvider } from '../../../lib/actions/email-providers';
+import type { EmailProviderT, TestConnectionResult } from '../../../types/email-providers';
 
 interface TestConnectionModalProps {
-  provider: EmailProvider | null;
+  provider: EmailProviderT | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;

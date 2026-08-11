@@ -12,12 +12,12 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { testSenderIdentity } from '../../../../../lib/actions/sender-identities';
-import type { SenderIdentity } from '../types';
+import { testSenderIdentity } from '../../../lib/actions/sender-identities';
+import type { SenderIdentityT } from '../../../types/sender-identities';
 import { Loader2, CheckCircle2, AlertCircle, Send, Mail } from 'lucide-react';
 
 interface TestSenderModalProps {
-  sender: SenderIdentity | null;
+  sender: SenderIdentityT | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

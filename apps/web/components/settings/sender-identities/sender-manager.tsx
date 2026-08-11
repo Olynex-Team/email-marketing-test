@@ -18,12 +18,12 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@repo/ui/components/dropdown-menu';
-import type { SenderIdentity, SenderIdentitiesResponse } from '../types';
+import type { SenderIdentityT, SenderIdentitiesResponse } from '../../../types/sender-identities';
 import {
   getSenderIdentities,
   setDefaultSenderIdentity,
   deleteSenderIdentity,
-} from '../../../../../lib/actions/sender-identities';
+} from '../../../lib/actions/sender-identities';
 import { CreateSenderDialog } from './create-sender-dialog';
 import { EditSenderDialog } from './edit-sender-dialog';
 import { VerifySenderModal } from './verify-sender-modal';
@@ -59,9 +59,9 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
   // Dialog States
   const [createOpen, setCreateOpen] = useState(false);
-  const [editSender, setEditSender] = useState<SenderIdentity | null>(null);
-  const [verifySender, setVerifySender] = useState<SenderIdentity | null>(null);
-  const [testSender, setTestSender] = useState<SenderIdentity | null>(null);
+  const [editSender, setEditSender] = useState<SenderIdentityT | null>(null);
+  const [verifySender, setVerifySender] = useState<SenderIdentityT | null>(null);
+  const [testSender, setTestSender] = useState<SenderIdentityT | null>(null);
 
   const refreshData = async () => {
     const res = await getSenderIdentities({
@@ -80,7 +80,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
     });
   };
 
-  const handleSetDefault = async (sender: SenderIdentity) => {
+  const handleSetDefault = async (sender: SenderIdentityT) => {
     const res = await setDefaultSenderIdentity(sender.id);
     if (res.success) {
       refreshData();
@@ -88,7 +88,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
     }
   };
 
-  const handleDelete = async (sender: SenderIdentity) => {
+  const handleDelete = async (sender: SenderIdentityT) => {
     if (
       !confirm(
         `Are you sure you want to delete the sender identity "${sender.name}" (${sender.email})?`,

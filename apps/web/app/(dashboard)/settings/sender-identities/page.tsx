@@ -1,8 +1,7 @@
 import React from 'react';
 import { getSenderIdentities } from '../../../../lib/actions/sender-identities';
-import { SenderManager } from './components/sender-manager';
-import { SettingsNavTabs } from '../components/settings-nav-tabs';
-import type { SenderIdentitiesResponse } from './types';
+import { SenderManager } from '../../../../components/settings/sender-identities/sender-manager';
+import type { SenderIdentitiesResponse } from '../../../../types/sender-identities';
 
 export const metadata = {
   title: 'Sender Identities | Settings | Olynex',
@@ -38,21 +37,5 @@ export default async function SenderIdentitiesPage({
     totalPages: 1,
   };
 
-  return (
-    <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto py-2">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Email Infrastructure
-        </h1>
-        <p className="text-muted-foreground text-base">
-          Connect and configure email transport infrastructure (AWS SES, Custom
-          SMTP) and verified sender identities.
-        </p>
-      </div>
-
-      <SettingsNavTabs />
-
-      <SenderManager initialData={data} />
-    </div>
-  );
+  return <SenderManager initialData={data} />;
 }

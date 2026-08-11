@@ -25,8 +25,8 @@ import { useToast } from '@repo/ui/hooks/use-toast';
 import {
   WebhookEndpoint,
   deleteWebhook,
-} from '../../../../../lib/actions/webhooks';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
+} from '../../../lib/actions/webhooks';
+import { EmptyState } from '../../../components/ui/EmptyState';
 import { CreateWebhookDialog } from './create-webhook-dialog';
 import { SecretRevealDialog } from './secret-reveal-dialog';
 import {

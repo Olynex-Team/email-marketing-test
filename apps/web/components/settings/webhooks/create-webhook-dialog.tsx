@@ -12,7 +12,7 @@ import {
 } from '@repo/ui/components/dialog';
 import { Input } from '@repo/ui/components/input';
 import { useToast } from '@repo/ui/hooks/use-toast';
-import { createWebhook } from '../../../../../lib/actions/webhooks';
+import { createWebhook } from '../../../lib/actions/webhooks';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import type { WebhookEvent } from '@repo/validation';
 
