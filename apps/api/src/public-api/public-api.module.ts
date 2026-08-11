@@ -13,6 +13,7 @@ import { ReportsModule } from '../reports/reports.module';
 import { TrackingModule } from '../tracking/tracking.module';
 import { SuppressionsModule } from '../suppressions/suppressions.module';
 import { TransactionalEmailsModule } from '../transactional-emails/transactional-emails.module';
+import { OutboundWebhooksModule } from '../outbound-webhooks/outbound-webhooks.module';
 
 import { ContactsV1Controller } from './v1/contacts.v1.controller';
 import { ListsV1Controller } from './v1/lists.v1.controller';
@@ -26,6 +27,7 @@ import { ReportsV1Controller } from './v1/reports.v1.controller';
 import { TrackingV1Controller } from './v1/tracking.v1.controller';
 import { SuppressionsV1Controller } from './v1/suppressions.v1.controller';
 import { EmailsV1Controller } from './v1/emails.v1.controller';
+import { OutboundWebhooksV1Controller } from './v1/outbound-webhooks.v1.controller';
 
 import { ApiKeyGuard } from '../auth/guards/api-key.guard';
 import { ScopesGuard } from '../auth/guards/scopes.guard';
@@ -50,6 +52,7 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
     TrackingModule,
     SuppressionsModule,
     TransactionalEmailsModule,
+    OutboundWebhooksModule,
   ],
   controllers: [
     ContactsV1Controller,
@@ -64,6 +67,7 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
     TrackingV1Controller,
     SuppressionsV1Controller,
     EmailsV1Controller,
+    OutboundWebhooksV1Controller,
   ],
   providers: [
     ApiKeyGuard,
