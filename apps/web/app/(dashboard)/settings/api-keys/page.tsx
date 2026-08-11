@@ -1,10 +1,14 @@
 import { Metadata } from 'next';
-import { getApiKeys, getAvailableScopes } from '../../../../lib/actions/api-keys';
-import { ApiKeysClient } from '../../../../components/settings/api-keys/api-keys-client';
+import {
+  getApiKeys,
+  getAvailableScopes,
+} from '../../../../lib/actions/api-keys';
+import { ApiKeysClient } from '../../../../components/pages/settings/api-keys/api-keys-client';
 
 export const metadata: Metadata = {
   title: 'API Keys & Access | Settings',
-  description: 'Manage REST API keys, permissions, and security tokens for Public API v1.',
+  description:
+    'Manage REST API keys, permissions, and security tokens for Public API v1.',
 };
 
 export default async function ApiKeysPage({
@@ -22,24 +26,27 @@ export default async function ApiKeysPage({
       data: [],
       meta: { total: 0, page: 1, limit: 20, totalPages: 1 },
     })),
-    getAvailableScopes().catch(() => [
-      'contacts:read',
-      'contacts:write',
-      'lists:read',
-      'lists:write',
-      'tags:read',
-      'tags:write',
-      'segments:read',
-      'campaigns:read',
-      'campaigns:write',
-      'templates:read',
-      'forms:read',
-      'forms:write',
-      'landing_pages:read',
-      'landing_pages:write',
-      'reports:read',
-      'tracking:read',
-    ] as any),
+    getAvailableScopes().catch(
+      () =>
+        [
+          'contacts:read',
+          'contacts:write',
+          'lists:read',
+          'lists:write',
+          'tags:read',
+          'tags:write',
+          'segments:read',
+          'campaigns:read',
+          'campaigns:write',
+          'templates:read',
+          'forms:read',
+          'forms:write',
+          'landing_pages:read',
+          'landing_pages:write',
+          'reports:read',
+          'tracking:read',
+        ] as any,
+    ),
   ]);
 
   return (

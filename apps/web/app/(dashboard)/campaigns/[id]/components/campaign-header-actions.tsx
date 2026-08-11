@@ -44,7 +44,7 @@ import {
   cancelCampaign,
   retryCampaign,
 } from '../../../../../lib/actions/campaigns';
-import { CampaignDialog } from '../../components/campaign-dialog';
+import { CampaignDialog } from '../../../../../components/pages/campaigns/campaign-dialog';
 import type { Campaign } from '../../types';
 
 interface CampaignHeaderActionsProps {

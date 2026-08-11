@@ -19,9 +19,9 @@ import {
 } from '@repo/ui/components/tabs';
 import { serverFetch } from '../../../../../lib/api/server';
 import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ListContactsTab } from './components/list-contacts-tab';
-import { ListHeaderActions } from './components/list-header-actions';
-import type { List, ListContactsResponse } from '../types';
+import { ListContactsTab } from '../../../../../components/pages/audience/lists/list-contacts-tab';
+import { ListHeaderActions } from '../../../../../components/pages/audience/lists/list-header-actions';
+import type { ListT, ListContactsResponseT } from '../../../../../types/lists';
 
 export const metadata = {
   title: 'List Details | Olynex',
@@ -39,16 +39,16 @@ export default async function ListDetailsPage({
   const page = Number(resolvedSearchParams.page) || 1;
   const search = (resolvedSearchParams.search as string) || '';
 
-  let list: List | null = null;
-  let contactsRes: ListContactsResponse = {
+  let list: ListT | null = null;
+  let contactsRes: ListContactsResponseT = {
     data: [],
     meta: { total: 0, page: 1, limit: 10, totalPages: 1 },
   };
 
   try {
     const [listData, contactsData] = await Promise.all([
-      serverFetch<List>(`/lists/${id}`, { cache: 'no-store' }),
-      serverFetch<ListContactsResponse>(
+      serverFetch<ListT>(`/lists/${id}`, { cache: 'no-store' }),
+      serverFetch<ListContactsResponseT>(
         `/lists/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
         { cache: 'no-store' },
       ),

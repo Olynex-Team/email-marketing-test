@@ -1,7 +1,7 @@
 import React from 'react';
 import { serverFetch } from '../../../../lib/api/server';
-import type { ListsResponse } from './types';
-import { ListsTable } from './components/lists-table';
+import type { ListsResponseT } from '../../../../types/lists';
+import { ListsTable } from '../../../../components/pages/audience/lists/lists-table';
 
 export const metadata = {
   title: 'Lists | Olynex',
@@ -16,7 +16,7 @@ export default async function ListsPage({
   const page = Number(resolvedParams.page) || 1;
   const search = (resolvedParams.search as string) || '';
 
-  const res = await serverFetch<ListsResponse>(
+  const res = await serverFetch<ListsResponseT>(
     `/lists?page=${page}&search=${encodeURIComponent(search)}`,
     {
       cache: 'no-store', // Always fetch fresh data
@@ -28,7 +28,8 @@ export default async function ListsPage({
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Lists</h1>
         <p className="text-muted-foreground">
-          Organize contacts into reusable mailing lists for campaigns and automations.
+          Organize contacts into reusable mailing lists for campaigns and
+          automations.
         </p>
       </div>
 

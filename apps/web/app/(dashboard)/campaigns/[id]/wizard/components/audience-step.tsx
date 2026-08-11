@@ -209,7 +209,7 @@ export function AudienceStep({
   const handleSaveAudience = async (proceedToNext = false) => {
     if (totalSourcesSelected === 0) {
       toast.error(
-        'Please select at least one audience source (List, Tag, or Segment).',
+        'Please select at least one audience source (List, Tag, or SegmentT).',
       );
       return false;
     }

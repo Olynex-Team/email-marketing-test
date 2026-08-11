@@ -1,22 +1,6 @@
-import Link from 'next/link';
 import { getWorkflows } from '@/lib/actions/automation';
-import {
-  Workflow,
-  Plus,
-  Play,
-  Pause,
-  Copy,
-  Trash2,
-  Edit3,
-  CheckCircle2,
-  Users,
-  Activity,
-  AlertCircle,
-  Clock,
-  ArrowRight,
-  Sparkles,
-} from 'lucide-react';
-import { WorkflowsClient } from './workflows-client';
+import { Workflow } from 'lucide-react';
+import { WorkflowsClient } from '../../../components/pages/automation/workflows-client';
 
 export const metadata = {
   title: 'Marketing Automation | Campaigns & Workflows',

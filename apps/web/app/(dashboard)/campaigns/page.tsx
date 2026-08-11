@@ -1,6 +1,6 @@
 import React from 'react';
 import { serverFetch } from '../../../lib/api/server';
-import { CampaignsTable } from './components/campaigns-table';
+import { CampaignsTable } from '../../../components/pages/campaigns/campaigns-table';
 import type { CampaignsResponse } from './types';
 
 export const metadata = {

@@ -3,11 +3,11 @@
 import { serverFetch } from '../api/server';
 import { revalidatePath } from 'next/cache';
 import type {
-  Segment,
-  SegmentContactsResponse,
+  SegmentT,
+  SegmentContactsResponseT,
   FilterOptionsResponse,
   SegmentRules,
-} from '../../app/(dashboard)/audience/segments/types';
+} from '../../types/segments';
 
 export async function createSegment(formData: {
   name: string;
@@ -15,7 +15,7 @@ export async function createSegment(formData: {
   rules: SegmentRules;
 }) {
   try {
-    const data = await serverFetch<Segment>('/segments', {
+    const data = await serverFetch<SegmentT>('/segments', {
       method: 'POST',
       body: formData,
     });
@@ -42,7 +42,7 @@ export async function updateSegment(
   },
 ) {
   try {
-    const data = await serverFetch<Segment>(`/segments/${id}`, {
+    const data = await serverFetch<SegmentT>(`/segments/${id}`, {
       method: 'PATCH',
       body: formData,
     });
@@ -85,7 +85,7 @@ export async function previewSegmentRules(
   search?: string,
 ) {
   try {
-    const data = await serverFetch<SegmentContactsResponse>(
+    const data = await serverFetch<SegmentContactsResponseT>(
       '/segments/preview',
       {
         method: 'POST',

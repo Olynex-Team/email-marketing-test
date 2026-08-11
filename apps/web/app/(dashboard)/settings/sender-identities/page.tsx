@@ -1,7 +1,7 @@
 import React from 'react';
 import { getSenderIdentities } from '../../../../lib/actions/sender-identities';
-import { SenderManager } from '../../../../components/settings/sender-identities/sender-manager';
-import type { SenderIdentitiesResponse } from '../../../../types/sender-identities';
+import { SenderManager } from '../../../../components/pages/settings/sender-identities/sender-manager';
+import type { SenderIdentitiesResponseT } from '../../../../types/sender-identities';
 
 export const metadata = {
   title: 'Sender Identities | Settings | Olynex',
@@ -29,7 +29,7 @@ export default async function SenderIdentitiesPage({
     providerId: providerId || undefined,
   });
 
-  const data: SenderIdentitiesResponse = (res.success && res.data) || {
+  const data: SenderIdentitiesResponseT = (res.success && res.data) || {
     items: [],
     total: 0,
     page: 1,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { getEmailProviders } from '../../../../lib/actions/email-providers';
-import { ProviderManager } from '../../../../components/settings/email-providers/provider-manager';
-import type { EmailProvidersResponse } from '../../../../types/email-providers';
+import { ProviderManager } from '../../../../components/pages/settings/email-providers/provider-manager';
+import type { EmailProvidersResponseT } from '../../../../types/email-providers';
 
 export const metadata = {
   title: 'Email Providers | Settings | Olynex',
@@ -28,7 +28,7 @@ export default async function EmailProvidersPage({
     type: type as any,
   });
 
-  const data: EmailProvidersResponse = (res.success && res.data) || {
+  const data: EmailProvidersResponseT = (res.success && res.data) || {
     items: [],
     total: 0,
     page: 1,
