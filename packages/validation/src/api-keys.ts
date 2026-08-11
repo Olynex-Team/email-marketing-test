@@ -18,6 +18,8 @@ export const API_KEY_SCOPES = [
   'reports:read',
   'tracking:read',
   'emails:send',
+  'integrations:read',
+  'integrations:write',
 ] as const;
 
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];

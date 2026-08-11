@@ -33,6 +33,7 @@
     "@types/bcryptjs": "^3.0.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^5.34.11",
+    "ipaddr.js": "^2.5.0",
     "multer": "^2.2.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
