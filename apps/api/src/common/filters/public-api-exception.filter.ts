@@ -39,24 +39,30 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
           message = Array.isArray(resp.message)
             ? resp.message.join(', ')
             : resp.message || exception.message;
-          details = resp.errors || (Array.isArray(resp.message) ? resp.message : undefined);
+          details =
+            resp.errors ||
+            (Array.isArray(resp.message) ? resp.message : undefined);
         }
       } else if (typeof exceptionResponse === 'string') {
         message = exceptionResponse;
         errorCode = this.mapStatusToErrorCode(status);
       }
     } else if (exception instanceof Error) {
-      this.logger.error(`Unhandled error in Public API: ${exception.message}`, exception.stack);
+      this.logger.error(
+        `Unhandled error in Public API: ${exception.message}`,
+        exception.stack,
+      );
       message = exception.message;
     }
 
-    const payload: { error: { code: string; message: string; details?: any } } = {
-      error: {
-        code: errorCode,
-        message,
-        ...(details !== undefined ? { details } : {}),
-      },
-    };
+    const payload: { error: { code: string; message: string; details?: any } } =
+      {
+        error: {
+          code: errorCode,
+          message,
+          ...(details !== undefined ? { details } : {}),
+        },
+      };
 
     response.status(status).json(payload);
   }

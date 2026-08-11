@@ -1126,19 +1126,45 @@ export class CampaignsService {
     return { success: true, message: 'Test email queued' };
   }
 
-  private async checkCampaignEligibility(accountId: string, campaign: any): Promise<void> {
-    const senderIdentity = campaign.senderIdentityId 
-      ? await prisma.senderIdentity.findFirst({ where: { id: campaign.senderIdentityId, accountId, status: 'VERIFIED', deletedAt: null } })
-      : (await prisma.senderIdentity.findFirst({ where: { accountId, isDefault: true, status: 'VERIFIED', deletedAt: null } })
-        || await prisma.senderIdentity.findFirst({ where: { accountId, status: 'VERIFIED', deletedAt: null } }));
-    
+  private async checkCampaignEligibility(
+    accountId: string,
+    campaign: any,
+  ): Promise<void> {
+    const senderIdentity = campaign.senderIdentityId
+      ? await prisma.senderIdentity.findFirst({
+          where: {
+            id: campaign.senderIdentityId,
+            accountId,
+            status: 'VERIFIED',
+            deletedAt: null,
+          },
+        })
+      : (await prisma.senderIdentity.findFirst({
+          where: {
+            accountId,
+            isDefault: true,
+            status: 'VERIFIED',
+            deletedAt: null,
+          },
+        })) ||
+        (await prisma.senderIdentity.findFirst({
+          where: { accountId, status: 'VERIFIED', deletedAt: null },
+        }));
+
     if (!senderIdentity || !senderIdentity.email) return;
 
-    const domain = senderIdentity.email.substring(senderIdentity.email.lastIndexOf('@') + 1).toLowerCase();
-    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
+    const domain = senderIdentity.email
+      .substring(senderIdentity.email.lastIndexOf('@') + 1)
+      .toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(
+      accountId,
+      domain,
+    );
 
     if (eligibility.hasRecord && !eligibility.isEligible) {
-      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
+      throw new BadRequestException(
+        `The sending domain is not authorized for sending: ${eligibility.reason}`,
+      );
     }
   }
 

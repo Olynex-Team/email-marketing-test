@@ -7,10 +7,7 @@ import { QueueModule } from '@repo/queue';
 import { FormsModule } from '../forms/forms.module'; // Import to use FormsService
 
 @Module({
-  imports: [
-    QueueModule.registerTrackingQueue(),
-    FormsModule,
-  ],
+  imports: [QueueModule.registerTrackingQueue(), FormsModule],
   controllers: [LandingPagesController, PublicLandingPagesController],
   providers: [LandingPagesService],
   exports: [LandingPagesService],

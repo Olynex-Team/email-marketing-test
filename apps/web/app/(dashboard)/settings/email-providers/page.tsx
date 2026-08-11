@@ -1,11 +1,11 @@
-import React from 'react';
-import { getEmailProviders } from '../../../../lib/actions/email-providers';
-import { ProviderManager } from '../../../../components/pages/settings/email-providers/provider-manager';
-import type { EmailProvidersResponseT } from '../../../../types/email-providers';
+import React from "react";
+import { getEmailProviders } from "../../../../lib/actions/email-providers";
+import { ProviderManager } from "../../../../components/pages/settings/email-providers/provider-manager";
+import type { EmailProvidersResponseT } from "../../../../types/email-providers";
 
 export const metadata = {
-  title: 'Email Providers | Settings | Olynex',
-  description: 'Manage email transport infrastructure (AWS SES, SMTP).',
+  title: "Email Providers | Settings | Olynex",
+  description: "Manage email transport infrastructure (AWS SES, SMTP).",
 };
 
 export default async function EmailProvidersPage({
@@ -16,7 +16,7 @@ export default async function EmailProvidersPage({
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
   const limit = Number(resolvedParams.limit) || 50;
-  const search = (resolvedParams.search as string) || '';
+  const search = (resolvedParams.search as string) || "";
   const status = (resolvedParams.status as string) || undefined;
   const type = (resolvedParams.type as string) || undefined;
 

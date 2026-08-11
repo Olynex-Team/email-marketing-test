@@ -1,19 +1,19 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const dateRangePresetSchema = z.enum([
-  'today',
-  '7d',
-  '30d',
-  '90d',
-  '12m',
-  'all',
-  'custom',
+  "today",
+  "7d",
+  "30d",
+  "90d",
+  "12m",
+  "all",
+  "custom",
 ]);
 
 export type DateRangePreset = z.infer<typeof dateRangePresetSchema>;
 
 export const queryDashboardReportsSchema = z.object({
-  dateRange: dateRangePresetSchema.optional().default('30d'),
+  dateRange: dateRangePresetSchema.optional().default("30d"),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
   providerId: z.string().uuid().optional(),
@@ -21,7 +21,9 @@ export const queryDashboardReportsSchema = z.object({
   formId: z.string().optional(),
 });
 
-export type QueryDashboardReportsDto = z.input<typeof queryDashboardReportsSchema>;
+export type QueryDashboardReportsDto = z.input<
+  typeof queryDashboardReportsSchema
+>;
 
 export const queryCampaignReportsSchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
@@ -34,28 +36,42 @@ export const queryCampaignReportsSchema = z.object({
   providerId: z.string().uuid().optional(),
   senderIdentityId: z.string().uuid().optional(),
   sortBy: z
-    .enum(['sentAt', 'totalRecipients', 'deliveredCount', 'deliveryRate', 'createdAt', 'name'])
+    .enum([
+      "sentAt",
+      "totalRecipients",
+      "deliveredCount",
+      "deliveryRate",
+      "createdAt",
+      "name",
+    ])
     .optional()
-    .default('createdAt'),
-  sortOrder: z.enum(['asc', 'desc']).optional().default('desc'),
+    .default("createdAt"),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
 });
 
-export type QueryCampaignReportsDto = z.input<typeof queryCampaignReportsSchema>;
+export type QueryCampaignReportsDto = z.input<
+  typeof queryCampaignReportsSchema
+>;
 
 export const queryRecipientActivitySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
   limit: z.coerce.number().int().positive().max(100).optional().default(20),
   search: z.string().trim().optional(),
-  deliveryStatus: z.enum(['PENDING', 'QUEUED', 'SENT', 'FAILED']).optional(),
+  deliveryStatus: z.enum(["PENDING", "QUEUED", "SENT", "FAILED"]).optional(),
   eventType: z.string().optional(),
   formId: z.string().optional(),
 });
 
-export type QueryRecipientActivityDto = z.input<typeof queryRecipientActivitySchema>;
+export type QueryRecipientActivityDto = z.input<
+  typeof queryRecipientActivitySchema
+>;
 export type RecipientActivityQuery = QueryRecipientActivityDto;
 
 export const queryDeliveryStatsSchema = z.object({
-  groupBy: z.enum(['campaign', 'provider', 'sender', 'date', 'status']).optional().default('date'),
+  groupBy: z
+    .enum(["campaign", "provider", "sender", "date", "status"])
+    .optional()
+    .default("date"),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
 });
@@ -63,7 +79,7 @@ export const queryDeliveryStatsSchema = z.object({
 export type QueryDeliveryStatsDto = z.input<typeof queryDeliveryStatsSchema>;
 
 export const exportReportSchema = z.object({
-  format: z.enum(['csv', 'xlsx']).optional().default('csv'),
+  format: z.enum(["csv", "xlsx"]).optional().default("csv"),
   status: z.string().optional(),
   search: z.string().trim().optional(),
 });

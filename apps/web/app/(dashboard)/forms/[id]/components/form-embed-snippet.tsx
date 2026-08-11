@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Copy,
   Check,
@@ -8,30 +8,30 @@ import {
   Globe,
   ExternalLink,
   AlertTriangle,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
-import { toast } from '@repo/ui/hooks/use-toast';
-import type { Form } from '../../types';
+} from "@repo/ui/components/tabs";
+import { toast } from "@repo/ui/hooks/use-toast";
+import type { Form } from "../../types";
 
 export function FormEmbedSnippet({ form }: { form: Form }) {
   const [copiedType, setCopiedType] = useState<string | null>(null);
-  const [origin, setOrigin] = useState('https://app.olynex.com');
+  const [origin, setOrigin] = useState("https://app.olynex.com");
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       setOrigin(window.location.origin);
     }
   }, []);
@@ -63,11 +63,11 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
   const copyToClipboard = (text: string, type: string) => {
     navigator.clipboard.writeText(text);
     setCopiedType(type);
-    toast.success('Copied to clipboard!');
+    toast.success("Copied to clipboard!");
     setTimeout(() => setCopiedType(null), 2500);
   };
 
-  const isArchived = form.status === 'ARCHIVED';
+  const isArchived = form.status === "ARCHIVED";
 
   return (
     <Card className="shadow-xs border bg-card">
@@ -128,10 +128,10 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => copyToClipboard(iframeSnippet, 'iframe')}
+                onClick={() => copyToClipboard(iframeSnippet, "iframe")}
                 className="h-7 text-sm gap-1.5"
               >
-                {copiedType === 'iframe' ? (
+                {copiedType === "iframe" ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
                     <span>Copied!</span>
@@ -160,10 +160,10 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => copyToClipboard(publicUrl, 'link')}
+                onClick={() => copyToClipboard(publicUrl, "link")}
                 className="h-7 text-sm gap-1.5"
               >
-                {copiedType === 'link' ? (
+                {copiedType === "link" ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
                     <span>Copied!</span>
@@ -190,10 +190,10 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => copyToClipboard(htmlEmbedSnippet, 'html')}
+                onClick={() => copyToClipboard(htmlEmbedSnippet, "html")}
                 className="h-7 text-sm gap-1.5"
               >
-                {copiedType === 'html' ? (
+                {copiedType === "html" ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
                     <span>Copied!</span>

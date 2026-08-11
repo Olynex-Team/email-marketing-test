@@ -1,11 +1,11 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
+import React from "react";
+import { notFound } from "next/navigation";
 import {
   getCampaignReportDetail,
   getCampaignRecipientsActivity,
   getLinkAnalytics,
-} from '../../../../../lib/actions/reports';
-import { CampaignReportClient } from './components/campaign-report-client';
+} from "../../../../../lib/actions/reports";
+import { CampaignReportClient } from "./components/campaign-report-client";
 
 export async function generateMetadata({
   params,
@@ -16,7 +16,7 @@ export async function generateMetadata({
   const res = await getCampaignReportDetail(id);
   if (!res.success || !res.data) {
     return {
-      title: 'Campaign Report | Olynex',
+      title: "Campaign Report | Olynex",
     };
   }
   return {
@@ -54,7 +54,11 @@ export default async function CampaignReportPage({
     <CampaignReportClient
       campaignId={id}
       reportDetail={reportResult.data}
-      recipientsData={recipientsResult.success && recipientsResult.data ? recipientsResult.data : defaultRecipients}
+      recipientsData={
+        recipientsResult.success && recipientsResult.data
+          ? recipientsResult.data
+          : defaultRecipients
+      }
       linkData={linkResult.success && linkResult.data ? linkResult.data : null}
     />
   );

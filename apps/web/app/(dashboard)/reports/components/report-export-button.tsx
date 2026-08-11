@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Button } from '@repo/ui/components/button';
-import { Download, Loader2 } from 'lucide-react';
+import React, { useState } from "react";
+import { Button } from "@repo/ui/components/button";
+import { Download, Loader2 } from "lucide-react";
 
 interface ReportExportButtonProps {
   campaignId: string;
@@ -12,7 +12,7 @@ interface ReportExportButtonProps {
 
 export function ReportExportButton({
   campaignId,
-  campaignName = 'campaign',
+  campaignName = "campaign",
   status,
 }: ReportExportButtonProps) {
   const [downloading, setDownloading] = useState(false);
@@ -20,27 +20,27 @@ export function ReportExportButton({
   const handleExport = async () => {
     try {
       setDownloading(true);
-      const query = status ? `?status=${status}` : '';
+      const query = status ? `?status=${status}` : "";
       const response = await fetch(
         `/api/reports/campaigns/${campaignId}/export${query}`,
       );
 
       if (!response.ok) {
-        throw new Error('Export download failed');
+        throw new Error("Export download failed");
       }
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `campaign_report_${campaignName.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.csv`;
+      a.download = `campaign_report_${campaignName.replace(/[^a-zA-Z0-9]/g, "_")}_${Date.now()}.csv`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
     } catch (err) {
-      console.error('Failed to export campaign report', err);
-      alert('Failed to download report. Please try again.');
+      console.error("Failed to export campaign report", err);
+      alert("Failed to download report. Please try again.");
     } finally {
       setDownloading(false);
     }
@@ -59,7 +59,7 @@ export function ReportExportButton({
       ) : (
         <Download className="h-3.5 w-3.5" />
       )}
-      <span>{downloading ? 'Exporting CSV...' : 'Export Report'}</span>
+      <span>{downloading ? "Exporting CSV..." : "Export Report"}</span>
     </Button>
   );
 }

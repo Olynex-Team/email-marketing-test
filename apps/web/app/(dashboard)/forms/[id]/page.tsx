@@ -1,6 +1,6 @@
-import React from 'react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   FormInput,
@@ -9,20 +9,20 @@ import {
   Sliders,
   Eye,
   Code2,
-} from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
+} from "@repo/ui/components/tabs";
 import {
   Table,
   TableHeader,
@@ -30,12 +30,12 @@ import {
   TableHead,
   TableBody,
   TableCell,
-} from '@repo/ui/components/table';
-import { FormHeaderActions } from './components/form-header-actions';
-import { FormEmbedSnippet } from './components/form-embed-snippet';
-import { FormPreview } from '../components/form-preview';
-import { serverFetch } from '../../../../lib/api/server';
-import type { Form } from '../types';
+} from "@repo/ui/components/table";
+import { FormHeaderActions } from "./components/form-header-actions";
+import { FormEmbedSnippet } from "./components/form-embed-snippet";
+import { FormPreview } from "../components/form-preview";
+import { serverFetch } from "../../../../lib/api/server";
+import type { Form } from "../types";
 
 export default async function FormDetailsPage({
   params,
@@ -48,7 +48,7 @@ export default async function FormDetailsPage({
 
   try {
     form = await serverFetch<Form>(`/forms/${id}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
   } catch {
     notFound();
@@ -59,7 +59,7 @@ export default async function FormDetailsPage({
   }
 
   const enabledFields = (form.fields || [])
-    .filter(f => f.enabled)
+    .filter((f) => f.enabled)
     .sort((a, b) => a.order - b.order);
 
   return (
@@ -90,7 +90,7 @@ export default async function FormDetailsPage({
                     {form.name}
                   </CardTitle>
                   <Badge
-                    variant={form.status === 'ACTIVE' ? 'default' : 'secondary'}
+                    variant={form.status === "ACTIVE" ? "default" : "secondary"}
                     className="text-sm font-semibold"
                   >
                     {form.status}
@@ -150,7 +150,7 @@ export default async function FormDetailsPage({
               </span>
               {form.tagObjects && form.tagObjects.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
-                  {form.tagObjects.map(tag => (
+                  {form.tagObjects.map((tag) => (
                     <Badge
                       key={tag.id}
                       variant="outline"
@@ -158,7 +158,7 @@ export default async function FormDetailsPage({
                     >
                       <span
                         className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: tag.color || '#3b82f6' }}
+                        style={{ backgroundColor: tag.color || "#3b82f6" }}
                       />
                       <span>{tag.name}</span>
                     </Badge>
@@ -175,9 +175,9 @@ export default async function FormDetailsPage({
               </span>
               <span className="text-foreground">
                 {new Date(form.createdAt).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
                 })}
               </span>
             </div>
@@ -254,7 +254,7 @@ export default async function FormDetailsPage({
                           {field.label}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
-                          {field.placeholder || '-'}
+                          {field.placeholder || "-"}
                         </TableCell>
                         <TableCell>
                           {field.required ? (

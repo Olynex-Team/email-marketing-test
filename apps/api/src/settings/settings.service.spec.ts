@@ -333,7 +333,10 @@ describe('SettingsService', () => {
       (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
         mockSettings,
       );
-      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({
+        isEligible: true,
+        hasRecord: true,
+      });
 
       const result = await service.updateDelivery(
         mockAccountId,
@@ -380,9 +383,16 @@ describe('SettingsService', () => {
     });
 
     it('should accept a valid verified sending domain', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
-      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
-      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({
+        isEligible: true,
+        hasRecord: true,
+      });
 
       const result = await service.updateDelivery(
         mockAccountId,
@@ -390,18 +400,27 @@ describe('SettingsService', () => {
         mockUserId,
       );
 
-      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(mockAccountId, 'valid.com');
+      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(
+        mockAccountId,
+        'valid.com',
+      );
       expect(prisma.accountSettings.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({ defaultSendingDomain: 'valid.com' }),
-        })
+        }),
       );
       expect(result).toBeDefined();
     });
 
     it('should throw BadRequestException for an unverified sending domain', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
-      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: false, hasRecord: true, reason: 'Domain not verified' });
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({
+        isEligible: false,
+        hasRecord: true,
+        reason: 'Domain not verified',
+      });
 
       await expect(
         service.updateDelivery(
@@ -410,12 +429,19 @@ describe('SettingsService', () => {
           mockUserId,
         ),
       ).rejects.toThrow(BadRequestException);
-      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(mockAccountId, 'invalid.com');
+      expect(mockDomainsService.checkSendingEligibility).toHaveBeenCalledWith(
+        mockAccountId,
+        'invalid.com',
+      );
     });
 
     it('should accept clearing the default sending domain when null is passed', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
-      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
 
       await service.updateDelivery(
         mockAccountId,
@@ -426,25 +452,27 @@ describe('SettingsService', () => {
       expect(prisma.accountSettings.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({ defaultSendingDomain: null }),
-        })
+        }),
       );
       expect(mockDomainsService.checkSendingEligibility).not.toHaveBeenCalled();
     });
 
     it('should preserve existing sending domain when omitted', async () => {
-      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(mockSettings);
-      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(mockSettings);
-
-      await service.updateDelivery(
-        mockAccountId,
-        {},
-        mockUserId,
+      (prisma.accountSettings.findUnique as jest.Mock).mockResolvedValue(
+        mockSettings,
       );
+      (prisma.accountSettings.update as jest.Mock).mockResolvedValue(
+        mockSettings,
+      );
+
+      await service.updateDelivery(mockAccountId, {}, mockUserId);
 
       expect(prisma.accountSettings.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.not.objectContaining({ defaultSendingDomain: expect.anything() }),
-        })
+          data: expect.not.objectContaining({
+            defaultSendingDomain: expect.anything(),
+          }),
+        }),
       );
       expect(mockDomainsService.checkSendingEligibility).not.toHaveBeenCalled();
     });

@@ -1,7 +1,7 @@
-import { ContactForm } from '@/components/pages/audience/contacts/contact-form';
+import { ContactForm } from "@/components/pages/audience/contacts/contact-form";
 
 export const metadata = {
-  title: 'Add ContactT | Olynex',
+  title: "Add ContactT | Olynex",
 };
 
 export default function NewContactPage() {

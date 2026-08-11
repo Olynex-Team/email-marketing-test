@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Plus, MoreHorizontal, Settings, Activity } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+import { useState } from "react";
+import { Plus, MoreHorizontal, Settings, Activity } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,17 +18,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
-import { Badge } from '@repo/ui/components/badge';
-import { format } from 'date-fns';
-import { useToast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/dropdown-menu";
+import { Badge } from "@repo/ui/components/badge";
+import { format } from "date-fns";
+import { useToast } from "@repo/ui/hooks/use-toast";
+import Link from "next/link";
 import {
   WebhookEndpoint,
   deleteWebhook,
-} from '../../../../lib/actions/webhooks';
-import { EmptyState } from '../../../ui/EmptyState';
-import { CreateWebhookDialog } from './create-webhook-dialog';
-import { SecretRevealDialog } from './secret-reveal-dialog';
+} from "../../../../lib/actions/webhooks";
+import { EmptyState } from "../../../ui/EmptyState";
+import { CreateWebhookDialog } from "./create-webhook-dialog";
+import { SecretRevealDialog } from "./secret-reveal-dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,8 +39,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { EditWebhookDialog } from './edit-webhook-dialog';
+} from "@repo/ui/components/alert-dialog";
+import { EditWebhookDialog } from "./edit-webhook-dialog";
 
 export function WebhooksClient({
   initialWebhooks,
@@ -65,16 +66,16 @@ export function WebhooksClient({
     setIsDeleting(true);
     try {
       await deleteWebhook(deletingWebhook.id);
-      setWebhooks(webhooks.filter(w => w.id !== deletingWebhook.id));
+      setWebhooks(webhooks.filter((w) => w.id !== deletingWebhook.id));
       toast({
-        title: 'Webhook deleted',
-        description: 'The webhook endpoint has been successfully removed.',
+        title: "Webhook deleted",
+        description: "The webhook endpoint has been successfully removed.",
       });
     } catch (error: any) {
       toast({
-        title: 'Error deleting webhook',
-        description: error.message || 'An unexpected error occurred.',
-        variant: 'destructive',
+        title: "Error deleting webhook",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive",
       });
     } finally {
       setIsDeleting(false);
@@ -129,7 +130,7 @@ export function WebhooksClient({
                 </TableCell>
               </TableRow>
             ) : (
-              webhooks.map(webhook => (
+              webhooks.map((webhook) => (
                 <TableRow key={webhook.id}>
                   <TableCell>
                     <div className="font-medium text-foreground">
@@ -144,13 +145,13 @@ export function WebhooksClient({
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1 max-w-[250px]">
-                      {webhook.events.slice(0, 2).map(event => (
+                      {webhook.events.slice(0, 2).map((event) => (
                         <Badge
                           key={event}
                           variant="secondary"
                           className="text-xs"
                         >
-                          {event.replace('transactional.', '')}
+                          {event.replace("transactional.", "")}
                         </Badge>
                       ))}
                       {webhook.events.length > 2 && (
@@ -161,12 +162,12 @@ export function WebhooksClient({
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={webhook.enabled ? 'default' : 'secondary'}>
-                      {webhook.enabled ? 'Active' : 'Disabled'}
+                    <Badge variant={webhook.enabled ? "default" : "secondary"}>
+                      {webhook.enabled ? "Active" : "Disabled"}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {format(new Date(webhook.createdAt), 'MMM d, yyyy')}
+                    {format(new Date(webhook.createdAt), "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
@@ -178,6 +179,11 @@ export function WebhooksClient({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/settings/webhooks/${webhook.id}`}>
+                            View Details
+                          </Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setEditingWebhook(webhook)}
                         >
@@ -203,7 +209,7 @@ export function WebhooksClient({
       <CreateWebhookDialog
         open={isCreateOpen}
         onOpenChange={setIsCreateOpen}
-        onSuccess={newWebhook => {
+        onSuccess={(newWebhook) => {
           setWebhooks([newWebhook, ...webhooks]);
           setRevealedSecret({
             secret: newWebhook.secret,
@@ -217,7 +223,7 @@ export function WebhooksClient({
         onOpenChange={(open: boolean) => !open && setEditingWebhook(null)}
         onSuccess={(updatedWebhook: WebhookEndpoint, newSecret?: string) => {
           setWebhooks(
-            webhooks.map(w =>
+            webhooks.map((w) =>
               w.id === updatedWebhook.id ? updatedWebhook : w,
             ),
           );
@@ -229,14 +235,14 @@ export function WebhooksClient({
 
       <SecretRevealDialog
         open={!!revealedSecret}
-        onOpenChange={open => !open && setRevealedSecret(null)}
-        secret={revealedSecret?.secret || ''}
-        name={revealedSecret?.name || ''}
+        onOpenChange={(open) => !open && setRevealedSecret(null)}
+        secret={revealedSecret?.secret || ""}
+        name={revealedSecret?.name || ""}
       />
 
       <AlertDialog
         open={!!deletingWebhook}
-        onOpenChange={open => !open && setDeletingWebhook(null)}
+        onOpenChange={(open) => !open && setDeletingWebhook(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -257,7 +263,7 @@ export function WebhooksClient({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete Webhook'}
+              {isDeleting ? "Deleting..." : "Delete Webhook"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,10 +1,10 @@
-export const EMAIL_QUEUE_NAME = 'email';
+export const EMAIL_QUEUE_NAME = "email";
 
 export enum EmailJobActions {
-  SEND_CAMPAIGN = 'email-send',
-  SEND_TRANSACTIONAL = 'email-send-transactional',
-  SEND_CAMPAIGN_CHUNK = 'email-send-campaign-chunk',
-  SEND_TEST_EMAIL = 'email-send-test',
+  SEND_CAMPAIGN = "email-send",
+  SEND_TRANSACTIONAL = "email-send-transactional",
+  SEND_CAMPAIGN_CHUNK = "email-send-campaign-chunk",
+  SEND_TEST_EMAIL = "email-send-test",
 }
 
 /** Legacy payload — kept for backwards compatibility */

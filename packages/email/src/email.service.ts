@@ -1,10 +1,10 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { Injectable, Inject, Logger } from "@nestjs/common";
 import {
   EMAIL_PROVIDER,
   type EmailProvider,
   type EmailSendOptions,
   type EmailSendResult,
-} from './providers/email-provider.interface';
+} from "./providers/email-provider.interface";
 
 /**
  * EmailService — the single entry point for sending emails.
@@ -34,7 +34,7 @@ export class EmailService {
       return result;
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'Unknown email send error';
+        error instanceof Error ? error.message : "Unknown email send error";
 
       this.logger.error(
         `Email send exception → to: ${options.to} | error: ${message}`,

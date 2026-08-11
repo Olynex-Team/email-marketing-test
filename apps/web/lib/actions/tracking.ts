@@ -1,11 +1,11 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
+import { serverFetch } from "../api/server";
 import type {
   QueryTrackingEventsDto,
   TrackingEventType,
   TrackingSource,
-} from '@repo/validation';
+} from "@repo/validation";
 
 export interface TrackingEventRecord {
   id: string;
@@ -67,32 +67,41 @@ export interface RecipientTrackingTimelineResponse {
 /**
  * ListT and filter tracking events across the account.
  */
-export async function getTrackingEvents(query?: Partial<QueryTrackingEventsDto>) {
+export async function getTrackingEvents(
+  query?: Partial<QueryTrackingEventsDto>,
+) {
   try {
     const params = new URLSearchParams();
-    if (query?.page) params.append('page', String(query.page));
-    if (query?.limit) params.append('limit', String(query.limit));
-    if (query?.campaignId) params.append('campaignId', query.campaignId);
-    if (query?.campaignRecipientId) params.append('campaignRecipientId', query.campaignRecipientId);
-    if (query?.contactId) params.append('contactId', query.contactId);
-    if (query?.senderIdentityId) params.append('senderIdentityId', query.senderIdentityId);
-    if (query?.providerId) params.append('providerId', query.providerId);
-    if (query?.type) params.append('type', query.type);
-    if (query?.source) params.append('source', query.source);
-    if (query?.providerMessageId) params.append('providerMessageId', query.providerMessageId);
-    if (query?.startDate) params.append('startDate', query.startDate);
-    if (query?.endDate) params.append('endDate', query.endDate);
+    if (query?.page) params.append("page", String(query.page));
+    if (query?.limit) params.append("limit", String(query.limit));
+    if (query?.campaignId) params.append("campaignId", query.campaignId);
+    if (query?.campaignRecipientId)
+      params.append("campaignRecipientId", query.campaignRecipientId);
+    if (query?.contactId) params.append("contactId", query.contactId);
+    if (query?.senderIdentityId)
+      params.append("senderIdentityId", query.senderIdentityId);
+    if (query?.providerId) params.append("providerId", query.providerId);
+    if (query?.type) params.append("type", query.type);
+    if (query?.source) params.append("source", query.source);
+    if (query?.providerMessageId)
+      params.append("providerMessageId", query.providerMessageId);
+    if (query?.startDate) params.append("startDate", query.startDate);
+    if (query?.endDate) params.append("endDate", query.endDate);
 
     const queryString = params.toString();
-    const endpoint = queryString ? `/tracking/events?${queryString}` : '/tracking/events';
+    const endpoint = queryString
+      ? `/tracking/events?${queryString}`
+      : "/tracking/events";
 
     const result = await serverFetch<TrackingEventsResponse>(endpoint, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch tracking events';
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch tracking events";
     return { success: false, error: message };
   }
 }
@@ -102,13 +111,16 @@ export async function getTrackingEvents(query?: Partial<QueryTrackingEventsDto>)
  */
 export async function getTrackingEvent(id: string) {
   try {
-    const result = await serverFetch<TrackingEventRecord>(`/tracking/events/${id}`, {
-      cache: 'no-store',
-    });
+    const result = await serverFetch<TrackingEventRecord>(
+      `/tracking/events/${id}`,
+      {
+        cache: "no-store",
+      },
+    );
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch tracking event';
+      error instanceof Error ? error.message : "Failed to fetch tracking event";
     return { success: false, error: message };
   }
 }
@@ -122,10 +134,10 @@ export async function getCampaignTrackingEvents(
 ) {
   try {
     const params = new URLSearchParams();
-    if (query?.page) params.append('page', String(query.page));
-    if (query?.limit) params.append('limit', String(query.limit));
-    if (query?.type) params.append('type', query.type);
-    if (query?.source) params.append('source', query.source);
+    if (query?.page) params.append("page", String(query.page));
+    if (query?.limit) params.append("limit", String(query.limit));
+    if (query?.type) params.append("type", query.type);
+    if (query?.source) params.append("source", query.source);
 
     const queryString = params.toString();
     const endpoint = queryString
@@ -133,12 +145,14 @@ export async function getCampaignTrackingEvents(
       : `/tracking/campaigns/${campaignId}`;
 
     const result = await serverFetch<TrackingEventsResponse>(endpoint, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch campaign tracking events';
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch campaign tracking events";
     return { success: false, error: message };
   }
 }
@@ -151,13 +165,15 @@ export async function getRecipientTrackingEvents(recipientId: string) {
     const result = await serverFetch<RecipientTrackingTimelineResponse>(
       `/tracking/recipients/${recipientId}`,
       {
-        cache: 'no-store',
+        cache: "no-store",
       },
     );
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch recipient tracking timeline';
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch recipient tracking timeline";
     return { success: false, error: message };
   }
 }
@@ -171,9 +187,9 @@ export async function getContactTrackingEvents(
 ) {
   try {
     const params = new URLSearchParams();
-    if (query?.page) params.append('page', String(query.page));
-    if (query?.limit) params.append('limit', String(query.limit));
-    if (query?.type) params.append('type', query.type);
+    if (query?.page) params.append("page", String(query.page));
+    if (query?.limit) params.append("limit", String(query.limit));
+    if (query?.type) params.append("type", query.type);
 
     const queryString = params.toString();
     const endpoint = queryString
@@ -181,12 +197,14 @@ export async function getContactTrackingEvents(
       : `/tracking/contacts/${contactId}`;
 
     const result = await serverFetch<TrackingEventsResponse>(endpoint, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch contact tracking events';
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch contact tracking events";
     return { success: false, error: message };
   }
 }

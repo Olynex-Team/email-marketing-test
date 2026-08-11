@@ -10,12 +10,17 @@ import {
   DeadLetterWebhookPayload,
 } from "@repo/queue";
 
+import { OutboundWebhookDispatcherService } from "../outbound-webhook/outbound-webhook.dispatcher";
+
 @Processor(WEBHOOK_QUEUE_NAME)
 @Injectable()
 export class WebhookWorker extends WorkerHost {
   private readonly logger = new Logger(WebhookWorker.name);
 
-  constructor(@InjectQueue(WEBHOOK_DLQ_NAME) private readonly dlqQueue: Queue) {
+  constructor(
+    @InjectQueue(WEBHOOK_DLQ_NAME) private readonly dlqQueue: Queue,
+    private readonly webhookDispatcher: OutboundWebhookDispatcherService,
+  ) {
     super();
   }
 
@@ -53,32 +58,55 @@ export class WebhookWorker extends WorkerHost {
         let senderIdentityId: string | null = null;
         let providerId: string | null = null;
 
+        let isTransactional = false;
+        let transactionalEmailId: string | null = null;
+
         // 1. Primary Resolution: Look up by providerMessageId
         if (rawEvent.providerMessageId) {
-          const priorEvent = await prisma.trackingEvent.findFirst({
+          // First, check if it's a TransactionalEmail
+          const txEmail = await prisma.transactionalEmail.findFirst({
             where: { providerMessageId: rawEvent.providerMessageId },
             select: {
+              id: true,
               accountId: true,
-              campaignId: true,
-              campaignRecipientId: true,
-              contactId: true,
               senderIdentityId: true,
               providerId: true,
             },
           });
 
-          if (priorEvent) {
-            accountId = priorEvent.accountId;
-            campaignId = priorEvent.campaignId;
-            campaignRecipientId = priorEvent.campaignRecipientId;
-            contactId = priorEvent.contactId;
-            senderIdentityId = priorEvent.senderIdentityId;
-            providerId = priorEvent.providerId;
+          if (txEmail) {
+            accountId = txEmail.accountId;
+            senderIdentityId = txEmail.senderIdentityId;
+            providerId = txEmail.providerId;
+            isTransactional = true;
+            transactionalEmailId = txEmail.id;
+          } else {
+            // Fallback to TrackingEvent for campaigns
+            const priorEvent = await prisma.trackingEvent.findFirst({
+              where: { providerMessageId: rawEvent.providerMessageId },
+              select: {
+                accountId: true,
+                campaignId: true,
+                campaignRecipientId: true,
+                contactId: true,
+                senderIdentityId: true,
+                providerId: true,
+              },
+            });
+
+            if (priorEvent) {
+              accountId = priorEvent.accountId;
+              campaignId = priorEvent.campaignId;
+              campaignRecipientId = priorEvent.campaignRecipientId;
+              contactId = priorEvent.contactId;
+              senderIdentityId = priorEvent.senderIdentityId;
+              providerId = priorEvent.providerId;
+            }
           }
         }
 
-        // 2. Secondary Resolution: Recipient Email Fallback
-        if (!contactId && rawEvent.recipientEmail) {
+        // 2. Secondary Resolution: Recipient Email Fallback (Only for campaigns if contact not found)
+        if (!isTransactional && !contactId && rawEvent.recipientEmail) {
           const contact = await prisma.contact.findFirst({
             where: {
               email: rawEvent.recipientEmail,
@@ -95,8 +123,8 @@ export class WebhookWorker extends WorkerHost {
           }
         }
 
-        // If no tenant account or contact could be resolved, route to DLQ
-        if (!accountId || !contactId) {
+        // If no tenant account or contact could be resolved (and it's not a transactional email), route to DLQ
+        if (!accountId || (!isTransactional && !contactId)) {
           this.logger.warn(
             `Unable to resolve account or contact for webhook event: ${rawEvent.providerMessageId || rawEvent.recipientEmail}. Routing to DLQ.`,
           );
@@ -131,7 +159,7 @@ export class WebhookWorker extends WorkerHost {
         }
 
         // 4. Create immutable TrackingEvent record
-        await prisma.trackingEvent.create({
+        const trackingEvent = await prisma.trackingEvent.create({
           data: {
             accountId,
             campaignId,
@@ -142,14 +170,40 @@ export class WebhookWorker extends WorkerHost {
             type: rawEvent.type as TrackingEventType,
             source: "WEBHOOK",
             providerMessageId: rawEvent.providerMessageId || null,
-            metadata: rawEvent.metadata
-              ? (rawEvent.metadata as any)
-              : undefined,
+            metadata: rawEvent.metadata || null,
             occurredAt: rawEvent.occurredAt
               ? new Date(rawEvent.occurredAt)
               : new Date(),
           },
         });
+
+        // 5. Dispatch Outbound Webhook for Transactional Emails
+        if (isTransactional && transactionalEmailId) {
+          const typeMap: Record<string, string> = {
+            [TrackingEventType.DELIVERED]: "transactional.email.delivered",
+            [TrackingEventType.BOUNCED]: "transactional.email.bounced",
+            [TrackingEventType.HARD_BOUNCE]: "transactional.email.bounced",
+            [TrackingEventType.COMPLAINED]: "transactional.email.complained",
+            [TrackingEventType.SPAM]: "transactional.email.complained",
+          };
+
+          const eventType = typeMap[rawEvent.type];
+          if (eventType) {
+            await this.webhookDispatcher.dispatch(
+              accountId,
+              eventType,
+              transactionalEmailId, // Use TransactionalEmail.id as eventId
+              {
+                id: transactionalEmailId,
+                type: eventType,
+                providerMessageId: rawEvent.providerMessageId,
+                recipientEmail: rawEvent.recipientEmail,
+                occurredAt: trackingEvent.occurredAt.toISOString(),
+                metadata: rawEvent.metadata,
+              },
+            );
+          }
+        }
 
         processedCount++;
       } catch (err) {

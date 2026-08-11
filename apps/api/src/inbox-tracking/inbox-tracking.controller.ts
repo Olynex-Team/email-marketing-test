@@ -28,7 +28,7 @@ export class InboxTrackingController {
     @Headers('user-agent') userAgent: string,
   ) {
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
-    
+
     // Serve pixel immediately to prevent email client blocking
     res.setHeader('Content-Type', 'image/gif');
     res.setHeader(
@@ -47,7 +47,7 @@ export class InboxTrackingController {
         referer: req.headers.referer || '',
         headers: req.headers,
       };
-      
+
       // Do not await this so response is not blocked
       this.trackingService.processOpen(token, metadata).catch(() => {});
     }
@@ -65,7 +65,7 @@ export class InboxTrackingController {
     @Headers('user-agent') userAgent: string,
   ) {
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '';
-    
+
     const metadata = {
       ip,
       userAgent,

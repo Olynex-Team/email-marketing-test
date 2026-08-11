@@ -1,13 +1,13 @@
-import { notFound } from 'next/navigation';
+import { notFound } from "next/navigation";
 import {
   getWorkflow,
   getWorkflowStats,
   getWorkflowExecutions,
-} from '@/lib/actions/automation';
-import { WorkflowDetailClient } from '../../../../components/pages/automation/workflow-detail-client';
+} from "@/lib/actions/automation";
+import { WorkflowDetailClient } from "../../../../components/pages/automation/workflow-detail-client";
 
 export const metadata = {
-  title: 'Workflow Overview & Executions | Marketing Automation',
+  title: "Workflow Overview & Executions | Marketing Automation",
 };
 
 export default async function WorkflowDetailPage({
@@ -20,7 +20,7 @@ export default async function WorkflowDetailPage({
   const { id } = await params;
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = resolvedSearchParams.search || '';
+  const search = resolvedSearchParams.search || "";
   const status = resolvedSearchParams.status as any;
 
   const [workflowRes, statsRes, executionsRes] = await Promise.all([

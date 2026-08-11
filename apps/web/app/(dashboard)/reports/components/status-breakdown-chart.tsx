@@ -1,11 +1,11 @@
-import React from 'react';
+import React from "react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import { CheckCircle2, XCircle, Clock, Hourglass } from 'lucide-react';
+} from "@repo/ui/components/card";
+import { CheckCircle2, XCircle, Clock, Hourglass } from "lucide-react";
 
 interface StatusBreakdownChartProps {
   statusBreakdown: {
@@ -21,7 +21,7 @@ interface StatusBreakdownChartProps {
 export function StatusBreakdownChart({
   statusBreakdown,
   totalRecipients,
-  title = 'Recipient Status Breakdown',
+  title = "Recipient Status Breakdown",
 }: StatusBreakdownChartProps) {
   const total = Math.max(1, totalRecipients);
 
@@ -32,39 +32,39 @@ export function StatusBreakdownChart({
 
   const items = [
     {
-      label: 'Delivered',
+      label: "Delivered",
       count: statusBreakdown.delivered,
       percentage: deliveredPct,
-      color: 'bg-emerald-500',
-      textColor: 'text-emerald-600 dark:text-emerald-400',
-      borderColor: 'border-emerald-500/20',
+      color: "bg-emerald-500",
+      textColor: "text-emerald-600 dark:text-emerald-400",
+      borderColor: "border-emerald-500/20",
       icon: CheckCircle2,
     },
     {
-      label: 'Failed',
+      label: "Failed",
       count: statusBreakdown.failed,
       percentage: failedPct,
-      color: 'bg-rose-500',
-      textColor: 'text-rose-600 dark:text-rose-400',
-      borderColor: 'border-rose-500/20',
+      color: "bg-rose-500",
+      textColor: "text-rose-600 dark:text-rose-400",
+      borderColor: "border-rose-500/20",
       icon: XCircle,
     },
     {
-      label: 'Queued',
+      label: "Queued",
       count: statusBreakdown.queued,
       percentage: queuedPct,
-      color: 'bg-amber-500',
-      textColor: 'text-amber-600 dark:text-amber-400',
-      borderColor: 'border-amber-500/20',
+      color: "bg-amber-500",
+      textColor: "text-amber-600 dark:text-amber-400",
+      borderColor: "border-amber-500/20",
       icon: Clock,
     },
     {
-      label: 'Pending',
+      label: "Pending",
       count: statusBreakdown.pending,
       percentage: pendingPct,
-      color: 'bg-slate-400',
-      textColor: 'text-slate-600 dark:text-slate-400',
-      borderColor: 'border-slate-500/20',
+      color: "bg-slate-400",
+      textColor: "text-slate-600 dark:text-slate-400",
+      borderColor: "border-slate-500/20",
       icon: Hourglass,
     },
   ];
@@ -109,7 +109,7 @@ export function StatusBreakdownChart({
 
         {/* Detailed Metrics Grid */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {items.map(item => {
+          {items.map((item) => {
             const Icon = item.icon;
             return (
               <div

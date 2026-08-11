@@ -1,9 +1,8 @@
-import { Skeleton } from '@repo/ui/components/skeleton';
+import { Skeleton } from "@repo/ui/components/skeleton";
 
 export default function DomainsLoading() {
   return (
     <>
-
       <div className="space-y-6 mt-6">
         <div className="flex justify-between items-center bg-card border border-border rounded-xl p-6 shadow-sm">
           <div>
@@ -15,7 +14,10 @@ export default function DomainsLoading() {
 
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="p-5 border border-border rounded-xl bg-card flex flex-col md:flex-row justify-between gap-4">
+            <div
+              key={i}
+              className="p-5 border border-border rounded-xl bg-card flex flex-col md:flex-row justify-between gap-4"
+            >
               <div className="space-y-3 flex-1">
                 <div className="flex items-center gap-3">
                   <Skeleton className="h-5 w-40" />

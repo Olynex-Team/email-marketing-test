@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Search,
   RotateCw,
@@ -12,9 +12,9 @@ import {
   ChevronRight,
   RefreshCcw,
   Loader2,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
 import {
   Table,
   TableBody,
@@ -22,13 +22,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,24 +38,24 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
+} from "@repo/ui/components/alert-dialog";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/card";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   getCampaignRecipients,
   retryCampaign,
-} from '../../../../../lib/actions/campaigns';
-import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from '../../utils';
+} from "../../../../../lib/actions/campaigns";
+import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from "../../utils";
 import type {
   CampaignRecipientItem,
   DeliveryStatus,
   CampaignRecipientsResponse,
-} from '../../types';
+} from "../../types";
 
 interface CampaignRecipientsListProps {
   campaignId: string;
@@ -63,12 +63,12 @@ interface CampaignRecipientsListProps {
 }
 
 const STATUS_FILTERS: { label: string; value: string }[] = [
-  { label: 'All Statuses', value: 'ALL' },
-  { label: 'Sent', value: 'SENT' },
-  { label: 'Failed', value: 'FAILED' },
-  { label: 'Queued', value: 'QUEUED' },
-  { label: 'Sending', value: 'SENDING' },
-  { label: 'Pending', value: 'PENDING' },
+  { label: "All Statuses", value: "ALL" },
+  { label: "Sent", value: "SENT" },
+  { label: "Failed", value: "FAILED" },
+  { label: "Queued", value: "QUEUED" },
+  { label: "Sending", value: "SENDING" },
+  { label: "Pending", value: "PENDING" },
 ];
 
 export function CampaignRecipientsList({
@@ -81,9 +81,9 @@ export function CampaignRecipientsList({
   const [meta, setMeta] = useState(
     initialData?.meta || { total: 0, page: 1, limit: 20, totalPages: 1 },
   );
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
-  const [search, setSearch] = useState<string>('');
-  const [searchInput, setSearchInput] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [search, setSearch] = useState<string>("");
+  const [searchInput, setSearchInput] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -103,7 +103,7 @@ export function CampaignRecipientsList({
           page: targetPage,
           limit: 20,
           status:
-            targetStatus === 'ALL'
+            targetStatus === "ALL"
               ? undefined
               : (targetStatus as DeliveryStatus),
           search: targetSearch || undefined,
@@ -113,10 +113,10 @@ export function CampaignRecipientsList({
           setData(res.data.data);
           setMeta(res.data.meta);
         } else {
-          toast.error(res.error || 'Failed to fetch recipients.');
+          toast.error(res.error || "Failed to fetch recipients.");
         }
       } catch {
-        toast.error('An unexpected error occurred loading recipients.');
+        toast.error("An unexpected error occurred loading recipients.");
       } finally {
         setIsLoading(false);
       }
@@ -146,13 +146,13 @@ export function CampaignRecipientsList({
         recipientIds: [recipientId],
       });
       if (!res.success) {
-        toast.error(res.error || 'Failed to retry recipient.');
+        toast.error(res.error || "Failed to retry recipient.");
         return;
       }
-      toast.success('Retry enqueued successfully.');
+      toast.success("Retry enqueued successfully.");
       void fetchRecipients();
     } catch {
-      toast.error('An unexpected error occurred during retry.');
+      toast.error("An unexpected error occurred during retry.");
     } finally {
       setRetryingId(null);
     }
@@ -163,14 +163,14 @@ export function CampaignRecipientsList({
     try {
       const res = await retryCampaign(campaignId);
       if (!res.success) {
-        toast.error(res.error || 'Failed to retry failed recipients.');
+        toast.error(res.error || "Failed to retry failed recipients.");
         return;
       }
-      toast.success(res.data?.message || 'Retries enqueued successfully.');
+      toast.success(res.data?.message || "Retries enqueued successfully.");
       setIsBulkRetryOpen(false);
       void fetchRecipients();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -197,7 +197,7 @@ export function CampaignRecipientsList({
                 type="search"
                 placeholder="Search email or name..."
                 value={searchInput}
-                onChange={e => setSearchInput(e.target.value)}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="pl-8 h-8 text-sm w-48 sm:w-60"
               />
             </form>
@@ -207,11 +207,11 @@ export function CampaignRecipientsList({
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-8 text-sm">
                   <Filter className="h-3 w-3 mr-1.5 text-muted-foreground" />
-                  {STATUS_FILTERS.find(f => f.value === statusFilter)?.label}
+                  {STATUS_FILTERS.find((f) => f.value === statusFilter)?.label}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40 text-sm">
-                {STATUS_FILTERS.map(filter => (
+                {STATUS_FILTERS.map((filter) => (
                   <DropdownMenuItem
                     key={filter.value}
                     onClick={() => handleStatusChange(filter.value)}
@@ -243,7 +243,7 @@ export function CampaignRecipientsList({
               className="h-8 w-8 text-muted-foreground"
             >
               <RotateCw
-                className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
               />
             </Button>
           </div>
@@ -296,9 +296,9 @@ export function CampaignRecipientsList({
                   </TableCell>
                 </TableRow>
               ) : (
-                data.map(recipient => {
+                data.map((recipient) => {
                   const isEligibleForRetry =
-                    recipient.deliveryStatus === 'FAILED' &&
+                    recipient.deliveryStatus === "FAILED" &&
                     recipient.retryCount < 3;
 
                   return (
@@ -311,10 +311,10 @@ export function CampaignRecipientsList({
                           </span>
                           {recipient.name && (
                             <span className="text-[11px] text-muted-foreground">
-                              {recipient.name}{' '}
+                              {recipient.name}{" "}
                               {recipient.company
                                 ? `• ${recipient.company}`
-                                : ''}
+                                : ""}
                             </span>
                           )}
                         </div>
@@ -325,7 +325,7 @@ export function CampaignRecipientsList({
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                             DELIVERY_STATUS_COLORS[recipient.deliveryStatus] ||
-                            ''
+                            ""
                           }`}
                         >
                           {DELIVERY_STATUS_LABELS[recipient.deliveryStatus] ||
@@ -345,36 +345,36 @@ export function CampaignRecipientsList({
                         {recipient.sentAt ? (
                           <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" />
-                            Sent:{' '}
+                            Sent:{" "}
                             {new Date(recipient.sentAt).toLocaleTimeString([], {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              second: '2-digit',
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              second: "2-digit",
                             })}
                           </div>
                         ) : recipient.failedAt ? (
                           <div className="flex items-center gap-1 text-destructive">
                             <AlertCircle className="h-3 w-3" />
-                            Failed:{' '}
+                            Failed:{" "}
                             {new Date(recipient.failedAt).toLocaleTimeString(
                               [],
                               {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                second: '2-digit',
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                second: "2-digit",
                               },
                             )}
                           </div>
                         ) : recipient.queuedAt ? (
                           <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                             <Clock className="h-3 w-3" />
-                            Queued:{' '}
+                            Queued:{" "}
                             {new Date(recipient.queuedAt).toLocaleTimeString(
                               [],
                               {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                                second: '2-digit',
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                second: "2-digit",
                               },
                             )}
                           </div>
@@ -416,7 +416,7 @@ export function CampaignRecipientsList({
                             )}
                             Retry
                           </Button>
-                        ) : recipient.deliveryStatus === 'FAILED' &&
+                        ) : recipient.deliveryStatus === "FAILED" &&
                           recipient.retryCount >= 3 ? (
                           <span className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-semibold">
                             Max Retries
@@ -440,7 +440,7 @@ export function CampaignRecipientsList({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPage(p => Math.max(1, p - 1))}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || isLoading}
               className="h-7 px-2"
             >
@@ -449,7 +449,7 @@ export function CampaignRecipientsList({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPage(p => Math.min(meta.totalPages, p + 1))}
+              onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
               disabled={page >= meta.totalPages || isLoading}
               className="h-7 px-2"
             >
@@ -481,7 +481,7 @@ export function CampaignRecipientsList({
                   Enqueuing Retries...
                 </>
               ) : (
-                'Confirm Retry'
+                "Confirm Retry"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

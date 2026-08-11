@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Calendar,
   Clock,
@@ -18,22 +18,22 @@ import {
   PlayCircle,
   RefreshCcw,
   Loader2,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import { Button } from '@repo/ui/components/button';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { getCampaignEvents } from '../../../../../lib/actions/campaigns';
+} from "@repo/ui/components/card";
+import { Button } from "@repo/ui/components/button";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { getCampaignEvents } from "../../../../../lib/actions/campaigns";
 import {
   EVENT_TYPE_LABELS,
   EVENT_TYPE_COLORS,
   ACTOR_TYPE_LABELS,
-} from '../../utils';
-import type { CampaignEventItem, CampaignEventType } from '../../types';
+} from "../../utils";
+import type { CampaignEventItem, CampaignEventType } from "../../types";
 
 interface CampaignEventsTimelineProps {
   campaignId: string;
@@ -69,10 +69,10 @@ export function CampaignEventsTimeline({
       if (res.success && res.data) {
         setEvents(res.data.data);
       } else {
-        toast.error(res.error || 'Failed to fetch activity timeline.');
+        toast.error(res.error || "Failed to fetch activity timeline.");
       }
     } catch {
-      toast.error('An unexpected error occurred loading events.');
+      toast.error("An unexpected error occurred loading events.");
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +101,7 @@ export function CampaignEventsTimeline({
           className="h-8 text-sm text-muted-foreground hover:text-foreground"
         >
           <RotateCw
-            className={`h-3.5 w-3.5 mr-1.5 ${isLoading ? 'animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 mr-1.5 ${isLoading ? "animate-spin" : ""}`}
           />
           Refresh
         </Button>
@@ -119,10 +119,10 @@ export function CampaignEventsTimeline({
           </div>
         ) : (
           <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-border">
-            {events.map(event => {
+            {events.map((event) => {
               const colorClass =
                 EVENT_TYPE_COLORS[event.type] ||
-                'text-muted-foreground bg-muted border-border';
+                "text-muted-foreground bg-muted border-border";
               const icon = EVENT_ICONS[event.type] || (
                 <Clock className="h-4 w-4" />
               );
@@ -149,7 +149,7 @@ export function CampaignEventsTimeline({
                           {EVENT_TYPE_LABELS[event.type] || event.type}
                         </span>
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted border text-muted-foreground">
-                          {event.actorType === 'USER' ? (
+                          {event.actorType === "USER" ? (
                             <User className="h-2.5 w-2.5" />
                           ) : (
                             <Cpu className="h-2.5 w-2.5" />
@@ -160,11 +160,11 @@ export function CampaignEventsTimeline({
 
                       <span className="text-[11px] text-muted-foreground">
                         {new Date(event.createdAt).toLocaleString(undefined, {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          second: '2-digit',
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
                         })}
                       </span>
                     </div>
@@ -179,7 +179,7 @@ export function CampaignEventsTimeline({
                                 {k}:
                               </span>
                               <span className="text-foreground">
-                                {typeof v === 'object'
+                                {typeof v === "object"
                                   ? JSON.stringify(v)
                                   : String(v)}
                               </span>

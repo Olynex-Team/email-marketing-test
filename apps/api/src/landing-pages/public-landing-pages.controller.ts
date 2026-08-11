@@ -120,11 +120,13 @@ export class PublicLandingPagesController {
     const builderData = publishedVersion.builder as any;
     const sections = builderData?.sections || [];
     const isFormEmbedded = sections.some(
-      (section: any) => section.type === 'form' && section.formId === formId
+      (section: any) => section.type === 'form' && section.formId === formId,
     );
 
     if (!isFormEmbedded) {
-      throw new BadRequestException('Form is not embedded in this landing page.');
+      throw new BadRequestException(
+        'Form is not embedded in this landing page.',
+      );
     }
 
     // 3. Process the form submission using the existing FormsService
@@ -138,11 +140,17 @@ export class PublicLandingPagesController {
     }
 
     // We call the existing submitPublicForm method
-    const result = await this.formsService.submitPublicForm(form.publicId, submitFormDto);
+    const result = await this.formsService.submitPublicForm(
+      form.publicId,
+      submitFormDto,
+    );
 
     // 4. Look up the contact that was just created/updated by the FormsService
     const contact = await prisma.contact.findFirst({
-      where: { accountId: landingPage.accountId, email: submitFormDto.email.toLowerCase().trim() },
+      where: {
+        accountId: landingPage.accountId,
+        email: submitFormDto.email.toLowerCase().trim(),
+      },
     });
 
     if (contact) {

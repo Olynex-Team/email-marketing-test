@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { defaultFormFields } from '@repo/validation';
+import React, { useState, useEffect } from "react";
+import { defaultFormFields } from "@repo/validation";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,26 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { Sliders, Eye, Loader2 } from 'lucide-react';
-import { FormBuilder } from './form-builder';
-import { FormPreview } from './form-preview';
+} from "@repo/ui/components/tabs";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { Sliders, Eye, Loader2 } from "lucide-react";
+import { FormBuilder } from "./form-builder";
+import { FormPreview } from "./form-preview";
 import {
   createForm,
   updateForm,
   getFormOptions,
-} from '../../../../lib/actions/forms';
-import type { Form, FormField, ListObject, TagObject } from '../types';
+} from "../../../../lib/actions/forms";
+import type { Form, FormField, ListObject, TagObject } from "../types";
 
 interface FormDialogProps {
   open: boolean;
@@ -45,23 +45,23 @@ export function FormDialog({
 }: FormDialogProps) {
   const isEditing = !!form;
 
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [fields, setFields] = useState<FormField[]>(defaultFormFields);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const [status, setStatus] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
+  const [status, setStatus] = useState<"ACTIVE" | "ARCHIVED">("ACTIVE");
 
   const [availableLists, setAvailableLists] = useState<ListObject[]>([]);
   const [availableTags, setAvailableTags] = useState<TagObject[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState<'builder' | 'preview'>('builder');
+  const [activeTab, setActiveTab] = useState<"builder" | "preview">("builder");
 
   // Load lists and tags on dialog open
   useEffect(() => {
     if (open) {
-      getFormOptions().then(res => {
+      getFormOptions().then((res) => {
         if (res.success && res.data) {
           setAvailableLists(res.data.lists || []);
           setAvailableTags(res.data.tags || []);
@@ -73,22 +73,22 @@ export function FormDialog({
   // Sync form state when editing or resetting
   useEffect(() => {
     if (form && open) {
-      setName(form.name || '');
-      setDescription(form.description || '');
+      setName(form.name || "");
+      setDescription(form.description || "");
       setFields(
         form.fields && form.fields.length > 0 ? form.fields : defaultFormFields,
       );
       setSelectedListId(form.listId || null);
       setSelectedTagIds(form.tags || []);
-      setStatus(form.status || 'ACTIVE');
+      setStatus(form.status || "ACTIVE");
     } else if (!form && open) {
-      setName('');
-      setDescription('');
+      setName("");
+      setDescription("");
       setFields(defaultFormFields);
       setSelectedListId(null);
       setSelectedTagIds([]);
-      setStatus('ACTIVE');
-      setActiveTab('builder');
+      setStatus("ACTIVE");
+      setActiveTab("builder");
     }
   }, [form, open]);
 
@@ -96,13 +96,13 @@ export function FormDialog({
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error('Form name is required.');
+      toast.error("Form name is required.");
       return;
     }
 
-    const emailField = fields.find(f => f.fieldKey === 'email');
+    const emailField = fields.find((f) => f.fieldKey === "email");
     if (!emailField || !emailField.enabled) {
-      toast.error('Email field must be enabled.');
+      toast.error("Email field must be enabled.");
       return;
     }
 
@@ -120,11 +120,11 @@ export function FormDialog({
         });
 
         if (res.success) {
-          toast.success('Form updated successfully.');
+          toast.success("Form updated successfully.");
           onOpenChange(false);
           onSuccess?.();
         } else {
-          toast.error(res.error || 'Failed to update form.');
+          toast.error(res.error || "Failed to update form.");
         }
       } else {
         const res = await createForm({
@@ -136,15 +136,15 @@ export function FormDialog({
         });
 
         if (res.success) {
-          toast.success('Form created successfully.');
+          toast.success("Form created successfully.");
           onOpenChange(false);
           onSuccess?.();
         } else {
-          toast.error(res.error || 'Failed to create form.');
+          toast.error(res.error || "Failed to create form.");
         }
       }
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);
     }
@@ -155,7 +155,7 @@ export function FormDialog({
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0">
         <DialogHeader className="px-6 pt-6 pb-4 border-b">
           <DialogTitle className="text-xl">
-            {isEditing ? 'Edit Web Form' : 'Create Web Form'}
+            {isEditing ? "Edit Web Form" : "Create Web Form"}
           </DialogTitle>
           <DialogDescription className="text-sm">
             Design an embeddable signup form to capture subscribers and automate
@@ -172,7 +172,7 @@ export function FormDialog({
               </Label>
               <Input
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Website Newsletter Signup"
                 required
                 className="h-9 text-base"
@@ -185,7 +185,7 @@ export function FormDialog({
                 <select
                   value={status}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                    setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')
+                    setStatus(e.target.value as "ACTIVE" | "ARCHIVED")
                   }
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
@@ -214,7 +214,7 @@ export function FormDialog({
           {/* Form Tabs: Builder vs. Live Preview */}
           <Tabs
             value={activeTab}
-            onValueChange={val => setActiveTab(val as 'builder' | 'preview')}
+            onValueChange={(val) => setActiveTab(val as "builder" | "preview")}
             className="w-full"
           >
             <TabsList className="grid w-full max-w-xs grid-cols-2">
@@ -253,7 +253,7 @@ export function FormDialog({
 
         <DialogFooter className="px-6 py-3 border-t bg-muted/20 flex sm:justify-between items-center gap-2">
           <span className="text-sm text-muted-foreground hidden sm:inline">
-            {fields.filter(f => f.enabled).length} fields enabled
+            {fields.filter((f) => f.enabled).length} fields enabled
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -273,7 +273,7 @@ export function FormDialog({
               className="gap-1.5"
             >
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{isEditing ? 'Save Changes' : 'Create Form'}</span>
+              <span>{isEditing ? "Save Changes" : "Create Form"}</span>
             </Button>
           </div>
         </DialogFooter>

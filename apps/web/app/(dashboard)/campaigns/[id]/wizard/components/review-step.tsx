@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from "react";
 import {
   CheckCircle2,
   XCircle,
@@ -19,29 +19,29 @@ import {
   Layers,
   Tag as TagIcon,
   List as ListIcon,
-} from 'lucide-react';
-import { format } from 'date-fns';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { format } from "date-fns";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@repo/ui/components/dialog';
-import { Separator } from '@repo/ui/components/separator';
-import { Skeleton } from '@repo/ui/components/skeleton';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/dialog";
+import { Separator } from "@repo/ui/components/separator";
+import { Skeleton } from "@repo/ui/components/skeleton";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   getCampaign,
   getCampaignReadiness,
@@ -49,14 +49,14 @@ import {
   sendTestEmail,
   getCampaignAudience,
   getCampaignContent,
-} from '../../../../../../lib/actions/campaigns';
+} from "../../../../../../lib/actions/campaigns";
 import type {
   Campaign,
   CampaignReadinessResponse,
   CampaignReadinessError,
   CampaignAudienceData,
   CampaignContentData,
-} from '../../../types';
+} from "../../../types";
 
 interface ReviewStepProps {
   campaign: Campaign;
@@ -90,7 +90,7 @@ export function ReviewStep({
   const [activeCampaign, setActiveCampaign] = useState<Campaign>(campaign);
 
   // Test email state
-  const [testEmail, setTestEmail] = useState('');
+  const [testEmail, setTestEmail] = useState("");
   const [isSendingTest, setIsSendingTest] = useState(false);
 
   // Email preview modal state
@@ -131,9 +131,9 @@ export function ReviewStep({
         }
       } catch {
         toast({
-          title: 'Error',
-          description: 'Failed to load pre-flight review data.',
-          variant: 'destructive',
+          title: "Error",
+          description: "Failed to load pre-flight review data.",
+          variant: "destructive",
         });
       } finally {
         setIsLoading(false);
@@ -153,9 +153,9 @@ export function ReviewStep({
 
     if (!testEmail.trim()) {
       toast({
-        title: 'Error',
-        description: 'Please enter a destination email address.',
-        variant: 'destructive',
+        title: "Error",
+        description: "Please enter a destination email address.",
+        variant: "destructive",
       });
       return;
     }
@@ -165,23 +165,23 @@ export function ReviewStep({
       const res = await sendTestEmail(campaign.id, { email: testEmail.trim() });
       if (res.success) {
         toast({
-          title: 'Test Email Sent',
+          title: "Test Email Sent",
           description: `A preview email was dispatched to ${testEmail.trim()}.`,
         });
-        setTestEmail('');
+        setTestEmail("");
       } else {
         toast({
-          title: 'Failed to send test email',
+          title: "Failed to send test email",
           description:
-            res.error || 'Please verify the recipient email address.',
-          variant: 'destructive',
+            res.error || "Please verify the recipient email address.",
+          variant: "destructive",
         });
       }
     } catch {
       toast({
-        title: 'Error',
-        description: 'An unexpected error occurred while sending test email.',
-        variant: 'destructive',
+        title: "Error",
+        description: "An unexpected error occurred while sending test email.",
+        variant: "destructive",
       });
     } finally {
       setIsSendingTest(false);
@@ -208,9 +208,9 @@ export function ReviewStep({
           }
 
           toast({
-            title: 'Campaign Ready',
+            title: "Campaign Ready",
             description:
-              'Campaign pre-flight validation passed. You can now schedule or send.',
+              "Campaign pre-flight validation passed. You can now schedule or send.",
           });
 
           onNextStep();
@@ -225,28 +225,28 @@ export function ReviewStep({
 
           const errorMessages = res.data.errors
             .map((err: CampaignReadinessError) => err.message)
-            .join(' ');
+            .join(" ");
 
           toast({
-            title: 'Validation Incomplete',
+            title: "Validation Incomplete",
             description:
               errorMessages ||
-              'Please resolve all highlighted requirements before proceeding to delivery.',
-            variant: 'destructive',
+              "Please resolve all highlighted requirements before proceeding to delivery.",
+            variant: "destructive",
           });
         }
       } else {
         toast({
-          title: 'Validation Error',
-          description: res.error || 'Failed to prepare campaign for delivery.',
-          variant: 'destructive',
+          title: "Validation Error",
+          description: res.error || "Failed to prepare campaign for delivery.",
+          variant: "destructive",
         });
       }
     } catch {
       toast({
-        title: 'Error',
-        description: 'An unexpected error occurred during campaign validation.',
-        variant: 'destructive',
+        title: "Error",
+        description: "An unexpected error occurred during campaign validation.",
+        variant: "destructive",
       });
     } finally {
       setIsValidating(false);
@@ -261,23 +261,23 @@ export function ReviewStep({
 
   const selectedListNames: string[] =
     audienceData?.options?.lists
-      ?.filter(l => audienceData.audience?.listIds?.includes(l.id))
-      ?.map(l => l.name) || [];
+      ?.filter((l) => audienceData.audience?.listIds?.includes(l.id))
+      ?.map((l) => l.name) || [];
 
   const selectedTagNames: string[] =
     audienceData?.options?.tags
-      ?.filter(t => audienceData.audience?.tagIds?.includes(t.id))
-      ?.map(t => t.name) || [];
+      ?.filter((t) => audienceData.audience?.tagIds?.includes(t.id))
+      ?.map((t) => t.name) || [];
 
   const selectedSegmentNames: string[] =
     audienceData?.options?.segments
-      ?.filter(s => audienceData.audience?.segmentIds?.includes(s.id))
-      ?.map(s => s.name) || [];
+      ?.filter((s) => audienceData.audience?.segmentIds?.includes(s.id))
+      ?.map((s) => s.name) || [];
 
   const templateName =
-    contentData?.templates?.find(t => t.id === campaignContent?.templateId)
+    contentData?.templates?.find((t) => t.id === campaignContent?.templateId)
       ?.name ||
-    (campaignContent?.templateId ? 'Custom Template' : 'Standard Draft');
+    (campaignContent?.templateId ? "Custom Template" : "Standard Draft");
 
   const isOverallReady = readiness?.ready ?? false;
 
@@ -300,8 +300,8 @@ export function ReviewStep({
       <Card
         className={`border-2 transition-all ${
           isOverallReady
-            ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10'
-            : 'border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10'
+            ? "border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-500/10"
+            : "border-amber-500/30 bg-amber-500/5 dark:bg-amber-500/10"
         }`}
       >
         <CardContent className="p-6">
@@ -310,8 +310,8 @@ export function ReviewStep({
               <div
                 className={`p-3 rounded-xl shrink-0 ${
                   isOverallReady
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                 }`}
               >
                 {isOverallReady ? (
@@ -324,24 +324,24 @@ export function ReviewStep({
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg font-bold tracking-tight">
                     {isOverallReady
-                      ? 'Campaign Ready for Delivery'
-                      : 'Campaign Pre-Flight Incomplete'}
+                      ? "Campaign Ready for Delivery"
+                      : "Campaign Pre-Flight Incomplete"}
                   </h2>
                   <Badge
-                    variant={isOverallReady ? 'default' : 'outline'}
+                    variant={isOverallReady ? "default" : "outline"}
                     className={
                       isOverallReady
-                        ? 'bg-emerald-600 hover:bg-emerald-600 text-white'
-                        : 'border-amber-500/40 text-amber-700 dark:text-amber-400'
+                        ? "bg-emerald-600 hover:bg-emerald-600 text-white"
+                        : "border-amber-500/40 text-amber-700 dark:text-amber-400"
                     }
                   >
-                    {isOverallReady ? 'PASSED' : 'ACTION REQUIRED'}
+                    {isOverallReady ? "PASSED" : "ACTION REQUIRED"}
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
                   {isOverallReady
-                    ? 'All parameters, audience snapshots, and email content have been verified. Proceed to Delivery to send or schedule your campaign.'
-                    : 'Review the checklist below to address missing information before dispatching this campaign to your audience.'}
+                    ? "All parameters, audience snapshots, and email content have been verified. Proceed to Delivery to send or schedule your campaign."
+                    : "Review the checklist below to address missing information before dispatching this campaign to your audience."}
                 </p>
               </div>
             </div>
@@ -354,7 +354,7 @@ export function ReviewStep({
               className="shrink-0 text-sm gap-1.5"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
               />
               Re-run Checks
             </Button>
@@ -468,8 +468,8 @@ export function ReviewStep({
                 </span>
                 <p className="text-muted-foreground text-[11px]">
                   {recipientCount > 0
-                    ? `Recipient count locked at ${recipientCount.toLocaleString()} subscriber${recipientCount === 1 ? '' : 's'}.`
-                    : 'Target audience currently resolves to 0 recipients.'}
+                    ? `Recipient count locked at ${recipientCount.toLocaleString()} subscriber${recipientCount === 1 ? "" : "s"}.`
+                    : "Target audience currently resolves to 0 recipients."}
                 </p>
               </div>
             </div>
@@ -500,7 +500,7 @@ export function ReviewStep({
                 <p className="text-muted-foreground text-[11px]">
                   {campaignContent?.subject
                     ? `"${campaignContent.subject}"`
-                    : 'Subject line is empty.'}
+                    : "Subject line is empty."}
                 </p>
               </div>
             </div>
@@ -682,9 +682,9 @@ export function ReviewStep({
                   {audienceSnapshot?.resolvedAt
                     ? format(
                         new Date(audienceSnapshot.resolvedAt),
-                        'MMM d, yyyy HH:mm:ss',
+                        "MMM d, yyyy HH:mm:ss",
                       )
-                    : 'Pending Resolution'}
+                    : "Pending Resolution"}
                 </span>
               </div>
             </div>
@@ -764,7 +764,7 @@ export function ReviewStep({
                   variant="outline"
                   className="text-[10px] uppercase mt-0.5"
                 >
-                  {campaignContent?.editorMode || 'BUILDER'}
+                  {campaignContent?.editorMode || "BUILDER"}
                 </Badge>
               </div>
               <div>
@@ -782,7 +782,7 @@ export function ReviewStep({
                 <span className="font-mono text-foreground">
                   {campaignContent?.htmlContent
                     ? `${(campaignContent.htmlContent.length / 1024).toFixed(1)} KB`
-                    : '0 KB'}
+                    : "0 KB"}
                 </span>
               </div>
             </div>
@@ -816,7 +816,7 @@ export function ReviewStep({
                 type="email"
                 placeholder="name@example.com"
                 value={testEmail}
-                onChange={e => setTestEmail(e.target.value)}
+                onChange={(e) => setTestEmail(e.target.value)}
                 disabled={isSendingTest}
                 className="h-9 text-sm"
               />
@@ -882,14 +882,14 @@ export function ReviewStep({
             <div className="flex items-center justify-between pr-6">
               <div>
                 <DialogTitle className="text-base font-semibold">
-                  {campaignContent?.subject || 'Email Preview'}
+                  {campaignContent?.subject || "Email Preview"}
                 </DialogTitle>
                 <DialogDescription className="text-sm mt-0.5">
-                  Preheader: {campaignContent?.previewText || 'None'}
+                  Preheader: {campaignContent?.previewText || "None"}
                 </DialogDescription>
               </div>
               <Badge variant="outline" className="text-sm">
-                {campaignContent?.editorMode || 'BUILDER'}
+                {campaignContent?.editorMode || "BUILDER"}
               </Badge>
             </div>
           </DialogHeader>
@@ -900,7 +900,7 @@ export function ReviewStep({
                 dangerouslySetInnerHTML={{
                   __html:
                     campaignContent?.htmlContent ||
-                    '<p>No content rendered</p>',
+                    "<p>No content rendered</p>",
                 }}
               />
             </div>

@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@repo/ui/components/collapsible';
+} from "@repo/ui/components/collapsible";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -19,7 +19,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from '@repo/ui/components/sidebar';
+} from "@repo/ui/components/sidebar";
 
 interface NavItem {
   name: string;
@@ -41,7 +41,8 @@ export function NavGroup({ items }: { items: NavItem[] }) {
         {items.map((item) => {
           const isActive =
             pathname === item.href ||
-            (item.children && item.children.some((child) => pathname === child.href));
+            (item.children &&
+              item.children.some((child) => pathname === child.href));
 
           if (item.children && item.children.length > 0) {
             return (
@@ -63,7 +64,10 @@ export function NavGroup({ items }: { items: NavItem[] }) {
                     <SidebarMenuSub>
                       {item.children.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.name}>
-                          <SidebarMenuSubButton asChild isActive={pathname === subItem.href}>
+                          <SidebarMenuSubButton
+                            asChild
+                            isActive={pathname === subItem.href}
+                          >
                             <Link href={subItem.href}>
                               <span>{subItem.name}</span>
                             </Link>
@@ -77,16 +81,20 @@ export function NavGroup({ items }: { items: NavItem[] }) {
             );
           }
 
-        return (
-          <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.name}>
-              <Link href={item.href || '#'}>
-                {item.icon && <item.icon />}
-                <span>{item.name}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
+          return (
+            <SidebarMenuItem key={item.name}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === item.href}
+                tooltip={item.name}
+              >
+                <Link href={item.href || "#"}>
+                  {item.icon && <item.icon />}
+                  <span>{item.name}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
         })}
       </SidebarMenu>
     </SidebarGroup>

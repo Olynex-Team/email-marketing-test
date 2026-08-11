@@ -48,21 +48,27 @@ describe('ScopesGuard', () => {
   });
 
   it('should allow access if required scope is present', () => {
-    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(['contacts:read']);
+    jest
+      .spyOn(reflector, 'getAllAndOverride')
+      .mockReturnValue(['contacts:read']);
     const ctx = createMockContext(['contacts:read', 'lists:read']);
 
     expect(guard.canActivate(ctx)).toBe(true);
   });
 
   it('should reject access with generic 403 when single required scope is missing', () => {
-    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(['contacts:write']);
+    jest
+      .spyOn(reflector, 'getAllAndOverride')
+      .mockReturnValue(['contacts:write']);
     const ctx = createMockContext(['contacts:read']);
 
     expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
 
   it('should enforce dual-scope requirements (contacts:write AND lists:write)', () => {
-    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(['contacts:write', 'lists:write']);
+    jest
+      .spyOn(reflector, 'getAllAndOverride')
+      .mockReturnValue(['contacts:write', 'lists:write']);
 
     // Has only contacts:write
     const ctx1 = createMockContext(['contacts:write']);
@@ -73,7 +79,11 @@ describe('ScopesGuard', () => {
     expect(() => guard.canActivate(ctx2)).toThrow(ForbiddenException);
 
     // Has both scopes
-    const ctx3 = createMockContext(['contacts:write', 'lists:write', 'tags:read']);
+    const ctx3 = createMockContext([
+      'contacts:write',
+      'lists:write',
+      'tags:read',
+    ]);
     expect(guard.canActivate(ctx3)).toBe(true);
   });
 });

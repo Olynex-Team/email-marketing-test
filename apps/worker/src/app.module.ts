@@ -15,7 +15,8 @@ import { TrackingTriggerListener } from "./automation/engine/listeners/tracking-
 import { ContactTriggerListener } from "./automation/engine/listeners/contact-trigger.listener";
 import { CampaignTriggerListener } from "./automation/engine/listeners/campaign-trigger.listener";
 import { ManualTriggerListener } from "./automation/engine/listeners/manual-trigger.listener";
-
+import { OutboundWebhookWorker } from "./outbound-webhook/outbound-webhook.worker";
+import { OutboundWebhookDispatcherService } from "./outbound-webhook/outbound-webhook.dispatcher";
 @Module({
   imports: [
     QueueModule.forRoot(), // Initializes BullMQ with Redis
@@ -28,6 +29,8 @@ import { ManualTriggerListener } from "./automation/engine/listeners/manual-trig
     QueueModule.registerWebhookDlq(),
     QueueModule.registerTrackingQueue(),
     QueueModule.registerSuppressionQueues(),
+    QueueModule.registerOutboundWebhookQueue(),
+    QueueModule.registerOutboundWebhookDlq(),
     EmailModule.forRoot(), // Initializes email service with stub provider
   ],
   providers: [
@@ -45,6 +48,8 @@ import { ManualTriggerListener } from "./automation/engine/listeners/manual-trig
     ContactTriggerListener,
     CampaignTriggerListener,
     ManualTriggerListener,
+    OutboundWebhookWorker,
+    OutboundWebhookDispatcherService,
   ],
 })
 export class AppModule {}

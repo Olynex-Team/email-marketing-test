@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +8,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Badge } from "@repo/ui/components/badge";
 import {
   CheckCircle2,
   XCircle,
@@ -21,12 +21,12 @@ import {
   Radio,
   Clock,
   AlertTriangle,
-} from 'lucide-react';
-import { testEmailProvider } from '../../../../lib/actions/email-providers';
+} from "lucide-react";
+import { testEmailProvider } from "../../../../lib/actions/email-providers";
 import type {
   EmailProviderT,
   TestConnectionResultT,
-} from '../../../../types/email-providers';
+} from "../../../../types/email-providers";
 
 interface TestConnectionModalProps {
   provider: EmailProviderT | null;
@@ -41,7 +41,7 @@ export function TestConnectionModal({
   onOpenChange,
   onSuccess,
 }: TestConnectionModalProps) {
-  const [recipientEmail, setRecipientEmail] = useState('');
+  const [recipientEmail, setRecipientEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<TestConnectionResultT | null>(null);
 
@@ -66,15 +66,15 @@ export function TestConnectionModal({
     } else {
       setResult({
         success: false,
-        message: 'Connection test failed',
-        error: res.error || 'Unknown error occurred during test',
+        message: "Connection test failed",
+        error: res.error || "Unknown error occurred during test",
       });
     }
   };
 
   const handleClose = () => {
     setResult(null);
-    setRecipientEmail('');
+    setRecipientEmail("");
     onOpenChange(false);
   };
 
@@ -87,9 +87,9 @@ export function TestConnectionModal({
             <DialogTitle>Test Email Provider</DialogTitle>
           </div>
           <DialogDescription>
-            Verify connectivity, handshake, and authentication with{' '}
+            Verify connectivity, handshake, and authentication with{" "}
             <strong className="text-foreground">{provider.name}</strong> (
-            {provider.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}).
+            {provider.type === "AWS_SES" ? "AWS SES" : "SMTP"}).
           </DialogDescription>
         </DialogHeader>
 
@@ -99,8 +99,8 @@ export function TestConnectionModal({
             <div
               className={`rounded-lg border p-4 transition-all ${
                 result.success
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-900 dark:text-rose-200'
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200"
+                  : "border-rose-500/30 bg-rose-500/10 text-rose-900 dark:text-rose-200"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -143,7 +143,7 @@ export function TestConnectionModal({
                 type="email"
                 placeholder="your.email@example.com"
                 value={recipientEmail}
-                onChange={e => setRecipientEmail(e.target.value)}
+                onChange={(e) => setRecipientEmail(e.target.value)}
                 className="text-base"
               />
               <Button
@@ -178,7 +178,7 @@ export function TestConnectionModal({
             className="gap-2"
           >
             {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {isLoading ? 'Testing Connection...' : 'Test Connection'}
+            {isLoading ? "Testing Connection..." : "Test Connection"}
           </Button>
         </DialogFooter>
       </DialogContent>

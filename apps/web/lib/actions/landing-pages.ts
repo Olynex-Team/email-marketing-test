@@ -1,15 +1,15 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
-import { revalidatePath } from 'next/cache';
+import { serverFetch } from "../api/server";
+import { revalidatePath } from "next/cache";
 
 export async function createLandingPage(data: any) {
   try {
-    const result = await serverFetch<any>('/landing-pages', {
-      method: 'POST',
+    const result = await serverFetch<any>("/landing-pages", {
+      method: "POST",
       body: data,
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     return { success: true, data: result };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -19,10 +19,10 @@ export async function createLandingPage(data: any) {
 export async function updateLandingPage(id: string, data: any) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: data,
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     revalidatePath(`/landing-pages/${id}`);
     return { success: true, data: result };
   } catch (error: any) {
@@ -33,7 +33,7 @@ export async function updateLandingPage(id: string, data: any) {
 export async function updateLandingPageBuilder(id: string, data: any) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}/builder`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: data,
     });
     revalidatePath(`/landing-pages/${id}/builder`);
@@ -46,9 +46,9 @@ export async function updateLandingPageBuilder(id: string, data: any) {
 export async function publishLandingPage(id: string) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}/publish`, {
-      method: 'POST',
+      method: "POST",
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     revalidatePath(`/landing-pages/${id}`);
     return { success: true, data: result };
   } catch (error: any) {
@@ -59,9 +59,9 @@ export async function publishLandingPage(id: string) {
 export async function archiveLandingPage(id: string) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}/archive`, {
-      method: 'POST',
+      method: "POST",
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     revalidatePath(`/landing-pages/${id}`);
     return { success: true, data: result };
   } catch (error: any) {
@@ -72,9 +72,9 @@ export async function archiveLandingPage(id: string) {
 export async function duplicateLandingPage(id: string) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}/duplicate`, {
-      method: 'POST',
+      method: "POST",
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     return { success: true, data: result };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -84,9 +84,9 @@ export async function duplicateLandingPage(id: string) {
 export async function deleteLandingPage(id: string) {
   try {
     const result = await serverFetch<any>(`/landing-pages/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
-    revalidatePath('/landing-pages');
+    revalidatePath("/landing-pages");
     return { success: true, data: result };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -96,19 +96,23 @@ export async function deleteLandingPage(id: string) {
 export async function submitLandingPageFormAction(
   slug: string,
   formId: string,
-  payload: any
+  payload: any,
 ) {
   try {
     const data = await serverFetch<{ success: boolean; message: string }>(
       `/public/pages/${slug}/forms/${formId}/submit`,
       {
-        method: 'POST',
+        method: "POST",
         body: payload,
       },
     );
-    return { success: true, message: data.message || 'Thank you for subscribing!' };
+    return {
+      success: true,
+      message: data.message || "Thank you for subscribing!",
+    };
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Failed to submit form';
+    const message =
+      error instanceof Error ? error.message : "Failed to submit form";
     return { success: false, error: message };
   }
 }

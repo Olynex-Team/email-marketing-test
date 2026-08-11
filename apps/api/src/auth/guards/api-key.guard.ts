@@ -22,7 +22,8 @@ export class ApiKeyGuard implements CanActivate {
       throw new UnauthorizedException({
         error: {
           code: 'UNAUTHORIZED',
-          message: 'Missing or malformed Authorization header. Expected Bearer <API_KEY>',
+          message:
+            'Missing or malformed Authorization header. Expected Bearer <API_KEY>',
         },
       });
     }
@@ -31,19 +32,24 @@ export class ApiKeyGuard implements CanActivate {
 
     if (!apiKey) {
       // Record failed authentication attempt
-      const ip = (request.headers['x-forwarded-for'] as string) || request.socket.remoteAddress || null;
+      const ip =
+        (request.headers['x-forwarded-for'] as string) ||
+        request.socket.remoteAddress ||
+        null;
       const userAgent = request.headers['user-agent'] || null;
 
-      this.apiKeysService.recordAuditLog({
-        accountId: 'SYSTEM',
-        action: 'AUTH_FAILURE',
-        ipAddress: ip,
-        userAgent,
-        metadata: {
-          path: request.path,
-          method: request.method,
-        },
-      }).catch(() => {});
+      this.apiKeysService
+        .recordAuditLog({
+          accountId: 'SYSTEM',
+          action: 'AUTH_FAILURE',
+          ipAddress: ip,
+          userAgent,
+          metadata: {
+            path: request.path,
+            method: request.method,
+          },
+        })
+        .catch(() => {});
 
       throw new UnauthorizedException({
         error: {

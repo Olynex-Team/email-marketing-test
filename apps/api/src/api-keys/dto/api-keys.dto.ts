@@ -5,12 +5,7 @@ import type {
   ApiKeyScope,
 } from '@repo/validation';
 
-export type {
-  CreateApiKeyDto,
-  RotateApiKeyDto,
-  QueryApiKeysDto,
-  ApiKeyScope,
-};
+export type { CreateApiKeyDto, RotateApiKeyDto, QueryApiKeysDto, ApiKeyScope };
 
 export interface ApiKeyCreatedResponse {
   id: string;

@@ -1,11 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from "@nestjs/common";
 import type {
   EmailProvider,
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
   VerifySenderIdentityResult,
-} from './email-provider.interface';
+} from "./email-provider.interface";
 
 /**
  * StubEmailProvider — for development and testing.
@@ -39,16 +39,18 @@ export class StubEmailProvider implements EmailProvider {
   async testConnection(): Promise<TestConnectionResult> {
     return {
       success: true,
-      message: 'Stub email provider connection is healthy',
+      message: "Stub email provider connection is healthy",
       latencyMs: 1,
     };
   }
 
-  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+  async verifySenderIdentity(
+    email: string,
+  ): Promise<VerifySenderIdentityResult> {
     this.logger.log(`[STUB EMAIL] Verifying sender identity: ${email}`);
     return {
       success: true,
-      status: 'VERIFIED',
+      status: "VERIFIED",
       message: `Stub sender identity verified for ${email}`,
     };
   }

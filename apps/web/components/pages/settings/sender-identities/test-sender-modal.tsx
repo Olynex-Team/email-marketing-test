@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,13 +8,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { testSenderIdentity } from '../../../../lib/actions/sender-identities';
-import type { SenderIdentityT } from '../../../../types/sender-identities';
-import { Loader2, CheckCircle2, AlertCircle, Send, Mail } from 'lucide-react';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { testSenderIdentity } from "../../../../lib/actions/sender-identities";
+import type { SenderIdentityT } from "../../../../types/sender-identities";
+import { Loader2, CheckCircle2, AlertCircle, Send, Mail } from "lucide-react";
 
 interface TestSenderModalProps {
   sender: SenderIdentityT | null;
@@ -27,8 +27,8 @@ export function TestSenderModal({
   open,
   onOpenChange,
 }: TestSenderModalProps) {
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [subject, setSubject] = useState('');
+  const [recipientEmail, setRecipientEmail] = useState("");
+  const [subject, setSubject] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{
     success: boolean;
@@ -60,7 +60,7 @@ export function TestSenderModal({
     } else {
       setResult({
         success: false,
-        message: res.error || 'Failed to dispatch test email.',
+        message: res.error || "Failed to dispatch test email.",
       });
     }
   };
@@ -96,7 +96,7 @@ export function TestSenderModal({
             {sender.replyTo && (
               <div>
                 <span className="font-semibold text-foreground">
-                  Reply-To:{' '}
+                  Reply-To:{" "}
                 </span>
                 <span className="text-muted-foreground">{sender.replyTo}</span>
               </div>
@@ -116,7 +116,7 @@ export function TestSenderModal({
               type="email"
               placeholder="you@yourdomain.com"
               value={recipientEmail}
-              onChange={e => setRecipientEmail(e.target.value)}
+              onChange={(e) => setRecipientEmail(e.target.value)}
               required
             />
           </div>
@@ -127,7 +127,7 @@ export function TestSenderModal({
               id="test-subject"
               placeholder={`[TEST] Sender Identity test from ${sender.name}`}
               value={subject}
-              onChange={e => setSubject(e.target.value)}
+              onChange={(e) => setSubject(e.target.value)}
             />
           </div>
 
@@ -135,8 +135,8 @@ export function TestSenderModal({
             <div
               className={`p-3 rounded-lg border text-base flex items-start gap-2 ${
                 result.success
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-destructive/30 bg-destructive/10 text-destructive'
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
               }`}
             >
               {result.success ? (

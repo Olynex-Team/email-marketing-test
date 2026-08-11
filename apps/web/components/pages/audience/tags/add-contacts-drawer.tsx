@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Sheet,
   SheetContent,
@@ -8,16 +8,16 @@ import {
   SheetTitle,
   SheetDescription,
   SheetFooter,
-} from '@repo/ui/components/sheet';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { Search, UserPlus, Check, Loader2 } from 'lucide-react';
+} from "@repo/ui/components/sheet";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { Search, UserPlus, Check, Loader2 } from "lucide-react";
 import {
   getAvailableContactsForTag,
   addContactsToTag,
-} from '../../../../lib/actions/tags';
+} from "../../../../lib/actions/tags";
 
 interface AvailableContact {
   id: string;
@@ -42,7 +42,7 @@ export function AddContactsDrawer({
   onOpenChange,
   onSuccess,
 }: AddContactsDrawerProps) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [contacts, setContacts] = useState<AvailableContact[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
@@ -63,11 +63,11 @@ export function AddContactsDrawer({
         if (res.success && res.data) {
           setContacts(res.data);
         } else {
-          setError(res.error || 'Failed to load available contacts');
+          setError(res.error || "Failed to load available contacts");
         }
       } catch (err: unknown) {
         setError(
-          err instanceof Error ? err.message : 'Failed to fetch contacts',
+          err instanceof Error ? err.message : "Failed to fetch contacts",
         );
       } finally {
         setLoading(false);
@@ -79,8 +79,8 @@ export function AddContactsDrawer({
   useEffect(() => {
     if (isOpen) {
       setSelectedIds(new Set());
-      setSearch('');
-      void fetchContacts('');
+      setSearch("");
+      void fetchContacts("");
     }
   }, [isOpen, fetchContacts]);
 
@@ -106,7 +106,7 @@ export function AddContactsDrawer({
     if (selectedIds.size === contacts.length && contacts.length > 0) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(contacts.map(c => c.id)));
+      setSelectedIds(new Set(contacts.map((c) => c.id)));
     }
   };
 
@@ -119,13 +119,13 @@ export function AddContactsDrawer({
       const res = await addContactsToTag(tagId, Array.from(selectedIds));
 
       if (!res.success) {
-        setError(res.error || 'Failed to assign tag to contacts');
-        toast.error(res.error || 'Failed to assign tag to contacts');
+        setError(res.error || "Failed to assign tag to contacts");
+        toast.error(res.error || "Failed to assign tag to contacts");
         return;
       }
 
       toast.success(
-        `Added tag to ${selectedIds.size} contact${selectedIds.size === 1 ? '' : 's'}`,
+        `Added tag to ${selectedIds.size} contact${selectedIds.size === 1 ? "" : "s"}`,
       );
       onSuccess();
       onOpenChange(false);
@@ -133,7 +133,7 @@ export function AddContactsDrawer({
       const errMsg =
         err instanceof Error
           ? err.message
-          : 'An error occurred while assigning tag';
+          : "An error occurred while assigning tag";
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -164,14 +164,14 @@ export function AddContactsDrawer({
             <Input
               placeholder="Search contacts by name or email..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-8"
             />
           </div>
 
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
-              {contacts.length} contact{contacts.length === 1 ? '' : 's'}{' '}
+              {contacts.length} contact{contacts.length === 1 ? "" : "s"}{" "}
               available
             </span>
             {contacts.length > 0 && (
@@ -181,8 +181,8 @@ export function AddContactsDrawer({
                 className="text-primary hover:underline font-medium"
               >
                 {selectedIds.size === contacts.length
-                  ? 'Deselect All'
-                  : 'Select All'}
+                  ? "Deselect All"
+                  : "Select All"}
               </button>
             )}
           </div>
@@ -205,16 +205,16 @@ export function AddContactsDrawer({
             <div className="flex flex-col items-center justify-center h-48 text-center p-4">
               <p className="text-base font-medium text-muted-foreground">
                 {search
-                  ? 'No matching contacts found.'
-                  : 'All audience contacts already have this tag.'}
+                  ? "No matching contacts found."
+                  : "All audience contacts already have this tag."}
               </p>
             </div>
           ) : (
-            contacts.map(contact => {
+            contacts.map((contact) => {
               const isSelected = selectedIds.has(contact.id);
               const fullName = [contact.firstName, contact.lastName]
                 .filter(Boolean)
-                .join(' ');
+                .join(" ");
 
               return (
                 <div
@@ -222,8 +222,8 @@ export function AddContactsDrawer({
                   onClick={() => toggleSelect(contact.id)}
                   className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:bg-muted/50'
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:bg-muted/50"
                   }`}
                 >
                   <div className="flex flex-col min-w-0 pr-2">
@@ -247,8 +247,8 @@ export function AddContactsDrawer({
                     <div
                       className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors ${
                         isSelected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-muted-foreground/40'
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/40"
                       }`}
                     >
                       {isSelected && (
@@ -266,7 +266,7 @@ export function AddContactsDrawer({
         <SheetFooter className="border-t pt-4 mt-auto">
           <div className="flex items-center justify-between w-full">
             <span className="text-sm text-muted-foreground">
-              {selectedIds.size} contact{selectedIds.size === 1 ? '' : 's'}{' '}
+              {selectedIds.size} contact{selectedIds.size === 1 ? "" : "s"}{" "}
               selected
             </span>
             <div className="flex gap-2">

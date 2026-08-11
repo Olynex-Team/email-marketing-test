@@ -63,20 +63,14 @@ export class ContactsV1Controller {
 
   @Get(':id')
   @RequireScopes('contacts:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.contactsService.findOne(accountId, id);
   }
 
   @Post()
   @RequireScopes('contacts:write')
   @UsePipes(new ZodValidationPipe(createContactSchema))
-  create(
-    @CurrentAccountId() accountId: string,
-    @Body() dto: CreateContactDto,
-  ) {
+  create(@CurrentAccountId() accountId: string, @Body() dto: CreateContactDto) {
     return this.contactsService.create(accountId, dto);
   }
 
@@ -93,10 +87,7 @@ export class ContactsV1Controller {
 
   @Delete(':id')
   @RequireScopes('contacts:write')
-  remove(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  remove(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.contactsService.remove(accountId, id);
   }
 

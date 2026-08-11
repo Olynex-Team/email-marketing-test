@@ -26,10 +26,7 @@ import {
 @Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/tracking')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
-@UseInterceptors(
-  PublicApiResponseInterceptor,
-  ApiUsageInterceptor,
-)
+@UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class TrackingV1Controller {
   constructor(private readonly trackingService: TrackingService) {}

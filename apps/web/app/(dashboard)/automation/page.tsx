@@ -1,11 +1,11 @@
-import { getWorkflows } from '@/lib/actions/automation';
-import { Workflow } from 'lucide-react';
-import { WorkflowsClient } from '../../../components/pages/automation/workflows-client';
+import { getWorkflows } from "@/lib/actions/automation";
+import { Workflow } from "lucide-react";
+import { WorkflowsClient } from "../../../components/pages/automation/workflows-client";
 
 export const metadata = {
-  title: 'Marketing Automation | Campaigns & Workflows',
+  title: "Marketing Automation | Campaigns & Workflows",
   description:
-    'Design visual event-driven workflows, nurture leads, and automate customer journeys.',
+    "Design visual event-driven workflows, nurture leads, and automate customer journeys.",
 };
 
 export default async function AutomationPage({
@@ -15,7 +15,7 @@ export default async function AutomationPage({
 }) {
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
-  const search = resolvedParams.search || '';
+  const search = resolvedParams.search || "";
   const status = resolvedParams.status as any;
 
   const result = await getWorkflows({ page, limit: 12, search, status });

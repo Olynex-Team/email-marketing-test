@@ -1,6 +1,6 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getWorkflowExecutionDetail } from '@/lib/actions/automation';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getWorkflowExecutionDetail } from "@/lib/actions/automation";
 import {
   Workflow,
   ArrowLeft,
@@ -14,12 +14,12 @@ import {
   User,
   ShieldCheck,
   ChevronRight,
-} from 'lucide-react';
+} from "lucide-react";
 
-import type { WorkflowExecutionStepItem } from '@repo/validation';
+import type { WorkflowExecutionStepItem } from "@repo/validation";
 
 export const metadata = {
-  title: 'Execution Audit & Step Timeline | Marketing Automation',
+  title: "Execution Audit & Step Timeline | Marketing Automation",
 };
 
 export default async function ExecutionDetailPage({
@@ -38,28 +38,28 @@ export default async function ExecutionDetailPage({
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'COMPLETED':
+      case "COMPLETED":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <CheckCircle2 className="w-3.5 h-3.5" />
             Completed
           </span>
         );
-      case 'RUNNING':
+      case "RUNNING":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
             <Activity className="w-3.5 h-3.5 animate-spin" />
             Running
           </span>
         );
-      case 'WAITING':
+      case "WAITING":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-purple-500/10 text-purple-500 border border-purple-500/20">
             <Clock className="w-3.5 h-3.5" />
             Waiting (Delay Step)
           </span>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold bg-destructive/10 text-destructive border border-destructive/20">
             <AlertCircle className="w-3.5 h-3.5" />
@@ -77,25 +77,25 @@ export default async function ExecutionDetailPage({
 
   const getStepStatusBadge = (status: string) => {
     switch (status) {
-      case 'SUCCESS':
+      case "SUCCESS":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-500">
             SUCCESS
           </span>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-destructive/10 text-destructive">
             FAILED
           </span>
         );
-      case 'RUNNING':
+      case "RUNNING":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/10 text-blue-500">
             RUNNING
           </span>
         );
-      case 'SKIPPED':
+      case "SKIPPED":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground">
             SKIPPED
@@ -144,7 +144,7 @@ export default async function ExecutionDetailPage({
               {getStatusBadge(execution.status)}
             </div>
             <p className="text-sm text-muted-foreground">
-              Deterministic step evaluation and audit log for contact{' '}
+              Deterministic step evaluation and audit log for contact{" "}
               {execution.contactEmail}.
             </p>
           </div>
@@ -184,7 +184,7 @@ export default async function ExecutionDetailPage({
             <div className="font-semibold text-foreground">
               {execution.startedAt
                 ? new Date(execution.startedAt).toLocaleString()
-                : 'Pending'}
+                : "Pending"}
             </div>
           </div>
 
@@ -193,7 +193,7 @@ export default async function ExecutionDetailPage({
             <div className="font-semibold text-foreground">
               {execution.completedAt
                 ? new Date(execution.completedAt).toLocaleString()
-                : '—'}
+                : "—"}
             </div>
           </div>
         </div>
@@ -230,8 +230,8 @@ export default async function ExecutionDetailPage({
         ) : (
           <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-border/80">
             {steps.map((step: WorkflowExecutionStepItem, idx: number) => {
-              const isSuccess = step.status === 'SUCCESS';
-              const isFailed = step.status === 'FAILED';
+              const isSuccess = step.status === "SUCCESS";
+              const isFailed = step.status === "FAILED";
 
               return (
                 <div key={step.id} className="relative space-y-2 group">
@@ -239,10 +239,10 @@ export default async function ExecutionDetailPage({
                   <div
                     className={`absolute -left-6 top-1 w-5 h-5 rounded-full border-2 flex items-center justify-center bg-card ${
                       isSuccess
-                        ? 'border-emerald-500 text-emerald-500'
+                        ? "border-emerald-500 text-emerald-500"
                         : isFailed
-                          ? 'border-destructive text-destructive'
-                          : 'border-blue-500 text-blue-500'
+                          ? "border-destructive text-destructive"
+                          : "border-blue-500 text-blue-500"
                     }`}
                   >
                     <span className="text-[10px] font-bold">{idx + 1}</span>

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -8,12 +8,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import Link from "next/link";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
   Search,
   Plus,
@@ -22,14 +22,14 @@ import {
   Trash2,
   Eye,
   ListFilter,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,12 +39,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { deleteList } from '../../../../lib/actions/lists';
-import { EmptyState } from '../../../ui/EmptyState';
-import { ListDialog } from './list-dialog';
-import type { ListT } from '../../../../types/lists';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { deleteList } from "../../../../lib/actions/lists";
+import { EmptyState } from "../../../ui/EmptyState";
+import { ListDialog } from "./list-dialog";
+import type { ListT } from "../../../../types/lists";
 
 export function ListsTable({
   lists,
@@ -61,7 +61,7 @@ export function ListsTable({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingList, setEditingList] = useState<ListT | null>(null);
   const [deletingList, setDeletingList] = useState<ListT | null>(null);
@@ -69,14 +69,14 @@ export function ListsTable({
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const current = searchParams.get('search') || '';
+      const current = searchParams.get("search") || "";
       if (search !== current) {
         const params = new URLSearchParams(searchParams.toString());
         if (search) {
-          params.set('search', search);
-          params.set('page', '1');
+          params.set("search", search);
+          params.set("page", "1");
         } else {
-          params.delete('search');
+          params.delete("search");
         }
         router.push(`${pathname}?${params.toString()}`);
       }
@@ -87,7 +87,7 @@ export function ListsTable({
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -108,13 +108,13 @@ export function ListsTable({
       setIsDeleting(true);
       const res = await deleteList(deletingList.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to delete list');
+        toast.error(res.error || "Failed to delete list");
       } else {
         toast.success(`List "${deletingList.name}" deleted successfully`);
         router.refresh();
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete list');
+      toast.error(err instanceof Error ? err.message : "Failed to delete list");
     } finally {
       setIsDeleting(false);
       setDeletingList(null);
@@ -130,7 +130,7 @@ export function ListsTable({
           <Input
             placeholder="Search lists by name..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -160,18 +160,18 @@ export function ListsTable({
               <TableRow>
                 <TableCell colSpan={5} className="h-64 text-center">
                   <EmptyState
-                    title={search ? 'No lists found' : 'No lists yet'}
+                    title={search ? "No lists found" : "No lists yet"}
                     description={
                       search
-                        ? 'No mailing lists match your search criteria. Try a different query.'
-                        : 'Create lists to organize your contacts into specific audiences for campaigns.'
+                        ? "No mailing lists match your search criteria. Try a different query."
+                        : "Create lists to organize your contacts into specific audiences for campaigns."
                     }
                     icon={ListFilter}
                   />
                 </TableCell>
               </TableRow>
             ) : (
-              lists.map(list => (
+              lists.map((list) => (
                 <TableRow key={list.id}>
                   <TableCell className="font-medium">
                     <Link
@@ -182,12 +182,12 @@ export function ListsTable({
                     </Link>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-base truncate max-w-xs">
-                    {list.description || '—'}
+                    {list.description || "—"}
                   </TableCell>
                   <TableCell>
                     <Badge
                       variant={
-                        list.status === 'ACTIVE' ? 'default' : 'secondary'
+                        list.status === "ACTIVE" ? "default" : "secondary"
                       }
                     >
                       {list.status}
@@ -247,7 +247,7 @@ export function ListsTable({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
           <p className="text-base text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} lists
           </p>
           <div className="flex items-center space-x-2">
@@ -285,7 +285,7 @@ export function ListsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingList}
-        onOpenChange={open => !open && setDeletingList(null)}
+        onOpenChange={(open) => !open && setDeletingList(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -303,7 +303,7 @@ export function ListsTable({
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
             >
-              {isDeleting ? 'Deleting...' : 'Delete List'}
+              {isDeleting ? "Deleting..." : "Delete List"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

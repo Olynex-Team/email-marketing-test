@@ -1,12 +1,12 @@
-import React from 'react';
-import { EmptyState } from '../../ui/EmptyState';
-import { Megaphone } from 'lucide-react';
+import React from "react";
+import { EmptyState } from "../../ui/EmptyState";
+import { Megaphone } from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Table,
   TableBody,
@@ -14,9 +14,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+} from "@repo/ui/components/table";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 
 interface Campaign {
   id: string;
@@ -28,16 +28,16 @@ interface Campaign {
 export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
   const getStatusVariant = (status: string) => {
     switch (status.toLowerCase()) {
-      case 'sent':
-        return 'default';
-      case 'draft':
-        return 'secondary';
-      case 'failed':
-        return 'destructive';
-      case 'scheduled':
-        return 'outline';
+      case "sent":
+        return "default";
+      case "draft":
+        return "secondary";
+      case "failed":
+        return "destructive";
+      case "scheduled":
+        return "outline";
       default:
-        return 'outline';
+        return "outline";
     }
   };
 
@@ -67,7 +67,7 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {campaigns.map(campaign => (
+                {campaigns.map((campaign) => (
                   <TableRow key={campaign.id}>
                     <TableCell className="font-medium">
                       {campaign.name}
@@ -76,10 +76,10 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
                       <Badge
                         variant={
                           getStatusVariant(campaign.status) as
-                            | 'default'
-                            | 'secondary'
-                            | 'destructive'
-                            | 'outline'
+                            | "default"
+                            | "secondary"
+                            | "destructive"
+                            | "outline"
                         }
                       >
                         {campaign.status}
@@ -88,7 +88,7 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
                     <TableCell>
                       {campaign.sentAt
                         ? new Date(campaign.sentAt).toLocaleDateString()
-                        : 'N/A'}
+                        : "N/A"}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm">

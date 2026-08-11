@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -8,13 +8,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Search, UserPlus, Trash2, Users } from 'lucide-react';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import Link from "next/link";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { Search, UserPlus, Trash2, Users } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,12 +24,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { removeContactFromList } from '../../../../lib/actions/lists';
-import { EmptyState } from '../../../ui/EmptyState';
-import { AddContactsDrawer } from './add-contacts-drawer';
-import { ListContact } from '@/types/lists';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { removeContactFromList } from "../../../../lib/actions/lists";
+import { EmptyState } from "../../../ui/EmptyState";
+import { AddContactsDrawer } from "./add-contacts-drawer";
+import { ListContact } from "@/types/lists";
 
 interface ListContactsTabProps {
   listId: string;
@@ -50,7 +50,7 @@ export function ListContactsTab({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [removingContact, setRemovingContact] = useState<{
     id: string;
@@ -60,14 +60,14 @@ export function ListContactsTab({
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const current = searchParams.get('search') || '';
+      const current = searchParams.get("search") || "";
       if (search !== current) {
         const params = new URLSearchParams(searchParams.toString());
         if (search) {
-          params.set('search', search);
-          params.set('page', '1');
+          params.set("search", search);
+          params.set("page", "1");
         } else {
-          params.delete('search');
+          params.delete("search");
         }
         router.push(`${pathname}?${params.toString()}`);
       }
@@ -78,7 +78,7 @@ export function ListContactsTab({
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -89,7 +89,7 @@ export function ListContactsTab({
       setIsRemoving(true);
       const res = await removeContactFromList(listId, removingContact.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to remove contact from list');
+        toast.error(res.error || "Failed to remove contact from list");
       } else {
         toast.success(`Removed ${removingContact.email} from list`);
         router.refresh();
@@ -98,7 +98,7 @@ export function ListContactsTab({
       toast.error(
         err instanceof Error
           ? err.message
-          : 'Failed to remove contact from list',
+          : "Failed to remove contact from list",
       );
     } finally {
       setIsRemoving(false);
@@ -115,7 +115,7 @@ export function ListContactsTab({
           <Input
             placeholder="Search list contacts..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -144,22 +144,22 @@ export function ListContactsTab({
                 <TableCell colSpan={5} className="h-64 text-center">
                   <EmptyState
                     title={
-                      search ? 'No contacts found' : 'No contacts in this list'
+                      search ? "No contacts found" : "No contacts in this list"
                     }
                     description={
                       search
-                        ? 'No contacts in this list match your search query.'
-                        : 'Add subscribers from your audience to start sending targeted campaigns.'
+                        ? "No contacts in this list match your search query."
+                        : "Add subscribers from your audience to start sending targeted campaigns."
                     }
                     icon={Users}
                   />
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map(contact => {
+              contacts.map((contact) => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
-                  .join(' ');
+                  .join(" ");
 
                 return (
                   <TableRow key={contact.id}>
@@ -172,14 +172,14 @@ export function ListContactsTab({
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-base">
-                      {fullName || '—'}
+                      {fullName || "—"}
                     </TableCell>
                     <TableCell>
                       <Badge
                         variant={
-                          contact.status === 'SUBSCRIBED'
-                            ? 'default'
-                            : 'secondary'
+                          contact.status === "SUBSCRIBED"
+                            ? "default"
+                            : "secondary"
                         }
                       >
                         {contact.status}
@@ -190,12 +190,12 @@ export function ListContactsTab({
                         ? new Date(contact.addedAt).toLocaleDateString(
                             undefined,
                             {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
                             },
                           )
-                        : '—'}
+                        : "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -228,8 +228,8 @@ export function ListContactsTab({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
           <p className="text-base text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
             contacts
           </p>
           <div className="flex items-center space-x-2">
@@ -267,7 +267,7 @@ export function ListContactsTab({
       {/* Remove Contact Confirmation Alert Dialog */}
       <AlertDialog
         open={!!removingContact}
-        onOpenChange={open => !open && setRemovingContact(null)}
+        onOpenChange={(open) => !open && setRemovingContact(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -285,7 +285,7 @@ export function ListContactsTab({
               onClick={handleRemoveConfirm}
               disabled={isRemoving}
             >
-              {isRemoving ? 'Removing...' : 'Remove Contact'}
+              {isRemoving ? "Removing..." : "Remove Contact"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

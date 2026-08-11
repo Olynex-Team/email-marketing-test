@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Edit2,
   Copy,
@@ -12,15 +12,15 @@ import {
   FileEdit,
   MoreHorizontal,
   Sparkles,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -30,15 +30,15 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { TemplateDialog } from '../../components/template-dialog';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { TemplateDialog } from "../../components/template-dialog";
 import {
   deleteTemplate,
   duplicateTemplate,
   updateTemplate,
-} from '../../../../../lib/actions/templates';
-import type { Template } from '../../types';
+} from "../../../../../lib/actions/templates";
+import type { Template } from "../../types";
 
 interface TemplateHeaderActionsProps {
   template: Template;
@@ -62,12 +62,12 @@ export function TemplateHeaderActions({
       const res = await deleteTemplate(template.id);
       if (res.success) {
         toast.success(`Template "${template.name}" deleted.`);
-        router.push('/templates');
+        router.push("/templates");
       } else {
-        toast.error(res.error || 'Failed to delete template.');
+        toast.error(res.error || "Failed to delete template.");
       }
     } catch {
-      toast.error('An error occurred while deleting the template.');
+      toast.error("An error occurred while deleting the template.");
     } finally {
       setIsDeleting(false);
       setDeleteOpen(false);
@@ -77,15 +77,15 @@ export function TemplateHeaderActions({
   const handleArchiveConfirm = async () => {
     setIsArchiving(true);
     try {
-      const res = await updateTemplate(template.id, { status: 'ARCHIVED' });
+      const res = await updateTemplate(template.id, { status: "ARCHIVED" });
       if (res.success) {
         toast.success(`Template "${template.name}" archived.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to archive template.');
+        toast.error(res.error || "Failed to archive template.");
       }
     } catch {
-      toast.error('An error occurred while archiving the template.');
+      toast.error("An error occurred while archiving the template.");
     } finally {
       setIsArchiving(false);
       setArchiveOpen(false);
@@ -100,17 +100,17 @@ export function TemplateHeaderActions({
         toast.success(`Created "${res.data.name}" as a copy.`);
         router.push(`/templates/${res.data.id}`);
       } else {
-        toast.error(res.error || 'Failed to duplicate template.');
+        toast.error(res.error || "Failed to duplicate template.");
       }
     } catch {
-      toast.error('An error occurred while duplicating the template.');
+      toast.error("An error occurred while duplicating the template.");
     } finally {
       setIsDuplicating(false);
     }
   };
 
   const handleStatusToggle = async () => {
-    const newStatus = template.status === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+    const newStatus = template.status === "ACTIVE" ? "DRAFT" : "ACTIVE";
     setIsStatusChanging(true);
     try {
       const res = await updateTemplate(template.id, { status: newStatus });
@@ -118,10 +118,10 @@ export function TemplateHeaderActions({
         toast.success(`Template set to ${newStatus}.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to update status.');
+        toast.error(res.error || "Failed to update status.");
       }
     } catch {
-      toast.error('An error occurred while updating status.');
+      toast.error("An error occurred while updating status.");
     } finally {
       setIsStatusChanging(false);
     }
@@ -174,7 +174,7 @@ export function TemplateHeaderActions({
               className="flex items-center gap-2 cursor-pointer"
             >
               <Copy className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>{isDuplicating ? 'Duplicating...' : 'Duplicate'}</span>
+              <span>{isDuplicating ? "Duplicating..." : "Duplicate"}</span>
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -182,7 +182,7 @@ export function TemplateHeaderActions({
               disabled={isStatusChanging}
               className="flex items-center gap-2 cursor-pointer"
             >
-              {template.status === 'ACTIVE' ? (
+              {template.status === "ACTIVE" ? (
                 <>
                   <FileEdit className="h-3.5 w-3.5 text-muted-foreground" />
                   <span>Set as Draft</span>
@@ -195,7 +195,7 @@ export function TemplateHeaderActions({
               )}
             </DropdownMenuItem>
 
-            {template.status !== 'ARCHIVED' && (
+            {template.status !== "ARCHIVED" && (
               <DropdownMenuItem
                 onClick={() => setArchiveOpen(true)}
                 className="flex items-center gap-2 cursor-pointer"
@@ -242,7 +242,7 @@ export function TemplateHeaderActions({
               onClick={handleArchiveConfirm}
               disabled={isArchiving}
             >
-              {isArchiving ? 'Archiving...' : 'Archive'}
+              {isArchiving ? "Archiving..." : "Archive"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -265,7 +265,7 @@ export function TemplateHeaderActions({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Plus,
@@ -15,10 +15,10 @@ import {
   Archive,
   ExternalLink,
   BarChart3,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Table,
   TableHeader,
@@ -26,14 +26,14 @@ import {
   TableHead,
   TableBody,
   TableCell,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -43,17 +43,21 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { CreateLandingPageDialog } from './create-landing-page-dialog';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { CreateLandingPageDialog } from "./create-landing-page-dialog";
 import {
   duplicateLandingPage,
   publishLandingPage,
   archiveLandingPage,
   deleteLandingPage,
-} from '../../../../lib/actions/landing-pages';
-import type { LandingPage, LandingPagesResponse, LandingPageStatus } from '../types';
-import { format } from 'date-fns';
+} from "../../../../lib/actions/landing-pages";
+import type {
+  LandingPage,
+  LandingPagesResponse,
+  LandingPageStatus,
+} from "../types";
+import { format } from "date-fns";
 
 interface LandingPagesTableProps {
   initialData: LandingPagesResponse;
@@ -62,16 +66,16 @@ interface LandingPagesTableProps {
 }
 
 const STATUS_TABS: { label: string; value: string }[] = [
-  { label: 'All', value: '' },
-  { label: 'Published', value: 'PUBLISHED' },
-  { label: 'Draft', value: 'DRAFT' },
-  { label: 'Archived', value: 'ARCHIVED' },
+  { label: "All", value: "" },
+  { label: "Published", value: "PUBLISHED" },
+  { label: "Draft", value: "DRAFT" },
+  { label: "Archived", value: "ARCHIVED" },
 ];
 
 export function LandingPagesTable({
   initialData,
-  initialSearch = '',
-  initialStatus = '',
+  initialSearch = "",
+  initialStatus = "",
 }: LandingPagesTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -103,11 +107,11 @@ export function LandingPagesTable({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateFilters({ search: search.trim() || undefined, page: '1' });
+    updateFilters({ search: search.trim() || undefined, page: "1" });
   };
 
   const handleStatusChange = (status: string) => {
-    updateFilters({ status: status || undefined, page: '1' });
+    updateFilters({ status: status || undefined, page: "1" });
   };
 
   const handlePageChange = (newPage: number) => {
@@ -122,10 +126,10 @@ export function LandingPagesTable({
         toast.success(`Duplicated "${lp.name}" as draft.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to duplicate landing page.');
+        toast.error(res.error || "Failed to duplicate landing page.");
       }
     } catch {
-      toast.error('An error occurred while duplicating.');
+      toast.error("An error occurred while duplicating.");
     } finally {
       setActionLoadingId(null);
     }
@@ -139,10 +143,10 @@ export function LandingPagesTable({
         toast.success(`Landing page "${lp.name}" published!`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to publish landing page.');
+        toast.error(res.error || "Failed to publish landing page.");
       }
     } catch {
-      toast.error('An error occurred while publishing.');
+      toast.error("An error occurred while publishing.");
     } finally {
       setActionLoadingId(null);
     }
@@ -156,10 +160,10 @@ export function LandingPagesTable({
         toast.success(`Landing page "${lp.name}" archived.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to archive landing page.');
+        toast.error(res.error || "Failed to archive landing page.");
       }
     } catch {
-      toast.error('An error occurred while archiving.');
+      toast.error("An error occurred while archiving.");
     } finally {
       setActionLoadingId(null);
     }
@@ -174,10 +178,10 @@ export function LandingPagesTable({
         toast.success(`Landing page "${deleteTarget.name}" deleted.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to delete landing page.');
+        toast.error(res.error || "Failed to delete landing page.");
       }
     } catch {
-      toast.error('An error occurred while deleting.');
+      toast.error("An error occurred while deleting.");
     } finally {
       setIsDeleting(false);
       setDeleteTarget(null);
@@ -186,12 +190,23 @@ export function LandingPagesTable({
 
   const getStatusBadge = (status: LandingPageStatus) => {
     switch (status) {
-      case 'PUBLISHED':
-        return <Badge variant="default" className="bg-emerald-500 hover:bg-emerald-600">Published</Badge>;
-      case 'DRAFT':
+      case "PUBLISHED":
+        return (
+          <Badge
+            variant="default"
+            className="bg-emerald-500 hover:bg-emerald-600"
+          >
+            Published
+          </Badge>
+        );
+      case "DRAFT":
         return <Badge variant="secondary">Draft</Badge>;
-      case 'ARCHIVED':
-        return <Badge variant="outline" className="text-muted-foreground">Archived</Badge>;
+      case "ARCHIVED":
+        return (
+          <Badge variant="outline" className="text-muted-foreground">
+            Archived
+          </Badge>
+        );
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -212,8 +227,8 @@ export function LandingPagesTable({
                 onClick={() => handleStatusChange(tab.value)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                   isActive
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -224,7 +239,10 @@ export function LandingPagesTable({
 
         {/* Search & Actions */}
         <div className="flex items-center gap-2">
-          <form onSubmit={handleSearchSubmit} className="relative flex-1 sm:w-64">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative flex-1 sm:w-64"
+          >
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
@@ -255,7 +273,10 @@ export function LandingPagesTable({
           <TableBody>
             {landingPages.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={7}
+                  className="h-32 text-center text-muted-foreground"
+                >
                   No landing pages found.
                 </TableCell>
               </TableRow>
@@ -270,7 +291,9 @@ export function LandingPagesTable({
                       >
                         {lp.name}
                       </Link>
-                      <span className="text-xs text-muted-foreground">/{lp.slug}</span>
+                      <span className="text-xs text-muted-foreground">
+                        /{lp.slug}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>{getStatusBadge(lp.status)}</TableCell>
@@ -281,20 +304,32 @@ export function LandingPagesTable({
                     {lp.metrics?.submissions ?? 0}
                   </TableCell>
                   <TableCell className="text-center font-medium text-emerald-600 dark:text-emerald-400">
-                    {lp.metrics?.conversionRate ? `${lp.metrics.conversionRate}%` : '0.00%'}
+                    {lp.metrics?.conversionRate
+                      ? `${lp.metrics.conversionRate}%`
+                      : "0.00%"}
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {format(new Date(lp.createdAt), 'MMM d, yyyy')}
+                    {format(new Date(lp.createdAt), "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" asChild title="Edit Builder">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        asChild
+                        title="Edit Builder"
+                      >
                         <Link href={`/landing-pages/${lp.id}/builder`}>
                           <Edit2 className="h-4 w-4" />
                         </Link>
                       </Button>
-                      {lp.status === 'PUBLISHED' && (
-                        <Button variant="ghost" size="icon" asChild title="View Live">
+                      {lp.status === "PUBLISHED" && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          asChild
+                          title="View Live"
+                        >
                           <a
                             href={`/public/pages/${lp.slug}`}
                             target="_blank"
@@ -306,7 +341,11 @@ export function LandingPagesTable({
                       )}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" disabled={actionLoadingId === lp.id}>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={actionLoadingId === lp.id}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -317,7 +356,7 @@ export function LandingPagesTable({
                               Edit in Builder
                             </Link>
                           </DropdownMenuItem>
-                          {lp.status === 'PUBLISHED' && (
+                          {lp.status === "PUBLISHED" && (
                             <DropdownMenuItem asChild>
                               <a
                                 href={`/public/pages/${lp.slug}`}
@@ -333,13 +372,13 @@ export function LandingPagesTable({
                             <Copy className="mr-2 h-4 w-4" />
                             Duplicate Page
                           </DropdownMenuItem>
-                          {lp.status === 'DRAFT' && (
+                          {lp.status === "DRAFT" && (
                             <DropdownMenuItem onClick={() => handlePublish(lp)}>
                               <UploadCloud className="mr-2 h-4 w-4" />
                               Publish Page
                             </DropdownMenuItem>
                           )}
-                          {lp.status === 'PUBLISHED' && (
+                          {lp.status === "PUBLISHED" && (
                             <DropdownMenuItem onClick={() => handleArchive(lp)}>
                               <Archive className="mr-2 h-4 w-4" />
                               Archive Page
@@ -368,8 +407,9 @@ export function LandingPagesTable({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 py-2">
           <div className="text-xs text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} results
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
+            results
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -396,12 +436,18 @@ export function LandingPagesTable({
       )}
 
       {/* Delete Confirmation Alert Dialog */}
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure you want to delete this landing page?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Are you sure you want to delete this landing page?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete &ldquo;{deleteTarget?.name}&rdquo;. This action cannot be undone.
+              This will permanently delete &ldquo;{deleteTarget?.name}&rdquo;.
+              This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -411,7 +457,7 @@ export function LandingPagesTable({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

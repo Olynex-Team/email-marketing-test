@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import { Button } from "@repo/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,13 +11,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { useRouter } from 'next/navigation';
-import { FileEdit, Trash2, Archive, ArchiveRestore } from 'lucide-react';
-import { deleteTag, updateTag } from '../../../../lib/actions/tags';
-import { TagDialog } from './tag-dialog';
-import { TagT } from '@/types/tags';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { useRouter } from "next/navigation";
+import { FileEdit, Trash2, Archive, ArchiveRestore } from "lucide-react";
+import { deleteTag, updateTag } from "../../../../lib/actions/tags";
+import { TagDialog } from "./tag-dialog";
+import { TagT } from "@/types/tags";
 
 interface TagHeaderActionsProps {
   tag: TagT;
@@ -31,21 +31,21 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const handleToggleArchive = async () => {
-    const nextStatus = tag.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
+    const nextStatus = tag.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
     try {
       setIsUpdatingStatus(true);
       const res = await updateTag(tag.id, { status: nextStatus });
       if (!res.success) {
-        toast.error(res.error || 'Failed to update tag status');
+        toast.error(res.error || "Failed to update tag status");
       } else {
         toast.success(
-          `Tag ${nextStatus === 'ARCHIVED' ? 'archived' : 'activated'} successfully`,
+          `Tag ${nextStatus === "ARCHIVED" ? "archived" : "activated"} successfully`,
         );
         router.refresh();
       }
     } catch (err: unknown) {
       toast.error(
-        err instanceof Error ? err.message : 'Failed to update tag status',
+        err instanceof Error ? err.message : "Failed to update tag status",
       );
     } finally {
       setIsUpdatingStatus(false);
@@ -57,14 +57,14 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
       setIsDeleting(true);
       const res = await deleteTag(tag.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to delete tag');
+        toast.error(res.error || "Failed to delete tag");
         setIsDeleting(false);
       } else {
         toast.success(`Tag "${tag.name}" deleted successfully`);
-        router.push('/audience/tags');
+        router.push("/audience/tags");
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete tag');
+      toast.error(err instanceof Error ? err.message : "Failed to delete tag");
       setIsDeleting(false);
     }
   };
@@ -79,7 +79,7 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
         disabled={isUpdatingStatus || isDeleting}
         className="gap-1.5"
       >
-        {tag.status === 'ACTIVE' ? (
+        {tag.status === "ACTIVE" ? (
           <>
             <Archive className="h-4 w-4" />
             Archive
@@ -145,7 +145,7 @@ export function TagHeaderActions({ tag }: TagHeaderActionsProps) {
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
             >
-              {isDeleting ? 'Deleting...' : 'Delete Tag'}
+              {isDeleting ? "Deleting..." : "Delete Tag"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

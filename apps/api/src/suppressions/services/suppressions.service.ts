@@ -1,4 +1,9 @@
-import { Injectable, Logger, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { prisma, SuppressionReason, SuppressionSource } from '@repo/database';
 
 @Injectable()
@@ -27,8 +32,12 @@ export class SuppressionsService {
     });
 
     if (existing) {
-      this.logger.debug(`Active suppression already exists for ${data.email} in account ${data.accountId}`);
-      throw new ConflictException(`An active suppression already exists for ${data.email}`);
+      this.logger.debug(
+        `Active suppression already exists for ${data.email} in account ${data.accountId}`,
+      );
+      throw new ConflictException(
+        `An active suppression already exists for ${data.email}`,
+      );
     }
 
     return prisma.suppressionRecord.create({
@@ -113,14 +122,22 @@ export class SuppressionsService {
   /**
    * Fetch a paginated list of suppressions.
    */
-  async getSuppressions(accountId: string, query: { skip?: number; take?: number; reason?: SuppressionReason; search?: string }) {
+  async getSuppressions(
+    accountId: string,
+    query: {
+      skip?: number;
+      take?: number;
+      reason?: SuppressionReason;
+      search?: string;
+    },
+  ) {
     const { skip = 0, take = 50, reason, search } = query;
     const where: any = { accountId };
-    
+
     // Default to active suppressions for dashboard view, unless explicitly fetching history?
     // Wait, let's just return all of them or allow filtering by active.
     // For now, let's just allow fetching all, prioritizing active.
-    
+
     if (reason) {
       where.reason = reason;
     }

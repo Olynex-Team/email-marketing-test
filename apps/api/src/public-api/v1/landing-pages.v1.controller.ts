@@ -56,10 +56,7 @@ export class LandingPagesV1Controller {
 
   @Get(':id')
   @RequireScopes('landing_pages:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.landingPagesService.findOne(accountId, id);
   }
 
@@ -86,10 +83,7 @@ export class LandingPagesV1Controller {
 
   @Post(':id/publish')
   @RequireScopes('landing_pages:write')
-  publish(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  publish(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.landingPagesService.publish(accountId, id);
   }
 }

@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { SuppressionsService } from './services/suppressions.service';
@@ -7,17 +16,17 @@ import { SuppressionSource } from '@repo/database';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { Queue } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
-import { 
-  SUPPRESSION_IMPORT_QUEUE_NAME, 
+import {
+  SUPPRESSION_IMPORT_QUEUE_NAME,
   SUPPRESSION_EXPORT_QUEUE_NAME,
-  SuppressionJobActions
+  SuppressionJobActions,
 } from '@repo/queue';
-import { 
+import {
   querySuppressionsSchema,
   createSuppressionSchema,
   exportSuppressionsSchema,
 } from '@repo/validation';
-import type { 
+import type {
   QuerySuppressionsDto,
   CreateSuppressionDto,
   ExportSuppressionsDto,
@@ -28,27 +37,34 @@ import type {
 export class SuppressionsController {
   constructor(
     private readonly suppressionsService: SuppressionsService,
-    @InjectQueue(SUPPRESSION_IMPORT_QUEUE_NAME) private readonly importQueue: Queue,
-    @InjectQueue(SUPPRESSION_EXPORT_QUEUE_NAME) private readonly exportQueue: Queue,
+    @InjectQueue(SUPPRESSION_IMPORT_QUEUE_NAME)
+    private readonly importQueue: Queue,
+    @InjectQueue(SUPPRESSION_EXPORT_QUEUE_NAME)
+    private readonly exportQueue: Queue,
   ) {}
 
   @Get()
   async getSuppressions(
     @CurrentUser() user: { id: string },
-    @Query(new ZodValidationPipe(querySuppressionsSchema)) query: QuerySuppressionsDto,
+    @Query(new ZodValidationPipe(querySuppressionsSchema))
+    query: QuerySuppressionsDto,
   ) {
     return this.suppressionsService.getSuppressions(user.id, query);
   }
 
   @Get(':id')
-  async getSuppression(@CurrentUser() user: { id: string }, @Param('id') id: string) {
+  async getSuppression(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
     return this.suppressionsService.getSuppressionById(user.id, id);
   }
 
   @Post()
   async createSuppression(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(createSuppressionSchema)) body: CreateSuppressionDto
+    @Body(new ZodValidationPipe(createSuppressionSchema))
+    body: CreateSuppressionDto,
   ) {
     return this.suppressionsService.createSuppression({
       accountId: user.id,
@@ -62,30 +78,37 @@ export class SuppressionsController {
   @Post('import')
   async importSuppressions(
     @CurrentUser() user: { id: string },
-    @Body() body: { fileUrl: string; mapping: Record<string, string> }
+    @Body() body: { fileUrl: string; mapping: Record<string, string> },
   ) {
-    const job = await this.importQueue.add(SuppressionJobActions.PROCESS_IMPORT, {
-      accountId: user.id,
-      fileUrl: body.fileUrl,
-      mapping: body.mapping || {},
-      source: 'IMPORT',
-    });
+    const job = await this.importQueue.add(
+      SuppressionJobActions.PROCESS_IMPORT,
+      {
+        accountId: user.id,
+        fileUrl: body.fileUrl,
+        mapping: body.mapping || {},
+        source: 'IMPORT',
+      },
+    );
     return { jobId: job.id };
   }
 
   @Post('export')
   async exportSuppressions(
     @CurrentUser() user: { id: string },
-    @Body(new ZodValidationPipe(exportSuppressionsSchema)) body: ExportSuppressionsDto
+    @Body(new ZodValidationPipe(exportSuppressionsSchema))
+    body: ExportSuppressionsDto,
   ) {
-    const job = await this.exportQueue.add(SuppressionJobActions.PROCESS_EXPORT, {
-      accountId: user.id,
-      filters: {
-        reason: body.reason,
-        active: body.active,
+    const job = await this.exportQueue.add(
+      SuppressionJobActions.PROCESS_EXPORT,
+      {
+        accountId: user.id,
+        filters: {
+          reason: body.reason,
+          active: body.active,
+        },
+        exportId: `export_${Date.now()}`,
       },
-      exportId: `export_${Date.now()}`,
-    });
+    );
     return { jobId: job.id };
   }
 

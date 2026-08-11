@@ -1,15 +1,20 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Processor, WorkerHost, InjectQueue } from '@nestjs/bullmq';
-import { Job, Queue } from 'bullmq';
-import { prisma, TrackingEventType, SuppressionReason, SuppressionSource } from '@repo/database';
+import { Injectable, Logger } from "@nestjs/common";
+import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
+import { Job, Queue } from "bullmq";
+import {
+  prisma,
+  TrackingEventType,
+  SuppressionReason,
+  SuppressionSource,
+} from "@repo/database";
 import {
   TRACKING_QUEUE_NAME,
   TRACKING_DLQ_NAME,
   TrackingJobActions,
   ProcessTrackingEventsPayload,
   DeadLetterTrackingPayload,
-} from '@repo/queue';
-import { TriggerResolver } from '../automation/engine/trigger-resolver';
+} from "@repo/queue";
+import { TriggerResolver } from "../automation/engine/trigger-resolver";
 
 @Processor(TRACKING_QUEUE_NAME)
 @Injectable()
@@ -31,12 +36,12 @@ export class TrackingWorker extends WorkerHost {
     }
 
     this.logger.warn(`Unknown job name: ${job.name} in tracking queue`);
-    return { status: 'ignored' };
+    return { status: "ignored" };
   }
 
   private async handleProcessEvents(payload: ProcessTrackingEventsPayload) {
     const { events } = payload;
-    
+
     if (!events || events.length === 0) {
       return { count: 0 };
     }
@@ -47,11 +52,17 @@ export class TrackingWorker extends WorkerHost {
     for (const rawEvent of events) {
       try {
         let accountId = payload.accountId;
-        let { contactId, campaignId, campaignRecipientId, senderIdentityId, providerId } = rawEvent;
+        let {
+          contactId,
+          campaignId,
+          campaignRecipientId,
+          senderIdentityId,
+          providerId,
+        } = rawEvent;
 
         // If the event is from a fast API route, it might only have the token ID.
         // We should resolve the full token payload from the DB.
-        if (rawEvent.token && (!contactId || accountId === 'unknown-yet')) {
+        if (rawEvent.token && (!contactId || accountId === "unknown-yet")) {
           const tokenRecord = await (prisma as any).trackingToken.findUnique({
             where: { token: rawEvent.token },
           });
@@ -78,8 +89,10 @@ export class TrackingWorker extends WorkerHost {
             senderIdentityId: senderIdentityId || null,
             providerId: providerId || null,
             type: rawEvent.type as TrackingEventType,
-            source: (rawEvent.source as any) || 'SYSTEM',
-            metadata: rawEvent.metadata ? (rawEvent.metadata as any) : undefined,
+            source: (rawEvent.source as any) || "SYSTEM",
+            metadata: rawEvent.metadata
+              ? (rawEvent.metadata as any)
+              : undefined,
             occurredAt: rawEvent.occurredAt
               ? new Date(rawEvent.occurredAt)
               : new Date(),
@@ -89,10 +102,17 @@ export class TrackingWorker extends WorkerHost {
         // If contactId is present, evaluate suppression & automation triggers
         if (contactId && accountId) {
           // Automatic suppression
-          if (['HARD_BOUNCE', 'COMPLAINT', 'UNSUBSCRIBED'].includes(rawEvent.type)) {
+          if (
+            ["HARD_BOUNCE", "COMPLAINT", "UNSUBSCRIBED"].includes(rawEvent.type)
+          ) {
             const email = await this.resolveContactEmail(contactId);
             if (email) {
-              await this.upsertSuppression(accountId, email, contactId, rawEvent.type as SuppressionReason);
+              await this.upsertSuppression(
+                accountId,
+                email,
+                contactId,
+                rawEvent.type as SuppressionReason,
+              );
             }
           }
 
@@ -107,16 +127,19 @@ export class TrackingWorker extends WorkerHost {
               occurredAt: rawEvent.occurredAt,
             });
           } catch (triggerErr) {
-            this.logger.error(`Failed to evaluate automation triggers: ${triggerErr}`);
+            this.logger.error(
+              `Failed to evaluate automation triggers: ${triggerErr}`,
+            );
           }
         }
 
         processedCount++;
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Unknown error';
+        const errorMsg = err instanceof Error ? err.message : "Unknown error";
         this.logger.error(`Failed to process tracking event: ${errorMsg}`, err);
         await this.dlqQueue.add(TrackingJobActions.DEAD_LETTER_EVENT, {
-          accountId: payload.accountId !== 'unknown-yet' ? payload.accountId : undefined,
+          accountId:
+            payload.accountId !== "unknown-yet" ? payload.accountId : undefined,
           event: rawEvent,
           error: errorMsg,
           failedAt: new Date().toISOString(),
@@ -136,12 +159,17 @@ export class TrackingWorker extends WorkerHost {
     return contact?.email || null;
   }
 
-  private async upsertSuppression(accountId: string, email: string, contactId: string, reason: SuppressionReason) {
+  private async upsertSuppression(
+    accountId: string,
+    email: string,
+    contactId: string,
+    reason: SuppressionReason,
+  ) {
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await prisma.suppressionRecord.findFirst({
       where: { accountId, email: normalizedEmail, active: true },
     });
-    
+
     if (!existing) {
       await prisma.suppressionRecord.create({
         data: {

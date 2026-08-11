@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Plus, Loader2 } from 'lucide-react';
-import { toast } from '@repo/ui/hooks/use-toast';
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Plus, Loader2 } from "lucide-react";
+import { toast } from "@repo/ui/hooks/use-toast";
 
 import {
   Dialog,
@@ -16,12 +16,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { createLandingPage } from '../../../../lib/actions/landing-pages';
-import { createLandingPageSchema } from '@repo/validation';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { createLandingPage } from "../../../../lib/actions/landing-pages";
+import { createLandingPageSchema } from "@repo/validation";
 
 export function CreateLandingPageDialog() {
   const router = useRouter();
@@ -35,9 +35,9 @@ export function CreateLandingPageDialog() {
   } = useForm<z.infer<typeof createLandingPageSchema>>({
     resolver: zodResolver(createLandingPageSchema),
     defaultValues: {
-      name: '',
-      slug: '',
-      description: '',
+      name: "",
+      slug: "",
+      description: "",
     },
   });
 
@@ -46,16 +46,16 @@ export function CreateLandingPageDialog() {
       const res = await createLandingPage(values);
 
       if (res.success && res.data) {
-        toast.success('Landing page created successfully.');
+        toast.success("Landing page created successfully.");
         setOpen(false);
         reset();
         // Redirect to builder
         router.push(`/landing-pages/${res.data.id}/builder`);
       } else {
-        toast.error(res.error || 'Failed to create landing page.');
+        toast.error(res.error || "Failed to create landing page.");
       }
     } catch (error) {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     }
   };
 
@@ -78,7 +78,8 @@ export function CreateLandingPageDialog() {
         <DialogHeader>
           <DialogTitle>Create Landing Page</DialogTitle>
           <DialogDescription>
-            Enter the details for your new landing page. You can customize the content in the builder next.
+            Enter the details for your new landing page. You can customize the
+            content in the builder next.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -87,19 +88,19 @@ export function CreateLandingPageDialog() {
             <Input
               id="name"
               placeholder="e.g. Summer Sale 2026"
-              {...register('name')}
+              {...register("name")}
             />
             {errors.name && (
               <p className="text-xs text-destructive">{errors.name.message}</p>
             )}
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="slug">Slug (URL)</Label>
             <Input
               id="slug"
               placeholder="e.g. summer-sale-2026"
-              {...register('slug')}
+              {...register("slug")}
             />
             {errors.slug && (
               <p className="text-xs text-destructive">{errors.slug.message}</p>
@@ -114,7 +115,7 @@ export function CreateLandingPageDialog() {
             <Input
               id="description"
               placeholder="Internal description for this page"
-              {...register('description')}
+              {...register("description")}
             />
             {errors.description && (
               <p className="text-xs text-destructive">
@@ -139,7 +140,7 @@ export function CreateLandingPageDialog() {
                   Creating...
                 </>
               ) : (
-                'Create Page'
+                "Create Page"
               )}
             </Button>
           </DialogFooter>

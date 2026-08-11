@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,14 +8,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { createSenderIdentity } from '../../../../lib/actions/sender-identities';
-import { getEmailProviders } from '../../../../lib/actions/email-providers';
-import type { EmailProviderT } from '../../../../types/email-providers';
-import { Loader2, AlertCircle, UserCheck, ShieldCheck } from 'lucide-react';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { createSenderIdentity } from "../../../../lib/actions/sender-identities";
+import { getEmailProviders } from "../../../../lib/actions/email-providers";
+import type { EmailProviderT } from "../../../../types/email-providers";
+import { Loader2, AlertCircle, UserCheck, ShieldCheck } from "lucide-react";
 
 interface CreateSenderDialogProps {
   open: boolean;
@@ -33,18 +33,18 @@ export function CreateSenderDialog({
   const [providers, setProviders] = useState<EmailProviderT[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [replyTo, setReplyTo] = useState('');
-  const [providerId, setProviderId] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [replyTo, setReplyTo] = useState("");
+  const [providerId, setProviderId] = useState("");
   const [isDefault, setIsDefault] = useState(false);
 
   useEffect(() => {
     if (open) {
       setError(null);
-      setName('');
-      setEmail('');
-      setReplyTo('');
+      setName("");
+      setEmail("");
+      setReplyTo("");
       setIsDefault(false);
       loadProviders();
     }
@@ -55,7 +55,7 @@ export function CreateSenderDialog({
     const res = await getEmailProviders({
       page: 1,
       limit: 100,
-      status: 'ACTIVE',
+      status: "ACTIVE",
     });
     if (res.success && res.data) {
       setProviders(res.data.items);
@@ -74,7 +74,7 @@ export function CreateSenderDialog({
     e.preventDefault();
     if (!name.trim() || !email.trim() || !providerId) {
       setError(
-        'Please provide a name, email address, and select an email provider.',
+        "Please provide a name, email address, and select an email provider.",
       );
       return;
     }
@@ -96,11 +96,11 @@ export function CreateSenderDialog({
       onOpenChange(false);
       onSuccess();
     } else {
-      setError(res.error || 'Failed to create sender identity.');
+      setError(res.error || "Failed to create sender identity.");
     }
   };
 
-  const selectedProvider = providers.find(p => p.id === providerId);
+  const selectedProvider = providers.find((p) => p.id === providerId);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -136,7 +136,7 @@ export function CreateSenderDialog({
               id="name"
               placeholder="e.g. Olynex Marketing"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
               required
             />
             <p className="text-sm text-muted-foreground">
@@ -151,7 +151,7 @@ export function CreateSenderDialog({
               type="email"
               placeholder="e.g. news@yourdomain.com"
               value={email}
-              onChange={e => setEmail(e.target.value)}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
             <p className="text-sm text-muted-foreground">
@@ -166,7 +166,7 @@ export function CreateSenderDialog({
               type="email"
               placeholder="e.g. support@yourdomain.com"
               value={replyTo}
-              onChange={e => setReplyTo(e.target.value)}
+              onChange={(e) => setReplyTo(e.target.value)}
             />
             <p className="text-sm text-muted-foreground">
               Direct inbox replies will route here instead of the From address.
@@ -190,18 +190,18 @@ export function CreateSenderDialog({
                 id="provider"
                 className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                 value={providerId}
-                onChange={e => setProviderId(e.target.value)}
+                onChange={(e) => setProviderId(e.target.value)}
                 required
               >
-                {providers.map(p => (
+                {providers.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}
-                    {p.isDefault ? ' - Default' : ''})
+                    {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
+                    {p.isDefault ? " - Default" : ""})
                   </option>
                 ))}
               </select>
             )}
-            {selectedProvider?.type === 'AWS_SES' && (
+            {selectedProvider?.type === "AWS_SES" && (
               <div className="flex items-start gap-1.5 p-2 mt-1 rounded bg-blue-500/10 text-[11px] text-blue-700 dark:text-blue-300">
                 <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <span>
@@ -217,7 +217,7 @@ export function CreateSenderDialog({
               <input
                 type="checkbox"
                 checked={isDefault}
-                onChange={e => setIsDefault(e.target.checked)}
+                onChange={(e) => setIsDefault(e.target.checked)}
                 className="rounded border-input text-primary focus:ring-primary"
               />
               <span>Set as default sender identity for this account</span>
@@ -247,7 +247,7 @@ export function CreateSenderDialog({
                   Creating...
                 </>
               ) : (
-                'Create Identity'
+                "Create Identity"
               )}
             </Button>
           </DialogFooter>

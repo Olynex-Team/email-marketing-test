@@ -3,7 +3,7 @@ import type {
   EmailSendResult,
   TestConnectionResult,
   VerifySenderIdentityResult,
-} from '../types';
+} from "../types";
 
 export {
   EmailSendOptions,
@@ -30,7 +30,7 @@ export interface DomainDnsRecord {
 /**
  * Injection token for the email provider in NestJS DI.
  */
-export const EMAIL_PROVIDER = Symbol('EMAIL_PROVIDER');
+export const EMAIL_PROVIDER = Symbol("EMAIL_PROVIDER");
 
 /**
  * Email provider contract.

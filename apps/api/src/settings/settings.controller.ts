@@ -1,11 +1,4 @@
-import {
-  Controller,
-  Get,
-  Patch,
-  Body,
-  UseGuards,
-  Ip,
-} from '@nestjs/common';
+import { Controller, Get, Patch, Body, UseGuards, Ip } from '@nestjs/common';
 import { SettingsService } from './settings.service';
 import {
   updateAccountInfoSchema,

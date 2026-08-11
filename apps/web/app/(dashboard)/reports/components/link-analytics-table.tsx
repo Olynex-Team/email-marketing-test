@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Table,
   TableBody,
@@ -12,9 +12,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { ExternalLink, MousePointerClick } from 'lucide-react';
-import type { LinkAnalyticsResponse } from '@repo/validation';
+} from "@repo/ui/components/table";
+import { ExternalLink, MousePointerClick } from "lucide-react";
+import type { LinkAnalyticsResponse } from "@repo/validation";
 
 interface LinkAnalyticsTableProps {
   data: LinkAnalyticsResponse | null;
@@ -23,7 +23,7 @@ interface LinkAnalyticsTableProps {
 
 export function LinkAnalyticsTable({
   data,
-  title = 'Link Click Analytics',
+  title = "Link Click Analytics",
 }: LinkAnalyticsTableProps) {
   if (!data || data.items.length === 0) {
     return (
@@ -46,13 +46,13 @@ export function LinkAnalyticsTable({
           <div className="flex items-center gap-1.5 font-medium">
             <MousePointerClick className="h-3.5 w-3.5 text-primary" />
             <span>
-              Total Clicks:{' '}
+              Total Clicks:{" "}
               <strong className="text-foreground">{data.totalClicks}</strong>
             </span>
           </div>
           <div>
             <span>
-              Unique Clicks:{' '}
+              Unique Clicks:{" "}
               <strong className="text-foreground">{data.uniqueClicks}</strong>
             </span>
           </div>

@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   Plus,
   Search,
@@ -38,20 +38,20 @@ import {
   Clock,
   ShieldCheck,
   ShieldAlert,
-} from 'lucide-react';
-import { CreateProviderDialog } from './create-provider-dialog';
-import { EditProviderDialog } from './edit-provider-dialog';
-import { TestConnectionModal } from './test-connection-modal';
+} from "lucide-react";
+import { CreateProviderDialog } from "./create-provider-dialog";
+import { EditProviderDialog } from "./edit-provider-dialog";
+import { TestConnectionModal } from "./test-connection-modal";
 import {
   setDefaultEmailProvider,
   enableEmailProvider,
   disableEmailProvider,
   deleteEmailProvider,
-} from '../../../../lib/actions/email-providers';
+} from "../../../../lib/actions/email-providers";
 import type {
   EmailProviderT,
   EmailProvidersResponseT,
-} from '../../../../types/email-providers';
+} from "../../../../types/email-providers";
 
 interface ProviderManagerProps {
   initialData: EmailProvidersResponseT;
@@ -59,13 +59,13 @@ interface ProviderManagerProps {
 
 export function ProviderManager({ initialData }: ProviderManagerProps) {
   const router = useRouter();
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'AWS_SES' | 'SMTP'>(
-    'ALL',
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"ALL" | "AWS_SES" | "SMTP">(
+    "ALL",
   );
   const [statusFilter, setStatusFilter] = useState<
-    'ALL' | 'ACTIVE' | 'DISABLED' | 'ERROR'
-  >('ALL');
+    "ALL" | "ACTIVE" | "DISABLED" | "ERROR"
+  >("ALL");
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editProvider, setEditProvider] = useState<EmailProviderT | null>(null);
@@ -75,21 +75,21 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
   const items = initialData.items || [];
 
   // Filtered providers
-  const filtered = items.filter(item => {
+  const filtered = items.filter((item) => {
     if (search && !item.name.toLowerCase().includes(search.toLowerCase())) {
       return false;
     }
-    if (typeFilter !== 'ALL' && item.type !== typeFilter) {
+    if (typeFilter !== "ALL" && item.type !== typeFilter) {
       return false;
     }
-    if (statusFilter !== 'ALL' && item.status !== statusFilter) {
+    if (statusFilter !== "ALL" && item.status !== statusFilter) {
       return false;
     }
     return true;
   });
 
-  const activeCount = items.filter(i => i.status === 'ACTIVE').length;
-  const defaultProvider = items.find(i => i.isDefault);
+  const activeCount = items.filter((i) => i.status === "ACTIVE").length;
+  const defaultProvider = items.find((i) => i.isDefault);
 
   const handleSetDefault = async (id: string) => {
     setActionLoading(id);
@@ -100,7 +100,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
   const handleToggleStatus = async (provider: EmailProviderT) => {
     setActionLoading(provider.id);
-    if (provider.status === 'ACTIVE') {
+    if (provider.status === "ACTIVE") {
       await disableEmailProvider(provider.id);
     } else {
       await enableEmailProvider(provider.id);
@@ -151,15 +151,15 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
               Default Dispatch Transport
             </CardDescription>
             <CardTitle className="text-xl font-bold flex items-center justify-between truncate">
-              {defaultProvider ? defaultProvider.name : 'None configured'}
+              {defaultProvider ? defaultProvider.name : "None configured"}
               <Star className="h-5 w-5 text-amber-500 fill-amber-500/20" />
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
               {defaultProvider
-                ? `Type: ${defaultProvider.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}`
-                : 'Configure a default provider to send campaigns'}
+                ? `Type: ${defaultProvider.type === "AWS_SES" ? "AWS SES" : "SMTP"}`
+                : "Configure a default provider to send campaigns"}
             </p>
           </CardContent>
         </Card>
@@ -190,7 +190,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             <Input
               placeholder="Search providers..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-8 text-base h-9"
             />
           </div>
@@ -198,7 +198,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
           {/* Type Filter */}
           <select
             value={typeFilter}
-            onChange={e => setTypeFilter(e.target.value as any)}
+            onChange={(e) => setTypeFilter(e.target.value as any)}
             className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Types</option>
@@ -209,7 +209,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
           {/* Status Filter */}
           <select
             value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value as any)}
+            onChange={(e) => setStatusFilter(e.target.value as any)}
             className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Statuses</option>
@@ -234,8 +234,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
           <h3 className="text-lg font-semibold">No email providers found</h3>
           <p className="text-base text-muted-foreground max-w-md mx-auto mt-1 mb-6">
             {items.length === 0
-              ? 'Connect an AWS SES account or SMTP server to start delivering email campaigns reliably.'
-              : 'No providers match your active search or filter criteria.'}
+              ? "Connect an AWS SES account or SMTP server to start delivering email campaigns reliably."
+              : "No providers match your active search or filter criteria."}
           </p>
           {items.length === 0 && (
             <Button onClick={() => setCreateOpen(true)} className="gap-2">
@@ -246,8 +246,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map(provider => {
-            const isSES = provider.type === 'AWS_SES';
+          {filtered.map((provider) => {
+            const isSES = provider.type === "AWS_SES";
             const creds = provider.credentials as any;
 
             return (
@@ -255,8 +255,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                 key={provider.id}
                 className={`relative transition-all hover:border-primary/40 ${
                   provider.isDefault
-                    ? 'border-primary/40 shadow-sm bg-gradient-to-br from-card to-primary/5'
-                    : 'bg-card'
+                    ? "border-primary/40 shadow-sm bg-gradient-to-br from-card to-primary/5"
+                    : "bg-card"
                 }`}
               >
                 <CardHeader className="pb-3">
@@ -265,8 +265,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                       <div
                         className={`rounded-xl p-2.5 ${
                           isSES
-                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                            : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                            : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
                         }`}
                       >
                         {isSES ? (
@@ -291,12 +291,12 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           )}
                         </div>
                         <CardDescription className="text-sm flex items-center gap-2 mt-0.5">
-                          <span>{isSES ? 'AWS SES' : 'Custom SMTP'}</span>
+                          <span>{isSES ? "AWS SES" : "Custom SMTP"}</span>
                           <span>•</span>
                           <span>
                             {isSES
-                              ? `Region: ${creds?.region || 'us-east-1'}`
-                              : `Host: ${creds?.host || ''}:${creds?.port || 587}`}
+                              ? `Region: ${creds?.region || "us-east-1"}`
+                              : `Host: ${creds?.host || ""}:${creds?.port || 587}`}
                           </span>
                         </CardDescription>
                       </div>
@@ -317,7 +317,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           Test Connection
                         </DropdownMenuItem>
                         {!provider.isDefault &&
-                          provider.status === 'ACTIVE' && (
+                          provider.status === "ACTIVE" && (
                             <DropdownMenuItem
                               onClick={() => handleSetDefault(provider.id)}
                               className="gap-2"
@@ -330,7 +330,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           onClick={() => handleToggleStatus(provider)}
                           className="gap-2"
                         >
-                          {provider.status === 'ACTIVE' ? (
+                          {provider.status === "ACTIVE" ? (
                             <>
                               <PowerOff className="h-4 w-4" />
                               Disable Provider
@@ -367,7 +367,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">Status:</span>
-                      {provider.status === 'ACTIVE' && (
+                      {provider.status === "ACTIVE" && (
                         <Badge
                           variant="outline"
                           className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 text-[11px]"
@@ -376,7 +376,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           Active
                         </Badge>
                       )}
-                      {provider.status === 'DISABLED' && (
+                      {provider.status === "DISABLED" && (
                         <Badge
                           variant="outline"
                           className="border-muted bg-muted text-muted-foreground gap-1 text-[11px]"
@@ -385,7 +385,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                           Disabled
                         </Badge>
                       )}
-                      {provider.status === 'ERROR' && (
+                      {provider.status === "ERROR" && (
                         <Badge
                           variant="outline"
                           className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 text-[11px]"
@@ -424,7 +424,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                       <Clock className="h-3 w-3" />
                       {provider.lastTestedAt
                         ? `Tested ${new Date(provider.lastTestedAt).toLocaleDateString()}`
-                        : 'Never tested'}
+                        : "Never tested"}
                     </span>
 
                     <Button
@@ -454,14 +454,14 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
       <EditProviderDialog
         provider={editProvider}
         open={Boolean(editProvider)}
-        onOpenChange={open => !open && setEditProvider(null)}
+        onOpenChange={(open) => !open && setEditProvider(null)}
         onSuccess={() => router.refresh()}
       />
 
       <TestConnectionModal
         provider={testProvider}
         open={Boolean(testProvider)}
-        onOpenChange={open => !open && setTestProvider(null)}
+        onOpenChange={(open) => !open && setTestProvider(null)}
         onSuccess={() => router.refresh()}
       />
     </div>

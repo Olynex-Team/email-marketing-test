@@ -26,10 +26,7 @@ import {
 @Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/suppressions')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
-@UseInterceptors(
-  PublicApiResponseInterceptor,
-  ApiUsageInterceptor,
-)
+@UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class SuppressionsV1Controller {
   constructor(private readonly suppressionsService: SuppressionsService) {}

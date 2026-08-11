@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { OutboundWebhooksController } from './outbound-webhooks.controller';
 import { OutboundWebhooksService } from './outbound-webhooks.service';
-import type { CreateOutboundWebhookDto, UpdateOutboundWebhookDto } from './dto/outbound-webhooks.dto';
+import type {
+  CreateOutboundWebhookDto,
+  UpdateOutboundWebhookDto,
+} from './dto/outbound-webhooks.dto';
 
 describe('OutboundWebhooksController', () => {
   let controller: OutboundWebhooksController;
@@ -9,6 +13,7 @@ describe('OutboundWebhooksController', () => {
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
+      imports: [ThrottlerModule.forRoot()],
       controllers: [OutboundWebhooksController],
       providers: [
         {
@@ -20,19 +25,29 @@ describe('OutboundWebhooksController', () => {
             updateWebhook: jest.fn(),
             deleteWebhook: jest.fn(),
             regenerateSecret: jest.fn(),
+            listDeliveries: jest.fn(),
+            getDeliveryDetail: jest.fn(),
+            triggerTestWebhook: jest.fn(),
           },
         },
       ],
     }).compile();
 
-    controller = module.get<OutboundWebhooksController>(OutboundWebhooksController);
+    controller = module.get<OutboundWebhooksController>(
+      OutboundWebhooksController,
+    );
     service = module.get<OutboundWebhooksService>(OutboundWebhooksService);
   });
 
   const mockUser = { accountId: 'acc_1', id: 'user_1' };
 
   it('should call createWebhook with accountId from user', async () => {
-    const dto: CreateOutboundWebhookDto = { name: 'Test', url: 'https://test.com', events: ['transactional.email.sent' as any], enabled: true };
+    const dto: CreateOutboundWebhookDto = {
+      name: 'Test',
+      url: 'https://test.com',
+      events: ['transactional.email.sent' as any],
+      enabled: true,
+    };
     await controller.create(mockUser, dto);
     expect(service.createWebhook).toHaveBeenCalledWith('acc_1', dto);
   });
@@ -67,5 +82,20 @@ describe('OutboundWebhooksController', () => {
     const fallbackUser = { id: 'fallback_acc' };
     await controller.findAll(fallbackUser);
     expect(service.listWebhooks).toHaveBeenCalledWith('fallback_acc');
+  });
+
+  it('should call listDeliveries with accountId from user', async () => {
+    await controller.listDeliveries(mockUser, 'wh_1', '2', '20');
+    expect(service.listDeliveries).toHaveBeenCalledWith('acc_1', 'wh_1', 2, 20);
+  });
+
+  it('should call getDeliveryDetail with accountId from user', async () => {
+    await controller.getDeliveryDetail(mockUser, 'wh_1', 'del_1');
+    expect(service.getDeliveryDetail).toHaveBeenCalledWith('acc_1', 'wh_1', 'del_1');
+  });
+
+  it('should call triggerTestWebhook with accountId from user', async () => {
+    await controller.triggerTestWebhook(mockUser, 'wh_1');
+    expect(service.triggerTestWebhook).toHaveBeenCalledWith('acc_1', 'wh_1');
   });
 });

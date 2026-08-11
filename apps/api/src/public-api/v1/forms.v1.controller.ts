@@ -56,20 +56,14 @@ export class FormsV1Controller {
 
   @Get(':id')
   @RequireScopes('forms:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.formsService.findOne(accountId, id);
   }
 
   @Post()
   @RequireScopes('forms:write')
   @UsePipes(new ZodValidationPipe(createFormSchema))
-  create(
-    @CurrentAccountId() accountId: string,
-    @Body() dto: CreateFormDto,
-  ) {
+  create(@CurrentAccountId() accountId: string, @Body() dto: CreateFormDto) {
     return this.formsService.create(accountId, dto);
   }
 

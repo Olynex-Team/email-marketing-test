@@ -1,6 +1,6 @@
-import React from 'react';
-import { Skeleton } from '@repo/ui/components/skeleton';
-import { Card, CardHeader, CardContent } from '@repo/ui/components/card';
+import React from "react";
+import { Skeleton } from "@repo/ui/components/skeleton";
+import { Card, CardHeader, CardContent } from "@repo/ui/components/card";
 
 export default function TagDetailsLoading() {
   return (

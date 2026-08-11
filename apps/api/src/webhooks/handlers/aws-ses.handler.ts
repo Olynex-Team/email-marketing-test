@@ -22,8 +22,7 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
       return { isValid: false, reason: 'Payload is empty or not an object.' };
     }
 
-    const { Type, SubscribeURL, SigningCertURL } =
-      payload;
+    const { Type, SubscribeURL, SigningCertURL } = payload;
 
     // 1. Handle SNS Subscription Confirmation
     if (Type === 'SubscriptionConfirmation') {

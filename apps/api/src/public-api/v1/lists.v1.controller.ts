@@ -57,20 +57,14 @@ export class ListsV1Controller {
 
   @Get(':id')
   @RequireScopes('lists:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.listsService.findOne(accountId, id);
   }
 
   @Post()
   @RequireScopes('lists:write')
   @UsePipes(new ZodValidationPipe(createListSchema))
-  create(
-    @CurrentAccountId() accountId: string,
-    @Body() dto: CreateListDto,
-  ) {
+  create(@CurrentAccountId() accountId: string, @Body() dto: CreateListDto) {
     return this.listsService.create(accountId, dto);
   }
 
@@ -87,10 +81,7 @@ export class ListsV1Controller {
 
   @Delete(':id')
   @RequireScopes('lists:write')
-  remove(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  remove(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.listsService.remove(accountId, id);
   }
 }

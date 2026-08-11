@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Plus,
@@ -13,10 +13,10 @@ import {
   ListFilter,
   Users,
   FormInput,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Table,
   TableHeader,
@@ -24,14 +24,14 @@ import {
   TableHead,
   TableBody,
   TableCell,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -41,11 +41,11 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { FormDialog } from './form-dialog';
-import { deleteForm } from '../../../../lib/actions/forms';
-import type { Form, FormsResponse } from '../types';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { FormDialog } from "./form-dialog";
+import { deleteForm } from "../../../../lib/actions/forms";
+import type { Form, FormsResponse } from "../types";
 
 interface FormsTableProps {
   initialData: FormsResponse;
@@ -55,8 +55,8 @@ interface FormsTableProps {
 
 export function FormsTable({
   initialData,
-  initialSearch = '',
-  initialStatus = '',
+  initialSearch = "",
+  initialStatus = "",
 }: FormsTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -89,11 +89,11 @@ export function FormsTable({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateFilters({ search: search.trim() || undefined, page: '1' });
+    updateFilters({ search: search.trim() || undefined, page: "1" });
   };
 
   const handleStatusChange = (status: string) => {
-    updateFilters({ status: status || undefined, page: '1' });
+    updateFilters({ status: status || undefined, page: "1" });
   };
 
   const handlePageChange = (page: number) => {
@@ -109,10 +109,10 @@ export function FormsTable({
         toast.success(`Form "${deleteTarget.name}" deleted successfully.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to delete form.');
+        toast.error(res.error || "Failed to delete form.");
       }
     } catch {
-      toast.error('An error occurred while deleting the form.');
+      toast.error("An error occurred while deleting the form.");
     } finally {
       setIsDeleting(false);
       setDeleteTarget(null);
@@ -129,14 +129,14 @@ export function FormsTable({
             <Input
               placeholder="Search forms by name..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-9 text-base"
             />
           </form>
 
           <select
             value={initialStatus}
-            onChange={e => handleStatusChange(e.target.value)}
+            onChange={(e) => handleStatusChange(e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">All Status</option>
@@ -189,8 +189,8 @@ export function FormsTable({
                     <p className="text-base font-medium">No forms found</p>
                     <p className="text-sm max-w-sm">
                       {initialSearch || initialStatus
-                        ? 'Try adjusting your search query or filter.'
-                        : 'Create your first signup form to collect subscribers automatically.'}
+                        ? "Try adjusting your search query or filter."
+                        : "Create your first signup form to collect subscribers automatically."}
                     </p>
                     {!initialSearch && !initialStatus && (
                       <Button
@@ -210,7 +210,7 @@ export function FormsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              forms.map(form => (
+              forms.map((form) => (
                 <TableRow
                   key={form.id}
                   className="hover:bg-muted/40 transition-colors"
@@ -234,7 +234,7 @@ export function FormsTable({
                   <TableCell>
                     <Badge
                       variant={
-                        form.status === 'ACTIVE' ? 'default' : 'secondary'
+                        form.status === "ACTIVE" ? "default" : "secondary"
                       }
                       className="text-[11px] font-medium"
                     >
@@ -259,7 +259,7 @@ export function FormsTable({
 
                       {form.tagObjects && form.tagObjects.length > 0 && (
                         <div className="flex flex-wrap gap-1">
-                          {form.tagObjects.map(tag => (
+                          {form.tagObjects.map((tag) => (
                             <Badge
                               key={tag.id}
                               variant="outline"
@@ -268,7 +268,7 @@ export function FormsTable({
                               <span
                                 className="w-1.5 h-1.5 rounded-full shrink-0"
                                 style={{
-                                  backgroundColor: tag.color || '#3b82f6',
+                                  backgroundColor: tag.color || "#3b82f6",
                                 }}
                               />
                               <span>{tag.name}</span>
@@ -290,9 +290,9 @@ export function FormsTable({
 
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(form.createdAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
                     })}
                   </TableCell>
 
@@ -346,7 +346,7 @@ export function FormsTable({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
           <span className="text-sm text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} forms
           </span>
           <div className="flex items-center gap-1.5">
@@ -386,7 +386,7 @@ export function FormsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={open => !open && setDeleteTarget(null)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -404,7 +404,7 @@ export function FormsTable({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

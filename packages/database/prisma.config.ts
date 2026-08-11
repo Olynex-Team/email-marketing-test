@@ -1,10 +1,10 @@
-import { defineConfig } from 'prisma/config';
-import { ENV } from './src/config';
+import { defineConfig } from "prisma/config";
+import { ENV } from "./src/config";
 
 export default defineConfig({
-  schema: 'prisma',
+  schema: "prisma",
   migrations: {
-    path: 'prisma/migrations',
+    path: "prisma/migrations",
   },
   datasource: {
     url: ENV.directURL || ENV.databaseUrl!,

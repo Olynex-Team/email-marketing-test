@@ -18,7 +18,10 @@ import { RequireScopes } from '../../auth/decorators/require-scopes.decorator';
 import { CurrentAccountId } from '../../auth/decorators/current-account-id.decorator';
 import { RequireIdempotency } from '../../common/decorators/require-idempotency.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
-import { sendTransactionalEmailSchema, type SendTransactionalEmailDto } from '@repo/validation';
+import {
+  sendTransactionalEmailSchema,
+  type SendTransactionalEmailDto,
+} from '@repo/validation';
 import { TransactionalEmailsService } from '../../transactional-emails/transactional-emails.service';
 
 @Throttle({ default: { limit: 120, ttl: 60000 } })
@@ -31,14 +34,17 @@ import { TransactionalEmailsService } from '../../transactional-emails/transacti
 )
 @UseFilters(PublicApiExceptionFilter)
 export class EmailsV1Controller {
-  constructor(private readonly transactionalEmailsService: TransactionalEmailsService) {}
+  constructor(
+    private readonly transactionalEmailsService: TransactionalEmailsService,
+  ) {}
 
   @Post()
   @RequireScopes('emails:send')
   @RequireIdempotency()
   async sendTransactionalEmail(
     @CurrentAccountId() accountId: string,
-    @Body(new ZodValidationPipe(sendTransactionalEmailSchema)) body: SendTransactionalEmailDto,
+    @Body(new ZodValidationPipe(sendTransactionalEmailSchema))
+    body: SendTransactionalEmailDto,
   ) {
     return this.transactionalEmailsService.sendEmail(accountId, body);
   }

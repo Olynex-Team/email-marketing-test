@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -8,17 +8,17 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,10 +28,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import Link from "next/link";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
   MoreHorizontal,
   Plus,
@@ -43,11 +43,11 @@ import {
   Archive,
   ArchiveRestore,
   Users,
-} from 'lucide-react';
-import { deleteTag, updateTag } from '../../../../lib/actions/tags';
-import { EmptyState } from '../../../ui/EmptyState';
-import { TagDialog } from './tag-dialog';
-import type { TagT } from '../../../../types/tags';
+} from "lucide-react";
+import { deleteTag, updateTag } from "../../../../lib/actions/tags";
+import { EmptyState } from "../../../ui/EmptyState";
+import { TagDialog } from "./tag-dialog";
+import type { TagT } from "../../../../types/tags";
 
 interface TagsTableProps {
   tags: TagT[];
@@ -64,9 +64,9 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [statusFilter, setStatusFilter] = useState<string>(
-    searchParams.get('status') || 'ALL',
+    searchParams.get("status") || "ALL",
   );
 
   // Dialog State
@@ -80,14 +80,14 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
   // Debounced search sync with URL
   useEffect(() => {
     const handler = setTimeout(() => {
-      const currentSearch = searchParams.get('search') || '';
+      const currentSearch = searchParams.get("search") || "";
       if (search !== currentSearch) {
         const params = new URLSearchParams(searchParams.toString());
         if (search) {
-          params.set('search', search);
-          params.set('page', '1');
+          params.set("search", search);
+          params.set("page", "1");
         } else {
-          params.delete('search');
+          params.delete("search");
         }
         router.push(`${pathname}?${params.toString()}`);
       }
@@ -99,18 +99,18 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
   const handleStatusChange = (newStatus: string) => {
     setStatusFilter(newStatus);
     const params = new URLSearchParams(searchParams.toString());
-    if (newStatus !== 'ALL') {
-      params.set('status', newStatus);
+    if (newStatus !== "ALL") {
+      params.set("status", newStatus);
     } else {
-      params.delete('status');
+      params.delete("status");
     }
-    params.set('page', '1');
+    params.set("page", "1");
     router.push(`${pathname}?${params.toString()}`);
   };
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -125,20 +125,20 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
   };
 
   const handleToggleArchive = async (tag: TagT) => {
-    const nextStatus = tag.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
+    const nextStatus = tag.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
     try {
       const res = await updateTag(tag.id, { status: nextStatus });
       if (!res.success) {
-        toast.error(res.error || 'Failed to update tag status');
+        toast.error(res.error || "Failed to update tag status");
       } else {
         toast.success(
-          `Tag ${nextStatus === 'ARCHIVED' ? 'archived' : 'activated'} successfully`,
+          `Tag ${nextStatus === "ARCHIVED" ? "archived" : "activated"} successfully`,
         );
         router.refresh();
       }
     } catch (err: unknown) {
       toast.error(
-        err instanceof Error ? err.message : 'Failed to update tag status',
+        err instanceof Error ? err.message : "Failed to update tag status",
       );
     }
   };
@@ -150,13 +150,13 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       setIsDeleting(true);
       const res = await deleteTag(deletingTag.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to delete tag');
+        toast.error(res.error || "Failed to delete tag");
       } else {
         toast.success(`Tag "${deletingTag.name}" deleted successfully`);
         router.refresh();
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete tag');
+      toast.error(err instanceof Error ? err.message : "Failed to delete tag");
     } finally {
       setIsDeleting(false);
       setDeletingTag(null);
@@ -173,14 +173,14 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
             <Input
               placeholder="Search tags by name..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-8"
             />
           </div>
 
           <select
             value={statusFilter}
-            onChange={e => handleStatusChange(e.target.value)}
+            onChange={(e) => handleStatusChange(e.target.value)}
             className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Statuses</option>
@@ -213,25 +213,25 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
               <TableRow>
                 <TableCell colSpan={6} className="h-64 text-center">
                   <EmptyState
-                    title={search ? 'No tags found' : 'No tags yet'}
+                    title={search ? "No tags found" : "No tags yet"}
                     description={
                       search
-                        ? 'No tags match your search criteria. Try a different query.'
-                        : 'Create tags to organize and label contacts across your audience.'
+                        ? "No tags match your search criteria. Try a different query."
+                        : "Create tags to organize and label contacts across your audience."
                     }
                     icon={TagIcon}
                   />
                 </TableCell>
               </TableRow>
             ) : (
-              tags.map(tag => (
+              tags.map((tag) => (
                 <TableRow key={tag.id}>
                   {/* Name with Color dot */}
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-2.5">
                       <span
                         className="h-3.5 w-3.5 rounded-full shrink-0 shadow-xs"
-                        style={{ backgroundColor: tag.color || '#3B82F6' }}
+                        style={{ backgroundColor: tag.color || "#3B82F6" }}
                       />
                       <Link
                         href={`/audience/tags/${tag.id}`}
@@ -247,7 +247,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                     <span className="inline-flex items-center gap-1.5 font-mono text-sm px-2 py-0.5 rounded-md border bg-muted/40">
                       <span
                         className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: tag.color || '#3B82F6' }}
+                        style={{ backgroundColor: tag.color || "#3B82F6" }}
                       />
                       {tag.color}
                     </span>
@@ -265,7 +265,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                   <TableCell>
                     <Badge
                       variant={
-                        tag.status === 'ACTIVE' ? 'default' : 'secondary'
+                        tag.status === "ACTIVE" ? "default" : "secondary"
                       }
                     >
                       {tag.status}
@@ -275,9 +275,9 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                   {/* Created At */}
                   <TableCell className="text-muted-foreground text-base whitespace-nowrap">
                     {new Date(tag.createdAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
                     })}
                   </TableCell>
 
@@ -315,7 +315,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                           onClick={() => handleToggleArchive(tag)}
                           className="cursor-pointer"
                         >
-                          {tag.status === 'ACTIVE' ? (
+                          {tag.status === "ACTIVE" ? (
                             <>
                               <Archive className="mr-2 h-4 w-4" />
                               Archive Tag
@@ -349,7 +349,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
           <p className="text-base text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} tags
           </p>
           <div className="flex items-center space-x-2">
@@ -387,7 +387,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingTag}
-        onOpenChange={open => !open && setDeletingTag(null)}
+        onOpenChange={(open) => !open && setDeletingTag(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -405,7 +405,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
               onClick={handleDeleteConfirm}
               disabled={isDeleting}
             >
-              {isDeleting ? 'Deleting...' : 'Delete Tag'}
+              {isDeleting ? "Deleting..." : "Delete Tag"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

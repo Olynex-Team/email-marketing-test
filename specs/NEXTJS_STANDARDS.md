@@ -60,7 +60,7 @@ All data fetching should happen on the server whenever possible.
 
 ```tsx
 // app/(dashboard)/dashboard/page.tsx — NO 'use client'
-import { fetchDashboardData } from '@/lib/api/server';
+import { fetchDashboardData } from "@/lib/api/server";
 
 export default async function DashboardPage() {
   const data = await fetchDashboardData();
@@ -75,21 +75,21 @@ Create a dedicated server-side API utility that calls the NestJS backend using
 
 ```tsx
 // lib/api/server.ts — runs on the server only
-import { cookies } from 'next/headers';
+import { cookies } from "next/headers";
 
-const API_URL = process.env.API_URL || 'http://localhost:4000/api/v1';
+const API_URL = process.env.API_URL || "http://localhost:4000/api/v1";
 
 export async function serverFetch<T>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get('session_token')?.value;
+  const sessionToken = cookieStore.get("session_token")?.value;
 
   const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(sessionToken && { Cookie: `session_token=${sessionToken}` }),
       ...options.headers,
     },
@@ -138,11 +138,11 @@ wrapper, never with `useEffect` in the layout.
 
 ```tsx
 // app/(dashboard)/layout.tsx — NO 'use client'
-import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { SidebarProvider, SidebarInset } from '@repo/ui/components/sidebar';
-import { AppSidebar } from '@/components/layout/app-sidebar';
-import { Header } from '@/components/layout/header';
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { SidebarProvider, SidebarInset } from "@repo/ui/components/sidebar";
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { Header } from "@/components/layout/header";
 
 function DashboardLoading() {
   return (
@@ -158,8 +158,8 @@ function DashboardLoading() {
 }
 
 async function AuthGuard({ children }: { children: React.ReactNode }) {
-  const user = await serverFetch('/auth/me').catch(() => null);
-  if (!user) redirect('/login');
+  const user = await serverFetch("/auth/me").catch(() => null);
+  if (!user) redirect("/login");
   return <>{children}</>;
 }
 
@@ -197,7 +197,7 @@ loading skeleton.
 
 ```tsx
 // app/(dashboard)/dashboard/loading.tsx — NO 'use client'
-import { Skeleton } from '@repo/ui/components/skeleton';
+import { Skeleton } from "@repo/ui/components/skeleton";
 
 export default function DashboardLoading() {
   return (
@@ -322,22 +322,22 @@ For form submissions and mutations, use Next.js Server Actions:
 
 ```tsx
 // actions/campaign.ts
-'use server';
+"use server";
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath } from "next/cache";
 
 export async function createCampaign(formData: FormData) {
   // Call NestJS API
   const res = await fetch(`${API_URL}/campaigns`, {
-    method: 'POST',
+    method: "POST",
     body: JSON.stringify(Object.fromEntries(formData)),
-    headers: { 'Content-Type': 'application/json' },
+    headers: { "Content-Type": "application/json" },
   });
 
-  if (!res.ok) throw new Error('Failed to create campaign');
+  if (!res.ok) throw new Error("Failed to create campaign");
 
-  revalidatePath('/dashboard');
-  revalidatePath('/campaigns');
+  revalidatePath("/dashboard");
+  revalidatePath("/campaigns");
 }
 ```
 
@@ -346,13 +346,13 @@ export async function createCampaign(formData: FormData) {
 For mutations that require optimistic updates or complex client-side state:
 
 ```tsx
-'use client';
+"use client";
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from "@/lib/api";
 
 export function DeleteButton({ id }: { id: string }) {
   const handleDelete = async () => {
-    await apiFetch(`/campaigns/${id}`, { method: 'DELETE' });
+    await apiFetch(`/campaigns/${id}`, { method: "DELETE" });
     // Use router.refresh() to re-fetch server component data
     router.refresh();
   };

@@ -48,20 +48,14 @@ export class TagsV1Controller {
   @Get()
   @RequireScopes('tags:read')
   @UsePipes(new ZodValidationPipe(queryTagsSchema))
-  findAll(
-    @CurrentAccountId() accountId: string,
-    @Query() query: QueryTagsDto,
-  ) {
+  findAll(@CurrentAccountId() accountId: string, @Query() query: QueryTagsDto) {
     return this.tagsService.findAll(accountId, query);
   }
 
   @Post()
   @RequireScopes('tags:write')
   @UsePipes(new ZodValidationPipe(createTagSchema))
-  create(
-    @CurrentAccountId() accountId: string,
-    @Body() dto: CreateTagDto,
-  ) {
+  create(@CurrentAccountId() accountId: string, @Body() dto: CreateTagDto) {
     return this.tagsService.create(accountId, dto);
   }
 
@@ -78,10 +72,7 @@ export class TagsV1Controller {
 
   @Delete(':id')
   @RequireScopes('tags:write')
-  remove(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  remove(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.tagsService.remove(accountId, id);
   }
 }

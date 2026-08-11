@@ -3,7 +3,7 @@ export interface ListT {
   accountId: string;
   name: string;
   description?: string | null;
-  status: 'ACTIVE' | 'ARCHIVED';
+  status: "ACTIVE" | "ARCHIVED";
   createdAt: string;
   updatedAt: string;
   _count?: {
@@ -28,7 +28,7 @@ export interface ListContact {
   email: string;
   phone?: string | null;
   company?: string | null;
-  status: 'SUBSCRIBED' | 'UNSUBSCRIBED' | 'BOUNCED' | 'COMPLAINED' | 'PENDING';
+  status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "PENDING";
   createdAt: string;
   addedAt: string;
 }

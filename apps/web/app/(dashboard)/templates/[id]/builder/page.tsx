@@ -1,9 +1,9 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import { serverFetch } from '../../../../../lib/api/server';
-import { EmailBuilder } from './components/email-builder';
-import type { Template } from '../../types';
-import type { BuilderContent } from '@repo/validation';
+import React from "react";
+import { notFound } from "next/navigation";
+import { serverFetch } from "../../../../../lib/api/server";
+import { EmailBuilder } from "./components/email-builder";
+import type { Template } from "../../types";
+import type { BuilderContent } from "@repo/validation";
 
 interface TemplateBuilderApiResponse extends Template {
   builderContent?: BuilderContent | null;
@@ -19,9 +19,12 @@ export default async function EmailBuilderPage({
   let templateData: TemplateBuilderApiResponse | null = null;
 
   try {
-    templateData = await serverFetch<TemplateBuilderApiResponse>(`/templates/${id}/builder`, {
-      cache: 'no-store',
-    });
+    templateData = await serverFetch<TemplateBuilderApiResponse>(
+      `/templates/${id}/builder`,
+      {
+        cache: "no-store",
+      },
+    );
   } catch {
     notFound();
   }

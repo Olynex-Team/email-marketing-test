@@ -47,7 +47,9 @@ describe('TransactionalEmailsService', () => {
       ],
     }).compile();
 
-    service = module.get<TransactionalEmailsService>(TransactionalEmailsService);
+    service = module.get<TransactionalEmailsService>(
+      TransactionalEmailsService,
+    );
     domainsService = module.get(DomainsService);
     senderIdentitiesService = module.get(SenderIdentitiesService);
     emailQueue = module.get(getQueueToken(EMAIL_QUEUE_NAME));
@@ -73,7 +75,9 @@ describe('TransactionalEmailsService', () => {
         reason: 'Missing ownership record',
       });
 
-      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(BadRequestException);
+      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw if domain is verified but not eligible (DKIM incomplete)', async () => {
@@ -83,7 +87,9 @@ describe('TransactionalEmailsService', () => {
         reason: 'DKIM not verified',
       });
 
-      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(BadRequestException);
+      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw if sender identity is not found', async () => {
@@ -93,7 +99,9 @@ describe('TransactionalEmailsService', () => {
       });
       senderIdentitiesService.findByEmail.mockResolvedValue(null);
 
-      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(BadRequestException);
+      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw if sender identity is found but unverified', async () => {
@@ -105,7 +113,9 @@ describe('TransactionalEmailsService', () => {
         status: 'PENDING',
       } as any);
 
-      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(BadRequestException);
+      await expect(service.sendEmail(accountId, dto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should queue the email and return success if fully eligible', async () => {

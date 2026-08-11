@@ -1,33 +1,33 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronLeft, Users, Calendar, Filter, Layers } from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+import React from "react";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ChevronLeft, Users, Calendar, Filter, Layers } from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
-import { serverFetch } from '../../../../../lib/api/server';
-import { SegmentHeaderActions } from '../../../../../components/pages/audience/segments/segment-header-actions';
-import { SegmentRulesTab } from '../../../../../components/pages/audience/segments/segment-rules-tab';
-import { SegmentContactsTab } from '../../../../../components/pages/audience/segments/segment-contacts-tab';
+} from "@repo/ui/components/tabs";
+import { serverFetch } from "../../../../../lib/api/server";
+import { SegmentHeaderActions } from "../../../../../components/pages/audience/segments/segment-header-actions";
+import { SegmentRulesTab } from "../../../../../components/pages/audience/segments/segment-rules-tab";
+import { SegmentContactsTab } from "../../../../../components/pages/audience/segments/segment-contacts-tab";
 import type {
   SegmentT,
   SegmentContactsResponseT,
-} from '../../../../../types/segments';
+} from "../../../../../types/segments";
 
 export const metadata = {
-  title: 'SegmentT Details | Olynex',
+  title: "SegmentT Details | Olynex",
 };
 
 export default async function SegmentDetailsPage({
@@ -40,7 +40,7 @@ export default async function SegmentDetailsPage({
   const { id } = await params;
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
 
   let segment: SegmentT | null = null;
   let contactsRes: SegmentContactsResponseT = {
@@ -50,10 +50,10 @@ export default async function SegmentDetailsPage({
 
   try {
     const [segmentData, contactsData] = await Promise.all([
-      serverFetch<SegmentT>(`/segments/${id}`, { cache: 'no-store' }),
+      serverFetch<SegmentT>(`/segments/${id}`, { cache: "no-store" }),
       serverFetch<SegmentContactsResponseT>(
         `/segments/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
-        { cache: 'no-store' },
+        { cache: "no-store" },
       ),
     ]);
 
@@ -96,7 +96,7 @@ export default async function SegmentDetailsPage({
                 {segment.name}
               </CardTitle>
               <Badge
-                variant={segment.status === 'ACTIVE' ? 'default' : 'secondary'}
+                variant={segment.status === "ACTIVE" ? "default" : "secondary"}
               >
                 {segment.status}
               </Badge>
@@ -124,20 +124,20 @@ export default async function SegmentDetailsPage({
             <div className="flex items-center gap-1.5">
               <Filter className="h-4 w-4 text-foreground/70" />
               <span>
-                {conditionCount} rule{' '}
-                {conditionCount === 1 ? 'condition' : 'conditions'} (
-                {segment.rules?.matchType || 'AND'})
+                {conditionCount} rule{" "}
+                {conditionCount === 1 ? "condition" : "conditions"} (
+                {segment.rules?.matchType || "AND"})
               </span>
             </div>
 
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-foreground/70" />
               <span>
-                Created on{' '}
+                Created on{" "}
                 {new Date(segment.createdAt).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
                 })}
               </span>
             </div>

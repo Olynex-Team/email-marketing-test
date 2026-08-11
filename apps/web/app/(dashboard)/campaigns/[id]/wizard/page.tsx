@@ -1,12 +1,12 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import { serverFetch } from '../../../../../lib/api/server';
-import { CampaignWizard } from './components/campaign-wizard';
-import type { Campaign } from '../../types';
+import React from "react";
+import { notFound } from "next/navigation";
+import { serverFetch } from "../../../../../lib/api/server";
+import { CampaignWizard } from "./components/campaign-wizard";
+import type { Campaign } from "../../types";
 
 export const metadata = {
-  title: 'Campaign Wizard | Olynex',
-  description: 'Step-by-step email campaign configuration wizard.',
+  title: "Campaign Wizard | Olynex",
+  description: "Step-by-step email campaign configuration wizard.",
 };
 
 export default async function CampaignWizardPage({
@@ -20,7 +20,7 @@ export default async function CampaignWizardPage({
 
   try {
     campaign = await serverFetch<Campaign>(`/campaigns/${id}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
   } catch {
     notFound();

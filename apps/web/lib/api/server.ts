@@ -1,7 +1,9 @@
-import { cookies } from 'next/headers';
+import { cookies } from "next/headers";
 
-const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
-
+const API_URL =
+  process.env.API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:4000/api";
 
 export async function serverFetch<T>(
   endpoint: string,
@@ -14,12 +16,14 @@ export async function serverFetch<T>(
   } = {},
 ): Promise<T> {
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get('email_marketing_session')?.value;
+  const sessionToken = cookieStore.get("email_marketing_session")?.value;
 
   const fetchOptions: RequestInit = {
-    method: options.method || 'GET',
+    method: options.method || "GET",
     headers: {
-      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(options.body instanceof FormData
+        ? {}
+        : { "Content-Type": "application/json" }),
       ...(sessionToken && {
         Cookie: `email_marketing_session=${sessionToken}`,
       }),
@@ -58,7 +62,7 @@ export async function serverFetch<T>(
   const json = await res.json();
 
   // Unwrap the standard { success, data } envelope
-  if (json && typeof json === 'object' && 'success' in json && 'data' in json) {
+  if (json && typeof json === "object" && "success" in json && "data" in json) {
     return json.data as T;
   }
 

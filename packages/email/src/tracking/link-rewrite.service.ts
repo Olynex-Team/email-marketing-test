@@ -1,6 +1,6 @@
-import * as cheerio from 'cheerio';
-import { TrackingTokenGenerator } from './tracking-token.generator';
-import { PrismaClient } from '@repo/database';
+import * as cheerio from "cheerio";
+import { TrackingTokenGenerator } from "./tracking-token.generator";
+import { PrismaClient } from "@repo/database";
 
 export interface RewriteContext {
   accountId: string;
@@ -21,7 +21,7 @@ export class LinkRewriteService {
    * Processes email HTML content:
    * 1. Rewrites <a> tags for click tracking.
    * 2. Injects an open tracking pixel (if enabled).
-   * 
+   *
    * Returns the modified HTML.
    */
   async processEmailContent(
@@ -43,18 +43,18 @@ export class LinkRewriteService {
 
     // 1. Process Click Tracking
     if (options.trackClicks) {
-      const links = $('a');
+      const links = $("a");
       links.each((index, element) => {
-        const href = $(element).attr('href');
-        const noTrack = $(element).attr('data-no-track');
+        const href = $(element).attr("href");
+        const noTrack = $(element).attr("data-no-track");
 
         if (
           !href ||
-          noTrack === 'true' ||
-          href.startsWith('mailto:') ||
-          href.startsWith('tel:') ||
-          href.startsWith('#') ||
-          href.includes('unsubscribe')
+          noTrack === "true" ||
+          href.startsWith("mailto:") ||
+          href.startsWith("tel:") ||
+          href.startsWith("#") ||
+          href.includes("unsubscribe")
         ) {
           return; // Skip non-trackable links
         }
@@ -63,7 +63,7 @@ export class LinkRewriteService {
 
         tokensToCreate.push({
           token: signedToken.id, // Store only the ID in the DB
-          type: 'CLICK',
+          type: "CLICK",
           accountId: context.accountId,
           campaignId: context.campaignId || null,
           campaignRecipientId: context.campaignRecipientId || null,
@@ -77,7 +77,7 @@ export class LinkRewriteService {
 
         // Replace href with tracking URL (using full token)
         $(element).attr(
-          'href',
+          "href",
           `${options.trackingBaseUrl}/track/c/${signedToken.token}`,
         );
       });
@@ -89,7 +89,7 @@ export class LinkRewriteService {
 
       tokensToCreate.push({
         token: signedToken.id,
-        type: 'OPEN',
+        type: "OPEN",
         accountId: context.accountId,
         campaignId: context.campaignId || null,
         campaignRecipientId: context.campaignRecipientId || null,
@@ -104,8 +104,8 @@ export class LinkRewriteService {
       const pixelHtml = `<img src="${pixelUrl}" width="1" height="1" alt="" style="display:none;max-height:0px;max-width:0px;overflow:hidden;mso-hide:all;" />`;
 
       // Inject pixel right before </body> if present, else append
-      if ($('body').length > 0) {
-        $('body').append(pixelHtml);
+      if ($("body").length > 0) {
+        $("body").append(pixelHtml);
       } else {
         $.root().append(pixelHtml);
       }

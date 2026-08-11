@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Monitor, Smartphone, Code2, Eye } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import { Monitor, Smartphone, Code2, Eye } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Badge } from '@repo/ui/components/badge';
-import type { Template } from '../types';
+} from "@repo/ui/components/dialog";
+import { Badge } from "@repo/ui/components/badge";
+import type { Template } from "../types";
 
 interface TemplatePreviewDialogProps {
   template: Template;
@@ -23,8 +23,8 @@ export function TemplatePreviewDialog({
   open,
   onOpenChange,
 }: TemplatePreviewDialogProps) {
-  const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
-  const [viewMode, setViewMode] = useState<'preview' | 'code'>('preview');
+  const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
+  const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -36,7 +36,7 @@ export function TemplatePreviewDialog({
                 {template.name}
               </DialogTitle>
               <p className="text-sm text-muted-foreground mt-0.5 truncate">
-                Subject:{' '}
+                Subject:{" "}
                 <span className="text-foreground font-medium">
                   {template.subject}
                 </span>
@@ -48,20 +48,20 @@ export function TemplatePreviewDialog({
               <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
                 <Button
                   type="button"
-                  variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
+                  variant={viewMode === "preview" ? "secondary" : "ghost"}
                   size="sm"
                   className="h-7 px-2.5 text-sm gap-1.5"
-                  onClick={() => setViewMode('preview')}
+                  onClick={() => setViewMode("preview")}
                 >
                   <Eye className="h-3.5 w-3.5" />
                   Preview
                 </Button>
                 <Button
                   type="button"
-                  variant={viewMode === 'code' ? 'secondary' : 'ghost'}
+                  variant={viewMode === "code" ? "secondary" : "ghost"}
                   size="sm"
                   className="h-7 px-2.5 text-sm gap-1.5"
-                  onClick={() => setViewMode('code')}
+                  onClick={() => setViewMode("code")}
                 >
                   <Code2 className="h-3.5 w-3.5" />
                   HTML
@@ -69,24 +69,24 @@ export function TemplatePreviewDialog({
               </div>
 
               {/* Device Mode (only in preview) */}
-              {viewMode === 'preview' && (
+              {viewMode === "preview" && (
                 <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
                   <Button
                     type="button"
-                    variant={deviceMode === 'desktop' ? 'secondary' : 'ghost'}
+                    variant={deviceMode === "desktop" ? "secondary" : "ghost"}
                     size="sm"
                     className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode('desktop')}
+                    onClick={() => setDeviceMode("desktop")}
                   >
                     <Monitor className="h-3.5 w-3.5" />
                     Desktop
                   </Button>
                   <Button
                     type="button"
-                    variant={deviceMode === 'mobile' ? 'secondary' : 'ghost'}
+                    variant={deviceMode === "mobile" ? "secondary" : "ghost"}
                     size="sm"
                     className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode('mobile')}
+                    onClick={() => setDeviceMode("mobile")}
                   >
                     <Smartphone className="h-3.5 w-3.5" />
                     Mobile
@@ -96,11 +96,11 @@ export function TemplatePreviewDialog({
 
               <Badge
                 variant={
-                  template.status === 'ACTIVE'
-                    ? 'default'
-                    : template.status === 'DRAFT'
-                      ? 'outline'
-                      : 'secondary'
+                  template.status === "ACTIVE"
+                    ? "default"
+                    : template.status === "DRAFT"
+                      ? "outline"
+                      : "secondary"
                 }
                 className="text-sm font-medium"
               >
@@ -111,10 +111,10 @@ export function TemplatePreviewDialog({
         </DialogHeader>
 
         <div className="flex-1 overflow-hidden bg-slate-100 dark:bg-slate-900">
-          {viewMode === 'code' ? (
+          {viewMode === "code" ? (
             <div className="h-full overflow-auto p-4">
               <pre className="text-sm font-mono text-slate-200 bg-slate-950 rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
-                {template.content || '<!-- No HTML content -->'}
+                {template.content || "<!-- No HTML content -->"}
               </pre>
             </div>
           ) : (
@@ -124,9 +124,9 @@ export function TemplatePreviewDialog({
               <div
                 className="bg-white dark:bg-white rounded-lg shadow-xl overflow-hidden transition-all duration-300"
                 style={{
-                  width: deviceMode === 'mobile' ? '375px' : '100%',
-                  maxWidth: deviceMode === 'desktop' ? '680px' : '375px',
-                  minHeight: '400px',
+                  width: deviceMode === "mobile" ? "375px" : "100%",
+                  maxWidth: deviceMode === "desktop" ? "680px" : "375px",
+                  minHeight: "400px",
                 }}
               >
                 {template.content ? (
@@ -134,7 +134,7 @@ export function TemplatePreviewDialog({
                     srcDoc={template.content}
                     title={`Preview: ${template.name}`}
                     className="w-full border-0"
-                    style={{ minHeight: '600px', height: '100%' }}
+                    style={{ minHeight: "600px", height: "100%" }}
                     sandbox="allow-same-origin"
                   />
                 ) : (
@@ -150,7 +150,7 @@ export function TemplatePreviewDialog({
         {template.previewText && (
           <div className="px-5 py-2.5 border-t bg-muted/30 shrink-0">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Preview text:</span>{' '}
+              <span className="font-medium text-foreground">Preview text:</span>{" "}
               {template.previewText}
             </p>
           </div>

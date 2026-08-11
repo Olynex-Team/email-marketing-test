@@ -1,4 +1,4 @@
-import { Skeleton } from '@repo/ui/components/skeleton';
+import { Skeleton } from "@repo/ui/components/skeleton";
 
 /**
  * Dashboard loading skeleton — Server Component.

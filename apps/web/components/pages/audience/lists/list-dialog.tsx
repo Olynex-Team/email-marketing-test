@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import React, { useState, useEffect } from "react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Dialog,
   DialogContent,
@@ -11,10 +11,10 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@repo/ui/components/dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { createList, updateList } from '../../../../lib/actions/lists';
-import type { ListT } from '../../../../types/lists';
+} from "@repo/ui/components/dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { createList, updateList } from "../../../../lib/actions/lists";
+import type { ListT } from "../../../../types/lists";
 
 interface ListDialogProps {
   isOpen: boolean;
@@ -30,21 +30,21 @@ export function ListDialog({
   list,
 }: ListDialogProps) {
   const isEditing = !!list;
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<'ACTIVE' | 'ARCHIVED'>('ACTIVE');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<"ACTIVE" | "ARCHIVED">("ACTIVE");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (list) {
-      setName(list.name || '');
-      setDescription(list.description || '');
-      setStatus(list.status || 'ACTIVE');
+      setName(list.name || "");
+      setDescription(list.description || "");
+      setStatus(list.status || "ACTIVE");
     } else {
-      setName('');
-      setDescription('');
-      setStatus('ACTIVE');
+      setName("");
+      setDescription("");
+      setStatus("ACTIVE");
     }
     setError(null);
   }, [list, isOpen]);
@@ -52,7 +52,7 @@ export function ListDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('ListT name is required');
+      setError("ListT name is required");
       return;
     }
 
@@ -68,12 +68,12 @@ export function ListDialog({
         });
 
         if (!res.success) {
-          setError(res.error || 'Failed to update list');
-          toast.error(res.error || 'Failed to update list');
+          setError(res.error || "Failed to update list");
+          toast.error(res.error || "Failed to update list");
           return;
         }
 
-        toast.success('ListT updated successfully');
+        toast.success("ListT updated successfully");
       } else {
         const res = await createList({
           name: name.trim(),
@@ -82,19 +82,19 @@ export function ListDialog({
         });
 
         if (!res.success) {
-          setError(res.error || 'Failed to create list');
-          toast.error(res.error || 'Failed to create list');
+          setError(res.error || "Failed to create list");
+          toast.error(res.error || "Failed to create list");
           return;
         }
 
-        toast.success('ListT created successfully');
+        toast.success("ListT created successfully");
       }
 
       onSuccess();
       onClose();
     } catch (err: unknown) {
       const errMsg =
-        err instanceof Error ? err.message : 'An unexpected error occurred';
+        err instanceof Error ? err.message : "An unexpected error occurred";
       setError(errMsg);
       toast.error(errMsg);
     } finally {
@@ -103,14 +103,14 @@ export function ListDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit ListT' : 'Create ListT'}</DialogTitle>
+          <DialogTitle>{isEditing ? "Edit ListT" : "Create ListT"}</DialogTitle>
           <DialogDescription>
             {isEditing
-              ? 'Update list details and subscriber preferences.'
-              : 'Create a new mailing list to organize your contacts.'}
+              ? "Update list details and subscriber preferences."
+              : "Create a new mailing list to organize your contacts."}
           </DialogDescription>
         </DialogHeader>
 
@@ -129,7 +129,7 @@ export function ListDialog({
               id="list-name"
               placeholder="e.g. Newsletter Subscribers"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
               disabled={loading}
               maxLength={100}
               required
@@ -145,7 +145,7 @@ export function ListDialog({
               rows={3}
               placeholder="Describe the purpose of this list..."
               value={description}
-              onChange={e => setDescription(e.target.value)}
+              onChange={(e) => setDescription(e.target.value)}
               disabled={loading}
               maxLength={500}
               className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
@@ -159,7 +159,9 @@ export function ListDialog({
             <select
               id="list-status"
               value={status}
-              onChange={e => setStatus(e.target.value as 'ACTIVE' | 'ARCHIVED')}
+              onChange={(e) =>
+                setStatus(e.target.value as "ACTIVE" | "ARCHIVED")
+              }
               disabled={loading}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -180,11 +182,11 @@ export function ListDialog({
             <Button type="submit" disabled={loading}>
               {loading
                 ? isEditing
-                  ? 'Saving...'
-                  : 'Creating...'
+                  ? "Saving..."
+                  : "Creating..."
                 : isEditing
-                  ? 'Save Changes'
-                  : 'Create ListT'}
+                  ? "Save Changes"
+                  : "Create ListT"}
             </Button>
           </DialogFooter>
         </form>

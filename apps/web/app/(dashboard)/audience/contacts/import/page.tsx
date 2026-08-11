@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Papa from 'papaparse';
-import { Button } from '@repo/ui/components/button';
+import React, { useState, useEffect } from "react";
+import Papa from "papaparse";
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardContent,
@@ -10,9 +10,9 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from '@repo/ui/components/card';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+} from "@repo/ui/components/card";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Table,
   TableBody,
@@ -20,19 +20,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   uploadContactsCsv,
   getImportJobStatus,
   revalidateContacts,
-} from '../../../../../lib/actions/contacts';
-import { ArrowLeft, CheckCircle2, Loader2, XCircle } from 'lucide-react';
-import Link from 'next/link';
+} from "../../../../../lib/actions/contacts";
+import { ArrowLeft, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import Link from "next/link";
 
-type Step = 'UPLOAD' | 'MAPPING' | 'PROGRESS' | 'SUMMARY';
+type Step = "UPLOAD" | "MAPPING" | "PROGRESS" | "SUMMARY";
 
 export default function ImportContactsPage() {
-  const [step, setStep] = useState<Step>('UPLOAD');
+  const [step, setStep] = useState<Step>("UPLOAD");
   const [file, setFile] = useState<File | null>(null);
   const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
   const [mappings, setMappings] = useState<Record<string, string>>({});
@@ -49,11 +49,11 @@ export default function ImportContactsPage() {
   } | null>(null);
 
   const contactFields = [
-    { value: 'firstName', label: 'First Name' },
-    { value: 'lastName', label: 'Last Name' },
-    { value: 'email', label: 'Email Address *' },
-    { value: 'phone', label: 'Phone Number' },
-    { value: 'company', label: 'Company' },
+    { value: "firstName", label: "First Name" },
+    { value: "lastName", label: "Last Name" },
+    { value: "email", label: "Email Address *" },
+    { value: "phone", label: "Phone Number" },
+    { value: "company", label: "Company" },
   ];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,23 +65,23 @@ export default function ImportContactsPage() {
       Papa.parse(selectedFile, {
         header: true,
         preview: 1,
-        complete: results => {
+        complete: (results) => {
           if (results.meta.fields) {
             setCsvHeaders(results.meta.fields);
 
             // Auto-map where possible
             const initialMap: Record<string, string> = {};
-            results.meta.fields.forEach(header => {
+            results.meta.fields.forEach((header) => {
               const lower = header.toLowerCase();
-              if (lower.includes('email')) initialMap[header] = 'email';
-              else if (lower.includes('first') && lower.includes('name'))
-                initialMap[header] = 'firstName';
-              else if (lower.includes('last') && lower.includes('name'))
-                initialMap[header] = 'lastName';
-              else if (lower.includes('phone')) initialMap[header] = 'phone';
-              else if (lower.includes('company'))
-                initialMap[header] = 'company';
-              else initialMap[header] = ''; // skip
+              if (lower.includes("email")) initialMap[header] = "email";
+              else if (lower.includes("first") && lower.includes("name"))
+                initialMap[header] = "firstName";
+              else if (lower.includes("last") && lower.includes("name"))
+                initialMap[header] = "lastName";
+              else if (lower.includes("phone")) initialMap[header] = "phone";
+              else if (lower.includes("company"))
+                initialMap[header] = "company";
+              else initialMap[header] = ""; // skip
             });
             setMappings(initialMap);
           }
@@ -92,7 +92,7 @@ export default function ImportContactsPage() {
 
   const handleStartMapping = () => {
     if (file && csvHeaders.length > 0) {
-      setStep('MAPPING');
+      setStep("MAPPING");
     }
   };
 
@@ -100,8 +100,8 @@ export default function ImportContactsPage() {
     if (!file) return;
 
     // Validate mapping has email
-    if (!Object.values(mappings).includes('email')) {
-      alert('You must map at least one column to Email Address.');
+    if (!Object.values(mappings).includes("email")) {
+      alert("You must map at least one column to Email Address.");
       return;
     }
 
@@ -114,31 +114,31 @@ export default function ImportContactsPage() {
     }
 
     const formData = new FormData();
-    formData.append('file', file);
-    formData.append('mappings', JSON.stringify(finalMappings));
+    formData.append("file", file);
+    formData.append("mappings", JSON.stringify(finalMappings));
 
     const res = await uploadContactsCsv(formData);
     setIsUploading(false);
 
     if (res.success && res.jobId) {
       setJobId(res.jobId);
-      setStep('PROGRESS');
+      setStep("PROGRESS");
     } else {
-      alert(res.error || 'Failed to start import');
+      alert(res.error || "Failed to start import");
     }
   };
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
 
-    if (step === 'PROGRESS' && jobId) {
+    if (step === "PROGRESS" && jobId) {
       interval = setInterval(async () => {
         const res = await getImportJobStatus(jobId);
         if (res.success && res.data) {
           setJobStatus(res.data);
 
-          if (res.data.status === 'COMPLETED' || res.data.status === 'FAILED') {
-            setStep('SUMMARY');
+          if (res.data.status === "COMPLETED" || res.data.status === "FAILED") {
+            setStep("SUMMARY");
             clearInterval(interval);
             // Bust the contacts list cache so new data appears
             void revalidateContacts();
@@ -169,7 +169,7 @@ export default function ImportContactsPage() {
       </div>
 
       <div className="max-w-3xl">
-        {step === 'UPLOAD' && (
+        {step === "UPLOAD" && (
           <Card>
             <CardHeader>
               <CardTitle>1. Upload CSV</CardTitle>
@@ -196,7 +196,7 @@ export default function ImportContactsPage() {
           </Card>
         )}
 
-        {step === 'MAPPING' && (
+        {step === "MAPPING" && (
           <Card>
             <CardHeader>
               <CardTitle>2. Map Columns</CardTitle>
@@ -213,14 +213,14 @@ export default function ImportContactsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {csvHeaders.map(header => (
+                  {csvHeaders.map((header) => (
                     <TableRow key={header}>
                       <TableCell className="font-medium">{header}</TableCell>
                       <TableCell>
                         <select
                           className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                          value={mappings[header] || ''}
-                          onChange={e =>
+                          value={mappings[header] || ""}
+                          onChange={(e) =>
                             setMappings({
                               ...mappings,
                               [header]: e.target.value,
@@ -228,7 +228,7 @@ export default function ImportContactsPage() {
                           }
                         >
                           <option value="">-- Skip Column --</option>
-                          {contactFields.map(field => (
+                          {contactFields.map((field) => (
                             <option key={field.value} value={field.value}>
                               {field.label}
                             </option>
@@ -241,17 +241,17 @@ export default function ImportContactsPage() {
               </Table>
             </CardContent>
             <CardFooter className="flex justify-between">
-              <Button variant="outline" onClick={() => setStep('UPLOAD')}>
+              <Button variant="outline" onClick={() => setStep("UPLOAD")}>
                 Back
               </Button>
               <Button onClick={handleStartImport} disabled={isUploading}>
-                {isUploading ? 'Starting Import...' : 'Start Import'}
+                {isUploading ? "Starting Import..." : "Start Import"}
               </Button>
             </CardFooter>
           </Card>
         )}
 
-        {step === 'PROGRESS' && (
+        {step === "PROGRESS" && (
           <Card>
             <CardHeader>
               <CardTitle>3. Importing Contacts</CardTitle>
@@ -263,7 +263,7 @@ export default function ImportContactsPage() {
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
               <div className="text-center">
                 <p className="font-medium text-lg">
-                  {jobStatus?.status || 'PENDING'}
+                  {jobStatus?.status || "PENDING"}
                 </p>
                 <p className="text-muted-foreground text-base">
                   Processed {jobStatus?.processed || 0} rows
@@ -273,7 +273,7 @@ export default function ImportContactsPage() {
           </Card>
         )}
 
-        {step === 'SUMMARY' && jobStatus && (
+        {step === "SUMMARY" && jobStatus && (
           <Card>
             <CardHeader>
               <CardTitle>4. Import Summary</CardTitle>

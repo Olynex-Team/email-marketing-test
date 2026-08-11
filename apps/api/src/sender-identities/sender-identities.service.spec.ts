@@ -1,10 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SenderIdentitiesService } from './sender-identities.service';
 import { prisma } from '@repo/database';
-import {
-  ConflictException,
-  BadRequestException,
-} from '@nestjs/common';
+import { ConflictException, BadRequestException } from '@nestjs/common';
 import { EmailProviderFactory, encryptCredentials } from '@repo/email';
 import { DomainsService } from '../domains/domains.service';
 
@@ -99,7 +96,10 @@ describe('SenderIdentitiesService', () => {
         mockActiveProvider,
       );
       (prisma.senderIdentity.count as jest.Mock).mockResolvedValue(0);
-      mockDomainsService.checkSendingEligibility.mockResolvedValue({ isEligible: true, hasRecord: true });
+      mockDomainsService.checkSendingEligibility.mockResolvedValue({
+        isEligible: true,
+        hasRecord: true,
+      });
 
       const createdRecord = {
         id: mockSenderId,

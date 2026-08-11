@@ -1,67 +1,66 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { cn } from '@repo/ui/lib/utils';
-import { Settings, Server, UserCheck, Key, Globe, Webhook } from 'lucide-react';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@repo/ui/lib/utils";
+import { Settings, Server, UserCheck, Key, Globe, Webhook } from "lucide-react";
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
 
   const tabs = [
     {
-      name: 'General & Configuration',
-      href: '/settings',
+      name: "General & Configuration",
+      href: "/settings",
       icon: Settings,
-      active: pathname === '/settings',
+      active: pathname === "/settings",
     },
     {
-      name: 'Domains',
-      href: '/settings/domains',
+      name: "Domains",
+      href: "/settings/domains",
       icon: Globe,
-      active: pathname.startsWith('/settings/domains'),
+      active: pathname.startsWith("/settings/domains"),
     },
     {
-      name: 'Email Providers',
-      href: '/settings/email-providers',
+      name: "Email Providers",
+      href: "/settings/email-providers",
       icon: Server,
-      active: pathname.startsWith('/settings/email-providers'),
+      active: pathname.startsWith("/settings/email-providers"),
     },
     {
-      name: 'Sender Identities',
-      href: '/settings/sender-identities',
+      name: "Sender Identities",
+      href: "/settings/sender-identities",
       icon: UserCheck,
-      active: pathname.startsWith('/settings/sender-identities'),
+      active: pathname.startsWith("/settings/sender-identities"),
     },
     {
-      name: 'API Keys & Access',
-      href: '/settings/api-keys',
+      name: "API Keys & Access",
+      href: "/settings/api-keys",
       icon: Key,
-      active: pathname.startsWith('/settings/api-keys'),
+      active: pathname.startsWith("/settings/api-keys"),
     },
     {
-      name: 'Webhooks',
-      href: '/settings/webhooks',
+      name: "Webhooks",
+      href: "/settings/webhooks",
       icon: Webhook,
-      active: pathname.startsWith('/settings/webhooks'),
+      active: pathname.startsWith("/settings/webhooks"),
     },
   ];
-
 
   return (
     <div className="flex border-b border-border mb-6">
       <div className="flex space-x-2">
-        {tabs.map(tab => {
+        {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
             <Link
               key={tab.name}
               href={tab.href}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 text-base font-medium border-b-2 transition-colors -mb-px',
+                "flex items-center gap-2 px-4 py-2.5 text-base font-medium border-b-2 transition-colors -mb-px",
                 tab.active
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border',
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
               )}
             >
               <Icon className="h-4 w-4" />

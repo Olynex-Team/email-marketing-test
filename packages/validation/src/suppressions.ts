@@ -1,12 +1,12 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const suppressionReasonSchema = z.enum([
-  'UNSUBSCRIBED',
-  'HARD_BOUNCE',
-  'COMPLAINT',
-  'MANUAL',
-  'DOMAIN',
-  'SYSTEM',
+  "UNSUBSCRIBED",
+  "HARD_BOUNCE",
+  "COMPLAINT",
+  "MANUAL",
+  "DOMAIN",
+  "SYSTEM",
 ]);
 
 export const querySuppressionsSchema = z.object({

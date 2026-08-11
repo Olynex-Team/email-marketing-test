@@ -6,13 +6,21 @@ import Link from "next/link";
 import { CheckCircle, XCircle, Loader } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
 import { Button } from "@repo/ui/components/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/components/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
-  
-  const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
+
+  const [status, setStatus] = useState<"loading" | "success" | "error">(
+    "loading",
+  );
   const [message, setMessage] = useState<string>("");
 
   useEffect(() => {
@@ -47,7 +55,9 @@ function VerifyEmailContent() {
     <div className="flex min-h-screen w-full items-center justify-center p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold">Email Verification</CardTitle>
+          <CardTitle className="text-2xl font-bold">
+            Email Verification
+          </CardTitle>
           <CardDescription>
             {status === "loading" ? "Verifying your email..." : message}
           </CardDescription>
@@ -55,9 +65,15 @@ function VerifyEmailContent() {
 
         <CardContent className="flex flex-col items-center">
           <div className="mb-6 flex justify-center">
-            {status === "loading" && <Loader className="h-12 w-12 animate-spin text-primary" />}
-            {status === "success" && <CheckCircle className="h-12 w-12 text-green-500" />}
-            {status === "error" && <XCircle className="h-12 w-12 text-destructive" />}
+            {status === "loading" && (
+              <Loader className="h-12 w-12 animate-spin text-primary" />
+            )}
+            {status === "success" && (
+              <CheckCircle className="h-12 w-12 text-green-500" />
+            )}
+            {status === "error" && (
+              <XCircle className="h-12 w-12 text-destructive" />
+            )}
           </div>
 
           {status !== "loading" && (
@@ -73,14 +89,16 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-screen w-full items-center justify-center p-4">
-        <Card className="flex w-full max-w-md flex-col items-center p-6 text-muted-foreground">
-          <Loader className="mb-4 h-12 w-12 animate-spin text-primary" />
-          <p>Loading...</p>
-        </Card>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen w-full items-center justify-center p-4">
+          <Card className="flex w-full max-w-md flex-col items-center p-6 text-muted-foreground">
+            <Loader className="mb-4 h-12 w-12 animate-spin text-primary" />
+            <p>Loading...</p>
+          </Card>
+        </div>
+      }
+    >
       <VerifyEmailContent />
     </Suspense>
   );

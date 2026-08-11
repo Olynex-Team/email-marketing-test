@@ -1,9 +1,9 @@
-export const TRACKING_QUEUE_NAME = 'tracking';
-export const TRACKING_DLQ_NAME = 'tracking-dlq';
+export const TRACKING_QUEUE_NAME = "tracking";
+export const TRACKING_DLQ_NAME = "tracking-dlq";
 
 export enum TrackingJobActions {
-  PROCESS_EVENTS = 'tracking-process-events',
-  DEAD_LETTER_EVENT = 'tracking-dead-letter-event',
+  PROCESS_EVENTS = "tracking-process-events",
+  DEAD_LETTER_EVENT = "tracking-dead-letter-event",
 }
 
 export interface ProcessTrackingEventsPayload {

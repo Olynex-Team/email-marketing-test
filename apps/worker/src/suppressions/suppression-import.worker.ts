@@ -1,12 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job } from 'bullmq';
-import { prisma, SuppressionReason, SuppressionSource } from '@repo/database';
+import { Injectable, Logger } from "@nestjs/common";
+import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { Job } from "bullmq";
+import { prisma, SuppressionReason, SuppressionSource } from "@repo/database";
 import {
   SUPPRESSION_IMPORT_QUEUE_NAME,
   SuppressionJobActions,
   SuppressionImportPayload,
-} from '@repo/queue';
+} from "@repo/queue";
 
 @Processor(SUPPRESSION_IMPORT_QUEUE_NAME)
 @Injectable()
@@ -20,18 +20,22 @@ export class SuppressionImportWorker extends WorkerHost {
       return this.handleProcessImport(job.data);
     }
 
-    this.logger.warn(`Unknown job name: ${job.name} in suppression import queue`);
-    return { status: 'ignored' };
+    this.logger.warn(
+      `Unknown job name: ${job.name} in suppression import queue`,
+    );
+    return { status: "ignored" };
   }
 
   private async handleProcessImport(payload: SuppressionImportPayload) {
     // In a real application, download file from payload.fileUrl and parse CSV stream.
     // Here we'll simulate processing a batch of records.
-    this.logger.log(`Downloading and processing CSV from ${payload.fileUrl} for account ${payload.accountId}`);
+    this.logger.log(
+      `Downloading and processing CSV from ${payload.fileUrl} for account ${payload.accountId}`,
+    );
 
     const simulatedRecords = [
-      { email: 'import1@example.com', reason: 'MANUAL' },
-      { email: 'import2@example.com', reason: 'DOMAIN' },
+      { email: "import1@example.com", reason: "MANUAL" },
+      { email: "import2@example.com", reason: "DOMAIN" },
     ];
 
     let processedCount = 0;
@@ -56,15 +60,19 @@ export class SuppressionImportWorker extends WorkerHost {
         data: {
           accountId: payload.accountId,
           email: normalizedEmail,
-          reason: (record.reason as SuppressionReason) || SuppressionReason.MANUAL,
-          source: payload.source as SuppressionSource || SuppressionSource.IMPORT,
+          reason:
+            (record.reason as SuppressionReason) || SuppressionReason.MANUAL,
+          source:
+            (payload.source as SuppressionSource) || SuppressionSource.IMPORT,
           active: true,
         },
       });
       processedCount++;
     }
 
-    this.logger.log(`Import finished. Processed: ${processedCount}, Skipped: ${skippedCount}`);
+    this.logger.log(
+      `Import finished. Processed: ${processedCount}, Skipped: ${skippedCount}`,
+    );
     return { processedCount, skippedCount };
   }
 }

@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import { Button } from "@repo/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,13 +11,13 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { FileEdit, Trash2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { deleteList } from '../../../../lib/actions/lists';
-import { ListDialog } from './list-dialog';
-import { ListT } from '@/types/lists';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { FileEdit, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { deleteList } from "../../../../lib/actions/lists";
+import { ListDialog } from "./list-dialog";
+import { ListT } from "@/types/lists";
 
 export function ListHeaderActions({ list }: { list: ListT }) {
   const router = useRouter();
@@ -30,13 +30,13 @@ export function ListHeaderActions({ list }: { list: ListT }) {
       setIsDeleting(true);
       const res = await deleteList(list.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to delete list');
+        toast.error(res.error || "Failed to delete list");
       } else {
         toast.success(`List "${list.name}" deleted successfully`);
-        router.push('/audience/lists');
+        router.push("/audience/lists");
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete list');
+      toast.error(err instanceof Error ? err.message : "Failed to delete list");
     } finally {
       setIsDeleting(false);
       setIsDeleteDialogOpen(false);
@@ -94,7 +94,7 @@ export function ListHeaderActions({ list }: { list: ListT }) {
               onClick={handleDelete}
               disabled={isDeleting}
             >
-              {isDeleting ? 'Deleting...' : 'Delete List'}
+              {isDeleting ? "Deleting..." : "Delete List"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

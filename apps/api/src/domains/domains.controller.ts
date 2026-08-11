@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards, Patch } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  UseGuards,
+  Patch,
+} from '@nestjs/common';
 import { DomainsService } from './domains.service';
 import { DnsVerificationService } from './dns-verification.service';
 import { AuthGuard } from '../auth/guards/auth.guard';
@@ -55,7 +64,10 @@ export class DomainsController {
     @CurrentAccountId() accountId: string,
     @Param('id') id: string,
   ) {
-    const data = await this.dnsVerificationService.verifyOwnership(accountId, id);
+    const data = await this.dnsVerificationService.verifyOwnership(
+      accountId,
+      id,
+    );
     return { success: true, data };
   }
 

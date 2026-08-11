@@ -1,19 +1,19 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Save } from 'lucide-react';
-import { apiFetch } from '../../../lib/api';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Save } from "lucide-react";
+import { apiFetch } from "../../../lib/api";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -22,23 +22,23 @@ export default function ProfilePage() {
   );
   const [loading, setLoading] = useState(true);
 
-  const [fullName, setFullName] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   const [status, setStatus] = useState<
-    'idle' | 'loading' | 'success' | 'error'
-  >('idle');
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await apiFetch('/auth/me');
+        const res = await apiFetch("/auth/me");
         setUser(res.data);
-        setFullName(res.data.name || '');
+        setFullName(res.data.name || "");
       } catch {
-        router.push('/login');
+        router.push("/login");
       } finally {
         setLoading(false);
       }
@@ -48,7 +48,7 @@ export default function ProfilePage() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('loading');
+    setStatus("loading");
     setMessage(null);
 
     const payload: Record<string, string> = {};
@@ -59,26 +59,26 @@ export default function ProfilePage() {
     }
 
     if (Object.keys(payload).length === 0) {
-      setStatus('idle');
+      setStatus("idle");
       return;
     }
 
     try {
-      const res = await apiFetch('/users/profile', {
-        method: 'PATCH',
+      const res = await apiFetch("/users/profile", {
+        method: "PATCH",
         body: JSON.stringify(payload),
       });
       setUser(res.data);
-      setStatus('success');
-      setMessage('Profile updated successfully');
-      setCurrentPassword('');
-      setNewPassword('');
+      setStatus("success");
+      setMessage("Profile updated successfully");
+      setCurrentPassword("");
+      setNewPassword("");
     } catch (err: unknown) {
-      setStatus('error');
+      setStatus("error");
       if (err instanceof Error) {
-        setMessage(err.message || 'Failed to update profile');
+        setMessage(err.message || "Failed to update profile");
       } else {
-        setMessage('Failed to update profile');
+        setMessage("Failed to update profile");
       }
     }
   };
@@ -101,12 +101,12 @@ export default function ProfilePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {status === 'error' && message && (
+          {status === "error" && message && (
             <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
               {message}
             </div>
           )}
-          {status === 'success' && message && (
+          {status === "success" && message && (
             <div className="mb-4 rounded-md bg-green-500/15 p-3 text-base text-green-600 dark:text-green-400">
               {message}
             </div>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
                 <Input
                   id="email"
                   type="email"
-                  value={user?.email || ''}
+                  value={user?.email || ""}
                   disabled
                   className="bg-muted"
                 />
@@ -134,7 +134,7 @@ export default function ProfilePage() {
                   id="fullName"
                   type="text"
                   value={fullName}
-                  onChange={e => setFullName(e.target.value)}
+                  onChange={(e) => setFullName(e.target.value)}
                 />
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function ProfilePage() {
                   id="currentPassword"
                   type="password"
                   value={currentPassword}
-                  onChange={e => setCurrentPassword(e.target.value)}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Required if setting a new password"
                 />
               </div>
@@ -159,14 +159,14 @@ export default function ProfilePage() {
                   id="newPassword"
                   type="password"
                   value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
+                  onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
             </div>
 
-            <Button type="submit" disabled={status === 'loading'}>
+            <Button type="submit" disabled={status === "loading"}>
               <Save className="mr-2 h-4 w-4" />
-              {status === 'loading' ? 'Saving...' : 'Save Changes'}
+              {status === "loading" ? "Saving..." : "Save Changes"}
             </Button>
           </form>
         </CardContent>

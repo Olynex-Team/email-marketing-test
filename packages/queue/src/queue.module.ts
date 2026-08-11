@@ -1,20 +1,29 @@
-import { DynamicModule, Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bullmq';
-import { EMAIL_QUEUE_NAME } from './queues/email.queue';
-import { CONTACTS_IMPORT_QUEUE_NAME } from './queues/contacts.queue';
-import { CONTACTS_EXPORT_QUEUE_NAME } from './queues/contacts-export.queue';
-import { CAMPAIGN_QUEUE_NAME } from './queues/campaign.queue';
-import { AUTOMATION_QUEUE_NAME } from './queues/automation.queue';
-import { WEBHOOK_QUEUE_NAME, WEBHOOK_DLQ_NAME } from './queues/webhook.queue';
-import { TRACKING_QUEUE_NAME, TRACKING_DLQ_NAME } from './queues/tracking.queue';
-import { SUPPRESSION_IMPORT_QUEUE_NAME, SUPPRESSION_EXPORT_QUEUE_NAME } from './queues/suppression.queue';
-
+import { DynamicModule, Module } from "@nestjs/common";
+import { BullModule } from "@nestjs/bullmq";
+import { EMAIL_QUEUE_NAME } from "./queues/email.queue";
+import { CONTACTS_IMPORT_QUEUE_NAME } from "./queues/contacts.queue";
+import { CONTACTS_EXPORT_QUEUE_NAME } from "./queues/contacts-export.queue";
+import { CAMPAIGN_QUEUE_NAME } from "./queues/campaign.queue";
+import { AUTOMATION_QUEUE_NAME } from "./queues/automation.queue";
+import { WEBHOOK_QUEUE_NAME, WEBHOOK_DLQ_NAME } from "./queues/webhook.queue";
+import {
+  TRACKING_QUEUE_NAME,
+  TRACKING_DLQ_NAME,
+} from "./queues/tracking.queue";
+import {
+  SUPPRESSION_IMPORT_QUEUE_NAME,
+  SUPPRESSION_EXPORT_QUEUE_NAME,
+} from "./queues/suppression.queue";
+import {
+  OUTBOUND_WEBHOOK_QUEUE_NAME,
+  OUTBOUND_WEBHOOK_DLQ_NAME,
+} from "./queues/outbound-webhook.queue";
 @Module({})
 export class QueueModule {
   static forRoot(_redisUrl?: string): DynamicModule {
     // If not provided, fallback to standard env vars or localhost
-    const host = process.env.REDIS_HOST || 'localhost';
-    const port = parseInt(process.env.REDIS_PORT || '6379', 10);
+    const host = process.env.REDIS_HOST || "localhost";
+    const port = parseInt(process.env.REDIS_PORT || "6379", 10);
     const password = process.env.REDIS_PASSWORD || undefined;
 
     return {
@@ -106,12 +115,43 @@ export class QueueModule {
   }
 
   static registerSuppressionQueues(): DynamicModule {
-    const q1 = BullModule.registerQueue({ name: SUPPRESSION_IMPORT_QUEUE_NAME });
-    const q2 = BullModule.registerQueue({ name: SUPPRESSION_EXPORT_QUEUE_NAME });
+    const q1 = BullModule.registerQueue({
+      name: SUPPRESSION_IMPORT_QUEUE_NAME,
+    });
+    const q2 = BullModule.registerQueue({
+      name: SUPPRESSION_EXPORT_QUEUE_NAME,
+    });
     return {
       module: QueueModule,
       imports: [q1, q2],
       exports: [q1, q2],
+    };
+  }
+
+  static registerOutboundWebhookQueue(): DynamicModule {
+    const q = BullModule.registerQueue({
+      name: OUTBOUND_WEBHOOK_QUEUE_NAME,
+      defaultJobOptions: {
+        attempts: 5,
+        backoff: {
+          type: "exponential",
+          delay: 10000,
+        },
+      },
+    });
+    return {
+      module: QueueModule,
+      imports: [q],
+      exports: [q],
+    };
+  }
+
+  static registerOutboundWebhookDlq(): DynamicModule {
+    const q = BullModule.registerQueue({ name: OUTBOUND_WEBHOOK_DLQ_NAME });
+    return {
+      module: QueueModule,
+      imports: [q],
+      exports: [q],
     };
   }
 }

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,15 +8,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { updateSenderIdentity } from '../../../../lib/actions/sender-identities';
-import { getEmailProviders } from '../../../../lib/actions/email-providers';
-import type { SenderIdentityT } from '../../../../types/sender-identities';
-import type { EmailProviderT } from '../../../../types/email-providers';
-import { Loader2, AlertCircle, Edit3 } from 'lucide-react';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { updateSenderIdentity } from "../../../../lib/actions/sender-identities";
+import { getEmailProviders } from "../../../../lib/actions/email-providers";
+import type { SenderIdentityT } from "../../../../types/sender-identities";
+import type { EmailProviderT } from "../../../../types/email-providers";
+import { Loader2, AlertCircle, Edit3 } from "lucide-react";
 
 interface EditSenderDialogProps {
   sender: SenderIdentityT | null;
@@ -35,17 +35,17 @@ export function EditSenderDialog({
   const [providers, setProviders] = useState<EmailProviderT[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [name, setName] = useState('');
-  const [replyTo, setReplyTo] = useState('');
-  const [providerId, setProviderId] = useState('');
+  const [name, setName] = useState("");
+  const [replyTo, setReplyTo] = useState("");
+  const [providerId, setProviderId] = useState("");
   const [isDefault, setIsDefault] = useState(false);
 
   useEffect(() => {
     if (sender && open) {
       setError(null);
-      setName(sender.name || '');
-      setReplyTo(sender.replyTo || '');
-      setProviderId(sender.providerId || '');
+      setName(sender.name || "");
+      setReplyTo(sender.replyTo || "");
+      setProviderId(sender.providerId || "");
       setIsDefault(sender.isDefault || false);
       loadProviders();
     }
@@ -55,7 +55,7 @@ export function EditSenderDialog({
     const res = await getEmailProviders({
       page: 1,
       limit: 100,
-      status: 'ACTIVE',
+      status: "ACTIVE",
     });
     if (res.success && res.data) {
       setProviders(res.data.items);
@@ -67,7 +67,7 @@ export function EditSenderDialog({
     if (!sender) return;
 
     if (!name.trim() || !providerId) {
-      setError('Please provide a name and select an email provider.');
+      setError("Please provide a name and select an email provider.");
       return;
     }
 
@@ -87,7 +87,7 @@ export function EditSenderDialog({
       onOpenChange(false);
       onSuccess();
     } else {
-      setError(res.error || 'Failed to update sender identity.');
+      setError(res.error || "Failed to update sender identity.");
     }
   };
 
@@ -140,7 +140,7 @@ export function EditSenderDialog({
               id="edit-name"
               placeholder="e.g. Olynex Support"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
@@ -152,7 +152,7 @@ export function EditSenderDialog({
               type="email"
               placeholder="e.g. replies@yourdomain.com"
               value={replyTo}
-              onChange={e => setReplyTo(e.target.value)}
+              onChange={(e) => setReplyTo(e.target.value)}
             />
           </div>
 
@@ -162,25 +162,25 @@ export function EditSenderDialog({
               id="edit-provider"
               className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
               value={providerId}
-              onChange={e => setProviderId(e.target.value)}
+              onChange={(e) => setProviderId(e.target.value)}
               required
             >
-              {providers.map(p => (
+              {providers.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} ({p.type === 'AWS_SES' ? 'AWS SES' : 'SMTP'}
-                  {p.isDefault ? ' - Default' : ''})
+                  {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
+                  {p.isDefault ? " - Default" : ""})
                 </option>
               ))}
             </select>
           </div>
 
-          {sender.status === 'VERIFIED' && (
+          {sender.status === "VERIFIED" && (
             <div className="pt-2 border-t">
               <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isDefault}
-                  onChange={e => setIsDefault(e.target.checked)}
+                  onChange={(e) => setIsDefault(e.target.checked)}
                   className="rounded border-input text-primary focus:ring-primary"
                 />
                 <span>Set as default sender identity for this account</span>
@@ -204,7 +204,7 @@ export function EditSenderDialog({
                   Saving...
                 </>
               ) : (
-                'Save Changes'
+                "Save Changes"
               )}
             </Button>
           </DialogFooter>

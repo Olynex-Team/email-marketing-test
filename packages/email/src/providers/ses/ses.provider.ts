@@ -4,23 +4,29 @@ import {
   GetAccountCommand,
   CreateEmailIdentityCommand,
   GetEmailIdentityCommand,
-} from '@aws-sdk/client-sesv2';
+} from "@aws-sdk/client-sesv2";
 import type {
   EmailProvider,
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
   VerifySenderIdentityResult,
-} from '../email-provider.interface';
-import type { AwsSesCredentials } from '../../types';
+} from "../email-provider.interface";
+import type { AwsSesCredentials } from "../../types";
 
 export class AwsSesProvider implements EmailProvider {
   private readonly client: SESv2Client;
   private readonly configurationSet?: string;
 
   constructor(private readonly credentials: AwsSesCredentials) {
-    if (!credentials.region || !credentials.accessKeyId || !credentials.secretAccessKey) {
-      throw new Error('AWS SES requires region, accessKeyId, and secretAccessKey');
+    if (
+      !credentials.region ||
+      !credentials.accessKeyId ||
+      !credentials.secretAccessKey
+    ) {
+      throw new Error(
+        "AWS SES requires region, accessKeyId, and secretAccessKey",
+      );
     }
 
     this.configurationSet = credentials.configurationSet;
@@ -49,41 +55,44 @@ export class AwsSesProvider implements EmailProvider {
         EmailIdentity: domain,
       });
       const identity = await this.client.send(getCommand);
-      
+
       const records = [];
-      
+
       if (identity.DkimAttributes?.Tokens) {
         for (const token of identity.DkimAttributes.Tokens) {
           records.push({
-            type: 'CNAME',
+            type: "CNAME",
             hostname: `${token}._domainkey.${domain}`,
             value: `${token}.dkim.amazonses.com`,
-            purpose: 'DKIM',
+            purpose: "DKIM",
             required: true,
-            status: 'PENDING',
+            status: "PENDING",
           });
         }
       }
 
       return records;
     } catch (getErr: any) {
-      if (getErr.name === 'NotFoundException' || getErr.$metadata?.httpStatusCode === 404) {
+      if (
+        getErr.name === "NotFoundException" ||
+        getErr.$metadata?.httpStatusCode === 404
+      ) {
         // If it doesn't exist, try to create it so we can get DKIM tokens
         const createCommand = new CreateEmailIdentityCommand({
           EmailIdentity: domain,
         });
         const created = await this.client.send(createCommand);
-        
+
         const records = [];
         if (created.DkimAttributes?.Tokens) {
           for (const token of created.DkimAttributes.Tokens) {
             records.push({
-              type: 'CNAME',
+              type: "CNAME",
               hostname: `${token}._domainkey.${domain}`,
               value: `${token}.dkim.amazonses.com`,
-              purpose: 'DKIM',
+              purpose: "DKIM",
               required: true,
-              status: 'PENDING',
+              status: "PENDING",
             });
           }
         }
@@ -96,7 +105,7 @@ export class AwsSesProvider implements EmailProvider {
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
       const command = new SendEmailCommand({
-        FromEmailAddress: options.from || 'noreply@example.com',
+        FromEmailAddress: options.from || "noreply@example.com",
         Destination: {
           ToAddresses: [options.to],
         },
@@ -105,12 +114,12 @@ export class AwsSesProvider implements EmailProvider {
           Simple: {
             Subject: {
               Data: options.subject,
-              Charset: 'UTF-8',
+              Charset: "UTF-8",
             },
             Body: {
               Html: {
                 Data: options.html,
-                Charset: 'UTF-8',
+                Charset: "UTF-8",
               },
             },
           },
@@ -126,7 +135,7 @@ export class AwsSesProvider implements EmailProvider {
       };
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'Unknown AWS SES error';
+        error instanceof Error ? error.message : "Unknown AWS SES error";
       return {
         success: false,
         error: errorMessage,
@@ -148,16 +157,18 @@ export class AwsSesProvider implements EmailProvider {
       };
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'Failed to connect to AWS SES';
+        error instanceof Error ? error.message : "Failed to connect to AWS SES";
       return {
         success: false,
-        message: 'AWS SES connection test failed',
+        message: "AWS SES connection test failed",
         error: errorMessage,
       };
     }
   }
 
-  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+  async verifySenderIdentity(
+    email: string,
+  ): Promise<VerifySenderIdentityResult> {
     try {
       // 1. Check if the identity already exists and check its status
       try {
@@ -166,30 +177,34 @@ export class AwsSesProvider implements EmailProvider {
         });
         const identity = await this.client.send(getCommand);
 
-        if (identity.VerificationStatus === 'SUCCESS') {
+        if (identity.VerificationStatus === "SUCCESS") {
           return {
             success: true,
-            status: 'VERIFIED',
-            message: 'Email identity is verified in AWS SES.',
+            status: "VERIFIED",
+            message: "Email identity is verified in AWS SES.",
           };
         }
 
-        if (identity.VerificationStatus === 'FAILED') {
+        if (identity.VerificationStatus === "FAILED") {
           return {
             success: false,
-            status: 'FAILED',
-            message: 'AWS SES verification failed for this email address.',
+            status: "FAILED",
+            message: "AWS SES verification failed for this email address.",
           };
         }
 
         return {
           success: true,
-          status: 'PENDING',
-          message: 'Verification is pending. AWS SES sent a confirmation email to this address.',
+          status: "PENDING",
+          message:
+            "Verification is pending. AWS SES sent a confirmation email to this address.",
         };
       } catch (getErr: any) {
         // If identity does not exist in SES, create it to trigger verification email
-        if (getErr.name === 'NotFoundException' || getErr.$metadata?.httpStatusCode === 404) {
+        if (
+          getErr.name === "NotFoundException" ||
+          getErr.$metadata?.httpStatusCode === 404
+        ) {
           const createCommand = new CreateEmailIdentityCommand({
             EmailIdentity: email,
           });
@@ -197,8 +212,9 @@ export class AwsSesProvider implements EmailProvider {
 
           return {
             success: true,
-            status: 'PENDING',
-            message: 'Verification initiated. AWS SES has dispatched a confirmation email to this address.',
+            status: "PENDING",
+            message:
+              "Verification initiated. AWS SES has dispatched a confirmation email to this address.",
           };
         }
 
@@ -206,12 +222,14 @@ export class AwsSesProvider implements EmailProvider {
       }
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'AWS SES sender verification failed';
+        error instanceof Error
+          ? error.message
+          : "AWS SES sender verification failed";
       return {
         success: false,
-        status: 'FAILED',
+        status: "FAILED",
         error: errorMessage,
-        message: 'Failed to verify sender identity with AWS SES.',
+        message: "Failed to verify sender identity with AWS SES.",
       };
     }
   }

@@ -31,14 +31,16 @@ export class IdempotencyInterceptor implements NestInterceptor {
     );
 
     const idempotencyHeader =
-      request.headers['idempotency-key'] || request.headers['x-idempotency-key'];
+      request.headers['idempotency-key'] ||
+      request.headers['x-idempotency-key'];
 
     if (!idempotencyHeader) {
       if (requiresIdempotency) {
         throw new BadRequestException({
           error: {
             code: 'MISSING_IDEMPOTENCY_KEY',
-            message: 'An Idempotency-Key header is strictly required for this operation',
+            message:
+              'An Idempotency-Key header is strictly required for this operation',
           },
         });
       }
@@ -66,7 +68,14 @@ export class IdempotencyInterceptor implements NestInterceptor {
       .update(JSON.stringify(request.body || {}))
       .digest('hex');
 
-    return from(this.handleIdempotencyPrecheck(accountId, idempotencyKey, request, requestHash)).pipe(
+    return from(
+      this.handleIdempotencyPrecheck(
+        accountId,
+        idempotencyKey,
+        request,
+        requestHash,
+      ),
+    ).pipe(
       switchMap((cachedResult) => {
         if (cachedResult) {
           response.setHeader('Idempotency-Replayed', 'true');
@@ -88,7 +97,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
                 },
               })
               .catch((err) => {
-                this.logger.error(`Failed to complete idempotency record: ${err.message}`);
+                this.logger.error(
+                  `Failed to complete idempotency record: ${err.message}`,
+                );
               });
           }),
           catchError((error) => {
@@ -125,7 +136,8 @@ export class IdempotencyInterceptor implements NestInterceptor {
         throw new ConflictException({
           error: {
             code: 'IDEMPOTENCY_CONFLICT',
-            message: 'Idempotency key was previously used with different request parameters',
+            message:
+              'Idempotency key was previously used with different request parameters',
           },
         });
       }
@@ -151,7 +163,8 @@ export class IdempotencyInterceptor implements NestInterceptor {
       throw new ConflictException({
         error: {
           code: 'CONCURRENT_REQUEST',
-          message: 'A concurrent request with the same Idempotency-Key is currently being processed',
+          message:
+            'A concurrent request with the same Idempotency-Key is currently being processed',
         },
       });
     }
@@ -186,7 +199,8 @@ export class IdempotencyInterceptor implements NestInterceptor {
             throw new ConflictException({
               error: {
                 code: 'IDEMPOTENCY_CONFLICT',
-                message: 'Idempotency key was previously used with different request parameters',
+                message:
+                  'Idempotency key was previously used with different request parameters',
               },
             });
           }

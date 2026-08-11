@@ -472,7 +472,7 @@ export class FormsService {
       const settings = await prisma.accountSettings.findUnique({
         where: { accountId: form.accountId },
       });
-      
+
       const formBehavior = form.behavior as Record<string, any> | undefined;
       let reactivate = true; // Default
 
@@ -497,7 +497,9 @@ export class FormsService {
         });
         isReactivated = true;
       } else {
-        throw new BadRequestException('Compliance Error: This email address is suppressed and cannot be resubscribed via this form.');
+        throw new BadRequestException(
+          'Compliance Error: This email address is suppressed and cannot be resubscribed via this form.',
+        );
       }
     }
 

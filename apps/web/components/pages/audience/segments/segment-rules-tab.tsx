@@ -1,20 +1,20 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
-import { Button } from '@repo/ui/components/button';
-import { Pencil, Filter, Sparkles } from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
-import { RuleBuilder } from './rule-builder';
-import { SegmentDialog } from './segment-dialog';
-import { getSegmentFilterOptions } from '../../../../lib/actions/segments';
-import { FilterOptionsResponse, SegmentT } from '@/types/segments';
+} from "@repo/ui/components/card";
+import { Button } from "@repo/ui/components/button";
+import { Pencil, Filter, Sparkles } from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { RuleBuilder } from "./rule-builder";
+import { SegmentDialog } from "./segment-dialog";
+import { getSegmentFilterOptions } from "../../../../lib/actions/segments";
+import { FilterOptionsResponse, SegmentT } from "@/types/segments";
 
 export function SegmentRulesTab({ segment }: { segment: SegmentT }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -24,7 +24,7 @@ export function SegmentRulesTab({ segment }: { segment: SegmentT }) {
   });
 
   useEffect(() => {
-    getSegmentFilterOptions().then(res => {
+    getSegmentFilterOptions().then((res) => {
       if (res.success && res.data) {
         setFilterOptions(res.data);
       }
@@ -43,8 +43,8 @@ export function SegmentRulesTab({ segment }: { segment: SegmentT }) {
               Segmentation Logic & Criteria
             </CardTitle>
             <Badge variant="outline" className="text-sm">
-              {conditionCount} {conditionCount === 1 ? 'Rule' : 'Rules'} (
-              {segment.rules?.matchType || 'AND'})
+              {conditionCount} {conditionCount === 1 ? "Rule" : "Rules"} (
+              {segment.rules?.matchType || "AND"})
             </Badge>
           </div>
           <CardDescription className="text-sm">

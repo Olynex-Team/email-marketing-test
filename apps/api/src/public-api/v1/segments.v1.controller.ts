@@ -19,18 +19,12 @@ import { PublicApiExceptionFilter } from '../../common/filters/public-api-except
 import { PublicApiThrottlerGuard } from '../../common/guards/public-api-throttler.guard';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { SegmentsService } from '../../segments/segments.service';
-import {
-  querySegmentsSchema,
-  type QuerySegmentsDto,
-} from '@repo/validation';
+import { querySegmentsSchema, type QuerySegmentsDto } from '@repo/validation';
 
 @Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/segments')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
-@UseInterceptors(
-  PublicApiResponseInterceptor,
-  ApiUsageInterceptor,
-)
+@UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class SegmentsV1Controller {
   constructor(private readonly segmentsService: SegmentsService) {}
@@ -47,10 +41,7 @@ export class SegmentsV1Controller {
 
   @Get(':id')
   @RequireScopes('segments:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.segmentsService.findOne(accountId, id);
   }
 }

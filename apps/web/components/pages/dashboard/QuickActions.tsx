@@ -1,7 +1,12 @@
-import React from 'react';
-import { UserPlus, PlusCircle, LayoutTemplate } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/card';
-import { Button } from '@repo/ui/components/button';
+import React from "react";
+import { UserPlus, PlusCircle, LayoutTemplate } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/card";
+import { Button } from "@repo/ui/components/button";
 
 export function QuickActions() {
   return (

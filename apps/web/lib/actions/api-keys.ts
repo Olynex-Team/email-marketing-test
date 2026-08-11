@@ -1,22 +1,21 @@
-'use server';
+"use server";
 
-import { revalidatePath } from 'next/cache';
-import { serverFetch } from '../api/server';
+import { revalidatePath } from "next/cache";
+import { serverFetch } from "../api/server";
 import type {
   CreateApiKeyDto,
   RotateApiKeyDto,
   QueryApiKeysDto,
   QueryApiKeysInput,
   ApiKeyScope,
-} from '@repo/validation';
-
+} from "@repo/validation";
 
 export interface ApiKeyItem {
   id: string;
   name: string;
   keyPrefix: string;
   scopes: string[];
-  status: 'ACTIVE' | 'REVOKED' | 'EXPIRED';
+  status: "ACTIVE" | "REVOKED" | "EXPIRED";
   lastUsedAt: string | null;
   expiresAt: string | null;
   createdAt: string;
@@ -45,56 +44,66 @@ export interface ApiKeyCreatedResult {
   createdAt: string;
 }
 
-export async function getApiKeys(query: QueryApiKeysInput = {}): Promise<ApiKeysListResponse> {
+export async function getApiKeys(
+  query: QueryApiKeysInput = {},
+): Promise<ApiKeysListResponse> {
   const searchParams = new URLSearchParams();
-  if (query.page) searchParams.set('page', String(query.page));
-  if (query.limit) searchParams.set('limit', String(query.limit));
-  if (query.status) searchParams.set('status', query.status);
-  if (query.search) searchParams.set('search', query.search);
+  if (query.page) searchParams.set("page", String(query.page));
+  if (query.limit) searchParams.set("limit", String(query.limit));
+  if (query.status) searchParams.set("status", query.status);
+  if (query.search) searchParams.set("search", query.search);
 
-  const queryStr = searchParams.toString() ? `?${searchParams.toString()}` : '';
+  const queryStr = searchParams.toString() ? `?${searchParams.toString()}` : "";
   return serverFetch<ApiKeysListResponse>(`/api-keys${queryStr}`, {
-    cache: 'no-store',
+    cache: "no-store",
   });
 }
 
 export async function getApiKey(id: string): Promise<ApiKeyItem> {
   return serverFetch<ApiKeyItem>(`/api-keys/${id}`, {
-    cache: 'no-store',
+    cache: "no-store",
   });
 }
 
-export async function createApiKey(dto: CreateApiKeyDto): Promise<ApiKeyCreatedResult> {
-  const result = await serverFetch<ApiKeyCreatedResult>('/api-keys', {
-    method: 'POST',
+export async function createApiKey(
+  dto: CreateApiKeyDto,
+): Promise<ApiKeyCreatedResult> {
+  const result = await serverFetch<ApiKeyCreatedResult>("/api-keys", {
+    method: "POST",
     body: dto,
   });
 
-  revalidatePath('/settings/api-keys');
+  revalidatePath("/settings/api-keys");
   return result;
 }
 
 export async function revokeApiKey(id: string): Promise<ApiKeyItem> {
   const result = await serverFetch<ApiKeyItem>(`/api-keys/${id}/revoke`, {
-    method: 'POST',
+    method: "POST",
   });
 
-  revalidatePath('/settings/api-keys');
+  revalidatePath("/settings/api-keys");
   return result;
 }
 
-export async function rotateApiKey(id: string, dto: RotateApiKeyDto): Promise<ApiKeyCreatedResult> {
-  const result = await serverFetch<ApiKeyCreatedResult>(`/api-keys/${id}/rotate`, {
-    method: 'POST',
-    body: dto,
-  });
+export async function rotateApiKey(
+  id: string,
+  dto: RotateApiKeyDto,
+): Promise<ApiKeyCreatedResult> {
+  const result = await serverFetch<ApiKeyCreatedResult>(
+    `/api-keys/${id}/rotate`,
+    {
+      method: "POST",
+      body: dto,
+    },
+  );
 
-  revalidatePath('/settings/api-keys');
+  revalidatePath("/settings/api-keys");
   return result;
 }
 
 export async function getAvailableScopes(): Promise<ApiKeyScope[]> {
-  return serverFetch<ApiKeyScope[]>('/api-keys/scopes', {
-    cache: 'force-cache',
+  return serverFetch<ApiKeyScope[]>("/api-keys/scopes", {
+    cache: "force-cache",
   });
 }

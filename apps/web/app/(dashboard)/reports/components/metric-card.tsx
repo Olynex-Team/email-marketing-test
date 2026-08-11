@@ -1,6 +1,6 @@
-import React from 'react';
-import { Card, CardContent } from '@repo/ui/components/card';
-import { LucideIcon } from 'lucide-react';
+import React from "react";
+import { Card, CardContent } from "@repo/ui/components/card";
+import { LucideIcon } from "lucide-react";
 
 interface MetricCardProps {
   title: string;
@@ -10,7 +10,7 @@ interface MetricCardProps {
   colorClass?: string;
   badge?: {
     text: string;
-    variant?: 'default' | 'success' | 'warning' | 'destructive' | 'info';
+    variant?: "default" | "success" | "warning" | "destructive" | "info";
   };
 }
 
@@ -19,18 +19,18 @@ export function MetricCard({
   value,
   subtitle,
   icon: Icon,
-  colorClass = 'text-primary bg-primary/10',
+  colorClass = "text-primary bg-primary/10",
   badge,
 }: MetricCardProps) {
   const badgeColors = {
-    default: 'bg-muted text-muted-foreground',
+    default: "bg-muted text-muted-foreground",
     success:
-      'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+      "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
     warning:
-      'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20',
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20",
     destructive:
-      'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20',
-    info: 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20',
+      "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    info: "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20",
   };
 
   return (
@@ -54,7 +54,7 @@ export function MetricCard({
           {badge && (
             <span
               className={`inline-flex items-center rounded-full border px-2 py-0.5 text-sm font-medium ${
-                badgeColors[badge.variant || 'default']
+                badgeColors[badge.variant || "default"]
               }`}
             >
               {badge.text}

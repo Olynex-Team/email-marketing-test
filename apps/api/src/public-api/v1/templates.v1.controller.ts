@@ -19,18 +19,12 @@ import { PublicApiExceptionFilter } from '../../common/filters/public-api-except
 import { PublicApiThrottlerGuard } from '../../common/guards/public-api-throttler.guard';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { TemplatesService } from '../../templates/templates.service';
-import {
-  queryTemplatesSchema,
-  type QueryTemplatesDto,
-} from '@repo/validation';
+import { queryTemplatesSchema, type QueryTemplatesDto } from '@repo/validation';
 
 @Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/templates')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
-@UseInterceptors(
-  PublicApiResponseInterceptor,
-  ApiUsageInterceptor,
-)
+@UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class TemplatesV1Controller {
   constructor(private readonly templatesService: TemplatesService) {}
@@ -47,10 +41,7 @@ export class TemplatesV1Controller {
 
   @Get(':id')
   @RequireScopes('templates:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.templatesService.findOne(accountId, id);
   }
 }

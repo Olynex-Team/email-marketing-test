@@ -1,8 +1,8 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import { serverFetch } from '../../../../../lib/api/server';
-import { CampaignEmailBuilder } from './components/campaign-email-builder';
-import type { CampaignContentData } from '../../types';
+import React from "react";
+import { notFound } from "next/navigation";
+import { serverFetch } from "../../../../../lib/api/server";
+import { CampaignEmailBuilder } from "./components/campaign-email-builder";
+import type { CampaignContentData } from "../../types";
 
 export default async function CampaignBuilderPage({
   params,
@@ -17,7 +17,7 @@ export default async function CampaignBuilderPage({
     contentData = await serverFetch<CampaignContentData>(
       `/campaigns/${id}/content`,
       {
-        cache: 'no-store',
+        cache: "no-store",
       },
     );
   } catch {

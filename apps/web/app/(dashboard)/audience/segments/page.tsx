@@ -1,12 +1,12 @@
-import React from 'react';
-import { SegmentsTable } from '../../../../components/pages/audience/segments/segments-table';
-import { serverFetch } from '../../../../lib/api/server';
-import type { SegmentsResponseT } from '../../../../types/segments';
+import React from "react";
+import { SegmentsTable } from "../../../../components/pages/audience/segments/segments-table";
+import { serverFetch } from "../../../../lib/api/server";
+import type { SegmentsResponseT } from "../../../../types/segments";
 
 export const metadata = {
-  title: 'Segments | Olynex',
+  title: "Segments | Olynex",
   description:
-    'Manage dynamic audiences and automated contact filtering rules.',
+    "Manage dynamic audiences and automated contact filtering rules.",
 };
 
 export default async function SegmentsPage({
@@ -16,8 +16,8 @@ export default async function SegmentsPage({
 }) {
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
-  const status = (resolvedSearchParams.status as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
+  const status = (resolvedSearchParams.status as string) || "";
 
   let segmentsRes: SegmentsResponseT = {
     data: [],
@@ -31,15 +31,15 @@ export default async function SegmentsPage({
 
   try {
     const query = new URLSearchParams();
-    query.set('page', page.toString());
-    query.set('limit', '10');
-    if (search) query.set('search', search);
-    if (status && status !== 'ALL') query.set('status', status);
+    query.set("page", page.toString());
+    query.set("limit", "10");
+    if (search) query.set("search", search);
+    if (status && status !== "ALL") query.set("status", status);
 
     segmentsRes = await serverFetch<SegmentsResponseT>(
       `/segments?${query.toString()}`,
       {
-        cache: 'no-store',
+        cache: "no-store",
       },
     );
   } catch {

@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Plus, Trash2, Tag as TagIcon, ListFilter } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+import React from "react";
+import { Plus, Trash2, Tag as TagIcon, ListFilter } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import type {
   SegmentRules,
   FilterOptionsResponse,
   SegmentCondition,
-} from '../../../../types/segments';
+} from "../../../../types/segments";
 
 interface RuleBuilderProps {
   rules: SegmentRules;
@@ -20,61 +20,61 @@ interface RuleBuilderProps {
 
 const FIELD_OPTIONS: Array<{
   label: string;
-  value: SegmentCondition['field'];
+  value: SegmentCondition["field"];
 }> = [
-  { label: 'Email', value: 'email' },
-  { label: 'First Name', value: 'firstName' },
-  { label: 'Last Name', value: 'lastName' },
-  { label: 'Company', value: 'company' },
-  { label: 'Status', value: 'status' },
-  { label: 'List Membership', value: 'list' },
-  { label: 'Tag', value: 'tag' },
+  { label: "Email", value: "email" },
+  { label: "First Name", value: "firstName" },
+  { label: "Last Name", value: "lastName" },
+  { label: "Company", value: "company" },
+  { label: "Status", value: "status" },
+  { label: "List Membership", value: "list" },
+  { label: "Tag", value: "tag" },
 ];
 
 const TEXT_OPERATORS: Array<{
   label: string;
-  value: SegmentCondition['operator'];
+  value: SegmentCondition["operator"];
 }> = [
-  { label: 'contains', value: 'CONTAINS' },
-  { label: 'does not contain', value: 'NOT_CONTAINS' },
-  { label: 'equals', value: 'EQUALS' },
-  { label: 'does not equal', value: 'NOT_EQUALS' },
-  { label: 'starts with', value: 'STARTS_WITH' },
-  { label: 'ends with', value: 'ENDS_WITH' },
-  { label: 'is empty', value: 'IS_EMPTY' },
-  { label: 'is not empty', value: 'IS_NOT_EMPTY' },
+  { label: "contains", value: "CONTAINS" },
+  { label: "does not contain", value: "NOT_CONTAINS" },
+  { label: "equals", value: "EQUALS" },
+  { label: "does not equal", value: "NOT_EQUALS" },
+  { label: "starts with", value: "STARTS_WITH" },
+  { label: "ends with", value: "ENDS_WITH" },
+  { label: "is empty", value: "IS_EMPTY" },
+  { label: "is not empty", value: "IS_NOT_EMPTY" },
 ];
 
 const STATUS_OPERATORS: Array<{
   label: string;
-  value: SegmentCondition['operator'];
+  value: SegmentCondition["operator"];
 }> = [
-  { label: 'is', value: 'EQUALS' },
-  { label: 'is not', value: 'NOT_EQUALS' },
+  { label: "is", value: "EQUALS" },
+  { label: "is not", value: "NOT_EQUALS" },
 ];
 
 const STATUS_VALUES = [
-  { label: 'Subscribed', value: 'SUBSCRIBED' },
-  { label: 'Unsubscribed', value: 'UNSUBSCRIBED' },
-  { label: 'Bounced', value: 'BOUNCED' },
-  { label: 'Complained', value: 'COMPLAINED' },
-  { label: 'Pending', value: 'PENDING' },
+  { label: "Subscribed", value: "SUBSCRIBED" },
+  { label: "Unsubscribed", value: "UNSUBSCRIBED" },
+  { label: "Bounced", value: "BOUNCED" },
+  { label: "Complained", value: "COMPLAINED" },
+  { label: "Pending", value: "PENDING" },
 ] as const;
 
 const LIST_OPERATORS: Array<{
   label: string;
-  value: SegmentCondition['operator'];
+  value: SegmentCondition["operator"];
 }> = [
-  { label: 'is in list', value: 'IN_LIST' },
-  { label: 'is not in list', value: 'NOT_IN_LIST' },
+  { label: "is in list", value: "IN_LIST" },
+  { label: "is not in list", value: "NOT_IN_LIST" },
 ];
 
 const TAG_OPERATORS: Array<{
   label: string;
-  value: SegmentCondition['operator'];
+  value: SegmentCondition["operator"];
 }> = [
-  { label: 'has tag', value: 'HAS_TAG' },
-  { label: 'does not have tag', value: 'DOES_NOT_HAVE_TAG' },
+  { label: "has tag", value: "HAS_TAG" },
+  { label: "does not have tag", value: "DOES_NOT_HAVE_TAG" },
 ];
 
 export function RuleBuilder({
@@ -83,7 +83,7 @@ export function RuleBuilder({
   filterOptions,
   readOnly = false,
 }: RuleBuilderProps) {
-  const handleMatchTypeChange = (matchType: 'AND' | 'OR') => {
+  const handleMatchTypeChange = (matchType: "AND" | "OR") => {
     onChange({
       ...rules,
       matchType,
@@ -92,9 +92,9 @@ export function RuleBuilder({
 
   const handleAddCondition = () => {
     const newCondition: SegmentCondition = {
-      field: 'email',
-      operator: 'CONTAINS',
-      value: '',
+      field: "email",
+      operator: "CONTAINS",
+      value: "",
     };
     onChange({
       ...rules,
@@ -123,18 +123,18 @@ export function RuleBuilder({
 
     // If field changed, set smart default operator and default value
     if (updated.field && updated.field !== current.field) {
-      if (updated.field === 'status') {
-        nextCondition.operator = 'EQUALS';
-        nextCondition.value = 'SUBSCRIBED';
-      } else if (updated.field === 'list') {
-        nextCondition.operator = 'IN_LIST';
-        nextCondition.value = filterOptions.lists[0]?.id || '';
-      } else if (updated.field === 'tag') {
-        nextCondition.operator = 'HAS_TAG';
-        nextCondition.value = filterOptions.tags[0]?.id || '';
+      if (updated.field === "status") {
+        nextCondition.operator = "EQUALS";
+        nextCondition.value = "SUBSCRIBED";
+      } else if (updated.field === "list") {
+        nextCondition.operator = "IN_LIST";
+        nextCondition.value = filterOptions.lists[0]?.id || "";
+      } else if (updated.field === "tag") {
+        nextCondition.operator = "HAS_TAG";
+        nextCondition.value = filterOptions.tags[0]?.id || "";
       } else {
-        nextCondition.operator = 'CONTAINS';
-        nextCondition.value = '';
+        nextCondition.operator = "CONTAINS";
+        nextCondition.value = "";
       }
     }
 
@@ -154,25 +154,25 @@ export function RuleBuilder({
         </span>
         {readOnly ? (
           <Badge variant="secondary" className="font-semibold">
-            {rules.matchType === 'AND' ? 'ALL rules (AND)' : 'ANY rule (OR)'}
+            {rules.matchType === "AND" ? "ALL rules (AND)" : "ANY rule (OR)"}
           </Badge>
         ) : (
           <div className="flex items-center gap-1">
             <Button
               type="button"
               size="sm"
-              variant={rules.matchType === 'AND' ? 'default' : 'outline'}
+              variant={rules.matchType === "AND" ? "default" : "outline"}
               className="h-8 text-sm font-semibold"
-              onClick={() => handleMatchTypeChange('AND')}
+              onClick={() => handleMatchTypeChange("AND")}
             >
               ALL rules (AND)
             </Button>
             <Button
               type="button"
               size="sm"
-              variant={rules.matchType === 'OR' ? 'default' : 'outline'}
+              variant={rules.matchType === "OR" ? "default" : "outline"}
               className="h-8 text-sm font-semibold"
-              onClick={() => handleMatchTypeChange('OR')}
+              onClick={() => handleMatchTypeChange("OR")}
             >
               ANY rule (OR)
             </Button>
@@ -184,17 +184,17 @@ export function RuleBuilder({
       <div className="flex flex-col gap-3">
         {rules.conditions.map((condition, index) => {
           const isTextField = [
-            'email',
-            'firstName',
-            'lastName',
-            'company',
+            "email",
+            "firstName",
+            "lastName",
+            "company",
           ].includes(condition.field);
-          const isStatusField = condition.field === 'status';
-          const isListField = condition.field === 'list';
-          const isTagField = condition.field === 'tag';
+          const isStatusField = condition.field === "status";
+          const isListField = condition.field === "list";
+          const isTagField = condition.field === "tag";
           const isNoValueOperator =
-            condition.operator === 'IS_EMPTY' ||
-            condition.operator === 'IS_NOT_EMPTY';
+            condition.operator === "IS_EMPTY" ||
+            condition.operator === "IS_NOT_EMPTY";
 
           return (
             <div
@@ -205,20 +205,20 @@ export function RuleBuilder({
               <div className="w-full sm:w-44 shrink-0">
                 {readOnly ? (
                   <div className="font-medium text-sm px-2.5 py-1.5 bg-muted rounded border">
-                    {FIELD_OPTIONS.find(f => f.value === condition.field)
+                    {FIELD_OPTIONS.find((f) => f.value === condition.field)
                       ?.label || condition.field}
                   </div>
                 ) : (
                   <select
                     value={condition.field}
-                    onChange={e =>
+                    onChange={(e) =>
                       handleConditionChange(index, {
-                        field: e.target.value as SegmentCondition['field'],
+                        field: e.target.value as SegmentCondition["field"],
                       })
                     }
                     className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
-                    {FIELD_OPTIONS.map(opt => (
+                    {FIELD_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
                         {opt.label}
                       </option>
@@ -231,42 +231,42 @@ export function RuleBuilder({
               <div className="w-full sm:w-44 shrink-0">
                 {readOnly ? (
                   <div className="text-sm px-2.5 py-1.5 text-muted-foreground bg-muted/60 rounded border">
-                    {condition.operator.toLowerCase().replace(/_/g, ' ')}
+                    {condition.operator.toLowerCase().replace(/_/g, " ")}
                   </div>
                 ) : (
                   <select
                     value={condition.operator}
-                    onChange={e =>
+                    onChange={(e) =>
                       handleConditionChange(index, {
                         operator: e.target
-                          .value as SegmentCondition['operator'],
+                          .value as SegmentCondition["operator"],
                       })
                     }
                     className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   >
                     {isTextField &&
-                      TEXT_OPERATORS.map(op => (
+                      TEXT_OPERATORS.map((op) => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isStatusField &&
-                      STATUS_OPERATORS.map(op => (
+                      STATUS_OPERATORS.map((op) => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isListField &&
-                      LIST_OPERATORS.map(op => (
+                      LIST_OPERATORS.map((op) => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
                       ))}
 
                     {isTagField &&
-                      TAG_OPERATORS.map(op => (
+                      TAG_OPERATORS.map((op) => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
@@ -288,15 +288,15 @@ export function RuleBuilder({
                     </Badge>
                   ) : (
                     <select
-                      value={condition.value || 'SUBSCRIBED'}
-                      onChange={e =>
+                      value={condition.value || "SUBSCRIBED"}
+                      onChange={(e) =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
                       }
                       className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
-                      {STATUS_VALUES.map(st => (
+                      {STATUS_VALUES.map((st) => (
                         <option key={st.value} value={st.value}>
                           {st.label}
                         </option>
@@ -308,16 +308,17 @@ export function RuleBuilder({
                     <div className="flex items-center gap-1.5 text-sm font-medium bg-muted/50 px-2.5 py-1 rounded border">
                       <ListFilter className="h-3.5 w-3.5 text-muted-foreground" />
                       <span>
-                        {filterOptions.lists.find(l => l.id === condition.value)
-                          ?.name ||
+                        {filterOptions.lists.find(
+                          (l) => l.id === condition.value,
+                        )?.name ||
                           condition.value ||
-                          'Unknown List'}
+                          "Unknown List"}
                       </span>
                     </div>
                   ) : (
                     <select
-                      value={condition.value || ''}
-                      onChange={e =>
+                      value={condition.value || ""}
+                      onChange={(e) =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
@@ -329,7 +330,7 @@ export function RuleBuilder({
                           No lists available
                         </option>
                       ) : (
-                        filterOptions.lists.map(l => (
+                        filterOptions.lists.map((l) => (
                           <option key={l.id} value={l.id}>
                             {l.name}
                           </option>
@@ -343,7 +344,7 @@ export function RuleBuilder({
                       <TagIcon className="h-3.5 w-3.5 text-muted-foreground" />
                       {(() => {
                         const t = filterOptions.tags.find(
-                          tag => tag.id === condition.value,
+                          (tag) => tag.id === condition.value,
                         );
                         return (
                           <span className="flex items-center gap-1.5">
@@ -354,7 +355,7 @@ export function RuleBuilder({
                               />
                             )}
                             <span>
-                              {t?.name || condition.value || 'Unknown Tag'}
+                              {t?.name || condition.value || "Unknown Tag"}
                             </span>
                           </span>
                         );
@@ -362,8 +363,8 @@ export function RuleBuilder({
                     </div>
                   ) : (
                     <select
-                      value={condition.value || ''}
-                      onChange={e =>
+                      value={condition.value || ""}
+                      onChange={(e) =>
                         handleConditionChange(index, {
                           value: e.target.value,
                         })
@@ -375,7 +376,7 @@ export function RuleBuilder({
                           No tags available
                         </option>
                       ) : (
-                        filterOptions.tags.map(t => (
+                        filterOptions.tags.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.name}
                           </option>
@@ -391,8 +392,8 @@ export function RuleBuilder({
                   <Input
                     className="h-9 text-sm"
                     placeholder="Enter value..."
-                    value={condition.value || ''}
-                    onChange={e =>
+                    value={condition.value || ""}
+                    onChange={(e) =>
                       handleConditionChange(index, { value: e.target.value })
                     }
                   />

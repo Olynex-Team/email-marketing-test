@@ -1,7 +1,7 @@
-import React from 'react';
-import { LucideIcon } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import Link from 'next/link';
+import React from "react";
+import { LucideIcon } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import Link from "next/link";
 
 interface EmptyStateProps {
   icon: LucideIcon;

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Workflow,
   Plus,
@@ -22,18 +22,18 @@ import {
   MoreVertical,
   Layers,
   CheckCircle,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   WorkflowListResponse,
   WorkflowSummaryItem,
-} from '@repo/validation';
+} from "@repo/validation";
 import {
   createWorkflow,
   pauseWorkflow,
   resumeWorkflow,
   duplicateWorkflow,
   deleteWorkflow,
-} from '@/lib/actions/automation';
+} from "@/lib/actions/automation";
 
 interface WorkflowsClientProps {
   initialData: WorkflowListResponse;
@@ -43,44 +43,44 @@ interface WorkflowsClientProps {
 
 const TEMPLATES = [
   {
-    name: 'Welcome & Onboarding Series',
+    name: "Welcome & Onboarding Series",
     description:
-      'Trigger when a contact joins a list. Send welcome email, wait 2 days, follow up.',
-    badge: 'Popular',
+      "Trigger when a contact joins a list. Send welcome email, wait 2 days, follow up.",
+    badge: "Popular",
   },
   {
-    name: 'Lead Tag Nurture Flow',
+    name: "Lead Tag Nurture Flow",
     description:
       'Trigger when "Lead" tag is added. Check engagement condition and send sales sequence.',
-    badge: 'Lead Gen',
+    badge: "Lead Gen",
   },
   {
-    name: 'Inactive Re-engagement Journey',
+    name: "Inactive Re-engagement Journey",
     description:
-      'Filter inactive subscribers and send win-back discount offer.',
-    badge: 'Retention',
+      "Filter inactive subscribers and send win-back discount offer.",
+    badge: "Retention",
   },
 ];
 
 export function WorkflowsClient({
   initialData,
-  initialSearch = '',
-  initialStatus = '',
+  initialSearch = "",
+  initialStatus = "",
 }: WorkflowsClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newDescription, setNewDescription] = useState('');
+  const [newName, setNewName] = useState("");
+  const [newDescription, setNewDescription] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
   // Overall KPIs calculation
   const totalWorkflows = initialData.total;
   const activeWorkflows = initialData.items.filter(
-    w => w.status === 'ACTIVE',
+    (w) => w.status === "ACTIVE",
   ).length;
   const totalEnrolled = initialData.items.reduce(
     (acc, w) => acc + w.stats.totalEnrolled,
@@ -104,8 +104,8 @@ export function WorkflowsClient({
 
   const updateParams = (params: { search?: string; status?: string }) => {
     const searchParams = new URLSearchParams();
-    if (params.search) searchParams.append('search', params.search);
-    if (params.status) searchParams.append('status', params.status);
+    if (params.search) searchParams.append("search", params.search);
+    if (params.status) searchParams.append("status", params.status);
     startTransition(() => {
       router.push(`/automation?${searchParams.toString()}`);
     });
@@ -123,11 +123,11 @@ export function WorkflowsClient({
 
     if (res.success && res.data) {
       setIsCreateModalOpen(false);
-      setNewName('');
-      setNewDescription('');
+      setNewName("");
+      setNewDescription("");
       router.push(`/automation/${res.data.id}/builder`);
     } else {
-      setActionError(res.error || 'Failed to create workflow');
+      setActionError(res.error || "Failed to create workflow");
     }
   };
 
@@ -138,7 +138,7 @@ export function WorkflowsClient({
 
   const handleTogglePause = async (wf: WorkflowSummaryItem) => {
     setActiveMenuId(null);
-    if (wf.status === 'ACTIVE') {
+    if (wf.status === "ACTIVE") {
       await pauseWorkflow(wf.id);
     } else {
       await resumeWorkflow(wf.id);
@@ -153,7 +153,7 @@ export function WorkflowsClient({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this workflow?')) return;
+    if (!confirm("Are you sure you want to delete this workflow?")) return;
     setActiveMenuId(null);
     await deleteWorkflow(id);
     router.refresh();
@@ -161,21 +161,21 @@ export function WorkflowsClient({
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'ACTIVE':
+      case "ACTIVE":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Active
           </span>
         );
-      case 'PAUSED':
+      case "PAUSED":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
             <Pause className="w-3 h-3" />
             Paused
           </span>
         );
-      case 'DRAFT':
+      case "DRAFT":
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
             Draft (v1)
@@ -276,18 +276,18 @@ export function WorkflowsClient({
         {/* Status Tabs */}
         <div className="flex items-center gap-1.5 p-1 bg-muted/50 rounded-xl border border-border/40 overflow-x-auto">
           {[
-            { label: 'All', value: '' },
-            { label: 'Active', value: 'ACTIVE' },
-            { label: 'Draft', value: 'DRAFT' },
-            { label: 'Paused', value: 'PAUSED' },
-          ].map(tab => (
+            { label: "All", value: "" },
+            { label: "Active", value: "ACTIVE" },
+            { label: "Draft", value: "DRAFT" },
+            { label: "Paused", value: "PAUSED" },
+          ].map((tab) => (
             <button
               key={tab.value}
               onClick={() => handleStatusChange(tab.value)}
               className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
                 statusFilter === tab.value
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -340,7 +340,7 @@ export function WorkflowsClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {initialData.items.map(wf => (
+          {initialData.items.map((wf) => (
             <div
               key={wf.id}
               className="p-5 rounded-2xl bg-card border border-border/60 hover:border-primary/50 shadow-sm transition-all flex flex-col justify-between group"
@@ -387,7 +387,7 @@ export function WorkflowsClient({
                           onClick={() => handleTogglePause(wf)}
                           className="w-full flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors text-left"
                         >
-                          {wf.status === 'ACTIVE' ? (
+                          {wf.status === "ACTIVE" ? (
                             <>
                               <Pause className="w-3.5 h-3.5 text-amber-500" />
                               Pause Enrollments
@@ -420,7 +420,7 @@ export function WorkflowsClient({
                 </div>
 
                 <p className="text-sm text-muted-foreground line-clamp-2 mt-2 min-h-[32px]">
-                  {wf.description || 'No description provided.'}
+                  {wf.description || "No description provided."}
                 </p>
               </div>
 
@@ -542,7 +542,7 @@ export function WorkflowsClient({
                   required
                   placeholder="e.g., Welcome Series & Onboarding"
                   value={newName}
-                  onChange={e => setNewName(e.target.value)}
+                  onChange={(e) => setNewName(e.target.value)}
                   className="w-full px-3.5 py-2 text-base bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
@@ -555,7 +555,7 @@ export function WorkflowsClient({
                   rows={2}
                   placeholder="What is the business goal of this workflow?"
                   value={newDescription}
-                  onChange={e => setNewDescription(e.target.value)}
+                  onChange={(e) => setNewDescription(e.target.value)}
                   className="w-full px-3.5 py-2 text-base bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>

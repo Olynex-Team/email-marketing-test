@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,16 +8,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { Key, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { updateEmailProvider } from '../../../../lib/actions/email-providers';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Key, Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { updateEmailProvider } from "../../../../lib/actions/email-providers";
 import type {
   EmailProviderT,
   EmailProviderStatus,
-} from '../../../../types/email-providers';
+} from "../../../../types/email-providers";
 
 interface EditProviderDialogProps {
   provider: EmailProviderT | null;
@@ -27,17 +27,17 @@ interface EditProviderDialogProps {
 }
 
 const AWS_REGIONS = [
-  { value: 'us-east-1', label: 'US East (N. Virginia) [us-east-1]' },
-  { value: 'us-east-2', label: 'US East (Ohio) [us-east-2]' },
-  { value: 'us-west-2', label: 'US West (Oregon) [us-west-2]' },
-  { value: 'eu-west-1', label: 'EU (Ireland) [eu-west-1]' },
-  { value: 'eu-central-1', label: 'EU (Frankfurt) [eu-central-1]' },
+  { value: "us-east-1", label: "US East (N. Virginia) [us-east-1]" },
+  { value: "us-east-2", label: "US East (Ohio) [us-east-2]" },
+  { value: "us-west-2", label: "US West (Oregon) [us-west-2]" },
+  { value: "eu-west-1", label: "EU (Ireland) [eu-west-1]" },
+  { value: "eu-central-1", label: "EU (Frankfurt) [eu-central-1]" },
   {
-    value: 'ap-southeast-1',
-    label: 'Asia Pacific (Singapore) [ap-southeast-1]',
+    value: "ap-southeast-1",
+    label: "Asia Pacific (Singapore) [ap-southeast-1]",
   },
-  { value: 'ap-southeast-2', label: 'Asia Pacific (Sydney) [ap-southeast-2]' },
-  { value: 'ap-south-1', label: 'Asia Pacific (Mumbai) [ap-south-1]' },
+  { value: "ap-southeast-2", label: "Asia Pacific (Sydney) [ap-southeast-2]" },
+  { value: "ap-south-1", label: "Asia Pacific (Mumbai) [ap-south-1]" },
 ];
 
 export function EditProviderDialog({
@@ -46,8 +46,8 @@ export function EditProviderDialog({
   onOpenChange,
   onSuccess,
 }: EditProviderDialogProps) {
-  const [name, setName] = useState('');
-  const [status, setStatus] = useState<EmailProviderStatus>('ACTIVE');
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState<EmailProviderStatus>("ACTIVE");
   const [isDefault, setIsDefault] = useState(false);
   const [replaceCredentials, setReplaceCredentials] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -55,16 +55,16 @@ export function EditProviderDialog({
   const [error, setError] = useState<string | null>(null);
 
   // AWS SES
-  const [sesRegion, setSesRegion] = useState('us-east-1');
-  const [sesAccessKeyId, setSesAccessKeyId] = useState('');
-  const [sesSecretAccessKey, setSesSecretAccessKey] = useState('');
-  const [sesConfigurationSet, setSesConfigurationSet] = useState('');
+  const [sesRegion, setSesRegion] = useState("us-east-1");
+  const [sesAccessKeyId, setSesAccessKeyId] = useState("");
+  const [sesSecretAccessKey, setSesSecretAccessKey] = useState("");
+  const [sesConfigurationSet, setSesConfigurationSet] = useState("");
 
   // SMTP
-  const [smtpHost, setSmtpHost] = useState('');
+  const [smtpHost, setSmtpHost] = useState("");
   const [smtpPort, setSmtpPort] = useState(587);
-  const [smtpUsername, setSmtpUsername] = useState('');
-  const [smtpPassword, setSmtpPassword] = useState('');
+  const [smtpUsername, setSmtpUsername] = useState("");
+  const [smtpPassword, setSmtpPassword] = useState("");
   const [smtpSecure, setSmtpSecure] = useState(false);
   const [smtpIgnoreTls, setSmtpIgnoreTls] = useState(false);
 
@@ -76,18 +76,18 @@ export function EditProviderDialog({
       setReplaceCredentials(false);
       setError(null);
 
-      if (provider.type === 'AWS_SES') {
+      if (provider.type === "AWS_SES") {
         const creds = provider.credentials as any;
-        setSesRegion(creds?.region || 'us-east-1');
-        setSesAccessKeyId(creds?.accessKeyId || '');
-        setSesSecretAccessKey('');
-        setSesConfigurationSet(creds?.configurationSet || '');
+        setSesRegion(creds?.region || "us-east-1");
+        setSesAccessKeyId(creds?.accessKeyId || "");
+        setSesSecretAccessKey("");
+        setSesConfigurationSet(creds?.configurationSet || "");
       } else {
         const creds = provider.credentials as any;
-        setSmtpHost(creds?.host || '');
+        setSmtpHost(creds?.host || "");
         setSmtpPort(creds?.port || 587);
-        setSmtpUsername(creds?.username || '');
-        setSmtpPassword('');
+        setSmtpUsername(creds?.username || "");
+        setSmtpPassword("");
         setSmtpSecure(creds?.secure || false);
         setSmtpIgnoreTls(creds?.ignoreTls || false);
       }
@@ -108,13 +108,13 @@ export function EditProviderDialog({
     };
 
     if (replaceCredentials) {
-      if (provider.type === 'AWS_SES') {
+      if (provider.type === "AWS_SES") {
         if (
           !sesRegion ||
           !sesAccessKeyId.trim() ||
           !sesSecretAccessKey.trim()
         ) {
-          setError('Please provide all required AWS SES credentials.');
+          setError("Please provide all required AWS SES credentials.");
           setIsLoading(false);
           return;
         }
@@ -131,7 +131,7 @@ export function EditProviderDialog({
           !smtpUsername.trim() ||
           !smtpPassword
         ) {
-          setError('Please provide all required SMTP credentials.');
+          setError("Please provide all required SMTP credentials.");
           setIsLoading(false);
           return;
         }
@@ -153,7 +153,7 @@ export function EditProviderDialog({
       onOpenChange(false);
       if (onSuccess) onSuccess();
     } else {
-      setError(res.error || 'Failed to update email provider');
+      setError(res.error || "Failed to update email provider");
     }
   };
 
@@ -163,7 +163,7 @@ export function EditProviderDialog({
         <DialogHeader>
           <DialogTitle>Edit Email Provider</DialogTitle>
           <DialogDescription>
-            Update details and configuration for{' '}
+            Update details and configuration for{" "}
             <strong>{provider.name}</strong>.
           </DialogDescription>
         </DialogHeader>
@@ -183,7 +183,7 @@ export function EditProviderDialog({
             <Input
               id="editName"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
@@ -195,7 +195,7 @@ export function EditProviderDialog({
             <select
               id="editStatus"
               value={status}
-              onChange={e => setStatus(e.target.value as EmailProviderStatus)}
+              onChange={(e) => setStatus(e.target.value as EmailProviderStatus)}
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="ACTIVE">ACTIVE</option>
@@ -215,14 +215,14 @@ export function EditProviderDialog({
                 className="text-sm text-primary hover:underline font-medium"
               >
                 {replaceCredentials
-                  ? 'Cancel replacement'
-                  : 'Update credentials'}
+                  ? "Cancel replacement"
+                  : "Update credentials"}
               </button>
             </div>
 
             {replaceCredentials && (
               <div className="space-y-3 pt-2 border-t">
-                {provider.type === 'AWS_SES' ? (
+                {provider.type === "AWS_SES" ? (
                   <>
                     <div className="space-y-1">
                       <Label htmlFor="editSesRegion" className="text-sm">
@@ -231,10 +231,10 @@ export function EditProviderDialog({
                       <select
                         id="editSesRegion"
                         value={sesRegion}
-                        onChange={e => setSesRegion(e.target.value)}
+                        onChange={(e) => setSesRegion(e.target.value)}
                         className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm"
                       >
-                        {AWS_REGIONS.map(r => (
+                        {AWS_REGIONS.map((r) => (
                           <option key={r.value} value={r.value}>
                             {r.label}
                           </option>
@@ -249,7 +249,7 @@ export function EditProviderDialog({
                       <Input
                         id="editAccessKeyId"
                         value={sesAccessKeyId}
-                        onChange={e => setSesAccessKeyId(e.target.value)}
+                        onChange={(e) => setSesAccessKeyId(e.target.value)}
                         className="h-8 text-sm"
                       />
                     </div>
@@ -261,9 +261,11 @@ export function EditProviderDialog({
                       <div className="relative">
                         <Input
                           id="editSecretKey"
-                          type={showPassword ? 'text' : 'password'}
+                          type={showPassword ? "text" : "password"}
                           value={sesSecretAccessKey}
-                          onChange={e => setSesSecretAccessKey(e.target.value)}
+                          onChange={(e) =>
+                            setSesSecretAccessKey(e.target.value)
+                          }
                           className="h-8 text-sm pr-8"
                         />
                         <button
@@ -287,7 +289,7 @@ export function EditProviderDialog({
                       <Input
                         id="editConfigSet"
                         value={sesConfigurationSet}
-                        onChange={e => setSesConfigurationSet(e.target.value)}
+                        onChange={(e) => setSesConfigurationSet(e.target.value)}
                         className="h-8 text-sm"
                       />
                     </div>
@@ -302,7 +304,7 @@ export function EditProviderDialog({
                         <Input
                           id="editSmtpHost"
                           value={smtpHost}
-                          onChange={e => setSmtpHost(e.target.value)}
+                          onChange={(e) => setSmtpHost(e.target.value)}
                           className="h-8 text-sm"
                         />
                       </div>
@@ -314,7 +316,7 @@ export function EditProviderDialog({
                           id="editSmtpPort"
                           type="number"
                           value={smtpPort}
-                          onChange={e => setSmtpPort(Number(e.target.value))}
+                          onChange={(e) => setSmtpPort(Number(e.target.value))}
                           className="h-8 text-sm"
                         />
                       </div>
@@ -327,7 +329,7 @@ export function EditProviderDialog({
                       <Input
                         id="editSmtpUsername"
                         value={smtpUsername}
-                        onChange={e => setSmtpUsername(e.target.value)}
+                        onChange={(e) => setSmtpUsername(e.target.value)}
                         className="h-8 text-sm"
                       />
                     </div>
@@ -339,9 +341,9 @@ export function EditProviderDialog({
                       <div className="relative">
                         <Input
                           id="editSmtpPassword"
-                          type={showPassword ? 'text' : 'password'}
+                          type={showPassword ? "text" : "password"}
                           value={smtpPassword}
-                          onChange={e => setSmtpPassword(e.target.value)}
+                          onChange={(e) => setSmtpPassword(e.target.value)}
                           className="h-8 text-sm pr-8"
                         />
                         <button
@@ -363,7 +365,7 @@ export function EditProviderDialog({
                         <input
                           type="checkbox"
                           checked={smtpSecure}
-                          onChange={e => setSmtpSecure(e.target.checked)}
+                          onChange={(e) => setSmtpSecure(e.target.checked)}
                         />
                         <span>SSL/TLS</span>
                       </label>
@@ -371,7 +373,7 @@ export function EditProviderDialog({
                         <input
                           type="checkbox"
                           checked={smtpIgnoreTls}
-                          onChange={e => setSmtpIgnoreTls(e.target.checked)}
+                          onChange={(e) => setSmtpIgnoreTls(e.target.checked)}
                         />
                         <span>Ignore TLS Errors</span>
                       </label>
@@ -387,7 +389,7 @@ export function EditProviderDialog({
               <input
                 type="checkbox"
                 checked={isDefault}
-                onChange={e => setIsDefault(e.target.checked)}
+                onChange={(e) => setIsDefault(e.target.checked)}
                 className="rounded border-input text-primary focus:ring-primary"
               />
               <span>Set as default email provider</span>
@@ -405,7 +407,7 @@ export function EditProviderDialog({
             </Button>
             <Button type="submit" disabled={isLoading} className="gap-2">
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isLoading ? 'Saving...' : 'Save Changes'}
+              {isLoading ? "Saving..." : "Save Changes"}
             </Button>
           </DialogFooter>
         </form>

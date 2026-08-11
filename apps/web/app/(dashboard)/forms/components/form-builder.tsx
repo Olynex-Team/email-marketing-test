@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
+import React from "react";
 import {
   ArrowUp,
   ArrowDown,
@@ -8,12 +8,12 @@ import {
   Tag,
   ListFilter,
   SlidersHorizontal,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { Badge } from '@repo/ui/components/badge';
-import type { FormField, ListObject, TagObject } from '../types';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Badge } from "@repo/ui/components/badge";
+import type { FormField, ListObject, TagObject } from "../types";
 
 interface FormBuilderProps {
   fields: FormField[];
@@ -41,34 +41,36 @@ export function FormBuilder({
 
   const handleToggleEnabled = (id: string) => {
     // Email cannot be disabled
-    const field = fields.find(f => f.id === id);
-    if (field?.fieldKey === 'email') return;
+    const field = fields.find((f) => f.id === id);
+    if (field?.fieldKey === "email") return;
 
     onFieldsChange(
-      fields.map(f => (f.id === id ? { ...f, enabled: !f.enabled } : f)),
+      fields.map((f) => (f.id === id ? { ...f, enabled: !f.enabled } : f)),
     );
   };
 
   const handleToggleRequired = (id: string) => {
     // Email is always required
-    const field = fields.find(f => f.id === id);
-    if (field?.fieldKey === 'email') return;
+    const field = fields.find((f) => f.id === id);
+    if (field?.fieldKey === "email") return;
 
     onFieldsChange(
-      fields.map(f => (f.id === id ? { ...f, required: !f.required } : f)),
+      fields.map((f) => (f.id === id ? { ...f, required: !f.required } : f)),
     );
   };
 
   const handleUpdateLabel = (id: string, label: string) => {
-    onFieldsChange(fields.map(f => (f.id === id ? { ...f, label } : f)));
+    onFieldsChange(fields.map((f) => (f.id === id ? { ...f, label } : f)));
   };
 
   const handleUpdatePlaceholder = (id: string, placeholder: string) => {
-    onFieldsChange(fields.map(f => (f.id === id ? { ...f, placeholder } : f)));
+    onFieldsChange(
+      fields.map((f) => (f.id === id ? { ...f, placeholder } : f)),
+    );
   };
 
-  const handleMove = (index: number, direction: 'up' | 'down') => {
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+  const handleMove = (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
     if (targetIndex < 0 || targetIndex >= sortedFields.length) return;
 
     const newSorted = [...sortedFields];
@@ -89,7 +91,7 @@ export function FormBuilder({
 
   const toggleTag = (tagId: string) => {
     if (selectedTagIds.includes(tagId)) {
-      onTagsChange(selectedTagIds.filter(id => id !== tagId));
+      onTagsChange(selectedTagIds.filter((id) => id !== tagId));
     } else {
       onTagsChange([...selectedTagIds, tagId]);
     }
@@ -111,15 +113,15 @@ export function FormBuilder({
 
         <div className="space-y-3">
           {sortedFields.map((field, index) => {
-            const isEmail = field.fieldKey === 'email';
+            const isEmail = field.fieldKey === "email";
 
             return (
               <div
                 key={field.id}
                 className={`flex flex-col gap-3 p-3.5 rounded-lg border transition-all ${
                   field.enabled
-                    ? 'bg-card border-border shadow-xs'
-                    : 'bg-muted/30 border-dashed border-muted-foreground/30 opacity-70'
+                    ? "bg-card border-border shadow-xs"
+                    : "bg-muted/30 border-dashed border-muted-foreground/30 opacity-70"
                 }`}
               >
                 {/* Field Header Row */}
@@ -168,7 +170,7 @@ export function FormBuilder({
                       size="icon"
                       className="h-7 w-7"
                       disabled={index === 0}
-                      onClick={() => handleMove(index, 'up')}
+                      onClick={() => handleMove(index, "up")}
                       title="Move Up"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
@@ -179,7 +181,7 @@ export function FormBuilder({
                       size="icon"
                       className="h-7 w-7"
                       disabled={index === sortedFields.length - 1}
-                      onClick={() => handleMove(index, 'down')}
+                      onClick={() => handleMove(index, "down")}
                       title="Move Down"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
@@ -196,7 +198,7 @@ export function FormBuilder({
                       </Label>
                       <Input
                         value={field.label}
-                        onChange={e =>
+                        onChange={(e) =>
                           handleUpdateLabel(field.id, e.target.value)
                         }
                         placeholder="Field label"
@@ -208,8 +210,8 @@ export function FormBuilder({
                         Placeholder
                       </Label>
                       <Input
-                        value={field.placeholder || ''}
-                        onChange={e =>
+                        value={field.placeholder || ""}
+                        onChange={(e) =>
                           handleUpdatePlaceholder(field.id, e.target.value)
                         }
                         placeholder="Placeholder text"
@@ -237,12 +239,12 @@ export function FormBuilder({
           </p>
 
           <select
-            value={selectedListId || ''}
-            onChange={e => onListChange(e.target.value || null)}
+            value={selectedListId || ""}
+            onChange={(e) => onListChange(e.target.value || null)}
             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="">No list assigned (audience only)</option>
-            {availableLists.map(list => (
+            {availableLists.map((list) => (
               <option key={list.id} value={list.id}>
                 {list.name}
               </option>
@@ -266,7 +268,7 @@ export function FormBuilder({
             </div>
           ) : (
             <div className="flex flex-wrap gap-1.5 p-2 bg-muted/20 border rounded-lg max-h-[120px] overflow-y-auto">
-              {availableTags.map(tag => {
+              {availableTags.map((tag) => {
                 const isSelected = selectedTagIds.includes(tag.id);
                 return (
                   <button
@@ -275,13 +277,13 @@ export function FormBuilder({
                     onClick={() => toggleTag(tag.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-medium transition-all border ${
                       isSelected
-                        ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-background hover:bg-muted text-foreground border-border'
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background hover:bg-muted text-foreground border-border"
                     }`}
                   >
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: tag.color || '#3b82f6' }}
+                      style={{ backgroundColor: tag.color || "#3b82f6" }}
                     />
                     <span>{tag.name}</span>
                     {isSelected && <Check className="h-3 w-3 ml-0.5" />}

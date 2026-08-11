@@ -49,7 +49,9 @@ export class DnsResolverService {
    * @param hostname The hostname to resolve
    * @returns Array of MX records
    */
-  async resolveMx(hostname: string): Promise<{ exchange: string, priority: number }[]> {
+  async resolveMx(
+    hostname: string,
+  ): Promise<{ exchange: string; priority: number }[]> {
     try {
       return await this.resolver.resolveMx(hostname);
     } catch (error: any) {

@@ -1,25 +1,25 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
-import { revalidatePath } from 'next/cache';
+import { serverFetch } from "../api/server";
+import { revalidatePath } from "next/cache";
 
 export async function createTag(data: {
   name: string;
   color?: string;
-  status?: 'ACTIVE' | 'ARCHIVED';
+  status?: "ACTIVE" | "ARCHIVED";
 }) {
   try {
-    const tag = await serverFetch('/tags', {
-      method: 'POST',
+    const tag = await serverFetch("/tags", {
+      method: "POST",
       body: data,
     });
 
-    revalidatePath('/audience/tags');
+    revalidatePath("/audience/tags");
     return { success: true, data: tag };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create tag',
+      error: error instanceof Error ? error.message : "Failed to create tag",
     };
   }
 }
@@ -29,22 +29,22 @@ export async function updateTag(
   data: {
     name?: string;
     color?: string;
-    status?: 'ACTIVE' | 'ARCHIVED';
+    status?: "ACTIVE" | "ARCHIVED";
   },
 ) {
   try {
     const tag = await serverFetch(`/tags/${id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: data,
     });
 
-    revalidatePath('/audience/tags');
+    revalidatePath("/audience/tags");
     revalidatePath(`/audience/tags/${id}`);
     return { success: true, data: tag };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update tag',
+      error: error instanceof Error ? error.message : "Failed to update tag",
     };
   }
 }
@@ -52,16 +52,16 @@ export async function updateTag(
 export async function deleteTag(id: string) {
   try {
     await serverFetch(`/tags/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
 
-    revalidatePath('/audience/tags');
+    revalidatePath("/audience/tags");
     revalidatePath(`/audience/tags/${id}`);
     return { success: true };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete tag',
+      error: error instanceof Error ? error.message : "Failed to delete tag",
     };
   }
 }
@@ -71,19 +71,21 @@ export async function addContactsToTag(tagId: string, contactIds: string[]) {
     const response = await serverFetch<{ success: boolean; count: number }>(
       `/tags/${tagId}/contacts`,
       {
-        method: 'POST',
+        method: "POST",
         body: { contactIds },
       },
     );
 
     revalidatePath(`/audience/tags/${tagId}`);
-    revalidatePath('/audience/tags');
+    revalidatePath("/audience/tags");
     return { success: true, count: response.count };
   } catch (error: unknown) {
     return {
       success: false,
       error:
-        error instanceof Error ? error.message : 'Failed to add contacts to tag',
+        error instanceof Error
+          ? error.message
+          : "Failed to add contacts to tag",
     };
   }
 }
@@ -91,11 +93,11 @@ export async function addContactsToTag(tagId: string, contactIds: string[]) {
 export async function removeContactFromTag(tagId: string, contactId: string) {
   try {
     await serverFetch(`/tags/${tagId}/contacts/${contactId}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
 
     revalidatePath(`/audience/tags/${tagId}`);
-    revalidatePath('/audience/tags');
+    revalidatePath("/audience/tags");
     return { success: true };
   } catch (error: unknown) {
     return {
@@ -103,7 +105,7 @@ export async function removeContactFromTag(tagId: string, contactId: string) {
       error:
         error instanceof Error
           ? error.message
-          : 'Failed to remove contact from tag',
+          : "Failed to remove contact from tag",
     };
   }
 }
@@ -138,7 +140,7 @@ export async function getAvailableContactsForTag(
         totalPages: number;
       };
     }>(`/tags/${tagId}/available-contacts?${query.toString()}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
 
     return { success: true, data: response.data || [], meta: response.meta };
@@ -148,7 +150,7 @@ export async function getAvailableContactsForTag(
       error:
         error instanceof Error
           ? error.message
-          : 'Failed to fetch available contacts',
+          : "Failed to fetch available contacts",
       data: [],
       meta: { total: 0, page: 1, limit: 50, totalPages: 1 },
     };

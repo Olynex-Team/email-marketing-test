@@ -477,7 +477,10 @@ export class EmailProvidersService {
     return this.formatProviderResponse(updated);
   }
 
-  async getProviderInstance(accountId: string, id: string): Promise<import('@repo/email').EmailProvider> {
+  async getProviderInstance(
+    accountId: string,
+    id: string,
+  ): Promise<import('@repo/email').EmailProvider> {
     const provider = await prisma.emailProvider.findFirst({
       where: {
         id,
@@ -491,8 +494,13 @@ export class EmailProvidersService {
     }
 
     try {
-      const credentials = decryptCredentials<Record<string, unknown>>(provider.credentials);
-      return EmailProviderFactory.create(provider.type as EmailProviderType, credentials);
+      const credentials = decryptCredentials<Record<string, unknown>>(
+        provider.credentials,
+      );
+      return EmailProviderFactory.create(
+        provider.type as EmailProviderType,
+        credentials,
+      );
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Decryption failed';
       throw new BadRequestException(`Failed to decrypt credentials: ${msg}`);

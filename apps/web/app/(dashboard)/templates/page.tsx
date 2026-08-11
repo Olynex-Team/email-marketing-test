@@ -1,11 +1,11 @@
-import React from 'react';
-import { serverFetch } from '../../../lib/api/server';
-import { TemplatesTable } from './components/templates-table';
-import type { TemplatesResponse } from './types';
+import React from "react";
+import { serverFetch } from "../../../lib/api/server";
+import { TemplatesTable } from "./components/templates-table";
+import type { TemplatesResponse } from "./types";
 
 export const metadata = {
-  title: 'Templates | Olynex',
-  description: 'Create and manage reusable email templates for your campaigns.',
+  title: "Templates | Olynex",
+  description: "Create and manage reusable email templates for your campaigns.",
 };
 
 export default async function TemplatesPage({
@@ -15,9 +15,9 @@ export default async function TemplatesPage({
 }) {
   const resolved = await searchParams;
   const page = Number(resolved.page) || 1;
-  const search = (resolved.search as string) || '';
-  const status = (resolved.status as string) || '';
-  const type = (resolved.type as string) || '';
+  const search = (resolved.search as string) || "";
+  const status = (resolved.status as string) || "";
+  const type = (resolved.type as string) || "";
 
   let templatesRes: TemplatesResponse = {
     data: [],
@@ -26,15 +26,15 @@ export default async function TemplatesPage({
 
   try {
     const query = new URLSearchParams();
-    query.set('page', String(page));
-    query.set('limit', '10');
-    if (search) query.set('search', search);
-    if (status) query.set('status', status);
-    if (type) query.set('type', type);
+    query.set("page", String(page));
+    query.set("limit", "10");
+    if (search) query.set("search", search);
+    if (status) query.set("status", status);
+    if (type) query.set("type", type);
 
     templatesRes = await serverFetch<TemplatesResponse>(
       `/templates?${query.toString()}`,
-      { cache: 'no-store' },
+      { cache: "no-store" },
     );
   } catch {
     // Silently fall back to empty state

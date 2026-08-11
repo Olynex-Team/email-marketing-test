@@ -1,36 +1,36 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import React from "react";
+import { notFound } from "next/navigation";
+import Link from "next/link";
 import {
   ChevronLeft,
   Users,
   Calendar,
   Activity,
   Tag as TagIcon,
-} from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+} from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
-import { serverFetch } from '../../../../../lib/api/server';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { TagContactsTab } from '../../../../../components/pages/audience/tags/tag-contacts-tab';
-import { TagHeaderActions } from '../../../../../components/pages/audience/tags/tag-header-actions';
-import type { TagT, TagContactsResponseT } from '../../../../../types/tags';
+} from "@repo/ui/components/tabs";
+import { serverFetch } from "../../../../../lib/api/server";
+import { EmptyState } from "../../../../../components/ui/EmptyState";
+import { TagContactsTab } from "../../../../../components/pages/audience/tags/tag-contacts-tab";
+import { TagHeaderActions } from "../../../../../components/pages/audience/tags/tag-header-actions";
+import type { TagT, TagContactsResponseT } from "../../../../../types/tags";
 
 export const metadata = {
-  title: 'Tag Details | Olynex',
+  title: "Tag Details | Olynex",
 };
 
 export default async function TagDetailsPage({
@@ -43,7 +43,7 @@ export default async function TagDetailsPage({
   const { id } = await params;
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
 
   let tag: TagT | null = null;
   let contactsRes: TagContactsResponseT = {
@@ -53,10 +53,10 @@ export default async function TagDetailsPage({
 
   try {
     const [tagData, contactsData] = await Promise.all([
-      serverFetch<TagT>(`/tags/${id}`, { cache: 'no-store' }),
+      serverFetch<TagT>(`/tags/${id}`, { cache: "no-store" }),
       serverFetch<TagContactsResponseT>(
         `/tags/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
-        { cache: 'no-store' },
+        { cache: "no-store" },
       ),
     ]);
 
@@ -94,13 +94,13 @@ export default async function TagDetailsPage({
             <div className="flex items-center gap-3">
               <span
                 className="h-4 w-4 rounded-full shrink-0 shadow-xs"
-                style={{ backgroundColor: tag.color || '#3B82F6' }}
+                style={{ backgroundColor: tag.color || "#3B82F6" }}
               />
               <CardTitle className="text-2xl font-bold tracking-tight">
                 {tag.name}
               </CardTitle>
               <Badge
-                variant={tag.status === 'ACTIVE' ? 'default' : 'secondary'}
+                variant={tag.status === "ACTIVE" ? "default" : "secondary"}
               >
                 {tag.status}
               </Badge>
@@ -109,7 +109,7 @@ export default async function TagDetailsPage({
               <span className="font-mono text-sm px-2 py-0.5 rounded-md border bg-muted/40 inline-flex items-center gap-1.5">
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: tag.color || '#3B82F6' }}
+                  style={{ backgroundColor: tag.color || "#3B82F6" }}
                 />
                 {tag.color}
               </span>
@@ -133,11 +133,11 @@ export default async function TagDetailsPage({
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-foreground/70" />
               <span>
-                Created on{' '}
+                Created on{" "}
                 {new Date(tag.createdAt).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
                 })}
               </span>
             </div>

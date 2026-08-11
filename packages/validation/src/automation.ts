@@ -1,79 +1,106 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-export const WorkflowStatusEnum = z.enum(['DRAFT', 'ACTIVE', 'PAUSED', 'ARCHIVED']);
+export const WorkflowStatusEnum = z.enum([
+  "DRAFT",
+  "ACTIVE",
+  "PAUSED",
+  "ARCHIVED",
+]);
 export type WorkflowStatus = z.infer<typeof WorkflowStatusEnum>;
 
-export const WorkflowNodeTypeEnum = z.enum(['TRIGGER', 'CONDITION', 'ACTION', 'DELAY', 'WAIT']);
+export const WorkflowNodeTypeEnum = z.enum([
+  "TRIGGER",
+  "CONDITION",
+  "ACTION",
+  "DELAY",
+  "WAIT",
+]);
 export type WorkflowNodeType = z.infer<typeof WorkflowNodeTypeEnum>;
 
 export const WorkflowExecutionStatusEnum = z.enum([
-  'PENDING',
-  'RUNNING',
-  'WAITING',
-  'COMPLETED',
-  'FAILED',
-  'CANCELLED',
+  "PENDING",
+  "RUNNING",
+  "WAITING",
+  "COMPLETED",
+  "FAILED",
+  "CANCELLED",
 ]);
-export type WorkflowExecutionStatus = z.infer<typeof WorkflowExecutionStatusEnum>;
+export type WorkflowExecutionStatus = z.infer<
+  typeof WorkflowExecutionStatusEnum
+>;
 
-export const WorkflowStepStatusEnum = z.enum(['PENDING', 'RUNNING', 'SUCCESS', 'FAILED', 'SKIPPED']);
+export const WorkflowStepStatusEnum = z.enum([
+  "PENDING",
+  "RUNNING",
+  "SUCCESS",
+  "FAILED",
+  "SKIPPED",
+]);
 export type WorkflowStepStatus = z.infer<typeof WorkflowStepStatusEnum>;
 
 export const TriggerTypeEnum = z.enum([
-  'MANUAL',
-  'CONTACT_ADDED',
-  'TAG_ADDED',
-  'TAG_REMOVED',
-  'LIST_JOINED',
-  'LIST_LEFT',
-  'CAMPAIGN_COMPLETED',
+  "MANUAL",
+  "CONTACT_ADDED",
+  "TAG_ADDED",
+  "TAG_REMOVED",
+  "LIST_JOINED",
+  "LIST_LEFT",
+  "CAMPAIGN_COMPLETED",
 ]);
 export type TriggerType = z.infer<typeof TriggerTypeEnum>;
 
 export const ConditionTypeEnum = z.enum([
-  'HAS_TAG',
-  'IN_LIST',
-  'CONTACT_FIELD',
-  'CAMPAIGN_STATUS',
+  "HAS_TAG",
+  "IN_LIST",
+  "CONTACT_FIELD",
+  "CAMPAIGN_STATUS",
 ]);
 export type ConditionType = z.infer<typeof ConditionTypeEnum>;
 
 export const ActionTypeEnum = z.enum([
-  'SEND_CAMPAIGN',
-  'ADD_TAG',
-  'REMOVE_TAG',
-  'ADD_TO_LIST',
-  'REMOVE_FROM_LIST',
-  'DELAY',
-  'WAIT',
+  "SEND_CAMPAIGN",
+  "ADD_TAG",
+  "REMOVE_TAG",
+  "ADD_TO_LIST",
+  "REMOVE_FROM_LIST",
+  "DELAY",
+  "WAIT",
 ]);
 export type ActionType = z.infer<typeof ActionTypeEnum>;
 
 // Node Config Schemas
-export const triggerConfigSchema = z.object({
-  tagId: z.string().optional(),
-  listId: z.string().optional(),
-  campaignId: z.string().optional(),
-}).passthrough();
+export const triggerConfigSchema = z
+  .object({
+    tagId: z.string().optional(),
+    listId: z.string().optional(),
+    campaignId: z.string().optional(),
+  })
+  .passthrough();
 
-export const conditionConfigSchema = z.object({
-  tagId: z.string().optional(),
-  listId: z.string().optional(),
-  campaignId: z.string().optional(),
-  field: z.string().optional(),
-  operator: z.enum(['equals', 'not_equals', 'contains', 'is_empty', 'is_not_empty']).optional(),
-  value: z.string().optional(),
-  expectedStatus: z.string().optional(),
-}).passthrough();
+export const conditionConfigSchema = z
+  .object({
+    tagId: z.string().optional(),
+    listId: z.string().optional(),
+    campaignId: z.string().optional(),
+    field: z.string().optional(),
+    operator: z
+      .enum(["equals", "not_equals", "contains", "is_empty", "is_not_empty"])
+      .optional(),
+    value: z.string().optional(),
+    expectedStatus: z.string().optional(),
+  })
+  .passthrough();
 
-export const actionConfigSchema = z.object({
-  campaignId: z.string().optional(),
-  tagId: z.string().optional(),
-  listId: z.string().optional(),
-  delayUnit: z.enum(['minutes', 'hours', 'days']).optional(),
-  delayValue: z.number().min(1).optional(),
-  waitUntil: z.string().datetime().optional(),
-}).passthrough();
+export const actionConfigSchema = z
+  .object({
+    campaignId: z.string().optional(),
+    tagId: z.string().optional(),
+    listId: z.string().optional(),
+    delayUnit: z.enum(["minutes", "hours", "days"]).optional(),
+    delayValue: z.number().min(1).optional(),
+    waitUntil: z.string().datetime().optional(),
+  })
+  .passthrough();
 
 // Node & Edge Schemas
 export const workflowNodeSchema = z.object({
@@ -97,7 +124,7 @@ export type WorkflowEdgeDto = z.infer<typeof workflowEdgeSchema>;
 
 // Workflow CRUD Schemas
 export const createWorkflowSchema = z.object({
-  name: z.string().min(1, 'Workflow name is required').max(100),
+  name: z.string().min(1, "Workflow name is required").max(100),
   description: z.string().max(500).optional(),
 });
 export type CreateWorkflowDto = z.infer<typeof createWorkflowSchema>;
@@ -110,13 +137,13 @@ export const updateWorkflowSchema = z.object({
 export type UpdateWorkflowDto = z.infer<typeof updateWorkflowSchema>;
 
 export const saveWorkflowGraphSchema = z.object({
-  nodes: z.array(workflowNodeSchema).min(1, 'At least one node is required'),
+  nodes: z.array(workflowNodeSchema).min(1, "At least one node is required"),
   edges: z.array(workflowEdgeSchema).default([]),
 });
 export type SaveWorkflowGraphDto = z.infer<typeof saveWorkflowGraphSchema>;
 
 export const enrollContactSchema = z.object({
-  contactId: z.string().min(1, 'Contact ID is required'),
+  contactId: z.string().min(1, "Contact ID is required"),
   metadata: z.record(z.string(), z.any()).optional(),
 });
 export type EnrollContactDto = z.infer<typeof enrollContactSchema>;
@@ -126,8 +153,10 @@ export const queryWorkflowsSchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().optional(),
   status: WorkflowStatusEnum.optional(),
-  sortBy: z.enum(['createdAt', 'updatedAt', 'name', 'publishedAt']).default('updatedAt'),
-  sortOrder: z.enum(['asc', 'desc']).default('desc'),
+  sortBy: z
+    .enum(["createdAt", "updatedAt", "name", "publishedAt"])
+    .default("updatedAt"),
+  sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
 export type QueryWorkflowsDto = z.infer<typeof queryWorkflowsSchema>;
 
@@ -140,7 +169,9 @@ export const queryWorkflowExecutionsSchema = z.object({
   startDate: z.string().datetime().optional(),
   endDate: z.string().datetime().optional(),
 });
-export type QueryWorkflowExecutionsDto = z.infer<typeof queryWorkflowExecutionsSchema>;
+export type QueryWorkflowExecutionsDto = z.infer<
+  typeof queryWorkflowExecutionsSchema
+>;
 
 // Response Models
 export interface WorkflowSummaryItem {

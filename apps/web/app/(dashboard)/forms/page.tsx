@@ -1,12 +1,12 @@
-import React from 'react';
-import { FormsTable } from './components/forms-table';
-import { serverFetch } from '../../../lib/api/server';
-import type { FormsResponse } from './types';
+import React from "react";
+import { FormsTable } from "./components/forms-table";
+import { serverFetch } from "../../../lib/api/server";
+import type { FormsResponse } from "./types";
 
 export const metadata = {
-  title: 'Web Forms | Olynex',
+  title: "Web Forms | Olynex",
   description:
-    'Create embeddable signup forms to capture subscribers automatically.',
+    "Create embeddable signup forms to capture subscribers automatically.",
 };
 
 export default async function FormsPage({
@@ -16,8 +16,8 @@ export default async function FormsPage({
 }) {
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
-  const status = (resolvedSearchParams.status as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
+  const status = (resolvedSearchParams.status as string) || "";
 
   let formsRes: FormsResponse = {
     data: [],
@@ -31,13 +31,13 @@ export default async function FormsPage({
 
   try {
     const query = new URLSearchParams();
-    query.set('page', page.toString());
-    query.set('limit', '10');
-    if (search) query.set('search', search);
-    if (status) query.set('status', status);
+    query.set("page", page.toString());
+    query.set("limit", "10");
+    if (search) query.set("search", search);
+    if (status) query.set("status", status);
 
     formsRes = await serverFetch<FormsResponse>(`/forms?${query.toString()}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
   } catch {
     formsRes = {

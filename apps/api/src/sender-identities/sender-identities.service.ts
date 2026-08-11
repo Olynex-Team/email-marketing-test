@@ -80,14 +80,23 @@ export class SenderIdentitiesService {
     }
 
     // 3.5. Check domain eligibility
-    const domain = dto.email.substring(dto.email.lastIndexOf('@') + 1).toLowerCase();
-    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
-    
+    const domain = dto.email
+      .substring(dto.email.lastIndexOf('@') + 1)
+      .toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(
+      accountId,
+      domain,
+    );
+
     if (!eligibility.hasRecord) {
-      throw new BadRequestException('The sending domain has not been verified. Please verify it in Settings -> Domains.');
+      throw new BadRequestException(
+        'The sending domain has not been verified. Please verify it in Settings -> Domains.',
+      );
     }
     if (!eligibility.isEligible) {
-      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
+      throw new BadRequestException(
+        `The sending domain is not authorized for sending: ${eligibility.reason}`,
+      );
     }
 
     // 4. Initiate verification with the email provider abstraction
@@ -376,14 +385,23 @@ export class SenderIdentitiesService {
       );
     }
 
-    const domain = sender.email.substring(sender.email.lastIndexOf('@') + 1).toLowerCase();
-    const eligibility = await this.domainsService.checkSendingEligibility(accountId, domain);
+    const domain = sender.email
+      .substring(sender.email.lastIndexOf('@') + 1)
+      .toLowerCase();
+    const eligibility = await this.domainsService.checkSendingEligibility(
+      accountId,
+      domain,
+    );
 
     if (!eligibility.hasRecord) {
-      throw new BadRequestException('The sending domain has not been verified. Please verify it in Settings -> Domains.');
+      throw new BadRequestException(
+        'The sending domain has not been verified. Please verify it in Settings -> Domains.',
+      );
     }
     if (!eligibility.isEligible) {
-      throw new BadRequestException(`The sending domain is not authorized for sending: ${eligibility.reason}`);
+      throw new BadRequestException(
+        `The sending domain is not authorized for sending: ${eligibility.reason}`,
+      );
     }
 
     const decryptedCredentials = decryptCredentials<Record<string, unknown>>(

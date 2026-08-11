@@ -1,8 +1,8 @@
-import { SummaryCards } from '../../../components/pages/dashboard/SummaryCards';
-import { QuickActions } from '../../../components/pages/dashboard/QuickActions';
-import { RecentCampaigns } from '../../../components/pages/dashboard/RecentCampaigns';
-import { RecentContacts } from '../../../components/pages/dashboard/RecentContacts';
-import { serverFetch } from '../../../lib/api/server';
+import { SummaryCards } from "../../../components/pages/dashboard/SummaryCards";
+import { QuickActions } from "../../../components/pages/dashboard/QuickActions";
+import { RecentCampaigns } from "../../../components/pages/dashboard/RecentCampaigns";
+import { RecentContacts } from "../../../components/pages/dashboard/RecentContacts";
+import { serverFetch } from "../../../lib/api/server";
 
 interface DashboardSummary {
   totalContacts: number;
@@ -48,17 +48,17 @@ export default async function DashboardPage() {
 
   try {
     [summary, campaigns, contacts] = await Promise.all([
-      serverFetch<DashboardSummary>('/dashboard/summary', {
+      serverFetch<DashboardSummary>("/dashboard/summary", {
         revalidate: 60,
-        tags: ['dashboard-summary'],
+        tags: ["dashboard-summary"],
       }),
-      serverFetch<Campaign[]>('/dashboard/recent-campaigns', {
+      serverFetch<Campaign[]>("/dashboard/recent-campaigns", {
         revalidate: 60,
-        tags: ['dashboard-campaigns'],
+        tags: ["dashboard-campaigns"],
       }),
-      serverFetch<ContactT[]>('/dashboard/recent-contacts', {
+      serverFetch<ContactT[]>("/dashboard/recent-contacts", {
         revalidate: 60,
-        tags: ['dashboard-contacts'],
+        tags: ["dashboard-contacts"],
       }),
     ]);
 
@@ -66,8 +66,8 @@ export default async function DashboardPage() {
     if (!Array.isArray(campaigns)) campaigns = [];
     if (!Array.isArray(contacts)) contacts = [];
   } catch (err) {
-    console.error('Failed to load dashboard data:', err);
-    error = 'Failed to load dashboard data. Please try again.';
+    console.error("Failed to load dashboard data:", err);
+    error = "Failed to load dashboard data. Please try again.";
   }
 
   if (error) {

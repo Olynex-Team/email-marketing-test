@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Users,
   List as ListIcon,
@@ -17,23 +17,23 @@ import {
   Clock,
   Sparkles,
   X,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
+} from "@repo/ui/components/tabs";
 import {
   Dialog,
   DialogContent,
@@ -41,21 +41,21 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@repo/ui/components/dialog';
-import { Skeleton } from '@repo/ui/components/skeleton';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/dialog";
+import { Skeleton } from "@repo/ui/components/skeleton";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   getCampaignAudience,
   updateCampaignAudience,
   previewCampaignAudience,
   refreshCampaignAudience,
-} from '../../../../../../lib/actions/campaigns';
+} from "../../../../../../lib/actions/campaigns";
 import type {
   Campaign,
   CampaignAudienceData,
   AudienceDefinition,
   AudiencePreviewResponse,
-} from '../../../types';
+} from "../../../types";
 
 interface AudienceStepProps {
   campaign: Campaign;
@@ -80,19 +80,19 @@ export function AudienceStep({
   const [hasChanges, setHasChanges] = useState(false);
 
   // Search filters within tabs
-  const [listSearch, setListSearch] = useState('');
-  const [tagSearch, setTagSearch] = useState('');
-  const [segmentSearch, setSegmentSearch] = useState('');
+  const [listSearch, setListSearch] = useState("");
+  const [tagSearch, setTagSearch] = useState("");
+  const [segmentSearch, setSegmentSearch] = useState("");
 
   // Preview modal state
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewSearch, setPreviewSearch] = useState('');
+  const [previewSearch, setPreviewSearch] = useState("");
   const [previewPage, setPreviewPage] = useState(1);
   const [previewData, setPreviewData] =
     useState<AudiencePreviewResponse | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
-  const isLocked = campaign.status !== 'DRAFT' && campaign.status !== 'READY';
+  const isLocked = campaign.status !== "DRAFT" && campaign.status !== "READY";
 
   // Load audience on mount
   useEffect(() => {
@@ -107,10 +107,10 @@ export function AudienceStep({
           setSelectedTagIds(aud?.tagIds || []);
           setSelectedSegmentIds(aud?.segmentIds || []);
         } else {
-          toast.error(res.error || 'Failed to load campaign audience data.');
+          toast.error(res.error || "Failed to load campaign audience data.");
         }
       } catch {
-        toast.error('An unexpected error occurred while loading audience.');
+        toast.error("An unexpected error occurred while loading audience.");
       } finally {
         setIsLoading(false);
       }
@@ -122,8 +122,8 @@ export function AudienceStep({
   const toggleList = (id: string) => {
     if (isLocked) return;
     setHasChanges(true);
-    setSelectedListIds(prev =>
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id],
+    setSelectedListIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -131,8 +131,8 @@ export function AudienceStep({
   const toggleTag = (id: string) => {
     if (isLocked) return;
     setHasChanges(true);
-    setSelectedTagIds(prev =>
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id],
+    setSelectedTagIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -140,8 +140,8 @@ export function AudienceStep({
   const toggleSegment = (id: string) => {
     if (isLocked) return;
     setHasChanges(true);
-    setSelectedSegmentIds(prev =>
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id],
+    setSelectedSegmentIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -152,7 +152,7 @@ export function AudienceStep({
     if (selectedListIds.length === data.options.lists.length) {
       setSelectedListIds([]);
     } else {
-      setSelectedListIds(data.options.lists.map(l => l.id));
+      setSelectedListIds(data.options.lists.map((l) => l.id));
     }
   };
 
@@ -162,7 +162,7 @@ export function AudienceStep({
     if (selectedTagIds.length === data.options.tags.length) {
       setSelectedTagIds([]);
     } else {
-      setSelectedTagIds(data.options.tags.map(t => t.id));
+      setSelectedTagIds(data.options.tags.map((t) => t.id));
     }
   };
 
@@ -172,7 +172,7 @@ export function AudienceStep({
     if (selectedSegmentIds.length === data.options.segments.length) {
       setSelectedSegmentIds([]);
     } else {
-      setSelectedSegmentIds(data.options.segments.map(s => s.id));
+      setSelectedSegmentIds(data.options.segments.map((s) => s.id));
     }
   };
 
@@ -184,7 +184,7 @@ export function AudienceStep({
   const filteredLists = useMemo(() => {
     if (!data?.options.lists) return [];
     if (!listSearch.trim()) return data.options.lists;
-    return data.options.lists.filter(l =>
+    return data.options.lists.filter((l) =>
       l.name.toLowerCase().includes(listSearch.toLowerCase()),
     );
   }, [data?.options.lists, listSearch]);
@@ -192,7 +192,7 @@ export function AudienceStep({
   const filteredTags = useMemo(() => {
     if (!data?.options.tags) return [];
     if (!tagSearch.trim()) return data.options.tags;
-    return data.options.tags.filter(t =>
+    return data.options.tags.filter((t) =>
       t.name.toLowerCase().includes(tagSearch.toLowerCase()),
     );
   }, [data?.options.tags, tagSearch]);
@@ -200,7 +200,7 @@ export function AudienceStep({
   const filteredSegments = useMemo(() => {
     if (!data?.options.segments) return [];
     if (!segmentSearch.trim()) return data.options.segments;
-    return data.options.segments.filter(s =>
+    return data.options.segments.filter((s) =>
       s.name.toLowerCase().includes(segmentSearch.toLowerCase()),
     );
   }, [data?.options.segments, segmentSearch]);
@@ -209,7 +209,7 @@ export function AudienceStep({
   const handleSaveAudience = async (proceedToNext = false) => {
     if (totalSourcesSelected === 0) {
       toast.error(
-        'Please select at least one audience source (List, Tag, or SegmentT).',
+        "Please select at least one audience source (List, Tag, or SegmentT).",
       );
       return false;
     }
@@ -224,7 +224,7 @@ export function AudienceStep({
 
       const res = await updateCampaignAudience(campaign.id, payload);
       if (!res.success) {
-        toast.error(res.error || 'Failed to update campaign audience.');
+        toast.error(res.error || "Failed to update campaign audience.");
         return false;
       }
 
@@ -247,7 +247,7 @@ export function AudienceStep({
       }
       return true;
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
       return false;
     } finally {
       setIsSaving(false);
@@ -261,7 +261,7 @@ export function AudienceStep({
     try {
       const res = await refreshCampaignAudience(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to refresh audience snapshot.');
+        toast.error(res.error || "Failed to refresh audience snapshot.");
         return;
       }
 
@@ -277,14 +277,14 @@ export function AudienceStep({
         `Audience snapshot refreshed: ${res.data?.recipientCount ?? 0} recipients.`,
       );
     } catch {
-      toast.error('An unexpected error occurred while refreshing audience.');
+      toast.error("An unexpected error occurred while refreshing audience.");
     } finally {
       setIsRefreshing(false);
     }
   };
 
   // Fetch preview contacts
-  const fetchPreview = async (page = 1, search = '') => {
+  const fetchPreview = async (page = 1, search = "") => {
     setIsPreviewLoading(true);
     try {
       const res = await previewCampaignAudience(campaign.id, {
@@ -299,10 +299,10 @@ export function AudienceStep({
       if (res.success && res.data) {
         setPreviewData(res.data);
       } else {
-        toast.error(res.error || 'Failed to fetch audience preview.');
+        toast.error(res.error || "Failed to fetch audience preview.");
       }
     } catch {
-      toast.error('An error occurred loading the preview.');
+      toast.error("An error occurred loading the preview.");
     } finally {
       setIsPreviewLoading(false);
     }
@@ -311,13 +311,13 @@ export function AudienceStep({
   // Trigger preview modal
   const handleOpenPreview = () => {
     if (totalSourcesSelected === 0) {
-      toast.error('Please select at least one source before previewing.');
+      toast.error("Please select at least one source before previewing.");
       return;
     }
     setPreviewPage(1);
-    setPreviewSearch('');
+    setPreviewSearch("");
     setPreviewOpen(true);
-    fetchPreview(1, '');
+    fetchPreview(1, "");
   };
 
   if (isLoading) {
@@ -348,8 +348,8 @@ export function AudienceStep({
         <div className="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-900 dark:text-amber-200">
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
-            Audience modification is locked because this campaign is in{' '}
-            <strong>{campaign.status}</strong> status. Only{' '}
+            Audience modification is locked because this campaign is in{" "}
+            <strong>{campaign.status}</strong> status. Only{" "}
             <strong>DRAFT</strong> and <strong>READY</strong> campaigns allow
             audience changes.
           </span>
@@ -385,22 +385,22 @@ export function AudienceStep({
                 <p className="text-sm text-muted-foreground">
                   {totalSourcesSelected > 0 ? (
                     <>
-                      Targeting{' '}
+                      Targeting{" "}
                       <span className="font-medium text-foreground">
                         {selectedListIds.length} lists
                       </span>
-                      ,{' '}
+                      ,{" "}
                       <span className="font-medium text-foreground">
                         {selectedTagIds.length} tags
                       </span>
-                      , and{' '}
+                      , and{" "}
                       <span className="font-medium text-foreground">
                         {selectedSegmentIds.length} segments
                       </span>
                       .
                     </>
                   ) : (
-                    'No audience sources selected yet.'
+                    "No audience sources selected yet."
                   )}
                 </p>
                 {hasChanges ? (
@@ -416,7 +416,7 @@ export function AudienceStep({
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-0.5">
                       <Clock className="h-3 w-3" />
                       <span>
-                        Snapshot resolved:{' '}
+                        Snapshot resolved:{" "}
                         {new Date(snapshot.resolvedAt).toLocaleString()}
                       </span>
                     </div>
@@ -539,7 +539,7 @@ export function AudienceStep({
                   <Input
                     placeholder="Search lists..."
                     value={listSearch}
-                    onChange={e => setListSearch(e.target.value)}
+                    onChange={(e) => setListSearch(e.target.value)}
                     className="h-8 pl-8 text-sm"
                   />
                 </div>
@@ -552,8 +552,8 @@ export function AudienceStep({
                     className="text-sm text-muted-foreground hover:text-foreground h-8"
                   >
                     {selectedListIds.length === data.options.lists.length
-                      ? 'Deselect All'
-                      : 'Select All Lists'}
+                      ? "Deselect All"
+                      : "Select All Lists"}
                   </Button>
                 )}
               </div>
@@ -561,12 +561,12 @@ export function AudienceStep({
               {filteredLists.length === 0 ? (
                 <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
                   {listSearch
-                    ? 'No lists match your search.'
-                    : 'No active lists found.'}
+                    ? "No lists match your search."
+                    : "No active lists found."}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {filteredLists.map(list => {
+                  {filteredLists.map((list) => {
                     const isSelected = selectedListIds.includes(list.id);
                     return (
                       <div
@@ -574,15 +574,15 @@ export function AudienceStep({
                         onClick={() => toggleList(list.id)}
                         className={`flex items-start gap-3 p-3.5 rounded-lg border text-left cursor-pointer transition-all ${
                           isSelected
-                            ? 'border-primary bg-primary/5 shadow-xs ring-1 ring-primary'
-                            : 'hover:bg-muted/50 border-border'
-                        } ${isLocked ? 'pointer-events-none opacity-80' : ''}`}
+                            ? "border-primary bg-primary/5 shadow-xs ring-1 ring-primary"
+                            : "hover:bg-muted/50 border-border"
+                        } ${isLocked ? "pointer-events-none opacity-80" : ""}`}
                       >
                         <div
                           className={`h-4 w-4 rounded-sm border shrink-0 mt-0.5 flex items-center justify-center transition-colors ${
                             isSelected
-                              ? 'bg-primary border-primary text-primary-foreground'
-                              : 'border-muted-foreground/30 bg-background'
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "border-muted-foreground/30 bg-background"
                           }`}
                         >
                           {isSelected && <Check className="h-3 w-3" />}
@@ -620,7 +620,7 @@ export function AudienceStep({
                   <Input
                     placeholder="Search tags..."
                     value={tagSearch}
-                    onChange={e => setTagSearch(e.target.value)}
+                    onChange={(e) => setTagSearch(e.target.value)}
                     className="h-8 pl-8 text-sm"
                   />
                 </div>
@@ -633,8 +633,8 @@ export function AudienceStep({
                     className="text-sm text-muted-foreground hover:text-foreground h-8"
                   >
                     {selectedTagIds.length === data.options.tags.length
-                      ? 'Deselect All'
-                      : 'Select All Tags'}
+                      ? "Deselect All"
+                      : "Select All Tags"}
                   </Button>
                 )}
               </div>
@@ -642,12 +642,12 @@ export function AudienceStep({
               {filteredTags.length === 0 ? (
                 <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
                   {tagSearch
-                    ? 'No tags match your search.'
-                    : 'No active tags found.'}
+                    ? "No tags match your search."
+                    : "No active tags found."}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  {filteredTags.map(tag => {
+                  {filteredTags.map((tag) => {
                     const isSelected = selectedTagIds.includes(tag.id);
                     return (
                       <div
@@ -655,15 +655,15 @@ export function AudienceStep({
                         onClick={() => toggleTag(tag.id)}
                         className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
                           isSelected
-                            ? 'border-primary bg-primary/5 shadow-xs ring-1 ring-primary'
-                            : 'hover:bg-muted/50 border-border'
-                        } ${isLocked ? 'pointer-events-none opacity-80' : ''}`}
+                            ? "border-primary bg-primary/5 shadow-xs ring-1 ring-primary"
+                            : "hover:bg-muted/50 border-border"
+                        } ${isLocked ? "pointer-events-none opacity-80" : ""}`}
                       >
                         <div
                           className={`h-4 w-4 rounded-sm border shrink-0 flex items-center justify-center transition-colors ${
                             isSelected
-                              ? 'bg-primary border-primary text-primary-foreground'
-                              : 'border-muted-foreground/30 bg-background'
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "border-muted-foreground/30 bg-background"
                           }`}
                         >
                           {isSelected && <Check className="h-3 w-3" />}
@@ -700,7 +700,7 @@ export function AudienceStep({
                   <Input
                     placeholder="Search dynamic segments..."
                     value={segmentSearch}
-                    onChange={e => setSegmentSearch(e.target.value)}
+                    onChange={(e) => setSegmentSearch(e.target.value)}
                     className="h-8 pl-8 text-sm"
                   />
                 </div>
@@ -713,8 +713,8 @@ export function AudienceStep({
                     className="text-sm text-muted-foreground hover:text-foreground h-8"
                   >
                     {selectedSegmentIds.length === data.options.segments.length
-                      ? 'Deselect All'
-                      : 'Select All Segments'}
+                      ? "Deselect All"
+                      : "Select All Segments"}
                   </Button>
                 )}
               </div>
@@ -722,12 +722,12 @@ export function AudienceStep({
               {filteredSegments.length === 0 ? (
                 <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
                   {segmentSearch
-                    ? 'No segments match your search.'
-                    : 'No active segments found.'}
+                    ? "No segments match your search."
+                    : "No active segments found."}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {filteredSegments.map(segment => {
+                  {filteredSegments.map((segment) => {
                     const isSelected = selectedSegmentIds.includes(segment.id);
                     return (
                       <div
@@ -735,15 +735,15 @@ export function AudienceStep({
                         onClick={() => toggleSegment(segment.id)}
                         className={`flex items-start gap-3 p-3.5 rounded-lg border text-left cursor-pointer transition-all ${
                           isSelected
-                            ? 'border-primary bg-primary/5 shadow-xs ring-1 ring-primary'
-                            : 'hover:bg-muted/50 border-border'
-                        } ${isLocked ? 'pointer-events-none opacity-80' : ''}`}
+                            ? "border-primary bg-primary/5 shadow-xs ring-1 ring-primary"
+                            : "hover:bg-muted/50 border-border"
+                        } ${isLocked ? "pointer-events-none opacity-80" : ""}`}
                       >
                         <div
                           className={`h-4 w-4 rounded-sm border shrink-0 mt-0.5 flex items-center justify-center transition-colors ${
                             isSelected
-                              ? 'bg-primary border-primary text-primary-foreground'
-                              : 'border-muted-foreground/30 bg-background'
+                              ? "bg-primary border-primary text-primary-foreground"
+                              : "border-muted-foreground/30 bg-background"
                           }`}
                         >
                           {isSelected && <Check className="h-3 w-3" />}
@@ -784,8 +784,8 @@ export function AudienceStep({
                 Selected Sources ({totalSourcesSelected})
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {selectedListIds.map(id => {
-                  const list = data?.options.lists.find(l => l.id === id);
+                {selectedListIds.map((id) => {
+                  const list = data?.options.lists.find((l) => l.id === id);
                   return (
                     <Badge
                       key={id}
@@ -797,7 +797,7 @@ export function AudienceStep({
                       {!isLocked && (
                         <button
                           type="button"
-                          onClick={e => {
+                          onClick={(e) => {
                             e.stopPropagation();
                             toggleList(id);
                           }}
@@ -809,8 +809,8 @@ export function AudienceStep({
                     </Badge>
                   );
                 })}
-                {selectedTagIds.map(id => {
-                  const tag = data?.options.tags.find(t => t.id === id);
+                {selectedTagIds.map((id) => {
+                  const tag = data?.options.tags.find((t) => t.id === id);
                   return (
                     <Badge
                       key={id}
@@ -822,7 +822,7 @@ export function AudienceStep({
                       {!isLocked && (
                         <button
                           type="button"
-                          onClick={e => {
+                          onClick={(e) => {
                             e.stopPropagation();
                             toggleTag(id);
                           }}
@@ -834,8 +834,8 @@ export function AudienceStep({
                     </Badge>
                   );
                 })}
-                {selectedSegmentIds.map(id => {
-                  const seg = data?.options.segments.find(s => s.id === id);
+                {selectedSegmentIds.map((id) => {
+                  const seg = data?.options.segments.find((s) => s.id === id);
                   return (
                     <Badge
                       key={id}
@@ -847,7 +847,7 @@ export function AudienceStep({
                       {!isLocked && (
                         <button
                           type="button"
-                          onClick={e => {
+                          onClick={(e) => {
                             e.stopPropagation();
                             toggleSegment(id);
                           }}
@@ -941,7 +941,7 @@ export function AudienceStep({
             <Input
               placeholder="Search recipients by email, name, or company..."
               value={previewSearch}
-              onChange={e => {
+              onChange={(e) => {
                 setPreviewSearch(e.target.value);
                 setPreviewPage(1);
                 fetchPreview(1, e.target.value);
@@ -990,12 +990,12 @@ export function AudienceStep({
                   </tr>
                 </thead>
                 <tbody className="divide-y">
-                  {previewData.data.map(contact => (
+                  {previewData.data.map((contact) => (
                     <tr key={contact.id} className="hover:bg-muted/30">
                       <td className="py-2 px-3">
                         <div className="font-medium text-foreground">
                           {contact.firstName || contact.lastName
-                            ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim()
+                            ? `${contact.firstName || ""} ${contact.lastName || ""}`.trim()
                             : contact.email}
                         </div>
                         <div className="text-[11px] text-muted-foreground">
@@ -1019,9 +1019,9 @@ export function AudienceStep({
                               variant="secondary"
                               className="text-[10px] py-0 px-1.5 font-normal"
                             >
-                              {src.type === 'LIST' && 'List: '}
-                              {src.type === 'TAG' && 'Tag: '}
-                              {src.type === 'SEGMENT' && 'Segment: '}
+                              {src.type === "LIST" && "List: "}
+                              {src.type === "TAG" && "Tag: "}
+                              {src.type === "SEGMENT" && "Segment: "}
                               {src.name}
                             </Badge>
                           ))}
@@ -1040,7 +1040,7 @@ export function AudienceStep({
           {/* Modal Pagination Footer */}
           <DialogFooter className="flex items-center justify-between border-t pt-3 mt-2 sm:justify-between">
             <span className="text-[11px] text-muted-foreground">
-              Page {previewData?.meta.page ?? 1} of{' '}
+              Page {previewData?.meta.page ?? 1} of{" "}
               {previewData?.meta.totalPages ?? 1}
             </span>
             <div className="flex items-center gap-1.5">
