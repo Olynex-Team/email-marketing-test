@@ -1,14 +1,14 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { getPublicForm } from '../../../../lib/actions/forms';
-import { PublicFormRenderer } from '../../../../components/forms/public-form-renderer';
+import React from "react";
+import type { Metadata } from "next";
+import { getPublicForm } from "../../../../lib/actions/forms";
+import { PublicFormRenderer } from "../../../../components/forms/public-form-renderer";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@repo/ui/components/card';
-import { AlertCircle } from 'lucide-react';
+} from "@repo/ui/components/card";
+import { AlertCircle } from "lucide-react";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -22,14 +22,14 @@ export async function generateMetadata({
 
   if (!res.success || !res.data) {
     return {
-      title: 'Form Unavailable',
-      description: 'The requested form could not be found or is inactive.',
+      title: "Form Unavailable",
+      description: "The requested form could not be found or is inactive.",
     };
   }
 
   return {
     title: `${res.data.name} | Signup Form`,
-    description: res.data.description || 'Subscribe to get our latest updates.',
+    description: res.data.description || "Subscribe to get our latest updates.",
   };
 }
 
@@ -52,7 +52,7 @@ export default async function PublicFormPage({ params }: PageProps) {
             </CardTitle>
             <CardDescription className="text-base mt-1.5 text-muted-foreground">
               {res.error ||
-                'This form does not exist, has been deleted, or is not currently accepting submissions.'}
+                "This form does not exist, has been deleted, or is not currently accepting submissions."}
             </CardDescription>
           </CardHeader>
         </Card>

@@ -1,28 +1,34 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const trackingEventTypeSchema = z.enum([
-  'DELIVERED',
-  'FAILED',
-  'BOUNCED',
-  'COMPLAINED',
-  'UNSUBSCRIBED',
-  'OPENED',
-  'CLICKED',
-  'HARD_BOUNCE',
-  'SOFT_BOUNCE',
-  'DEFERRED',
-  'DROPPED',
-  'SPAM',
-  'REPLIED',
-  'SUPPRESSED',
-  'FORM_SUBMITTED',
-  'FORM_UPDATED_CONTACT',
-  'FORM_REACTIVATED',
-  'LANDING_PAGE_VIEWED',
-  'LANDING_PAGE_SUBMITTED',
+  "DELIVERED",
+  "FAILED",
+  "BOUNCED",
+  "COMPLAINED",
+  "UNSUBSCRIBED",
+  "OPENED",
+  "CLICKED",
+  "HARD_BOUNCE",
+  "SOFT_BOUNCE",
+  "DEFERRED",
+  "DROPPED",
+  "SPAM",
+  "REPLIED",
+  "SUPPRESSED",
+  "FORM_SUBMITTED",
+  "FORM_UPDATED_CONTACT",
+  "FORM_REACTIVATED",
+  "LANDING_PAGE_VIEWED",
+  "LANDING_PAGE_SUBMITTED",
 ]);
 
-export const trackingSourceSchema = z.enum(['WORKER', 'WEBHOOK', 'SYSTEM', 'WEB_FORM', 'LANDING_PAGE']);
+export const trackingSourceSchema = z.enum([
+  "WORKER",
+  "WEBHOOK",
+  "SYSTEM",
+  "WEB_FORM",
+  "LANDING_PAGE",
+]);
 
 export const queryTrackingEventsSchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
@@ -46,7 +52,7 @@ export const createTrackingEventSchema = z.object({
   senderIdentityId: z.string().optional().nullable(),
   providerId: z.string().optional().nullable(),
   type: trackingEventTypeSchema,
-  source: trackingSourceSchema.optional().default('WORKER'),
+  source: trackingSourceSchema.optional().default("WORKER"),
   providerMessageId: z.string().optional().nullable(),
   metadata: z.record(z.string(), z.unknown()).optional().nullable(),
   occurredAt: z.coerce.date().optional(),

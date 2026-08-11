@@ -78,9 +78,6 @@ import { PublicApiExceptionFilter } from '../common/filters/public-api-exception
     PublicApiResponseInterceptor,
     PublicApiExceptionFilter,
   ],
-  exports: [
-    ApiKeyGuard,
-    ScopesGuard,
-  ],
+  exports: [ApiKeyGuard, ScopesGuard],
 })
 export class PublicApiModule {}

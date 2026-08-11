@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -10,10 +10,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Input } from '@repo/ui/components/input';
-import { Button } from '@repo/ui/components/button';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/table";
+import { Input } from "@repo/ui/components/input";
+import { Button } from "@repo/ui/components/button";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Send,
   Users,
@@ -26,13 +26,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
-} from 'lucide-react';
-import { MetricCard } from './metric-card';
-import { DeliveryChart } from './delivery-chart';
+} from "lucide-react";
+import { MetricCard } from "./metric-card";
+import { DeliveryChart } from "./delivery-chart";
 import type {
   DashboardOverviewResponse,
   CampaignReportsListResponse,
-} from '@repo/validation';
+} from "@repo/validation";
 
 interface ReportsDashboardClientProps {
   overviewData: DashboardOverviewResponse;
@@ -52,14 +52,14 @@ export function ReportsDashboardClient({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [dateRange, setDateRange] = useState(initialDateRange || '30d');
-  const [search, setSearch] = useState(initialSearch || '');
-  const [status, setStatus] = useState(initialStatus || 'ALL');
+  const [dateRange, setDateRange] = useState(initialDateRange || "30d");
+  const [search, setSearch] = useState(initialSearch || "");
+  const [status, setStatus] = useState(initialStatus || "ALL");
 
   const updateFilters = (newParams: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(newParams)) {
-      if (value === null || value === '' || value === 'ALL') {
+      if (value === null || value === "" || value === "ALL") {
         params.delete(key);
       } else {
         params.set(key, value);
@@ -70,17 +70,17 @@ export function ReportsDashboardClient({
 
   const handleDateRangeChange = (val: string) => {
     setDateRange(val);
-    updateFilters({ dateRange: val, page: '1' });
+    updateFilters({ dateRange: val, page: "1" });
   };
 
   const handleStatusChange = (val: string) => {
     setStatus(val);
-    updateFilters({ status: val, page: '1' });
+    updateFilters({ status: val, page: "1" });
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateFilters({ search, page: '1' });
+    updateFilters({ search, page: "1" });
   };
 
   const handlePageChange = (newPage: number) => {
@@ -89,7 +89,7 @@ export function ReportsDashboardClient({
 
   const getStatusBadge = (s: string) => {
     switch (s) {
-      case 'COMPLETED':
+      case "COMPLETED":
         return (
           <Badge
             variant="outline"
@@ -98,7 +98,7 @@ export function ReportsDashboardClient({
             Completed
           </Badge>
         );
-      case 'SENDING':
+      case "SENDING":
         return (
           <Badge
             variant="outline"
@@ -107,7 +107,7 @@ export function ReportsDashboardClient({
             Sending
           </Badge>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <Badge
             variant="outline"
@@ -142,7 +142,7 @@ export function ReportsDashboardClient({
           <Calendar className="h-4 w-4 text-muted-foreground" />
           <select
             value={dateRange}
-            onChange={e => handleDateRangeChange(e.target.value)}
+            onChange={(e) => handleDateRangeChange(e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-medium"
           >
             <option value="today">Today</option>
@@ -177,9 +177,9 @@ export function ReportsDashboardClient({
           colorClass="text-emerald-500 bg-emerald-500/10"
           badge={{
             text:
-              overviewData.metrics.deliveryRate >= 95 ? 'Excellent' : 'Normal',
+              overviewData.metrics.deliveryRate >= 95 ? "Excellent" : "Normal",
             variant:
-              overviewData.metrics.deliveryRate >= 95 ? 'success' : 'default',
+              overviewData.metrics.deliveryRate >= 95 ? "success" : "default",
           }}
         />
         <MetricCard
@@ -190,7 +190,7 @@ export function ReportsDashboardClient({
           colorClass="text-sky-500 bg-sky-500/10"
           badge={{
             text: `${overviewData.metrics.openRate}%`,
-            variant: 'info',
+            variant: "info",
           }}
         />
         <MetricCard
@@ -207,9 +207,9 @@ export function ReportsDashboardClient({
           icon={AlertTriangle}
           colorClass="text-rose-500 bg-rose-500/10"
           badge={{
-            text: overviewData.metrics.bounceRate < 2 ? 'Healthy' : 'High',
+            text: overviewData.metrics.bounceRate < 2 ? "Healthy" : "High",
             variant:
-              overviewData.metrics.bounceRate < 2 ? 'success' : 'destructive',
+              overviewData.metrics.bounceRate < 2 ? "success" : "destructive",
           }}
         />
       </div>
@@ -239,14 +239,14 @@ export function ReportsDashboardClient({
               <Input
                 placeholder="Search campaigns..."
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
                 className="pl-8 h-9 text-sm"
               />
             </form>
 
             <select
               value={status}
-              onChange={e => handleStatusChange(e.target.value)}
+              onChange={(e) => handleStatusChange(e.target.value)}
               className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="ALL">All Statuses</option>
@@ -284,7 +284,7 @@ export function ReportsDashboardClient({
                   </TableCell>
                 </TableRow>
               ) : (
-                campaignsData.items.map(c => (
+                campaignsData.items.map((c) => (
                   <TableRow
                     key={c.id}
                     className="hover:bg-muted/40 transition-colors"
@@ -316,7 +316,7 @@ export function ReportsDashboardClient({
                       {c.clickRate}%
                     </TableCell>
                     <TableCell className="text-right text-sm text-muted-foreground">
-                      {c.sentAt ? new Date(c.sentAt).toLocaleDateString() : '—'}
+                      {c.sentAt ? new Date(c.sentAt).toLocaleDateString() : "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -341,7 +341,7 @@ export function ReportsDashboardClient({
         {/* Pagination */}
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <div>
-            Showing {campaignsData.items.length} of {campaignsData.total}{' '}
+            Showing {campaignsData.items.length} of {campaignsData.total}{" "}
             campaigns (Page {campaignsData.page} of {campaignsData.totalPages})
           </div>
           <div className="flex items-center gap-1">

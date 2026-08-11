@@ -5,7 +5,9 @@ import { NotFoundException } from '@nestjs/common';
 import * as crypto from 'crypto';
 
 jest.mock('@repo/email', () => ({
-  encryptCredentials: jest.fn().mockImplementation((val) => JSON.stringify(val) + '_encrypted'),
+  encryptCredentials: jest
+    .fn()
+    .mockImplementation((val) => JSON.stringify(val) + '_encrypted'),
 }));
 
 describe('OutboundWebhooksService', () => {
@@ -34,7 +36,9 @@ describe('OutboundWebhooksService', () => {
         updatedAt: new Date(),
       };
 
-      jest.spyOn(prisma.webhookEndpoint, 'create').mockResolvedValue(mockCreated as any);
+      jest
+        .spyOn(prisma.webhookEndpoint, 'create')
+        .mockResolvedValue(mockCreated as any);
 
       const result = await service.createWebhook('acc_1', {
         name: 'Test Webhook',
@@ -49,9 +53,9 @@ describe('OutboundWebhooksService', () => {
             accountId: 'acc_1',
             secret: expect.stringContaining('_encrypted'),
           }),
-        })
+        }),
       );
-      
+
       expect(result.secret).toBeDefined();
       expect(result.secret.startsWith('whsec_live_')).toBe(true);
       expect(result.secret).not.toContain('_encrypted');
@@ -71,8 +75,12 @@ describe('OutboundWebhooksService', () => {
         updatedAt: new Date(),
       };
 
-      jest.spyOn(prisma.webhookEndpoint, 'findFirst').mockResolvedValue(mockExisting as any);
-      jest.spyOn(prisma.webhookEndpoint, 'update').mockResolvedValue(mockUpdated as any);
+      jest
+        .spyOn(prisma.webhookEndpoint, 'findFirst')
+        .mockResolvedValue(mockExisting as any);
+      jest
+        .spyOn(prisma.webhookEndpoint, 'update')
+        .mockResolvedValue(mockUpdated as any);
 
       const result = await service.regenerateSecret('acc_1', 'wh_1');
 
@@ -82,7 +90,7 @@ describe('OutboundWebhooksService', () => {
           data: expect.objectContaining({
             secret: expect.stringContaining('_encrypted'),
           }),
-        })
+        }),
       );
 
       expect(result.secret).toBeDefined();
@@ -100,55 +108,63 @@ describe('OutboundWebhooksService', () => {
         expect.objectContaining({
           where: { accountId: 'acc_1' },
           select: expect.not.objectContaining({ secret: true }),
-        })
+        }),
       );
     });
 
     it('getWebhookById should enforce accountId and throw NotFoundException on miss', async () => {
       jest.spyOn(prisma.webhookEndpoint, 'findFirst').mockResolvedValue(null);
 
-      await expect(service.getWebhookById('acc_1', 'wh_1')).rejects.toThrow(NotFoundException);
+      await expect(service.getWebhookById('acc_1', 'wh_1')).rejects.toThrow(
+        NotFoundException,
+      );
 
       expect(prisma.webhookEndpoint.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'wh_1', accountId: 'acc_1' },
-        })
+        }),
       );
     });
 
     it('updateWebhook should enforce accountId and throw NotFoundException on miss', async () => {
       jest.spyOn(prisma.webhookEndpoint, 'findFirst').mockResolvedValue(null);
 
-      await expect(service.updateWebhook('acc_1', 'wh_1', {})).rejects.toThrow(NotFoundException);
+      await expect(service.updateWebhook('acc_1', 'wh_1', {})).rejects.toThrow(
+        NotFoundException,
+      );
 
       expect(prisma.webhookEndpoint.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'wh_1', accountId: 'acc_1' },
-        })
+        }),
       );
     });
 
     it('deleteWebhook should enforce accountId and throw NotFoundException on miss', async () => {
       jest.spyOn(prisma.webhookEndpoint, 'findFirst').mockResolvedValue(null);
 
-      await expect(service.deleteWebhook('acc_1', 'wh_1')).rejects.toThrow(NotFoundException);
+      await expect(service.deleteWebhook('acc_1', 'wh_1')).rejects.toThrow(
+        NotFoundException,
+      );
 
       expect(prisma.webhookEndpoint.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'wh_1', accountId: 'acc_1' },
-        })
+        }),
       );
     });
 
     it('regenerateSecret should enforce accountId and throw NotFoundException on miss', async () => {
       jest.spyOn(prisma.webhookEndpoint, 'findFirst').mockResolvedValue(null);
 
-      await expect(service.regenerateSecret('acc_1', 'wh_1')).rejects.toThrow(NotFoundException);
+      await expect(service.regenerateSecret('acc_1', 'wh_1')).rejects.toThrow(
+        NotFoundException,
+      );
 
       expect(prisma.webhookEndpoint.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'wh_1', accountId: 'acc_1' },
-        })
+        }),
       );
     });
   });

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Check, Copy, AlertTriangle } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '@repo/ui/components/button';
+import { Check, Copy, AlertTriangle } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -10,9 +10,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+} from "@repo/ui/components/dialog";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 
 export function SecretRevealDialog({
   open,
@@ -33,7 +33,7 @@ export function SecretRevealDialog({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy text: ', err);
+      console.error("Failed to copy text: ", err);
     }
   };
 
@@ -49,7 +49,10 @@ export function SecretRevealDialog({
 
         <div className="flex items-center space-x-2 bg-destructive/10 text-destructive p-3 rounded-md mt-2 mb-4 text-sm font-medium border border-destructive/20">
           <AlertTriangle className="h-5 w-5 flex-shrink-0" />
-          <p>Please copy this secret now. For your security, it will never be shown again.</p>
+          <p>
+            Please copy this secret now. For your security, it will never be
+            shown again.
+          </p>
         </div>
 
         <div className="grid gap-2">
@@ -71,7 +74,11 @@ export function SecretRevealDialog({
               title="Copy to clipboard"
             >
               <span className="sr-only">Copy</span>
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
             </Button>
           </div>
         </div>

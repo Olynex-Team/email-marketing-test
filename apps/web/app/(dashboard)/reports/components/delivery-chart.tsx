@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import type { TimeSeriesPoint } from '@repo/validation';
+} from "@repo/ui/components/card";
+import type { TimeSeriesPoint } from "@repo/validation";
 
 interface DeliveryChartProps {
   data: TimeSeriesPoint[];
@@ -17,8 +17,8 @@ interface DeliveryChartProps {
 
 export function DeliveryChart({
   data,
-  title = 'Delivery & Engagement Activity',
-  description = 'Daily breakdown of email delivery and engagement milestones',
+  title = "Delivery & Engagement Activity",
+  description = "Daily breakdown of email delivery and engagement milestones",
 }: DeliveryChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -38,7 +38,7 @@ export function DeliveryChart({
 
   // Find max value across metrics to normalize heights
   const maxValue = Math.max(
-    ...data.map(d =>
+    ...data.map((d) =>
       Math.max(d.deliveries, d.opens, d.clicks, d.failures, d.bounces, 1),
     ),
     5,
@@ -91,7 +91,7 @@ export function DeliveryChart({
                 {data[hoveredIndex]!.clicks} Clicked
               </span>
               <span className="text-rose-600 dark:text-rose-400">
-                {data[hoveredIndex]!.failures + data[hoveredIndex]!.bounces}{' '}
+                {data[hoveredIndex]!.failures + data[hoveredIndex]!.bounces}{" "}
                 Failed
               </span>
             </div>
@@ -122,10 +122,10 @@ export function DeliveryChart({
                 <div
                   className={`flex w-full max-w-[36px] items-end justify-center gap-0.5 rounded-t-sm p-0.5 transition-all duration-150 ${
                     isHovered
-                      ? 'bg-muted/60 ring-2 ring-primary/30'
-                      : 'hover:bg-muted/30'
+                      ? "bg-muted/60 ring-2 ring-primary/30"
+                      : "hover:bg-muted/30"
                   }`}
-                  style={{ height: '100%' }}
+                  style={{ height: "100%" }}
                 >
                   {/* Delivered Bar */}
                   {point.deliveries > 0 && (

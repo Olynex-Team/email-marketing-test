@@ -9,10 +9,10 @@ import { TrackingTokenGenerator } from '@repo/email';
 export class InboxTrackingService {
   private readonly logger = new Logger(InboxTrackingService.name);
   private readonly tokenGenerator = new TrackingTokenGenerator();
-  
-  // Minimal in-memory LRU cache or set for deduplication if Redis is not available directly, 
-  // but we can use BullMQ/Redis for queuing. For MVP, we will use a simple Set for rapid deduplication 
-  // if we can't inject a Redis client easily. Better: we use Prisma lookup to prevent immediate duplicates 
+
+  // Minimal in-memory LRU cache or set for deduplication if Redis is not available directly,
+  // but we can use BullMQ/Redis for queuing. For MVP, we will use a simple Set for rapid deduplication
+  // if we can't inject a Redis client easily. Better: we use Prisma lookup to prevent immediate duplicates
   // or use a Redis client from BullMQ's connection.
   private readonly recentRequests = new Set<string>();
 
@@ -40,7 +40,7 @@ export class InboxTrackingService {
       }
 
       const [tokenId] = tokenString.split('.');
-      
+
       // Fast queue dispatch
       await this.trackingQueue.add(TrackingJobActions.PROCESS_EVENTS, {
         accountId: 'unknown-yet', // Will be resolved by worker
@@ -51,10 +51,9 @@ export class InboxTrackingService {
             contactId: '', // Resolved by worker
             metadata,
             occurredAt: new Date().toISOString(),
-          }
-        ]
+          },
+        ],
       });
-
     } catch (error) {
       this.logger.error(`Error processing open: ${error}`);
     }
@@ -63,7 +62,10 @@ export class InboxTrackingService {
   /**
    * Processes a CLICK event request and returns the target URL.
    */
-  async processClick(tokenString: string, metadata: any): Promise<string | null> {
+  async processClick(
+    tokenString: string,
+    metadata: any,
+  ): Promise<string | null> {
     const dedupKey = `click:${tokenString}:${metadata.ip}`;
     const isDuplicate = this.recentRequests.has(dedupKey);
     this.recentRequests.add(dedupKey);
@@ -82,7 +84,11 @@ export class InboxTrackingService {
         where: { token: tokenId },
       });
 
-      if (!tokenRecord || tokenRecord.type !== 'CLICK' || !tokenRecord.targetUrl) {
+      if (
+        !tokenRecord ||
+        tokenRecord.type !== 'CLICK' ||
+        !tokenRecord.targetUrl
+      ) {
         return null;
       }
 
@@ -102,13 +108,12 @@ export class InboxTrackingService {
               targetUrl: tokenRecord.targetUrl,
               metadata,
               occurredAt: new Date().toISOString(),
-            }
-          ]
+            },
+          ],
         });
       }
 
       return tokenRecord.targetUrl;
-
     } catch (error) {
       this.logger.error(`Error processing click: ${error}`);
       return null;

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Workflow,
   ArrowLeft,
@@ -20,17 +20,17 @@ import {
   ExternalLink,
   ChevronRight,
   Sparkles,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   WorkflowDetailResponse,
   WorkflowStatsResponse,
   WorkflowExecutionsListResponse,
-} from '@repo/validation';
+} from "@repo/validation";
 import {
   pauseWorkflow,
   resumeWorkflow,
   enrollContact,
-} from '@/lib/actions/automation';
+} from "@/lib/actions/automation";
 
 interface WorkflowDetailClientProps {
   workflow: WorkflowDetailResponse;
@@ -44,15 +44,15 @@ export function WorkflowDetailClient({
   workflow,
   stats,
   executions,
-  initialSearch = '',
-  initialStatus = '',
+  initialSearch = "",
+  initialStatus = "",
 }: WorkflowDetailClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
-  const [enrollContactId, setEnrollContactId] = useState('');
+  const [enrollContactId, setEnrollContactId] = useState("");
   const [enrollError, setEnrollError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -69,15 +69,15 @@ export function WorkflowDetailClient({
 
   const updateParams = (params: { search?: string; status?: string }) => {
     const searchParams = new URLSearchParams();
-    if (params.search) searchParams.append('search', params.search);
-    if (params.status) searchParams.append('status', params.status);
+    if (params.search) searchParams.append("search", params.search);
+    if (params.status) searchParams.append("status", params.status);
     startTransition(() => {
       router.push(`/automation/${workflow.id}?${searchParams.toString()}`);
     });
   };
 
   const handleTogglePause = async () => {
-    if (workflow.status === 'ACTIVE') {
+    if (workflow.status === "ACTIVE") {
       await pauseWorkflow(workflow.id);
     } else {
       await resumeWorkflow(workflow.id);
@@ -100,30 +100,30 @@ export function WorkflowDetailClient({
 
     if (res.success) {
       setIsEnrollModalOpen(false);
-      setEnrollContactId('');
+      setEnrollContactId("");
       router.refresh();
     } else {
-      setEnrollError(res.error || 'Failed to enroll contact');
+      setEnrollError(res.error || "Failed to enroll contact");
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'ACTIVE':
+      case "ACTIVE":
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Active
           </span>
         );
-      case 'PAUSED':
+      case "PAUSED":
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
             <Pause className="w-3.5 h-3.5" />
             Paused
           </span>
         );
-      case 'DRAFT':
+      case "DRAFT":
         return (
           <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
             Draft
@@ -140,28 +140,28 @@ export function WorkflowDetailClient({
 
   const getExecStatusBadge = (status: string) => {
     switch (status) {
-      case 'COMPLETED':
+      case "COMPLETED":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-500">
             <CheckCircle2 className="w-3 h-3" />
             Completed
           </span>
         );
-      case 'RUNNING':
+      case "RUNNING":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-500">
             <Activity className="w-3 h-3 animate-spin" />
             Running
           </span>
         );
-      case 'WAITING':
+      case "WAITING":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-500/10 text-purple-500">
             <Clock className="w-3 h-3" />
             Delayed
           </span>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-destructive/10 text-destructive">
             <AlertCircle className="w-3 h-3" />
@@ -205,7 +205,7 @@ export function WorkflowDetailClient({
             </span>
           </div>
           <p className="text-base text-muted-foreground">
-            {workflow.description || 'No description provided.'}
+            {workflow.description || "No description provided."}
           </p>
         </div>
 
@@ -222,7 +222,7 @@ export function WorkflowDetailClient({
             onClick={handleTogglePause}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-foreground bg-card border border-border/80 hover:bg-muted/80 rounded-xl shadow-sm transition-all"
           >
-            {workflow.status === 'ACTIVE' ? (
+            {workflow.status === "ACTIVE" ? (
               <>
                 <Pause className="w-4 h-4 text-amber-500" />
                 <span>Pause Workflow</span>
@@ -364,14 +364,14 @@ export function WorkflowDetailClient({
                       Entered: <strong>{node.enteredCount}</strong>
                     </span>
                     <span>
-                      Success:{' '}
+                      Success:{" "}
                       <strong className="text-emerald-500">
                         {node.completedCount}
                       </strong>
                     </span>
                     {node.failedCount > 0 && (
                       <span>
-                        Failed:{' '}
+                        Failed:{" "}
                         <strong className="text-destructive">
                           {node.failedCount}
                         </strong>
@@ -401,7 +401,7 @@ export function WorkflowDetailClient({
             {/* Status Filter */}
             <select
               value={statusFilter}
-              onChange={e => handleStatusChange(e.target.value)}
+              onChange={(e) => handleStatusChange(e.target.value)}
               className="px-3 py-1.5 text-sm bg-muted/50 border border-border/60 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="">All Statuses</option>
@@ -451,7 +451,7 @@ export function WorkflowDetailClient({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/20">
-                {executions.items.map(exec => (
+                {executions.items.map((exec) => (
                   <tr
                     key={exec.id}
                     className="hover:bg-muted/30 transition-colors"
@@ -471,12 +471,12 @@ export function WorkflowDetailClient({
                     <td className="py-3 text-muted-foreground">
                       {exec.startedAt
                         ? new Date(exec.startedAt).toLocaleString()
-                        : 'Pending'}
+                        : "Pending"}
                     </td>
                     <td className="py-3 text-muted-foreground">
                       {exec.completedAt
                         ? new Date(exec.completedAt).toLocaleString()
-                        : '—'}
+                        : "—"}
                     </td>
                     <td className="py-3 pr-2 text-right">
                       <Link
@@ -528,7 +528,7 @@ export function WorkflowDetailClient({
                   required
                   placeholder="Paste contact UUID or ID"
                   value={enrollContactId}
-                  onChange={e => setEnrollContactId(e.target.value)}
+                  onChange={(e) => setEnrollContactId(e.target.value)}
                   className="w-full px-3.5 py-2 text-sm bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 />
               </div>
@@ -546,7 +546,7 @@ export function WorkflowDetailClient({
                   disabled={isSubmitting}
                   className="px-4 py-1.5 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-sm transition-all"
                 >
-                  {isSubmitting ? 'Enrolling...' : 'Enroll Now'}
+                  {isSubmitting ? "Enrolling..." : "Enroll Now"}
                 </button>
               </div>
             </form>

@@ -1,10 +1,10 @@
-import type { EmailProviderType } from './email-providers';
+import type { EmailProviderType } from "./email-providers";
 
 export type SenderIdentityStatus =
-  | 'PENDING'
-  | 'VERIFIED'
-  | 'FAILED'
-  | 'DISABLED';
+  | "PENDING"
+  | "VERIFIED"
+  | "FAILED"
+  | "DISABLED";
 
 export interface SenderIdentityT {
   id: string;

@@ -1,8 +1,12 @@
-export type EmailProviderType = 'AWS_SES' | 'SMTP';
+export type EmailProviderType = "AWS_SES" | "SMTP";
 
-export type EmailProviderStatus = 'ACTIVE' | 'DISABLED' | 'ERROR';
+export type EmailProviderStatus = "ACTIVE" | "DISABLED" | "ERROR";
 
-export type SenderIdentityStatus = 'PENDING' | 'VERIFIED' | 'FAILED' | 'DISABLED';
+export type SenderIdentityStatus =
+  | "PENDING"
+  | "VERIFIED"
+  | "FAILED"
+  | "DISABLED";
 
 export interface AwsSesCredentials {
   region: string;
@@ -22,8 +26,8 @@ export interface SmtpCredentials {
 }
 
 export type DecryptedCredentials =
-  | { type: 'AWS_SES'; credentials: AwsSesCredentials }
-  | { type: 'SMTP'; credentials: SmtpCredentials };
+  | { type: "AWS_SES"; credentials: AwsSesCredentials }
+  | { type: "SMTP"; credentials: SmtpCredentials };
 
 export interface MaskedAwsSesCredentials {
   region: string;
@@ -43,8 +47,8 @@ export interface MaskedSmtpCredentials {
 }
 
 export type MaskedCredentials =
-  | { type: 'AWS_SES'; credentials: MaskedAwsSesCredentials }
-  | { type: 'SMTP'; credentials: MaskedSmtpCredentials };
+  | { type: "AWS_SES"; credentials: MaskedAwsSesCredentials }
+  | { type: "SMTP"; credentials: MaskedSmtpCredentials };
 
 export interface TestConnectionResult {
   success: boolean;

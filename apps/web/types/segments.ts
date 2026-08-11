@@ -1,30 +1,30 @@
 export interface SegmentCondition {
   field:
-    | 'email'
-    | 'firstName'
-    | 'lastName'
-    | 'company'
-    | 'status'
-    | 'list'
-    | 'tag';
+    | "email"
+    | "firstName"
+    | "lastName"
+    | "company"
+    | "status"
+    | "list"
+    | "tag";
   operator:
-    | 'EQUALS'
-    | 'NOT_EQUALS'
-    | 'CONTAINS'
-    | 'NOT_CONTAINS'
-    | 'STARTS_WITH'
-    | 'ENDS_WITH'
-    | 'IS_EMPTY'
-    | 'IS_NOT_EMPTY'
-    | 'IN_LIST'
-    | 'NOT_IN_LIST'
-    | 'HAS_TAG'
-    | 'DOES_NOT_HAVE_TAG';
+    | "EQUALS"
+    | "NOT_EQUALS"
+    | "CONTAINS"
+    | "NOT_CONTAINS"
+    | "STARTS_WITH"
+    | "ENDS_WITH"
+    | "IS_EMPTY"
+    | "IS_NOT_EMPTY"
+    | "IN_LIST"
+    | "NOT_IN_LIST"
+    | "HAS_TAG"
+    | "DOES_NOT_HAVE_TAG";
   value?: string;
 }
 
 export interface SegmentRules {
-  matchType: 'AND' | 'OR';
+  matchType: "AND" | "OR";
   conditions: SegmentCondition[];
 }
 
@@ -34,7 +34,7 @@ export interface SegmentT {
   name: string;
   description: string | null;
   rules: SegmentRules;
-  status: 'ACTIVE' | 'ARCHIVED';
+  status: "ACTIVE" | "ARCHIVED";
   totalContacts?: number;
   createdAt: string;
   updatedAt: string;
@@ -57,7 +57,7 @@ export interface SegmentContact {
   firstName?: string | null;
   lastName?: string | null;
   company?: string | null;
-  status: 'SUBSCRIBED' | 'UNSUBSCRIBED' | 'BOUNCED' | 'COMPLAINED' | 'PENDING';
+  status: "SUBSCRIBED" | "UNSUBSCRIBED" | "BOUNCED" | "COMPLAINED" | "PENDING";
   createdAt: string;
   tags?: Array<{
     tag: {

@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +8,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Badge } from '@repo/ui/components/badge';
-import { verifySenderIdentity } from '../../../../lib/actions/sender-identities';
-import type { SenderIdentityT } from '../../../../types/sender-identities';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Badge } from "@repo/ui/components/badge";
+import { verifySenderIdentity } from "../../../../lib/actions/sender-identities";
+import type { SenderIdentityT } from "../../../../types/sender-identities";
 import {
   Loader2,
   CheckCircle2,
@@ -20,7 +20,7 @@ import {
   Clock,
   ShieldCheck,
   RefreshCw,
-} from 'lucide-react';
+} from "lucide-react";
 
 interface VerifySenderModalProps {
   sender: SenderIdentityT | null;
@@ -50,22 +50,22 @@ export function VerifySenderModal({
     setLoading(false);
 
     if (res.success && res.data) {
-      const isVerified = res.data.sender.status === 'VERIFIED';
+      const isVerified = res.data.sender.status === "VERIFIED";
       setIsSuccess(isVerified);
       setResultMessage(
         res.data.result.message ||
           (isVerified
-            ? 'Identity successfully verified and ready for delivery!'
-            : 'Verification is still pending in AWS SES. Please confirm via email link.'),
+            ? "Identity successfully verified and ready for delivery!"
+            : "Verification is still pending in AWS SES. Please confirm via email link."),
       );
       onSuccess();
     } else {
       setIsSuccess(false);
-      setResultMessage(res.error || 'Verification check failed.');
+      setResultMessage(res.error || "Verification check failed.");
     }
   };
 
-  const isAws = sender.provider?.type === 'AWS_SES';
+  const isAws = sender.provider?.type === "AWS_SES";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -95,11 +95,11 @@ export function VerifySenderModal({
               </div>
             </div>
             <div>
-              {sender.status === 'VERIFIED' ? (
+              {sender.status === "VERIFIED" ? (
                 <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 gap-1">
                   <CheckCircle2 className="h-3 w-3" /> Verified
                 </Badge>
-              ) : sender.status === 'PENDING' ? (
+              ) : sender.status === "PENDING" ? (
                 <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 gap-1">
                   <Clock className="h-3 w-3" /> Pending Verification
                 </Badge>
@@ -118,7 +118,7 @@ export function VerifySenderModal({
               </p>
               <ol className="list-decimal list-inside space-y-1">
                 <li>
-                  AWS sends a verification email to{' '}
+                  AWS sends a verification email to{" "}
                   <strong>{sender.email}</strong>.
                 </li>
                 <li>
@@ -148,8 +148,8 @@ export function VerifySenderModal({
             <div
               className={`p-3 rounded-lg border text-base flex items-start gap-2 ${
                 isSuccess
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                  : 'border-destructive/30 bg-destructive/10 text-destructive'
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  : "border-destructive/30 bg-destructive/10 text-destructive"
               }`}
             >
               {isSuccess ? (

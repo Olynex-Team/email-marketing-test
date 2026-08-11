@@ -21,14 +21,19 @@ import { CurrentAccountId } from '../../auth/decorators/current-account-id.decor
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { createWebhookSchema, updateWebhookSchema } from '@repo/validation';
 import { OutboundWebhooksService } from '../../outbound-webhooks/outbound-webhooks.service';
-import type { CreateOutboundWebhookDto, UpdateOutboundWebhookDto } from '../../outbound-webhooks/dto/outbound-webhooks.dto';
+import type {
+  CreateOutboundWebhookDto,
+  UpdateOutboundWebhookDto,
+} from '../../outbound-webhooks/dto/outbound-webhooks.dto';
 
 @Controller('v1/webhooks')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
 @UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class OutboundWebhooksV1Controller {
-  constructor(private readonly outboundWebhooksService: OutboundWebhooksService) {}
+  constructor(
+    private readonly outboundWebhooksService: OutboundWebhooksService,
+  ) {}
 
   @Get()
   @RequireScopes('integrations:read')
@@ -49,7 +54,8 @@ export class OutboundWebhooksV1Controller {
   @RequireScopes('integrations:write')
   async createWebhook(
     @CurrentAccountId() accountId: string,
-    @Body(new ZodValidationPipe(createWebhookSchema)) dto: CreateOutboundWebhookDto,
+    @Body(new ZodValidationPipe(createWebhookSchema))
+    dto: CreateOutboundWebhookDto,
   ) {
     return this.outboundWebhooksService.createWebhook(accountId, dto);
   }
@@ -59,7 +65,8 @@ export class OutboundWebhooksV1Controller {
   async updateWebhook(
     @CurrentAccountId() accountId: string,
     @Param('id') id: string,
-    @Body(new ZodValidationPipe(updateWebhookSchema)) dto: UpdateOutboundWebhookDto,
+    @Body(new ZodValidationPipe(updateWebhookSchema))
+    dto: UpdateOutboundWebhookDto,
   ) {
     return this.outboundWebhooksService.updateWebhook(accountId, id, dto);
   }

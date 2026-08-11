@@ -1,12 +1,12 @@
-import React from 'react';
-import { EmptyState } from '../../ui/EmptyState';
-import { Users } from 'lucide-react';
+import React from "react";
+import { EmptyState } from "../../ui/EmptyState";
+import { Users } from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Table,
   TableBody,
@@ -14,8 +14,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
 
 interface Contact {
   id: string;
@@ -51,7 +51,7 @@ export function RecentContacts({ contacts }: { contacts: Contact[] }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {contacts.map(contact => (
+                {contacts.map((contact) => (
                   <TableRow key={contact.id}>
                     <TableCell className="font-medium">
                       {contact.name}

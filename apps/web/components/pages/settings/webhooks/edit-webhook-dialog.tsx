@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@repo/ui/components/button';
+import { useState, useEffect } from "react";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,15 +9,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Input } from '@repo/ui/components/input';
-import { useToast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/dialog";
+import { Input } from "@repo/ui/components/input";
+import { useToast } from "@repo/ui/hooks/use-toast";
 import {
   updateWebhook,
   regenerateWebhookSecret,
   WebhookEndpoint,
-} from '../../../../lib/actions/webhooks';
-import { Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
+} from "../../../../lib/actions/webhooks";
+import { Loader2, RefreshCw, AlertTriangle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,14 +28,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@repo/ui/components/alert-dialog';
-import type { WebhookEvent } from '@repo/validation';
+} from "@repo/ui/components/alert-dialog";
+import type { WebhookEvent } from "@repo/validation";
 
 const AVAILABLE_EVENTS = [
-  { id: 'transactional.email.sent', label: 'Email Sent' },
-  { id: 'transactional.email.delivered', label: 'Email Delivered' },
-  { id: 'transactional.email.bounced', label: 'Email Bounced' },
-  { id: 'transactional.email.complained', label: 'Email Complained' },
+  { id: "transactional.email.sent", label: "Email Sent" },
+  { id: "transactional.email.delivered", label: "Email Delivered" },
+  { id: "transactional.email.bounced", label: "Email Bounced" },
+  { id: "transactional.email.complained", label: "Email Complained" },
 ] as const;
 
 export function EditWebhookDialog({
@@ -52,8 +52,8 @@ export function EditWebhookDialog({
   const [isRegenerating, setIsRegenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [name, setName] = useState('');
-  const [url, setUrl] = useState('');
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
   const [events, setEvents] = useState<WebhookEvent[]>([]);
   const [enabled, setEnabled] = useState(true);
 
@@ -68,9 +68,9 @@ export function EditWebhookDialog({
   }, [webhook]);
 
   const toggleEvent = (eventId: WebhookEvent) => {
-    setEvents(prev =>
+    setEvents((prev) =>
       prev.includes(eventId)
-        ? prev.filter(id => id !== eventId)
+        ? prev.filter((id) => id !== eventId)
         : [...prev, eventId],
     );
   };
@@ -80,18 +80,18 @@ export function EditWebhookDialog({
     if (!webhook) return;
 
     if (!name.trim()) {
-      setErrorMsg('Name is required');
+      setErrorMsg("Name is required");
       return;
     }
     if (
       !url.trim() ||
-      (!url.startsWith('http://') && !url.startsWith('https://'))
+      (!url.startsWith("http://") && !url.startsWith("https://"))
     ) {
-      setErrorMsg('A valid HTTP/HTTPS URL is required');
+      setErrorMsg("A valid HTTP/HTTPS URL is required");
       return;
     }
     if (events.length === 0) {
-      setErrorMsg('At least one event must be selected');
+      setErrorMsg("At least one event must be selected");
       return;
     }
 
@@ -105,13 +105,13 @@ export function EditWebhookDialog({
         enabled,
       });
       toast({
-        title: 'Webhook updated',
-        description: 'Your webhook endpoint has been successfully updated.',
+        title: "Webhook updated",
+        description: "Your webhook endpoint has been successfully updated.",
       });
       onSuccess(response);
       onOpenChange(false);
     } catch (error: any) {
-      setErrorMsg(error.message || 'An unexpected error occurred.');
+      setErrorMsg(error.message || "An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);
     }
@@ -123,16 +123,16 @@ export function EditWebhookDialog({
     try {
       const response = await regenerateWebhookSecret(webhook.id);
       toast({
-        title: 'Secret regenerated',
-        description: 'Your webhook secret has been successfully regenerated.',
+        title: "Secret regenerated",
+        description: "Your webhook secret has been successfully regenerated.",
       });
       onSuccess(response, response.secret);
       onOpenChange(false);
     } catch (error: any) {
       toast({
-        title: 'Error regenerating secret',
-        description: error.message || 'An unexpected error occurred.',
-        variant: 'destructive',
+        title: "Error regenerating secret",
+        description: error.message || "An unexpected error occurred.",
+        variant: "destructive",
       });
     } finally {
       setIsRegenerating(false);
@@ -159,7 +159,7 @@ export function EditWebhookDialog({
 
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">Name</label>
-            <Input value={name} onChange={e => setName(e.target.value)} />
+            <Input value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="space-y-2">
@@ -169,7 +169,7 @@ export function EditWebhookDialog({
             <Input
               type="url"
               value={url}
-              onChange={e => setUrl(e.target.value)}
+              onChange={(e) => setUrl(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
               Must be a valid HTTPS absolute URL.
@@ -183,15 +183,15 @@ export function EditWebhookDialog({
               </label>
             </div>
             <div className="space-y-2">
-              {AVAILABLE_EVENTS.map(item => {
+              {AVAILABLE_EVENTS.map((item) => {
                 const isSelected = events.includes(item.id as WebhookEvent);
                 return (
                   <label
                     key={item.id}
                     className={`flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-colors ${
                       isSelected
-                        ? 'border-primary/50 bg-primary/5 text-foreground'
-                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                        ? "border-primary/50 bg-primary/5 text-foreground"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <input
@@ -219,7 +219,7 @@ export function EditWebhookDialog({
             <input
               type="checkbox"
               checked={enabled}
-              onChange={e => setEnabled(e.target.checked)}
+              onChange={(e) => setEnabled(e.target.checked)}
               className="h-5 w-5 rounded border-border text-primary focus:ring-primary cursor-pointer"
             />
           </label>
@@ -252,14 +252,14 @@ export function EditWebhookDialog({
                     Cancel
                   </AlertDialogCancel>
                   <AlertDialogAction
-                    onClick={e => {
+                    onClick={(e) => {
                       e.preventDefault();
                       handleRegenerateSecret();
                     }}
                     disabled={isRegenerating}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    {isRegenerating ? 'Regenerating...' : 'Regenerate Secret'}
+                    {isRegenerating ? "Regenerating..." : "Regenerate Secret"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Edit2, Trash2 } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Edit2, Trash2 } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -13,11 +13,11 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { FormDialog } from '../../components/form-dialog';
-import { deleteForm } from '../../../../../lib/actions/forms';
-import type { Form } from '../../types';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { FormDialog } from "../../components/form-dialog";
+import { deleteForm } from "../../../../../lib/actions/forms";
+import type { Form } from "../../types";
 
 export function FormHeaderActions({ form }: { form: Form }) {
   const router = useRouter();
@@ -31,12 +31,12 @@ export function FormHeaderActions({ form }: { form: Form }) {
       const res = await deleteForm(form.id);
       if (res.success) {
         toast.success(`Form "${form.name}" deleted successfully.`);
-        router.push('/forms');
+        router.push("/forms");
       } else {
-        toast.error(res.error || 'Failed to delete form.');
+        toast.error(res.error || "Failed to delete form.");
       }
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsDeleting(false);
       setDeleteOpen(false);
@@ -78,8 +78,8 @@ export function FormHeaderActions({ form }: { form: Form }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Web Form</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete &ldquo;{form.name}&rdquo;?
-              This form will no longer accept submissions.
+              Are you sure you want to delete &ldquo;{form.name}&rdquo;? This
+              form will no longer accept submissions.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -89,7 +89,7 @@ export function FormHeaderActions({ form }: { form: Form }) {
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

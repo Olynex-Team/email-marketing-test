@@ -1,11 +1,11 @@
-import React from 'react';
-import { Users, List, Megaphone, Send } from 'lucide-react';
+import React from "react";
+import { Users, List, Megaphone, Send } from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 
 interface SummaryData {
   totalContacts: number;

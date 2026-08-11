@@ -105,7 +105,9 @@ export class ReportsService {
         ? { senderIdentityId: query.senderIdentityId }
         : {}),
       ...(dateFilter ? { occurredAt: dateFilter } : {}),
-      ...(query.formId ? { metadata: { path: ['formId'], equals: query.formId } } : {}),
+      ...(query.formId
+        ? { metadata: { path: ['formId'], equals: query.formId } }
+        : {}),
     };
 
     // 2. Query campaign totals and recipient delivery statuses
@@ -921,9 +923,8 @@ export class ReportsService {
     return {
       items,
       totalClicks,
-      uniqueClicks: new Set(
-        clickEvents.map((c) => c.contactId).filter(Boolean),
-      ).size,
+      uniqueClicks: new Set(clickEvents.map((c) => c.contactId).filter(Boolean))
+        .size,
     };
   }
 
@@ -1071,9 +1072,12 @@ export class ReportsService {
     };
 
     for (const event of events) {
-      if (event.type === 'FORM_SUBMITTED') metrics.submissions = event._count.id;
-      if (event.type === 'FORM_REACTIVATED') metrics.reactivations = event._count.id;
-      if (event.type === 'FORM_UPDATED_CONTACT') metrics.updates = event._count.id;
+      if (event.type === 'FORM_SUBMITTED')
+        metrics.submissions = event._count.id;
+      if (event.type === 'FORM_REACTIVATED')
+        metrics.reactivations = event._count.id;
+      if (event.type === 'FORM_UPDATED_CONTACT')
+        metrics.updates = event._count.id;
       // If we track views in the future, it would go here
     }
 
@@ -1105,7 +1109,7 @@ export class ReportsService {
           updates: 0,
         });
       }
-      
+
       const point = timeseriesMap.get(dateKey)!;
       if (event.type === 'FORM_SUBMITTED') point.submissions++;
       if (event.type === 'FORM_REACTIVATED') point.reactivations++;
@@ -1114,7 +1118,9 @@ export class ReportsService {
 
     return {
       metrics,
-      timeseries: Array.from(timeseriesMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
+      timeseries: Array.from(timeseriesMap.values()).sort((a, b) =>
+        a.date.localeCompare(b.date),
+      ),
     };
   }
 
@@ -1140,10 +1146,14 @@ export class ReportsService {
 
     for (const event of events) {
       if (event.type === 'LANDING_PAGE_VIEWED') metrics.views = event._count.id;
-      if (event.type === 'LANDING_PAGE_SUBMITTED') metrics.submissions = event._count.id;
+      if (event.type === 'LANDING_PAGE_SUBMITTED')
+        metrics.submissions = event._count.id;
     }
-    
-    metrics.conversionRate = this.calculateRate(metrics.submissions, metrics.views);
+
+    metrics.conversionRate = this.calculateRate(
+      metrics.submissions,
+      metrics.views,
+    );
 
     // Get timeseries data for the last 30 days
     const thirtyDaysAgo = new Date();
@@ -1173,7 +1183,7 @@ export class ReportsService {
           submissions: 0,
         });
       }
-      
+
       const point = timeseriesMap.get(dateKey)!;
       if (event.type === 'LANDING_PAGE_VIEWED') point.views++;
       if (event.type === 'LANDING_PAGE_SUBMITTED') point.submissions++;
@@ -1181,7 +1191,9 @@ export class ReportsService {
 
     return {
       metrics,
-      timeseries: Array.from(timeseriesMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
+      timeseries: Array.from(timeseriesMap.values()).sort((a, b) =>
+        a.date.localeCompare(b.date),
+      ),
     };
   }
 }

@@ -1,4 +1,4 @@
-import type { FormField, FormFieldKey } from '@repo/validation';
+import type { FormField, FormFieldKey } from "@repo/validation";
 
 export type { FormField, FormFieldKey };
 
@@ -21,7 +21,7 @@ export interface Form {
   fields: FormField[];
   listId: string | null;
   tags: string[];
-  status: 'ACTIVE' | 'ARCHIVED';
+  status: "ACTIVE" | "ARCHIVED";
   submissions: number;
   createdAt: string;
   updatedAt: string;

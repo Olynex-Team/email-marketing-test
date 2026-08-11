@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Save,
   Loader2,
@@ -18,19 +18,19 @@ import {
   FileCode,
   Mail,
   Sparkles,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { updateTemplate } from '../../../../../lib/actions/templates';
-import type { Template } from '../../types';
+} from "@repo/ui/components/card";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { updateTemplate } from "../../../../../lib/actions/templates";
+import type { Template } from "../../types";
 
 interface TemplateEditorProps {
   template: Template;
@@ -82,26 +82,26 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
   // Form State
   const [subject, setSubject] = useState(template.subject);
-  const [previewText, setPreviewText] = useState(template.previewText || '');
+  const [previewText, setPreviewText] = useState(template.previewText || "");
   const [content, setContent] = useState(template.content);
 
   // Original tracking for dirty state
   const [initialSubject, setInitialSubject] = useState(template.subject);
   const [initialPreviewText, setInitialPreviewText] = useState(
-    template.previewText || '',
+    template.previewText || "",
   );
   const [initialContent, setInitialContent] = useState(template.content);
 
   // UI state
-  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>(
-    'split',
+  const [viewMode, setViewMode] = useState<"split" | "editor" | "preview">(
+    "split",
   );
-  const [deviceMode, setDeviceMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
   const [isSaving, setIsSaving] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const isArchived = template.status === 'ARCHIVED';
+  const isArchived = template.status === "ARCHIVED";
 
   // Check for unsaved changes
   const isDirty =
@@ -112,10 +112,10 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   // Sync state if template prop changes
   useEffect(() => {
     setSubject(template.subject);
-    setPreviewText(template.previewText || '');
+    setPreviewText(template.previewText || "");
     setContent(template.content);
     setInitialSubject(template.subject);
-    setInitialPreviewText(template.previewText || '');
+    setInitialPreviewText(template.previewText || "");
     setInitialContent(template.content);
     setErrors({});
   }, [template]);
@@ -124,20 +124,20 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     const newErrors: Record<string, string> = {};
 
     if (!subject.trim()) {
-      newErrors.subject = 'Subject line is required.';
+      newErrors.subject = "Subject line is required.";
     } else if (subject.trim().length > 998) {
-      newErrors.subject = 'Subject must be less than 998 characters.';
+      newErrors.subject = "Subject must be less than 998 characters.";
     }
 
     if (previewText.trim().length > 200) {
-      newErrors.previewText = 'Preview text must be less than 200 characters.';
+      newErrors.previewText = "Preview text must be less than 200 characters.";
     }
 
     if (!content.trim()) {
-      newErrors.content = 'Email HTML content is required.';
+      newErrors.content = "Email HTML content is required.";
     } else if (content.length > 500_000) {
       newErrors.content =
-        'Content exceeds maximum allowable size (500,000 characters).';
+        "Content exceeds maximum allowable size (500,000 characters).";
     }
 
     setErrors(newErrors);
@@ -147,13 +147,13 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   const handleSave = useCallback(async () => {
     if (isArchived) {
       toast.error(
-        'Archived templates cannot be edited. Restore the template first.',
+        "Archived templates cannot be edited. Restore the template first.",
       );
       return;
     }
 
     if (!validate()) {
-      toast.error('Please resolve validation errors before saving.');
+      toast.error("Please resolve validation errors before saving.");
       return;
     }
 
@@ -166,16 +166,16 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       });
 
       if (res.success) {
-        toast.success('Template saved successfully.');
+        toast.success("Template saved successfully.");
         setInitialSubject(subject.trim());
         setInitialPreviewText(previewText.trim());
         setInitialContent(content);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to save template.');
+        toast.error(res.error || "Failed to save template.");
       }
     } catch {
-      toast.error('An unexpected error occurred while saving.');
+      toast.error("An unexpected error occurred while saving.");
     } finally {
       setIsSaving(false);
     }
@@ -192,36 +192,36 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   // Keyboard shortcut: Ctrl+S / Cmd+S
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
         e.preventDefault();
         handleSave();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleSave]);
 
   const handleCopyHtml = async () => {
     try {
       await navigator.clipboard.writeText(content);
       setHasCopied(true);
-      toast.success('HTML content copied to clipboard.');
+      toast.success("HTML content copied to clipboard.");
       setTimeout(() => setHasCopied(false), 2000);
     } catch {
-      toast.error('Failed to copy to clipboard.');
+      toast.error("Failed to copy to clipboard.");
     }
   };
 
   const handleInsertBoilerplate = () => {
     if (content.trim() && content !== STARTER_BOILERPLATE) {
       const confirmed = window.confirm(
-        'Replace current HTML with starter email boilerplate? Unsaved edits will be replaced.',
+        "Replace current HTML with starter email boilerplate? Unsaved edits will be replaced.",
       );
       if (!confirmed) return;
     }
     setContent(STARTER_BOILERPLATE);
-    if (errors.content) setErrors(prev => ({ ...prev, content: '' }));
-    toast.success('Starter boilerplate loaded into editor.');
+    if (errors.content) setErrors((prev) => ({ ...prev, content: "" }));
+    toast.success("Starter boilerplate loaded into editor.");
   };
 
   const handleReset = () => {
@@ -230,7 +230,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     setPreviewText(initialPreviewText);
     setContent(initialContent);
     setErrors({});
-    toast.success('Reverted changes to last saved version.');
+    toast.success("Reverted changes to last saved version.");
   };
 
   return (
@@ -240,7 +240,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         <div className="flex items-center gap-3 p-3.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div className="flex-1">
-            <span className="font-semibold">This template is archived.</span>{' '}
+            <span className="font-semibold">This template is archived.</span>{" "}
             Archived templates are read-only and cannot be used in campaigns or
             edited. To resume editing, set the template status to Active using
             the actions menu above.
@@ -256,14 +256,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
           </div>
           <div>
             <span className="font-semibold text-foreground">
-              {template.type === 'BUILDER'
-                ? 'Visual Email Builder Template'
-                : 'Want a visual drag-free email builder?'}
+              {template.type === "BUILDER"
+                ? "Visual Email Builder Template"
+                : "Want a visual drag-free email builder?"}
             </span>
             <p className="text-muted-foreground text-[11px] mt-0.5">
-              {template.type === 'BUILDER'
-                ? 'This template is powered by structured sections. Edit hero, heading, buttons, images, and footer visually with live preview.'
-                : 'You can design and customize this email using structured blocks (hero, buttons, text, image, divider, and footer) in the Visual Email Builder.'}
+              {template.type === "BUILDER"
+                ? "This template is powered by structured sections. Edit hero, heading, buttons, images, and footer visually with live preview."
+                : "You can design and customize this email using structured blocks (hero, buttons, text, image, divider, and footer) in the Visual Email Builder."}
             </p>
           </div>
         </div>
@@ -351,14 +351,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               <Input
                 id="editor-subject"
                 value={subject}
-                onChange={e => {
+                onChange={(e) => {
                   setSubject(e.target.value);
                   if (errors.subject)
-                    setErrors(prev => ({ ...prev, subject: '' }));
+                    setErrors((prev) => ({ ...prev, subject: "" }));
                 }}
                 placeholder="e.g. Welcome to our community!"
                 disabled={isSaving || isArchived}
-                className={`h-9 text-sm ${errors.subject ? 'border-destructive ring-destructive' : ''}`}
+                className={`h-9 text-sm ${errors.subject ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.subject ? (
                 <p className="text-[11px] font-medium text-destructive">
@@ -376,7 +376,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="editor-preview" className="text-sm font-medium">
-                  Preview Text{' '}
+                  Preview Text{" "}
                   <span className="text-muted-foreground font-normal">
                     (inbox teaser)
                   </span>
@@ -388,14 +388,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               <Input
                 id="editor-preview"
                 value={previewText}
-                onChange={e => {
+                onChange={(e) => {
                   setPreviewText(e.target.value);
                   if (errors.previewText)
-                    setErrors(prev => ({ ...prev, previewText: '' }));
+                    setErrors((prev) => ({ ...prev, previewText: "" }));
                 }}
                 placeholder="e.g. Open for exclusive onboarding tips and next steps..."
                 disabled={isSaving || isArchived}
-                className={`h-9 text-sm ${errors.previewText ? 'border-destructive ring-destructive' : ''}`}
+                className={`h-9 text-sm ${errors.previewText ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.previewText ? (
                 <p className="text-[11px] font-medium text-destructive">
@@ -418,30 +418,30 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         <div className="flex items-center gap-1 bg-background p-1 rounded-md border shadow-2xs">
           <Button
             type="button"
-            variant={viewMode === 'editor' ? 'secondary' : 'ghost'}
+            variant={viewMode === "editor" ? "secondary" : "ghost"}
             size="sm"
             className="h-7 px-2.5 text-sm gap-1.5"
-            onClick={() => setViewMode('editor')}
+            onClick={() => setViewMode("editor")}
           >
             <Code2 className="h-3.5 w-3.5" />
             Editor Only
           </Button>
           <Button
             type="button"
-            variant={viewMode === 'split' ? 'secondary' : 'ghost'}
+            variant={viewMode === "split" ? "secondary" : "ghost"}
             size="sm"
             className="h-7 px-2.5 text-sm gap-1.5"
-            onClick={() => setViewMode('split')}
+            onClick={() => setViewMode("split")}
           >
             <Columns2 className="h-3.5 w-3.5" />
             Split View
           </Button>
           <Button
             type="button"
-            variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
+            variant={viewMode === "preview" ? "secondary" : "ghost"}
             size="sm"
             className="h-7 px-2.5 text-sm gap-1.5"
-            onClick={() => setViewMode('preview')}
+            onClick={() => setViewMode("preview")}
           >
             <Eye className="h-3.5 w-3.5" />
             Live Preview
@@ -451,14 +451,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         {/* Toolbar Actions */}
         <div className="flex items-center gap-2">
           {/* Device Toggle (shown when preview is visible) */}
-          {(viewMode === 'split' || viewMode === 'preview') && (
+          {(viewMode === "split" || viewMode === "preview") && (
             <div className="flex items-center gap-1 bg-background p-1 rounded-md border shadow-2xs">
               <Button
                 type="button"
-                variant={deviceMode === 'desktop' ? 'secondary' : 'ghost'}
+                variant={deviceMode === "desktop" ? "secondary" : "ghost"}
                 size="sm"
                 className="h-7 px-2 text-sm gap-1"
-                onClick={() => setDeviceMode('desktop')}
+                onClick={() => setDeviceMode("desktop")}
                 title="Desktop View (680px max width)"
               >
                 <Monitor className="h-3.5 w-3.5" />
@@ -466,10 +466,10 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               </Button>
               <Button
                 type="button"
-                variant={deviceMode === 'mobile' ? 'secondary' : 'ghost'}
+                variant={deviceMode === "mobile" ? "secondary" : "ghost"}
                 size="sm"
                 className="h-7 px-2 text-sm gap-1"
-                onClick={() => setDeviceMode('mobile')}
+                onClick={() => setDeviceMode("mobile")}
                 title="Mobile View (375px width)"
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -517,11 +517,11 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       {/* Main Workspace Panels */}
       <div
         className={`grid gap-5 w-full ${
-          viewMode === 'split' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
+          viewMode === "split" ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
         }`}
       >
         {/* Panel 1: HTML Content Editor */}
-        {(viewMode === 'split' || viewMode === 'editor') && (
+        {(viewMode === "split" || viewMode === "editor") && (
           <Card className="shadow-xs border flex flex-col overflow-hidden">
             <CardHeader className="py-3 px-4 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
@@ -537,10 +537,10 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             <CardContent className="p-0 flex-1 flex flex-col bg-background">
               <textarea
                 value={content}
-                onChange={e => {
+                onChange={(e) => {
                   setContent(e.target.value);
                   if (errors.content)
-                    setErrors(prev => ({ ...prev, content: '' }));
+                    setErrors((prev) => ({ ...prev, content: "" }));
                 }}
                 disabled={isSaving || isArchived}
                 placeholder="Paste or write your HTML email markup here..."
@@ -557,14 +557,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         )}
 
         {/* Panel 2: Live Device Preview */}
-        {(viewMode === 'split' || viewMode === 'preview') && (
+        {(viewMode === "split" || viewMode === "preview") && (
           <Card className="shadow-xs border flex flex-col overflow-hidden">
             <CardHeader className="py-3 px-4 border-b bg-muted/20 flex flex-row items-center justify-between">
               <div className="flex items-center gap-2">
                 <Eye className="h-4 w-4 text-muted-foreground" />
                 <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   Live Email Preview (
-                  {deviceMode === 'desktop' ? 'Desktop 680px' : 'Mobile 375px'})
+                  {deviceMode === "desktop" ? "Desktop 680px" : "Mobile 375px"})
                 </CardTitle>
               </div>
               <div className="flex items-center gap-1.5">
@@ -579,7 +579,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               <div className="bg-background border-b px-4 py-2.5 flex flex-col gap-1 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-foreground truncate">
-                    Subject:{' '}
+                    Subject:{" "}
                     {subject || (
                       <span className="italic text-muted-foreground">
                         (No subject)
@@ -594,7 +594,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                   <p className="text-[11px] text-muted-foreground truncate">
                     <span className="font-medium text-foreground">
                       Preview:
-                    </span>{' '}
+                    </span>{" "}
                     {previewText}
                   </p>
                 ) : (
@@ -609,8 +609,8 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <div
                   className="bg-white rounded-lg shadow-xl overflow-hidden transition-all duration-300 w-full"
                   style={{
-                    maxWidth: deviceMode === 'mobile' ? '375px' : '680px',
-                    minHeight: '520px',
+                    maxWidth: deviceMode === "mobile" ? "375px" : "680px",
+                    minHeight: "520px",
                   }}
                 >
                   {content ? (
@@ -618,7 +618,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       srcDoc={content}
                       title={`Preview: ${template.name}`}
                       className="w-full border-0"
-                      style={{ minHeight: '520px', height: '100%' }}
+                      style={{ minHeight: "520px", height: "100%" }}
                       sandbox="allow-same-origin"
                     />
                   ) : (

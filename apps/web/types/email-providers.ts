@@ -1,6 +1,6 @@
-export type EmailProviderType = 'AWS_SES' | 'SMTP';
+export type EmailProviderType = "AWS_SES" | "SMTP";
 
-export type EmailProviderStatus = 'ACTIVE' | 'DISABLED' | 'ERROR';
+export type EmailProviderStatus = "ACTIVE" | "DISABLED" | "ERROR";
 
 export interface EmailProviderT {
   id: string;

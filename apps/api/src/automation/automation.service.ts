@@ -4,10 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
-import {
-  prisma,
-  WorkflowStatus,
-} from '@repo/database';
+import { prisma, WorkflowStatus } from '@repo/database';
 import {
   CreateWorkflowDto,
   UpdateWorkflowDto,

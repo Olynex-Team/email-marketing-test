@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -8,13 +8,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Search, UserPlus, Trash2, Users } from 'lucide-react';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import Link from "next/link";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { Search, UserPlus, Trash2, Users } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,12 +24,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { removeContactFromTag } from '../../../../lib/actions/tags';
-import { EmptyState } from '../../../ui/EmptyState';
-import { AddContactsDrawer } from './add-contacts-drawer';
-import { TagContact } from '@/types/tags';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { removeContactFromTag } from "../../../../lib/actions/tags";
+import { EmptyState } from "../../../ui/EmptyState";
+import { AddContactsDrawer } from "./add-contacts-drawer";
+import { TagContact } from "@/types/tags";
 
 interface TagContactsTabProps {
   tagId: string;
@@ -46,7 +46,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [removingContact, setRemovingContact] = useState<{
     id: string;
@@ -56,14 +56,14 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
 
   useEffect(() => {
     const handler = setTimeout(() => {
-      const current = searchParams.get('search') || '';
+      const current = searchParams.get("search") || "";
       if (search !== current) {
         const params = new URLSearchParams(searchParams.toString());
         if (search) {
-          params.set('search', search);
-          params.set('page', '1');
+          params.set("search", search);
+          params.set("page", "1");
         } else {
-          params.delete('search');
+          params.delete("search");
         }
         router.push(`${pathname}?${params.toString()}`);
       }
@@ -74,7 +74,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -85,7 +85,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
       setIsRemoving(true);
       const res = await removeContactFromTag(tagId, removingContact.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to remove tag from contact');
+        toast.error(res.error || "Failed to remove tag from contact");
       } else {
         toast.success(`Removed tag from ${removingContact.email}`);
         router.refresh();
@@ -94,7 +94,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
       toast.error(
         err instanceof Error
           ? err.message
-          : 'Failed to remove tag from contact',
+          : "Failed to remove tag from contact",
       );
     } finally {
       setIsRemoving(false);
@@ -111,7 +111,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
           <Input
             placeholder="Search tagged contacts..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-8"
           />
         </div>
@@ -140,22 +140,22 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
                 <TableCell colSpan={5} className="h-64 text-center">
                   <EmptyState
                     title={
-                      search ? 'No contacts found' : 'No contacts have this tag'
+                      search ? "No contacts found" : "No contacts have this tag"
                     }
                     description={
                       search
-                        ? 'No contacts with this tag match your search query.'
-                        : 'Assign this tag to contacts in your audience for targeted segmenting.'
+                        ? "No contacts with this tag match your search query."
+                        : "Assign this tag to contacts in your audience for targeted segmenting."
                     }
                     icon={Users}
                   />
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map(contact => {
+              contacts.map((contact) => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
-                  .join(' ');
+                  .join(" ");
 
                 return (
                   <TableRow key={contact.id}>
@@ -168,14 +168,14 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
                       </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-base">
-                      {fullName || '—'}
+                      {fullName || "—"}
                     </TableCell>
                     <TableCell>
                       <Badge
                         variant={
-                          contact.status === 'SUBSCRIBED'
-                            ? 'default'
-                            : 'secondary'
+                          contact.status === "SUBSCRIBED"
+                            ? "default"
+                            : "secondary"
                         }
                       >
                         {contact.status}
@@ -186,12 +186,12 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
                         ? new Date(contact.addedAt).toLocaleDateString(
                             undefined,
                             {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
                             },
                           )
-                        : '—'}
+                        : "—"}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -224,8 +224,8 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
           <p className="text-base text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
             contacts
           </p>
           <div className="flex items-center space-x-2">
@@ -263,7 +263,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
       {/* Remove Contact Confirmation Alert Dialog */}
       <AlertDialog
         open={!!removingContact}
-        onOpenChange={open => !open && setRemovingContact(null)}
+        onOpenChange={(open) => !open && setRemovingContact(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -281,7 +281,7 @@ export function TagContactsTab({ tagId, contacts, meta }: TagContactsTabProps) {
               onClick={handleRemoveConfirm}
               disabled={isRemoving}
             >
-              {isRemoving ? 'Removing...' : 'Remove Tag'}
+              {isRemoving ? "Removing..." : "Remove Tag"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

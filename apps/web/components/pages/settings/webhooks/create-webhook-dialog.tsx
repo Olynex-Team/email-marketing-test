@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@repo/ui/components/button';
+import { useState } from "react";
+import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -9,18 +9,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Input } from '@repo/ui/components/input';
-import { useToast } from '@repo/ui/hooks/use-toast';
-import { createWebhook } from '../../../../lib/actions/webhooks';
-import { Loader2, AlertTriangle } from 'lucide-react';
-import type { WebhookEvent } from '@repo/validation';
+} from "@repo/ui/components/dialog";
+import { Input } from "@repo/ui/components/input";
+import { useToast } from "@repo/ui/hooks/use-toast";
+import { createWebhook } from "../../../../lib/actions/webhooks";
+import { Loader2, AlertTriangle } from "lucide-react";
+import type { WebhookEvent } from "@repo/validation";
 
 const AVAILABLE_EVENTS = [
-  { id: 'transactional.email.sent', label: 'Email Sent' },
-  { id: 'transactional.email.delivered', label: 'Email Delivered' },
-  { id: 'transactional.email.bounced', label: 'Email Bounced' },
-  { id: 'transactional.email.complained', label: 'Email Complained' },
+  { id: "transactional.email.sent", label: "Email Sent" },
+  { id: "transactional.email.delivered", label: "Email Delivered" },
+  { id: "transactional.email.bounced", label: "Email Bounced" },
+  { id: "transactional.email.complained", label: "Email Complained" },
 ] as const;
 
 export function CreateWebhookDialog({
@@ -36,14 +36,14 @@ export function CreateWebhookDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [name, setName] = useState('');
-  const [url, setUrl] = useState('');
+  const [name, setName] = useState("");
+  const [url, setUrl] = useState("");
   const [events, setEvents] = useState<WebhookEvent[]>([]);
 
   const toggleEvent = (eventId: WebhookEvent) => {
-    setEvents(prev =>
+    setEvents((prev) =>
       prev.includes(eventId)
-        ? prev.filter(id => id !== eventId)
+        ? prev.filter((id) => id !== eventId)
         : [...prev, eventId],
     );
   };
@@ -51,18 +51,18 @@ export function CreateWebhookDialog({
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setErrorMsg('Name is required');
+      setErrorMsg("Name is required");
       return;
     }
     if (
       !url.trim() ||
-      (!url.startsWith('http://') && !url.startsWith('https://'))
+      (!url.startsWith("http://") && !url.startsWith("https://"))
     ) {
-      setErrorMsg('A valid HTTP/HTTPS URL is required');
+      setErrorMsg("A valid HTTP/HTTPS URL is required");
       return;
     }
     if (events.length === 0) {
-      setErrorMsg('At least one event must be selected');
+      setErrorMsg("At least one event must be selected");
       return;
     }
 
@@ -76,16 +76,16 @@ export function CreateWebhookDialog({
         enabled: true,
       });
       toast({
-        title: 'Webhook created',
-        description: 'Your new webhook endpoint has been configured.',
+        title: "Webhook created",
+        description: "Your new webhook endpoint has been configured.",
       });
       onSuccess(response);
       onOpenChange(false);
-      setName('');
-      setUrl('');
+      setName("");
+      setUrl("");
       setEvents([]);
     } catch (error: any) {
-      setErrorMsg(error.message || 'An unexpected error occurred.');
+      setErrorMsg(error.message || "An unexpected error occurred.");
     } finally {
       setIsSubmitting(false);
     }
@@ -114,7 +114,7 @@ export function CreateWebhookDialog({
             <Input
               placeholder="Production Webhook"
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
 
@@ -126,7 +126,7 @@ export function CreateWebhookDialog({
               placeholder="https://api.example.com/webhooks"
               type="url"
               value={url}
-              onChange={e => setUrl(e.target.value)}
+              onChange={(e) => setUrl(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
               Must be a valid HTTPS absolute URL.
@@ -143,15 +143,15 @@ export function CreateWebhookDialog({
               </p>
             </div>
             <div className="space-y-2">
-              {AVAILABLE_EVENTS.map(item => {
+              {AVAILABLE_EVENTS.map((item) => {
                 const isSelected = events.includes(item.id as WebhookEvent);
                 return (
                   <label
                     key={item.id}
                     className={`flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-colors ${
                       isSelected
-                        ? 'border-primary/50 bg-primary/5 text-foreground'
-                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                        ? "border-primary/50 bg-primary/5 text-foreground"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <input

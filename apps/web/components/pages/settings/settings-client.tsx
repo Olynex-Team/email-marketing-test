@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition } from "react";
 import {
   Building2,
   Palette,
@@ -21,7 +21,7 @@ import {
   RefreshCw,
   Copy,
   Check,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   AccountSettingsResponse,
   SettingsAuditLogResponse,
@@ -31,7 +31,7 @@ import type {
   PasswordPolicyType,
   DashboardViewType,
   CampaignViewType,
-} from '@repo/validation';
+} from "@repo/validation";
 import {
   updateAccountInfo,
   updateOrganizationSettings,
@@ -45,8 +45,8 @@ import {
   updateFeatureFlags,
   updatePreferences,
   getSettingsAuditLogs,
-} from '../../../lib/actions/settings';
-import Link from 'next/link';
+} from "../../../lib/actions/settings";
+import Link from "next/link";
 
 interface SenderOption {
   id: string;
@@ -71,32 +71,32 @@ interface SettingsClientProps {
 }
 
 type TabType =
-  | 'general'
-  | 'organization'
-  | 'branding'
-  | 'localization'
-  | 'notifications'
-  | 'tracking'
-  | 'security'
-  | 'delivery'
-  | 'team'
-  | 'features'
-  | 'audit';
+  | "general"
+  | "organization"
+  | "branding"
+  | "localization"
+  | "notifications"
+  | "tracking"
+  | "security"
+  | "delivery"
+  | "team"
+  | "features"
+  | "audit";
 
 const TIMEZONES = [
-  'UTC',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'Europe/London',
-  'Europe/Paris',
-  'Europe/Berlin',
-  'Asia/Tokyo',
-  'Asia/Singapore',
-  'Asia/Dubai',
-  'Asia/Dhaka',
-  'Australia/Sydney',
+  "UTC",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "Europe/London",
+  "Europe/Paris",
+  "Europe/Berlin",
+  "Asia/Tokyo",
+  "Asia/Singapore",
+  "Asia/Dubai",
+  "Asia/Dhaka",
+  "Australia/Sydney",
 ];
 
 export function SettingsClient({
@@ -108,10 +108,10 @@ export function SettingsClient({
 }: SettingsClientProps) {
   const [settings, setSettings] =
     useState<AccountSettingsResponse>(initialSettings);
-  const [activeTab, setActiveTab] = useState<TabType>('general');
+  const [activeTab, setActiveTab] = useState<TabType>("general");
   const [isPending, startTransition] = useTransition();
   const [toastMessage, setToastMessage] = useState<{
-    type: 'success' | 'error';
+    type: "success" | "error";
     text: string;
   } | null>(null);
   const [copiedId, setCopiedId] = useState(false);
@@ -120,61 +120,61 @@ export function SettingsClient({
 
   // Form local states
   const [accountForm, setAccountForm] = useState({
-    accountName: settings.accountName || '',
-    billingEmail: settings.billingEmail || '',
+    accountName: settings.accountName || "",
+    billingEmail: settings.billingEmail || "",
   });
 
   const [orgForm, setOrgForm] = useState({
-    organizationName: settings.organizationName || '',
-    logoUrl: settings.logoUrl || '',
-    websiteUrl: settings.websiteUrl || '',
-    supportEmail: settings.supportEmail || '',
-    address: settings.address || '',
-    city: settings.city || '',
-    state: settings.state || '',
-    postalCode: settings.postalCode || '',
-    country: settings.country || '',
-    industry: settings.industry || '',
+    organizationName: settings.organizationName || "",
+    logoUrl: settings.logoUrl || "",
+    websiteUrl: settings.websiteUrl || "",
+    supportEmail: settings.supportEmail || "",
+    address: settings.address || "",
+    city: settings.city || "",
+    state: settings.state || "",
+    postalCode: settings.postalCode || "",
+    country: settings.country || "",
+    industry: settings.industry || "",
   });
 
   const [brandingForm, setBrandingForm] = useState({
-    primaryColor: settings.primaryColor || '#4f46e5',
-    secondaryColor: settings.secondaryColor || '#06b6d4',
-    faviconUrl: settings.faviconUrl || '',
-    emailFooterText: settings.emailFooterText || '',
-    emailFooterHtml: settings.emailFooterHtml || '',
+    primaryColor: settings.primaryColor || "#4f46e5",
+    secondaryColor: settings.secondaryColor || "#06b6d4",
+    faviconUrl: settings.faviconUrl || "",
+    emailFooterText: settings.emailFooterText || "",
+    emailFooterHtml: settings.emailFooterHtml || "",
     showPoweredBy: settings.showPoweredBy,
   });
 
   const [locForm, setLocForm] = useState({
-    timezone: settings.timezone || 'UTC',
-    language: settings.language || 'en',
-    dateFormat: settings.dateFormat || 'YYYY_MM_DD',
-    timeFormat: settings.timeFormat || 'H24',
-    currency: settings.currency || 'USD',
+    timezone: settings.timezone || "UTC",
+    language: settings.language || "en",
+    dateFormat: settings.dateFormat || "YYYY_MM_DD",
+    timeFormat: settings.timeFormat || "H24",
+    currency: settings.currency || "USD",
   });
 
   const [secForm, setSecForm] = useState({
     twoFactorRequired: settings.twoFactorRequired,
     sessionTimeoutMinutes: settings.sessionTimeoutMinutes || 1440,
-    passwordPolicy: settings.passwordPolicy || 'STANDARD',
-    allowedIpRanges: settings.allowedIpRanges || '',
+    passwordPolicy: settings.passwordPolicy || "STANDARD",
+    allowedIpRanges: settings.allowedIpRanges || "",
   });
 
   const [deliveryForm, setDeliveryForm] = useState({
-    defaultSenderIdentityId: settings.defaultSenderIdentityId || '',
-    defaultEmailProviderId: settings.defaultEmailProviderId || '',
-    defaultSendingDomain: settings.defaultSendingDomain || '',
+    defaultSenderIdentityId: settings.defaultSenderIdentityId || "",
+    defaultEmailProviderId: settings.defaultEmailProviderId || "",
+    defaultSendingDomain: settings.defaultSendingDomain || "",
   });
 
   const [teamForm, setTeamForm] = useState({
-    defaultDashboardView: settings.defaultDashboardView || 'OVERVIEW',
-    defaultCampaignView: settings.defaultCampaignView || 'LIST',
+    defaultDashboardView: settings.defaultDashboardView || "OVERVIEW",
+    defaultCampaignView: settings.defaultCampaignView || "LIST",
     defaultPageSize: settings.defaultPageSize || 10,
     allowMemberInvites: settings.allowMemberInvites,
   });
 
-  const showToast = (type: 'success' | 'error', text: string) => {
+  const showToast = (type: "success" | "error", text: string) => {
     setToastMessage({ type, text });
     setTimeout(() => setToastMessage(null), 4000);
   };
@@ -200,11 +200,11 @@ export function SettingsClient({
       const res = await updateAccountInfo(accountForm);
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Account information updated successfully.');
+        showToast("success", "Account information updated successfully.");
       } else {
         showToast(
-          'error',
-          res.error || 'Failed to update account information.',
+          "error",
+          res.error || "Failed to update account information.",
         );
       }
     });
@@ -215,9 +215,9 @@ export function SettingsClient({
       const res = await updateOrganizationSettings(orgForm);
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Organization details saved successfully.');
+        showToast("success", "Organization details saved successfully.");
       } else {
-        showToast('error', res.error || 'Failed to save organization details.');
+        showToast("error", res.error || "Failed to save organization details.");
       }
     });
   };
@@ -227,9 +227,9 @@ export function SettingsClient({
       const res = await updateBrandingSettings(brandingForm);
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Branding preferences saved successfully.');
+        showToast("success", "Branding preferences saved successfully.");
       } else {
-        showToast('error', res.error || 'Failed to save branding preferences.');
+        showToast("error", res.error || "Failed to save branding preferences.");
       }
     });
   };
@@ -243,11 +243,11 @@ export function SettingsClient({
       });
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Localization settings saved successfully.');
+        showToast("success", "Localization settings saved successfully.");
       } else {
         showToast(
-          'error',
-          res.error || 'Failed to save localization settings.',
+          "error",
+          res.error || "Failed to save localization settings.",
         );
       }
     });
@@ -261,11 +261,11 @@ export function SettingsClient({
       });
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Security configuration saved successfully.');
+        showToast("success", "Security configuration saved successfully.");
       } else {
         showToast(
-          'error',
-          res.error || 'Failed to save security configuration.',
+          "error",
+          res.error || "Failed to save security configuration.",
         );
       }
     });
@@ -280,9 +280,9 @@ export function SettingsClient({
       });
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Delivery defaults updated successfully.');
+        showToast("success", "Delivery defaults updated successfully.");
       } else {
-        showToast('error', res.error || 'Failed to update delivery defaults.');
+        showToast("error", res.error || "Failed to update delivery defaults.");
       }
     });
   };
@@ -298,9 +298,9 @@ export function SettingsClient({
       });
       if (res.success && res.data) {
         setSettings(res.data);
-        showToast('success', 'Team preferences saved successfully.');
+        showToast("success", "Team preferences saved successfully.");
       } else {
-        showToast('error', res.error || 'Failed to save team preferences.');
+        showToast("error", res.error || "Failed to save team preferences.");
       }
     });
   };
@@ -315,7 +315,7 @@ export function SettingsClient({
     startTransition(async () => {
       const res = await updateNotificationSettings({ [key]: value });
       if (!res.success) {
-        showToast('error', 'Failed to update notification setting');
+        showToast("error", "Failed to update notification setting");
         setSettings(settings); // rollback
       }
     });
@@ -331,7 +331,7 @@ export function SettingsClient({
         notificationChannel: channel,
       });
       if (!res.success) {
-        showToast('error', 'Failed to update notification channel');
+        showToast("error", "Failed to update notification channel");
         setSettings(settings);
       }
     });
@@ -346,7 +346,7 @@ export function SettingsClient({
     startTransition(async () => {
       const res = await updateTrackingSettings({ [key]: value });
       if (!res.success) {
-        showToast('error', 'Failed to update tracking preference');
+        showToast("error", "Failed to update tracking preference");
         setSettings(settings);
       }
     });
@@ -358,24 +358,24 @@ export function SettingsClient({
     startTransition(async () => {
       const res = await updateFeatureFlags({ featureFlags: updatedFlags });
       if (!res.success) {
-        showToast('error', 'Failed to update feature flag');
+        showToast("error", "Failed to update feature flag");
         setSettings(settings);
       }
     });
   };
 
   const tabs = [
-    { id: 'general', label: 'General & Account', icon: Building2 },
-    { id: 'organization', label: 'Organization', icon: Building2 },
-    { id: 'branding', label: 'Branding', icon: Palette },
-    { id: 'localization', label: 'Localization', icon: Globe2 },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'tracking', label: 'Tracking', icon: Eye },
-    { id: 'security', label: 'Security', icon: Shield },
-    { id: 'delivery', label: 'Delivery Defaults', icon: Send },
-    { id: 'team', label: 'Team', icon: Users },
-    { id: 'features', label: 'Feature Flags', icon: Flag },
-    { id: 'audit', label: 'Audit Logs', icon: History },
+    { id: "general", label: "General & Account", icon: Building2 },
+    { id: "organization", label: "Organization", icon: Building2 },
+    { id: "branding", label: "Branding", icon: Palette },
+    { id: "localization", label: "Localization", icon: Globe2 },
+    { id: "notifications", label: "Notifications", icon: Bell },
+    { id: "tracking", label: "Tracking", icon: Eye },
+    { id: "security", label: "Security", icon: Shield },
+    { id: "delivery", label: "Delivery Defaults", icon: Send },
+    { id: "team", label: "Team", icon: Users },
+    { id: "features", label: "Feature Flags", icon: Flag },
+    { id: "audit", label: "Audit Logs", icon: History },
   ];
 
   return (
@@ -384,12 +384,12 @@ export function SettingsClient({
       {toastMessage && (
         <div
           className={`flex items-center gap-2 p-3 rounded-lg text-base font-medium transition-all ${
-            toastMessage.type === 'success'
-              ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-              : 'bg-red-500/10 text-red-500 border border-red-500/20'
+            toastMessage.type === "success"
+              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+              : "bg-red-500/10 text-red-500 border border-red-500/20"
           }`}
         >
-          {toastMessage.type === 'success' ? (
+          {toastMessage.type === "success" ? (
             <CheckCircle2 className="h-4 w-4 shrink-0" />
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -400,7 +400,7 @@ export function SettingsClient({
 
       {/* Secondary Settings Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-border/60 pb-3">
-        {tabs.map(tab => {
+        {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -408,12 +408,12 @@ export function SettingsClient({
               key={tab.id}
               onClick={() => {
                 setActiveTab(tab.id as TabType);
-                if (tab.id === 'audit') loadAuditLogs();
+                if (tab.id === "audit") loadAuditLogs();
               }}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -426,7 +426,7 @@ export function SettingsClient({
       {/* Tab Contents */}
       <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
         {/* 1. GENERAL & ACCOUNT TAB */}
-        {activeTab === 'general' && (
+        {activeTab === "general" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -485,7 +485,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={accountForm.accountName}
-                  onChange={e =>
+                  onChange={(e) =>
                     setAccountForm({
                       ...accountForm,
                       accountName: e.target.value,
@@ -503,7 +503,7 @@ export function SettingsClient({
                 <input
                   type="email"
                   value={accountForm.billingEmail}
-                  onChange={e =>
+                  onChange={(e) =>
                     setAccountForm({
                       ...accountForm,
                       billingEmail: e.target.value,
@@ -555,7 +555,7 @@ export function SettingsClient({
         )}
 
         {/* 2. ORGANIZATION TAB */}
-        {activeTab === 'organization' && (
+        {activeTab === "organization" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -589,7 +589,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.organizationName}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, organizationName: e.target.value })
                   }
                   placeholder="Acme Corp"
@@ -604,7 +604,7 @@ export function SettingsClient({
                 <input
                   type="url"
                   value={orgForm.websiteUrl}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, websiteUrl: e.target.value })
                   }
                   placeholder="https://example.com"
@@ -619,7 +619,7 @@ export function SettingsClient({
                 <input
                   type="email"
                   value={orgForm.supportEmail}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, supportEmail: e.target.value })
                   }
                   placeholder="support@example.com"
@@ -634,7 +634,7 @@ export function SettingsClient({
                 <input
                   type="url"
                   value={orgForm.logoUrl}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, logoUrl: e.target.value })
                   }
                   placeholder="https://example.com/logo.png"
@@ -649,7 +649,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.address}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, address: e.target.value })
                   }
                   placeholder="123 Market St, Suite 400"
@@ -664,7 +664,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.city}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, city: e.target.value })
                   }
                   placeholder="San Francisco"
@@ -679,7 +679,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.state}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, state: e.target.value })
                   }
                   placeholder="CA"
@@ -694,7 +694,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.postalCode}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, postalCode: e.target.value })
                   }
                   placeholder="94105"
@@ -709,7 +709,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={orgForm.country}
-                  onChange={e =>
+                  onChange={(e) =>
                     setOrgForm({ ...orgForm, country: e.target.value })
                   }
                   placeholder="United States"
@@ -721,7 +721,7 @@ export function SettingsClient({
         )}
 
         {/* 3. BRANDING TAB */}
-        {activeTab === 'branding' && (
+        {activeTab === "branding" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -756,7 +756,7 @@ export function SettingsClient({
                   <input
                     type="color"
                     value={brandingForm.primaryColor}
-                    onChange={e =>
+                    onChange={(e) =>
                       setBrandingForm({
                         ...brandingForm,
                         primaryColor: e.target.value,
@@ -767,7 +767,7 @@ export function SettingsClient({
                   <input
                     type="text"
                     value={brandingForm.primaryColor}
-                    onChange={e =>
+                    onChange={(e) =>
                       setBrandingForm({
                         ...brandingForm,
                         primaryColor: e.target.value,
@@ -786,7 +786,7 @@ export function SettingsClient({
                   <input
                     type="color"
                     value={brandingForm.secondaryColor}
-                    onChange={e =>
+                    onChange={(e) =>
                       setBrandingForm({
                         ...brandingForm,
                         secondaryColor: e.target.value,
@@ -797,7 +797,7 @@ export function SettingsClient({
                   <input
                     type="text"
                     value={brandingForm.secondaryColor}
-                    onChange={e =>
+                    onChange={(e) =>
                       setBrandingForm({
                         ...brandingForm,
                         secondaryColor: e.target.value,
@@ -815,7 +815,7 @@ export function SettingsClient({
                 <textarea
                   rows={3}
                   value={brandingForm.emailFooterText}
-                  onChange={e =>
+                  onChange={(e) =>
                     setBrandingForm({
                       ...brandingForm,
                       emailFooterText: e.target.value,
@@ -838,7 +838,7 @@ export function SettingsClient({
                 <input
                   type="checkbox"
                   checked={brandingForm.showPoweredBy}
-                  onChange={e =>
+                  onChange={(e) =>
                     setBrandingForm({
                       ...brandingForm,
                       showPoweredBy: e.target.checked,
@@ -852,7 +852,7 @@ export function SettingsClient({
         )}
 
         {/* 4. LOCALIZATION TAB */}
-        {activeTab === 'localization' && (
+        {activeTab === "localization" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -885,12 +885,12 @@ export function SettingsClient({
                 </label>
                 <select
                   value={locForm.timezone}
-                  onChange={e =>
+                  onChange={(e) =>
                     setLocForm({ ...locForm, timezone: e.target.value })
                   }
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {TIMEZONES.map(tz => (
+                  {TIMEZONES.map((tz) => (
                     <option key={tz} value={tz}>
                       {tz}
                     </option>
@@ -904,7 +904,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={locForm.language}
-                  onChange={e =>
+                  onChange={(e) =>
                     setLocForm({ ...locForm, language: e.target.value })
                   }
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
@@ -923,10 +923,10 @@ export function SettingsClient({
                 </label>
                 <div className="flex gap-4">
                   {[
-                    { label: 'YYYY-MM-DD', value: 'YYYY_MM_DD' },
-                    { label: 'MM/DD/YYYY', value: 'MM_DD_YYYY' },
-                    { label: 'DD/MM/YYYY', value: 'DD_MM_YYYY' },
-                  ].map(fmt => (
+                    { label: "YYYY-MM-DD", value: "YYYY_MM_DD" },
+                    { label: "MM/DD/YYYY", value: "MM_DD_YYYY" },
+                    { label: "DD/MM/YYYY", value: "DD_MM_YYYY" },
+                  ].map((fmt) => (
                     <label
                       key={fmt.value}
                       className="flex items-center gap-2 text-base cursor-pointer"
@@ -936,7 +936,7 @@ export function SettingsClient({
                         name="dateFormat"
                         value={fmt.value}
                         checked={locForm.dateFormat === fmt.value}
-                        onChange={e =>
+                        onChange={(e) =>
                           setLocForm({
                             ...locForm,
                             dateFormat: e.target.value as DateFormatType,
@@ -956,9 +956,9 @@ export function SettingsClient({
                 </label>
                 <div className="flex gap-4">
                   {[
-                    { label: '24-hour (14:30)', value: 'H24' },
-                    { label: '12-hour (2:30 PM)', value: 'H12' },
-                  ].map(fmt => (
+                    { label: "24-hour (14:30)", value: "H24" },
+                    { label: "12-hour (2:30 PM)", value: "H12" },
+                  ].map((fmt) => (
                     <label
                       key={fmt.value}
                       className="flex items-center gap-2 text-base cursor-pointer"
@@ -968,7 +968,7 @@ export function SettingsClient({
                         name="timeFormat"
                         value={fmt.value}
                         checked={locForm.timeFormat === fmt.value}
-                        onChange={e =>
+                        onChange={(e) =>
                           setLocForm({
                             ...locForm,
                             timeFormat: e.target.value as TimeFormatType,
@@ -989,7 +989,7 @@ export function SettingsClient({
                 <input
                   type="text"
                   value={locForm.currency}
-                  onChange={e =>
+                  onChange={(e) =>
                     setLocForm({
                       ...locForm,
                       currency: e.target.value.toUpperCase(),
@@ -1004,7 +1004,7 @@ export function SettingsClient({
         )}
 
         {/* 5. NOTIFICATIONS TAB */}
-        {activeTab === 'notifications' && (
+        {activeTab === "notifications" && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
               <h2 className="text-lg font-semibold text-foreground">
@@ -1023,7 +1023,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={settings.notificationChannel}
-                  onChange={e =>
+                  onChange={(e) =>
                     handleNotificationChannelChange(
                       e.target.value as NotificationChannelType,
                     )
@@ -1042,16 +1042,16 @@ export function SettingsClient({
                 </label>
                 <input
                   type="email"
-                  defaultValue={settings.notificationEmail || ''}
-                  onBlur={e => {
-                    if (e.target.value !== (settings.notificationEmail || '')) {
+                  defaultValue={settings.notificationEmail || ""}
+                  onBlur={(e) => {
+                    if (e.target.value !== (settings.notificationEmail || "")) {
                       startTransition(async () => {
                         const res = await updateNotificationSettings({
                           notificationEmail: e.target.value,
                         });
                         if (res.success && res.data) {
                           setSettings(res.data);
-                          showToast('success', 'Notification email updated.');
+                          showToast("success", "Notification email updated.");
                         }
                       });
                     }
@@ -1068,41 +1068,41 @@ export function SettingsClient({
               </h3>
               {[
                 {
-                  key: 'notifyCampaignCompleted',
-                  label: 'Campaign Dispatch Completed',
-                  desc: 'Notify when all recipient chunks are sent.',
+                  key: "notifyCampaignCompleted",
+                  label: "Campaign Dispatch Completed",
+                  desc: "Notify when all recipient chunks are sent.",
                 },
                 {
-                  key: 'notifyCampaignFailed',
-                  label: 'Campaign Delivery Failures',
-                  desc: 'Notify if a campaign encounters severe sending errors.',
+                  key: "notifyCampaignFailed",
+                  label: "Campaign Delivery Failures",
+                  desc: "Notify if a campaign encounters severe sending errors.",
                 },
                 {
-                  key: 'notifyImportFinished',
-                  label: 'Contact Import Finished',
-                  desc: 'Notify when CSV background import jobs complete.',
+                  key: "notifyImportFinished",
+                  label: "Contact Import Finished",
+                  desc: "Notify when CSV background import jobs complete.",
                 },
                 {
-                  key: 'notifyExportFinished',
-                  label: 'Contact/Report Export Finished',
-                  desc: 'Notify when CSV reports are ready for download.',
+                  key: "notifyExportFinished",
+                  label: "Contact/Report Export Finished",
+                  desc: "Notify when CSV reports are ready for download.",
                 },
                 {
-                  key: 'notifyAutomationFailed',
-                  label: 'Automation Execution Failure',
-                  desc: 'Notify when an automation node fails after max retries.',
+                  key: "notifyAutomationFailed",
+                  label: "Automation Execution Failure",
+                  desc: "Notify when an automation node fails after max retries.",
                 },
                 {
-                  key: 'notifyDomainVerification',
-                  label: 'Domain Verification Status',
-                  desc: 'Notify when DNS or SES verification changes.',
+                  key: "notifyDomainVerification",
+                  label: "Domain Verification Status",
+                  desc: "Notify when DNS or SES verification changes.",
                 },
                 {
-                  key: 'notifySecurityAlerts',
-                  label: 'Security & Policy Alerts',
-                  desc: 'Notify on password updates or unusual logins.',
+                  key: "notifySecurityAlerts",
+                  label: "Security & Policy Alerts",
+                  desc: "Notify on password updates or unusual logins.",
                 },
-              ].map(item => {
+              ].map((item) => {
                 const isChecked =
                   !!settings[item.key as keyof AccountSettingsResponse];
                 return (
@@ -1121,7 +1121,7 @@ export function SettingsClient({
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={e =>
+                      onChange={(e) =>
                         handleToggleNotification(
                           item.key as keyof AccountSettingsResponse,
                           e.target.checked,
@@ -1137,7 +1137,7 @@ export function SettingsClient({
         )}
 
         {/* 6. TRACKING TAB */}
-        {activeTab === 'tracking' && (
+        {activeTab === "tracking" && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
               <h2 className="text-lg font-semibold text-foreground">
@@ -1152,36 +1152,36 @@ export function SettingsClient({
             <div className="space-y-3">
               {[
                 {
-                  key: 'trackOpens',
-                  label: 'Track Email Opens',
-                  desc: 'Appends 1x1 transparent tracking pixel in email bodies.',
+                  key: "trackOpens",
+                  label: "Track Email Opens",
+                  desc: "Appends 1x1 transparent tracking pixel in email bodies.",
                 },
                 {
-                  key: 'trackClicks',
-                  label: 'Track Link Clicks',
-                  desc: 'Rewrites email hyperlinks through the tracking redirect service.',
+                  key: "trackClicks",
+                  label: "Track Link Clicks",
+                  desc: "Rewrites email hyperlinks through the tracking redirect service.",
                 },
                 {
-                  key: 'trackReplies',
-                  label: 'Track Recipient Replies',
-                  desc: 'Routes reply-to tracking if supported by the provider.',
+                  key: "trackReplies",
+                  label: "Track Recipient Replies",
+                  desc: "Routes reply-to tracking if supported by the provider.",
                 },
                 {
-                  key: 'trackBounces',
-                  label: 'Track Bounces',
-                  desc: 'Processes bounce notifications from delivery providers.',
+                  key: "trackBounces",
+                  label: "Track Bounces",
+                  desc: "Processes bounce notifications from delivery providers.",
                 },
                 {
-                  key: 'trackComplaints',
-                  label: 'Track Spam Complaints',
-                  desc: 'Marks contacts complained when spam flags are raised.',
+                  key: "trackComplaints",
+                  label: "Track Spam Complaints",
+                  desc: "Marks contacts complained when spam flags are raised.",
                 },
                 {
-                  key: 'trackUnsubscribes',
-                  label: 'Track Unsubscribes',
-                  desc: 'Appends one-click unsubscribe links and headers.',
+                  key: "trackUnsubscribes",
+                  label: "Track Unsubscribes",
+                  desc: "Appends one-click unsubscribe links and headers.",
                 },
-              ].map(item => {
+              ].map((item) => {
                 const isChecked =
                   !!settings[item.key as keyof AccountSettingsResponse];
                 return (
@@ -1200,7 +1200,7 @@ export function SettingsClient({
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={e =>
+                      onChange={(e) =>
                         handleToggleTracking(
                           item.key as keyof AccountSettingsResponse,
                           e.target.checked,
@@ -1221,8 +1221,8 @@ export function SettingsClient({
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="w-full md:w-1/2">
                   <select
-                    value={settings.trackingDomainId || ''}
-                    onChange={e => {
+                    value={settings.trackingDomainId || ""}
+                    onChange={(e) => {
                       const newId = e.target.value || null;
                       const updated = { ...settings, trackingDomainId: newId };
                       setSettings(updated);
@@ -1232,11 +1232,11 @@ export function SettingsClient({
                         });
                         if (res.success && res.data) {
                           setSettings(res.data);
-                          showToast('success', 'Tracking domain updated.');
+                          showToast("success", "Tracking domain updated.");
                         } else {
                           showToast(
-                            'error',
-                            res.error || 'Failed to update tracking domain.',
+                            "error",
+                            res.error || "Failed to update tracking domain.",
                           );
                           setSettings(settings); // rollback
                         }
@@ -1245,7 +1245,7 @@ export function SettingsClient({
                     className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="">-- No Tracking Domain --</option>
-                    {verifiedTrackingDomains.map(d => (
+                    {verifiedTrackingDomains.map((d) => (
                       <option key={d.id} value={d.id}>
                         {d.domain}
                       </option>
@@ -1264,7 +1264,7 @@ export function SettingsClient({
                   <input
                     type="text"
                     readOnly
-                    value={settings.customTrackingDomain || 'N/A'}
+                    value={settings.customTrackingDomain || "N/A"}
                     className="w-full px-3 py-2 bg-muted/40 border border-border rounded-lg text-base font-mono text-muted-foreground"
                   />
                   <p className="text-sm text-muted-foreground mt-1">
@@ -1278,7 +1278,7 @@ export function SettingsClient({
         )}
 
         {/* 7. SECURITY TAB */}
-        {activeTab === 'security' && (
+        {activeTab === "security" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -1318,7 +1318,7 @@ export function SettingsClient({
                 <input
                   type="checkbox"
                   checked={secForm.twoFactorRequired}
-                  onChange={e =>
+                  onChange={(e) =>
                     setSecForm({
                       ...secForm,
                       twoFactorRequired: e.target.checked,
@@ -1338,7 +1338,7 @@ export function SettingsClient({
                     min={15}
                     max={10080}
                     value={secForm.sessionTimeoutMinutes}
-                    onChange={e =>
+                    onChange={(e) =>
                       setSecForm({
                         ...secForm,
                         sessionTimeoutMinutes: Number(e.target.value),
@@ -1357,7 +1357,7 @@ export function SettingsClient({
                   </label>
                   <select
                     value={secForm.passwordPolicy}
-                    onChange={e =>
+                    onChange={(e) =>
                       setSecForm({
                         ...secForm,
                         passwordPolicy: e.target.value as PasswordPolicyType,
@@ -1385,7 +1385,7 @@ export function SettingsClient({
                   <input
                     type="text"
                     value={secForm.allowedIpRanges}
-                    onChange={e =>
+                    onChange={(e) =>
                       setSecForm({
                         ...secForm,
                         allowedIpRanges: e.target.value,
@@ -1405,7 +1405,7 @@ export function SettingsClient({
         )}
 
         {/* 8. DELIVERY DEFAULTS TAB */}
-        {activeTab === 'delivery' && (
+        {activeTab === "delivery" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -1438,7 +1438,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={deliveryForm.defaultSenderIdentityId}
-                  onChange={e =>
+                  onChange={(e) =>
                     setDeliveryForm({
                       ...deliveryForm,
                       defaultSenderIdentityId: e.target.value,
@@ -1447,7 +1447,7 @@ export function SettingsClient({
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">-- No Default Sender Identity --</option>
-                  {verifiedSenders.map(s => (
+                  {verifiedSenders.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} ({s.email}) — [{s.status}]
                     </option>
@@ -1472,7 +1472,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={deliveryForm.defaultEmailProviderId}
-                  onChange={e =>
+                  onChange={(e) =>
                     setDeliveryForm({
                       ...deliveryForm,
                       defaultEmailProviderId: e.target.value,
@@ -1481,7 +1481,7 @@ export function SettingsClient({
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">-- No Default Email Provider --</option>
-                  {activeProviders.map(p => (
+                  {activeProviders.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name} ({p.type}) — [{p.status}]
                     </option>
@@ -1505,8 +1505,8 @@ export function SettingsClient({
                   Default Sending Domain
                 </label>
                 <select
-                  value={deliveryForm.defaultSendingDomain || ''}
-                  onChange={e =>
+                  value={deliveryForm.defaultSendingDomain || ""}
+                  onChange={(e) =>
                     setDeliveryForm({
                       ...deliveryForm,
                       defaultSendingDomain: e.target.value,
@@ -1515,7 +1515,7 @@ export function SettingsClient({
                   className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="">-- No Default Sending Domain --</option>
-                  {verifiedSendingDomains.map(d => (
+                  {verifiedSendingDomains.map((d) => (
                     <option key={d.id} value={d.domain}>
                       {d.domain}
                     </option>
@@ -1538,7 +1538,7 @@ export function SettingsClient({
         )}
 
         {/* 9. TEAM TAB */}
-        {activeTab === 'team' && (
+        {activeTab === "team" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -1571,7 +1571,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={teamForm.defaultDashboardView}
-                  onChange={e =>
+                  onChange={(e) =>
                     setTeamForm({
                       ...teamForm,
                       defaultDashboardView: e.target.value as DashboardViewType,
@@ -1592,7 +1592,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={teamForm.defaultCampaignView}
-                  onChange={e =>
+                  onChange={(e) =>
                     setTeamForm({
                       ...teamForm,
                       defaultCampaignView: e.target.value as CampaignViewType,
@@ -1611,7 +1611,7 @@ export function SettingsClient({
                 </label>
                 <select
                   value={teamForm.defaultPageSize}
-                  onChange={e =>
+                  onChange={(e) =>
                     setTeamForm({
                       ...teamForm,
                       defaultPageSize: Number(e.target.value),
@@ -1639,7 +1639,7 @@ export function SettingsClient({
                 <input
                   type="checkbox"
                   checked={teamForm.allowMemberInvites}
-                  onChange={e =>
+                  onChange={(e) =>
                     setTeamForm({
                       ...teamForm,
                       allowMemberInvites: e.target.checked,
@@ -1653,7 +1653,7 @@ export function SettingsClient({
         )}
 
         {/* 10. FEATURE FLAGS TAB */}
-        {activeTab === 'features' && (
+        {activeTab === "features" && (
           <div className="space-y-6">
             <div className="border-b border-border/60 pb-4">
               <h2 className="text-lg font-semibold text-foreground">
@@ -1668,26 +1668,26 @@ export function SettingsClient({
             <div className="space-y-3">
               {[
                 {
-                  key: 'enableAiAssistant',
-                  label: 'AI Copywriting Assistant',
-                  desc: 'Enable AI-powered subject line and email body suggestions.',
+                  key: "enableAiAssistant",
+                  label: "AI Copywriting Assistant",
+                  desc: "Enable AI-powered subject line and email body suggestions.",
                 },
                 {
-                  key: 'enableCustomDomains',
-                  label: 'Branded Custom Tracking Domains',
-                  desc: 'Support white-label DNS tracking CNAME records.',
+                  key: "enableCustomDomains",
+                  label: "Branded Custom Tracking Domains",
+                  desc: "Support white-label DNS tracking CNAME records.",
                 },
                 {
-                  key: 'enableAdvancedAutomation',
-                  label: 'Advanced Workflow Canvas',
-                  desc: 'Unlock multi-branch automation triggers and condition evaluators.',
+                  key: "enableAdvancedAutomation",
+                  label: "Advanced Workflow Canvas",
+                  desc: "Unlock multi-branch automation triggers and condition evaluators.",
                 },
                 {
-                  key: 'enableSso',
-                  label: 'Enterprise Single Sign-On (SAML/SSO)',
-                  desc: 'Enforce enterprise SAML or OIDC login flows.',
+                  key: "enableSso",
+                  label: "Enterprise Single Sign-On (SAML/SSO)",
+                  desc: "Enforce enterprise SAML or OIDC login flows.",
                 },
-              ].map(flag => {
+              ].map((flag) => {
                 const isChecked = !!(settings.featureFlags || {})[flag.key];
                 return (
                   <div
@@ -1708,7 +1708,7 @@ export function SettingsClient({
                     <input
                       type="checkbox"
                       checked={isChecked}
-                      onChange={e =>
+                      onChange={(e) =>
                         handleToggleFeatureFlag(flag.key, e.target.checked)
                       }
                       className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
@@ -1721,7 +1721,7 @@ export function SettingsClient({
         )}
 
         {/* 11. AUDIT LOGS TAB */}
-        {activeTab === 'audit' && (
+        {activeTab === "audit" && (
           <div className="space-y-6">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
@@ -1739,7 +1739,7 @@ export function SettingsClient({
                 className="flex items-center gap-2 px-3 py-1.5 bg-muted hover:bg-muted/80 text-foreground text-sm font-medium rounded-lg transition-colors"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingAudit ? 'animate-spin' : ''}`}
+                  className={`h-3.5 w-3.5 ${loadingAudit ? "animate-spin" : ""}`}
                 />
                 Refresh
               </button>
@@ -1767,7 +1767,7 @@ export function SettingsClient({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {auditLogs.map(log => (
+                    {auditLogs.map((log) => (
                       <tr
                         key={log.id}
                         className="hover:bg-muted/20 transition-colors"
@@ -1782,10 +1782,10 @@ export function SettingsClient({
                           {log.action}
                         </td>
                         <td className="px-4 py-3 text-sm text-muted-foreground">
-                          {log.changedBy || 'System'}
+                          {log.changedBy || "System"}
                         </td>
                         <td className="px-4 py-3 text-sm font-mono text-muted-foreground">
-                          {log.ipAddress || '-'}
+                          {log.ipAddress || "-"}
                         </td>
                       </tr>
                     ))}

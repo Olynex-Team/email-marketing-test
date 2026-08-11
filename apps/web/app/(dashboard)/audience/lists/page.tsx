@@ -1,10 +1,10 @@
-import React from 'react';
-import { serverFetch } from '../../../../lib/api/server';
-import type { ListsResponseT } from '../../../../types/lists';
-import { ListsTable } from '../../../../components/pages/audience/lists/lists-table';
+import React from "react";
+import { serverFetch } from "../../../../lib/api/server";
+import type { ListsResponseT } from "../../../../types/lists";
+import { ListsTable } from "../../../../components/pages/audience/lists/lists-table";
 
 export const metadata = {
-  title: 'Lists | Olynex',
+  title: "Lists | Olynex",
 };
 
 export default async function ListsPage({
@@ -14,12 +14,12 @@ export default async function ListsPage({
 }) {
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
-  const search = (resolvedParams.search as string) || '';
+  const search = (resolvedParams.search as string) || "";
 
   const res = await serverFetch<ListsResponseT>(
     `/lists?page=${page}&search=${encodeURIComponent(search)}`,
     {
-      cache: 'no-store', // Always fetch fresh data
+      cache: "no-store", // Always fetch fresh data
     },
   );
 

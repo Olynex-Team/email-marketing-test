@@ -1,10 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from "@nestjs/common";
 
 export interface CampaignTriggerEvent {
   accountId: string;
   contactId: string;
   campaignId: string;
-  type: 'CAMPAIGN_COMPLETED' | 'CAMPAIGN_SENT';
+  type: "CAMPAIGN_COMPLETED" | "CAMPAIGN_SENT";
   metadata?: Record<string, any>;
 }
 

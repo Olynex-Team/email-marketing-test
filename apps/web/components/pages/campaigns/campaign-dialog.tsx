@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Loader2, Megaphone } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, Megaphone } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,10 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@repo/ui/components/dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { createCampaign, updateCampaign } from '../../../lib/actions/campaigns';
-import type { Campaign } from '../../../app/(dashboard)/campaigns/types';
+} from "@repo/ui/components/dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { createCampaign, updateCampaign } from "../../../lib/actions/campaigns";
+import type { Campaign } from "../../../app/(dashboard)/campaigns/types";
 
 interface CampaignDialogProps {
   open: boolean;
@@ -34,8 +34,8 @@ export function CampaignDialog({
   const router = useRouter();
   const isEditing = !!campaign;
 
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,10 +43,10 @@ export function CampaignDialog({
     if (open) {
       if (campaign) {
         setName(campaign.name);
-        setDescription(campaign.description || '');
+        setDescription(campaign.description || "");
       } else {
-        setName('');
-        setDescription('');
+        setName("");
+        setDescription("");
       }
       setErrors({});
     }
@@ -55,13 +55,13 @@ export function CampaignDialog({
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!name.trim()) {
-      newErrors.name = 'Campaign name is required.';
+      newErrors.name = "Campaign name is required.";
     } else if (name.trim().length > 150) {
-      newErrors.name = 'Campaign name must be less than 150 characters.';
+      newErrors.name = "Campaign name must be less than 150 characters.";
     }
 
     if (description.trim().length > 500) {
-      newErrors.description = 'Description must be less than 500 characters.';
+      newErrors.description = "Description must be less than 500 characters.";
     }
 
     setErrors(newErrors);
@@ -86,7 +86,7 @@ export function CampaignDialog({
 
       if (!res.success) {
         toast.error(
-          res.error || `Failed to ${isEditing ? 'update' : 'create'} campaign.`,
+          res.error || `Failed to ${isEditing ? "update" : "create"} campaign.`,
         );
         return;
       }
@@ -103,7 +103,7 @@ export function CampaignDialog({
         router.push(`/campaigns/${res.data.id}/wizard`);
       }
     } catch {
-      toast.error('An unexpected error occurred. Please try again.');
+      toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -119,12 +119,12 @@ export function CampaignDialog({
             </div>
             <div>
               <DialogTitle className="text-lg font-semibold">
-                {isEditing ? 'Edit Campaign' : 'Create Campaign'}
+                {isEditing ? "Edit Campaign" : "Create Campaign"}
               </DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground mt-0.5">
                 {isEditing
-                  ? 'Update the campaign name and internal description.'
-                  : 'Start a new email campaign. You can configure audience and content in the next steps.'}
+                  ? "Update the campaign name and internal description."
+                  : "Start a new email campaign. You can configure audience and content in the next steps."}
               </DialogDescription>
             </div>
           </div>
@@ -139,12 +139,12 @@ export function CampaignDialog({
               <Input
                 id="camp-name"
                 value={name}
-                onChange={e => {
+                onChange={(e) => {
                   setName(e.target.value);
-                  if (errors.name) setErrors(p => ({ ...p, name: '' }));
+                  if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                 }}
                 placeholder="e.g. Summer Promo Launch"
-                className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
+                className={`h-9 text-base ${errors.name ? "border-destructive" : ""}`}
                 disabled={isSubmitting}
                 autoFocus
               />
@@ -157,7 +157,7 @@ export function CampaignDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="camp-desc" className="text-sm font-medium">
-                Internal Description{' '}
+                Internal Description{" "}
                 <span className="text-muted-foreground font-normal">
                   (optional)
                 </span>
@@ -165,16 +165,16 @@ export function CampaignDialog({
               <textarea
                 id="camp-desc"
                 value={description}
-                onChange={e => {
+                onChange={(e) => {
                   setDescription(e.target.value);
                   if (errors.description)
-                    setErrors(p => ({ ...p, description: '' }));
+                    setErrors((p) => ({ ...p, description: "" }));
                 }}
                 placeholder="Brief notes about the campaign goal or target audience..."
                 rows={3}
                 disabled={isSubmitting}
                 className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                  errors.description ? 'border-destructive' : 'border-input'
+                  errors.description ? "border-destructive" : "border-input"
                 }`}
               />
               {errors.description && (
@@ -207,12 +207,12 @@ export function CampaignDialog({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  {isEditing ? 'Saving...' : 'Creating...'}
+                  {isEditing ? "Saving..." : "Creating..."}
                 </>
               ) : isEditing ? (
-                'Save Changes'
+                "Save Changes"
               ) : (
-                'Continue to Wizard'
+                "Continue to Wizard"
               )}
             </Button>
           </DialogFooter>

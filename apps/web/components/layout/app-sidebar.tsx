@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import Link from 'next/link';
+import * as React from "react";
+import Link from "next/link";
 import {
   Mail,
   LayoutDashboard,
@@ -15,7 +15,7 @@ import {
   Inbox,
   Settings,
   Globe,
-} from 'lucide-react';
+} from "lucide-react";
 
 import {
   Sidebar,
@@ -27,32 +27,32 @@ import {
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
-} from '@repo/ui/components/sidebar';
+} from "@repo/ui/components/sidebar";
 
-import { NavGroup } from './nav-group';
-import { NavUser } from './nav-user';
+import { NavGroup } from "./nav-group";
+import { NavUser } from "./nav-user";
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
-    name: 'Audience',
+    name: "Audience",
     icon: Users,
     children: [
-      { name: 'Contacts', href: '/audience/contacts' },
-      { name: 'Lists', href: '/audience/lists' },
-      { name: 'Segments', href: '/audience/segments' },
-      { name: 'Tags', href: '/audience/tags' },
+      { name: "Contacts", href: "/audience/contacts" },
+      { name: "Lists", href: "/audience/lists" },
+      { name: "Segments", href: "/audience/segments" },
+      { name: "Tags", href: "/audience/tags" },
     ],
   },
-  { name: 'Web Forms', href: '/forms', icon: FormInput },
-  { name: 'Landing Pages', href: '/landing-pages', icon: Globe },
-  { name: 'Campaigns', href: '/campaigns', icon: Megaphone },
-  { name: 'Templates', href: '/templates', icon: LayoutTemplate },
-  { name: 'Email Editor', href: '/editor', icon: PenTool },
-  { name: 'Automation', href: '/automation', icon: Workflow },
-  { name: 'Reports', href: '/reports', icon: BarChart3 },
-  { name: 'Inbox Tracker', href: '/inbox-tracker', icon: Inbox },
-  { name: 'Settings', href: '/settings', icon: Settings },
+  { name: "Web Forms", href: "/forms", icon: FormInput },
+  { name: "Landing Pages", href: "/landing-pages", icon: Globe },
+  { name: "Campaigns", href: "/campaigns", icon: Megaphone },
+  { name: "Templates", href: "/templates", icon: LayoutTemplate },
+  { name: "Email Editor", href: "/editor", icon: PenTool },
+  { name: "Automation", href: "/automation", icon: Workflow },
+  { name: "Reports", href: "/reports", icon: BarChart3 },
+  { name: "Inbox Tracker", href: "/inbox-tracker", icon: Inbox },
+  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 export function AppSidebar({
@@ -73,7 +73,7 @@ export function AppSidebar({
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Mail className="size-4" />
                 </div>
-                {state === 'expanded' && (
+                {state === "expanded" && (
                   <div className="grid flex-1 text-left text-base leading-tight">
                     <span className="truncate font-semibold text-sidebar-foreground">
                       Olynex

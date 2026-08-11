@@ -1,13 +1,13 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
-import { revalidatePath } from 'next/cache';
+import { serverFetch } from "../api/server";
+import { revalidatePath } from "next/cache";
 import type {
   SegmentT,
   SegmentContactsResponseT,
   FilterOptionsResponse,
   SegmentRules,
-} from '../../types/segments';
+} from "../../types/segments";
 
 export async function createSegment(formData: {
   name: string;
@@ -15,16 +15,16 @@ export async function createSegment(formData: {
   rules: SegmentRules;
 }) {
   try {
-    const data = await serverFetch<SegmentT>('/segments', {
-      method: 'POST',
+    const data = await serverFetch<SegmentT>("/segments", {
+      method: "POST",
       body: formData,
     });
 
-    revalidatePath('/audience/segments');
+    revalidatePath("/audience/segments");
     return { success: true, data };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to create segment';
+      error instanceof Error ? error.message : "Failed to create segment";
     return {
       success: false,
       error: message,
@@ -38,21 +38,21 @@ export async function updateSegment(
     name?: string;
     description?: string | null;
     rules?: SegmentRules;
-    status?: 'ACTIVE' | 'ARCHIVED';
+    status?: "ACTIVE" | "ARCHIVED";
   },
 ) {
   try {
     const data = await serverFetch<SegmentT>(`/segments/${id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: formData,
     });
 
-    revalidatePath('/audience/segments');
+    revalidatePath("/audience/segments");
     revalidatePath(`/audience/segments/${id}`);
     return { success: true, data };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to update segment';
+      error instanceof Error ? error.message : "Failed to update segment";
     return {
       success: false,
       error: message,
@@ -63,14 +63,14 @@ export async function updateSegment(
 export async function deleteSegment(id: string) {
   try {
     await serverFetch(`/segments/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
 
-    revalidatePath('/audience/segments');
+    revalidatePath("/audience/segments");
     return { success: true };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to delete segment';
+      error instanceof Error ? error.message : "Failed to delete segment";
     return {
       success: false,
       error: message,
@@ -86,9 +86,9 @@ export async function previewSegmentRules(
 ) {
   try {
     const data = await serverFetch<SegmentContactsResponseT>(
-      '/segments/preview',
+      "/segments/preview",
       {
-        method: 'POST',
+        method: "POST",
         body: {
           rules,
           page,
@@ -101,7 +101,9 @@ export async function previewSegmentRules(
     return { success: true, data };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to preview segment rules';
+      error instanceof Error
+        ? error.message
+        : "Failed to preview segment rules";
     return {
       success: false,
       error: message,
@@ -112,16 +114,16 @@ export async function previewSegmentRules(
 export async function getSegmentFilterOptions() {
   try {
     const data = await serverFetch<FilterOptionsResponse>(
-      '/segments/filter-options',
+      "/segments/filter-options",
       {
-        cache: 'no-store',
+        cache: "no-store",
       },
     );
 
     return { success: true, data };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to load filter options';
+      error instanceof Error ? error.message : "Failed to load filter options";
     return {
       success: false,
       error: message,

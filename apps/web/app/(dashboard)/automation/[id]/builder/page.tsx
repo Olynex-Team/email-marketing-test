@@ -1,9 +1,9 @@
-import { notFound } from 'next/navigation';
-import { getWorkflow } from '@/lib/actions/automation';
-import { WorkflowBuilder } from '../../../../../components/pages/automation/workflow-builder';
+import { notFound } from "next/navigation";
+import { getWorkflow } from "@/lib/actions/automation";
+import { WorkflowBuilder } from "../../../../../components/pages/automation/workflow-builder";
 
 export const metadata = {
-  title: 'Visual Workflow Builder | Marketing Automation',
+  title: "Visual Workflow Builder | Marketing Automation",
 };
 
 export default async function WorkflowBuilderPage({

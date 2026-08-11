@@ -6,5 +6,8 @@ export interface SuppressionEngine {
    * @param emails - An array of email addresses to evaluate.
    * @returns A Set of emails that are NOT eligible for delivery.
    */
-  getSuppressedEmails(accountId: string, emails: string[]): Promise<Set<string>>;
+  getSuppressedEmails(
+    accountId: string,
+    emails: string[],
+  ): Promise<Set<string>>;
 }

@@ -1,25 +1,25 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
-import { revalidatePath } from 'next/cache';
+import { serverFetch } from "../api/server";
+import { revalidatePath } from "next/cache";
 
 export async function createList(data: {
   name: string;
   description?: string;
-  status?: 'ACTIVE' | 'ARCHIVED';
+  status?: "ACTIVE" | "ARCHIVED";
 }) {
   try {
-    const list = await serverFetch('/lists', {
-      method: 'POST',
+    const list = await serverFetch("/lists", {
+      method: "POST",
       body: data,
     });
 
-    revalidatePath('/audience/lists');
+    revalidatePath("/audience/lists");
     return { success: true, data: list };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create list',
+      error: error instanceof Error ? error.message : "Failed to create list",
     };
   }
 }
@@ -29,22 +29,22 @@ export async function updateList(
   data: {
     name?: string;
     description?: string | null;
-    status?: 'ACTIVE' | 'ARCHIVED';
+    status?: "ACTIVE" | "ARCHIVED";
   },
 ) {
   try {
     const list = await serverFetch(`/lists/${id}`, {
-      method: 'PATCH',
+      method: "PATCH",
       body: data,
     });
 
-    revalidatePath('/audience/lists');
+    revalidatePath("/audience/lists");
     revalidatePath(`/audience/lists/${id}`);
     return { success: true, data: list };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update list',
+      error: error instanceof Error ? error.message : "Failed to update list",
     };
   }
 }
@@ -52,16 +52,16 @@ export async function updateList(
 export async function deleteList(id: string) {
   try {
     await serverFetch(`/lists/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
 
-    revalidatePath('/audience/lists');
+    revalidatePath("/audience/lists");
     revalidatePath(`/audience/lists/${id}`);
     return { success: true };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete list',
+      error: error instanceof Error ? error.message : "Failed to delete list",
     };
   }
 }
@@ -71,18 +71,21 @@ export async function addContactsToList(listId: string, contactIds: string[]) {
     const response = await serverFetch<{ success: boolean; count: number }>(
       `/lists/${listId}/contacts`,
       {
-        method: 'POST',
+        method: "POST",
         body: { contactIds },
       },
     );
 
     revalidatePath(`/audience/lists/${listId}`);
-    revalidatePath('/audience/lists');
+    revalidatePath("/audience/lists");
     return { success: true, count: response.count };
   } catch (error: unknown) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to add contacts to list',
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to add contacts to list",
     };
   }
 }
@@ -90,11 +93,11 @@ export async function addContactsToList(listId: string, contactIds: string[]) {
 export async function removeContactFromList(listId: string, contactId: string) {
   try {
     await serverFetch(`/lists/${listId}/contacts/${contactId}`, {
-      method: 'DELETE',
+      method: "DELETE",
     });
 
     revalidatePath(`/audience/lists/${listId}`);
-    revalidatePath('/audience/lists');
+    revalidatePath("/audience/lists");
     return { success: true };
   } catch (error: unknown) {
     return {
@@ -102,7 +105,7 @@ export async function removeContactFromList(listId: string, contactId: string) {
       error:
         error instanceof Error
           ? error.message
-          : 'Failed to remove contact from list',
+          : "Failed to remove contact from list",
     };
   }
 }
@@ -137,7 +140,7 @@ export async function getAvailableContacts(
         totalPages: number;
       };
     }>(`/lists/${listId}/available-contacts?${query.toString()}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
 
     return { success: true, data: response.data || [], meta: response.meta };
@@ -147,7 +150,7 @@ export async function getAvailableContacts(
       error:
         error instanceof Error
           ? error.message
-          : 'Failed to fetch available contacts',
+          : "Failed to fetch available contacts",
       data: [],
       meta: { total: 0, page: 1, limit: 50, totalPages: 1 },
     };

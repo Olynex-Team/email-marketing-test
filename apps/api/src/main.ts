@@ -17,7 +17,6 @@ async function bootstrap() {
     exclude: ['track/(.*)'],
   });
 
-
   // Standardized response format per ARCHITECTURE.md
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new ApiResponseInterceptor());

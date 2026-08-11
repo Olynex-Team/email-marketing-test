@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useTransition, useEffect, useCallback } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import Link from 'next/link';
+import React, { useState, useTransition, useEffect, useCallback } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -10,10 +10,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,7 +21,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,8 +31,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   Search,
   Plus,
@@ -47,11 +47,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Filter,
-} from 'lucide-react';
-import { EmptyState } from '../../../ui/EmptyState';
-import { SegmentDialog } from './segment-dialog';
-import { deleteSegment, updateSegment } from '../../../../lib/actions/segments';
-import type { SegmentT } from '../../../../types/segments';
+} from "lucide-react";
+import { EmptyState } from "../../../ui/EmptyState";
+import { SegmentDialog } from "./segment-dialog";
+import { deleteSegment, updateSegment } from "../../../../lib/actions/segments";
+import type { SegmentT } from "../../../../types/segments";
 
 interface SegmentsTableProps {
   segments: SegmentT[];
@@ -69,8 +69,8 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
-  const currentSearch = searchParams.get('search') || '';
-  const currentStatus = searchParams.get('status') || 'ALL';
+  const currentSearch = searchParams.get("search") || "";
+  const currentStatus = searchParams.get("status") || "ALL";
 
   const [searchValue, setSearchValue] = useState(currentSearch);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -84,13 +84,13 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
   const updateQuery = useCallback(
     (key: string, value: string) => {
       const params = new URLSearchParams(searchParams.toString());
-      if (value && value !== 'ALL') {
+      if (value && value !== "ALL") {
         params.set(key, value);
       } else {
         params.delete(key);
       }
-      if (key !== 'page') {
-        params.delete('page');
+      if (key !== "page") {
+        params.delete("page");
       }
       startTransition(() => {
         router.push(`${pathname}?${params.toString()}`);
@@ -103,7 +103,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (searchValue !== currentSearch) {
-        updateQuery('search', searchValue);
+        updateQuery("search", searchValue);
       }
     }, 400);
     return () => clearTimeout(timer);
@@ -111,7 +111,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     startTransition(() => {
       router.push(`${pathname}?${params.toString()}`);
     });
@@ -128,29 +128,29 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
         setDeleteTarget(null);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to delete segment');
+        toast.error(res.error || "Failed to delete segment");
       }
     } catch {
-      toast.error('An unexpected error occurred while deleting');
+      toast.error("An unexpected error occurred while deleting");
     } finally {
       setIsDeleting(false);
     }
   };
 
   const handleToggleStatus = async (segment: SegmentT) => {
-    const newStatus = segment.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
+    const newStatus = segment.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
     try {
       const res = await updateSegment(segment.id, { status: newStatus });
       if (res.success) {
         toast.success(
-          `Segment ${newStatus === 'ARCHIVED' ? 'archived' : 'reactivated'} successfully`,
+          `Segment ${newStatus === "ARCHIVED" ? "archived" : "reactivated"} successfully`,
         );
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to update segment status');
+        toast.error(res.error || "Failed to update segment status");
       }
     } catch {
-      toast.error('An unexpected error occurred');
+      toast.error("An unexpected error occurred");
     }
   };
 
@@ -165,7 +165,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
             <Input
               placeholder="Search segments..."
               value={searchValue}
-              onChange={e => setSearchValue(e.target.value)}
+              onChange={(e) => setSearchValue(e.target.value)}
               className="pl-9 h-9 text-base"
             />
           </div>
@@ -174,7 +174,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <div className="w-36 shrink-0">
             <select
               value={currentStatus}
-              onChange={e => updateQuery('status', e.target.value)}
+              onChange={(e) => updateQuery("status", e.target.value)}
               className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="ALL">All Statuses</option>
@@ -200,14 +200,14 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <div className="p-8">
             <EmptyState
               title={
-                searchValue || currentStatus !== 'ALL'
-                  ? 'No matching segments found'
-                  : 'No segments created yet'
+                searchValue || currentStatus !== "ALL"
+                  ? "No matching segments found"
+                  : "No segments created yet"
               }
               description={
-                searchValue || currentStatus !== 'ALL'
-                  ? 'Try adjusting your search criteria or status filter.'
-                  : 'Segments let you automatically group contacts based on dynamic rules and tags.'
+                searchValue || currentStatus !== "ALL"
+                  ? "Try adjusting your search criteria or status filter."
+                  : "Segments let you automatically group contacts based on dynamic rules and tags."
               }
               icon={Layers}
             />
@@ -225,9 +225,9 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {segments.map(segment => {
+              {segments.map((segment) => {
                 const conditionCount = segment.rules?.conditions?.length || 0;
-                const matchType = segment.rules?.matchType || 'AND';
+                const matchType = segment.rules?.matchType || "AND";
 
                 return (
                   <TableRow key={segment.id} className="hover:bg-muted/40">
@@ -255,8 +255,8 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                       >
                         <Filter className="h-3 w-3 text-muted-foreground" />
                         <span>
-                          {conditionCount}{' '}
-                          {conditionCount === 1 ? 'rule' : 'rules'} ({matchType}
+                          {conditionCount}{" "}
+                          {conditionCount === 1 ? "rule" : "rules"} ({matchType}
                           )
                         </span>
                       </Badge>
@@ -277,7 +277,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                     <TableCell>
                       <Badge
                         variant={
-                          segment.status === 'ACTIVE' ? 'default' : 'secondary'
+                          segment.status === "ACTIVE" ? "default" : "secondary"
                         }
                         className="text-[11px]"
                       >
@@ -289,9 +289,9 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                       {new Date(segment.createdAt).toLocaleDateString(
                         undefined,
                         {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
                         },
                       )}
                     </TableCell>
@@ -332,7 +332,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                             onClick={() => handleToggleStatus(segment)}
                             className="text-sm cursor-pointer"
                           >
-                            {segment.status === 'ACTIVE' ? (
+                            {segment.status === "ACTIVE" ? (
                               <>
                                 <Archive className="h-3.5 w-3.5 mr-2 text-amber-500" />
                                 <span>Archive SegmentT</span>
@@ -405,7 +405,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       {editingSegment && (
         <SegmentDialog
           open={!!editingSegment}
-          onOpenChange={open => {
+          onOpenChange={(open) => {
             if (!open) setEditingSegment(null);
           }}
           segment={editingSegment}
@@ -415,7 +415,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={open => {
+        onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
       >
@@ -431,14 +431,14 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={e => {
+              onClick={(e) => {
                 e.preventDefault();
                 handleDelete();
               }}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete SegmentT'}
+              {isDeleting ? "Deleting..." : "Delete SegmentT"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

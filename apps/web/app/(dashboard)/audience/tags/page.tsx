@@ -1,10 +1,10 @@
-import React from 'react';
-import { serverFetch } from '../../../../lib/api/server';
-import type { TagsResponseT } from '../../../../types/tags';
-import { TagsTable } from '../../../../components/pages/audience/tags/tags-table';
+import React from "react";
+import { serverFetch } from "../../../../lib/api/server";
+import type { TagsResponseT } from "../../../../types/tags";
+import { TagsTable } from "../../../../components/pages/audience/tags/tags-table";
 
 export const metadata = {
-  title: 'Tags | Olynex',
+  title: "Tags | Olynex",
 };
 
 export default async function TagsPage({
@@ -14,8 +14,8 @@ export default async function TagsPage({
 }) {
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
-  const search = (resolvedParams.search as string) || '';
-  const status = (resolvedParams.status as string) || '';
+  const search = (resolvedParams.search as string) || "";
+  const status = (resolvedParams.status as string) || "";
 
   const queryParams = new URLSearchParams({
     page: String(page),
@@ -26,7 +26,7 @@ export default async function TagsPage({
   const res = await serverFetch<TagsResponseT>(
     `/tags?${queryParams.toString()}`,
     {
-      cache: 'no-store',
+      cache: "no-store",
     },
   );
 

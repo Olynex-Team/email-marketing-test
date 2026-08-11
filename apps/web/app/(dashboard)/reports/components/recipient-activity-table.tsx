@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -8,23 +8,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Input } from '@repo/ui/components/input';
-import { Button } from '@repo/ui/components/button';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/table";
+import { Input } from "@repo/ui/components/input";
+import { Button } from "@repo/ui/components/button";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Search,
   ChevronLeft,
   ChevronRight,
   History,
   AlertCircle,
-} from 'lucide-react';
-import { RecipientTimelineModal } from './recipient-timeline-modal';
+} from "lucide-react";
+import { RecipientTimelineModal } from "./recipient-timeline-modal";
 import type {
   RecipientActivityResponse,
   RecipientActivityItem,
   RecipientActivityQuery,
-} from '@repo/validation';
+} from "@repo/validation";
 
 interface RecipientActivityTableProps {
   campaignId: string;
@@ -39,10 +39,10 @@ export function RecipientActivityTable({
   onFetchPage,
   loading = false,
 }: RecipientActivityTableProps) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<
-    'ALL' | 'SENT' | 'FAILED' | 'QUEUED' | 'PENDING'
-  >('ALL');
+    "ALL" | "SENT" | "FAILED" | "QUEUED" | "PENDING"
+  >("ALL");
   const [selectedRecipientId, setSelectedRecipientId] = useState<string | null>(
     null,
   );
@@ -53,17 +53,17 @@ export function RecipientActivityTable({
     onFetchPage({
       page: 1,
       search: search || undefined,
-      deliveryStatus: statusFilter === 'ALL' ? undefined : statusFilter,
+      deliveryStatus: statusFilter === "ALL" ? undefined : statusFilter,
     });
   };
 
   const handleStatusChange = (val: string) => {
-    const parsedVal = val as 'ALL' | 'SENT' | 'FAILED' | 'QUEUED' | 'PENDING';
+    const parsedVal = val as "ALL" | "SENT" | "FAILED" | "QUEUED" | "PENDING";
     setStatusFilter(parsedVal);
     onFetchPage({
       page: 1,
       search: search || undefined,
-      deliveryStatus: parsedVal === 'ALL' ? undefined : parsedVal,
+      deliveryStatus: parsedVal === "ALL" ? undefined : parsedVal,
     });
   };
 
@@ -71,7 +71,7 @@ export function RecipientActivityTable({
     onFetchPage({
       page: newPage,
       search: search || undefined,
-      deliveryStatus: statusFilter === 'ALL' ? undefined : statusFilter,
+      deliveryStatus: statusFilter === "ALL" ? undefined : statusFilter,
     });
   };
 
@@ -82,7 +82,7 @@ export function RecipientActivityTable({
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'SENT':
+      case "SENT":
         return (
           <Badge
             variant="outline"
@@ -91,7 +91,7 @@ export function RecipientActivityTable({
             Delivered
           </Badge>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <Badge
             variant="outline"
@@ -100,7 +100,7 @@ export function RecipientActivityTable({
             Failed
           </Badge>
         );
-      case 'QUEUED':
+      case "QUEUED":
         return (
           <Badge
             variant="outline"
@@ -133,7 +133,7 @@ export function RecipientActivityTable({
           <Input
             placeholder="Search by recipient email or name..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             className="pl-9 h-9 text-base"
           />
         </form>
@@ -141,7 +141,7 @@ export function RecipientActivityTable({
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
-            onChange={e => handleStatusChange(e.target.value)}
+            onChange={(e) => handleStatusChange(e.target.value)}
             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
             <option value="ALL">All Statuses</option>
@@ -219,7 +219,7 @@ export function RecipientActivityTable({
                       ? new Date(item.sentAt).toLocaleString()
                       : item.queuedAt
                         ? `Queued: ${new Date(item.queuedAt).toLocaleTimeString()}`
-                        : '—'}
+                        : "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary" className="text-sm font-mono">
@@ -231,7 +231,7 @@ export function RecipientActivityTable({
                       variant="ghost"
                       size="sm"
                       className="h-8 gap-1 text-sm"
-                      onClick={e => {
+                      onClick={(e) => {
                         e.stopPropagation();
                         openTimeline(item.id);
                       }}

@@ -1,37 +1,37 @@
-'use client';
+"use client";
 
-import { Suspense, useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Lock } from 'lucide-react';
-import { apiFetch } from '../../../lib/api';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import { apiFetch } from "../../../lib/api";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token');
+  const token = searchParams.get("token");
 
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [status, setStatus] = useState<
-    'idle' | 'loading' | 'success' | 'error'
-  >('idle');
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token) {
-      setStatus('error');
+      setStatus("error");
       setMessage(
-        'Invalid or missing reset token. Please request a new password reset.',
+        "Invalid or missing reset token. Please request a new password reset.",
       );
     }
   }, [token]);
@@ -40,28 +40,28 @@ function ResetPasswordForm() {
     e.preventDefault();
     if (!token) return;
 
-    setStatus('loading');
+    setStatus("loading");
     setMessage(null);
 
     if (password !== confirmPassword) {
-      setStatus('error');
-      setMessage('Passwords do not match');
+      setStatus("error");
+      setMessage("Passwords do not match");
       return;
     }
 
     try {
-      await apiFetch('/auth/reset-password', {
-        method: 'POST',
+      await apiFetch("/auth/reset-password", {
+        method: "POST",
         body: JSON.stringify({ token, password, confirmPassword }),
       });
-      setStatus('success');
-      setMessage('Password has been reset successfully. You can now login.');
+      setStatus("success");
+      setMessage("Password has been reset successfully. You can now login.");
     } catch (err: unknown) {
-      setStatus('error');
+      setStatus("error");
       if (err instanceof Error) {
-        setMessage(err.message || 'Failed to reset password');
+        setMessage(err.message || "Failed to reset password");
       } else {
-        setMessage('Failed to reset password');
+        setMessage("Failed to reset password");
       }
     }
   };
@@ -96,12 +96,12 @@ function ResetPasswordForm() {
           <CardDescription>Enter your new password below</CardDescription>
         </CardHeader>
         <CardContent>
-          {status === 'error' && message && (
+          {status === "error" && message && (
             <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
               {message}
             </div>
           )}
-          {status === 'success' && message && (
+          {status === "success" && message && (
             <div className="mb-4 rounded-md bg-green-500/15 p-3 text-base text-green-600 dark:text-green-400">
               {message}
               <div className="mt-4">
@@ -112,7 +112,7 @@ function ResetPasswordForm() {
             </div>
           )}
 
-          {status !== 'success' && (
+          {status !== "success" && (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="password">New Password</Label>
@@ -120,7 +120,7 @@ function ResetPasswordForm() {
                   id="password"
                   type="password"
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
               </div>
@@ -130,17 +130,17 @@ function ResetPasswordForm() {
                   id="confirmPassword"
                   type="password"
                   value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                 />
               </div>
               <Button
                 type="submit"
                 className="w-full"
-                disabled={status === 'loading'}
+                disabled={status === "loading"}
               >
                 <Lock className="mr-2 h-4 w-4" />
-                {status === 'loading' ? 'Resetting...' : 'Reset Password'}
+                {status === "loading" ? "Resetting..." : "Reset Password"}
               </Button>
             </form>
           )}

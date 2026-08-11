@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import {
   ChevronLeft,
   Users,
@@ -16,21 +16,21 @@ import {
   Server,
   Calendar,
   Layers,
-} from 'lucide-react';
-import { MetricCard } from '../../../components/metric-card';
-import { DeliveryChart } from '../../../components/delivery-chart';
-import { StatusBreakdownChart } from '../../../components/status-breakdown-chart';
-import { LiveProgressBar } from '../../../components/live-progress-bar';
-import { RecipientActivityTable } from '../../../components/recipient-activity-table';
-import { LinkAnalyticsTable } from '../../../components/link-analytics-table';
-import { ReportExportButton } from '../../../components/report-export-button';
-import { getCampaignRecipientsActivity } from '../../../../../../lib/actions/reports';
+} from "lucide-react";
+import { MetricCard } from "../../../components/metric-card";
+import { DeliveryChart } from "../../../components/delivery-chart";
+import { StatusBreakdownChart } from "../../../components/status-breakdown-chart";
+import { LiveProgressBar } from "../../../components/live-progress-bar";
+import { RecipientActivityTable } from "../../../components/recipient-activity-table";
+import { LinkAnalyticsTable } from "../../../components/link-analytics-table";
+import { ReportExportButton } from "../../../components/report-export-button";
+import { getCampaignRecipientsActivity } from "../../../../../../lib/actions/reports";
 import type {
   CampaignReportDetailResponse,
   RecipientActivityResponse,
   RecipientActivityQuery,
   LinkAnalyticsResponse,
-} from '@repo/validation';
+} from "@repo/validation";
 
 interface CampaignReportClientProps {
   campaignId: string;
@@ -60,7 +60,7 @@ export function CampaignReportClient({
         setRecipients(res.data);
       }
     } catch (err) {
-      console.error('Failed to load recipients page', err);
+      console.error("Failed to load recipients page", err);
     } finally {
       setRecipientsLoading(false);
     }
@@ -68,7 +68,7 @@ export function CampaignReportClient({
 
   const getStatusBadge = (s: string) => {
     switch (s) {
-      case 'COMPLETED':
+      case "COMPLETED":
         return (
           <Badge
             variant="outline"
@@ -77,7 +77,7 @@ export function CampaignReportClient({
             Completed
           </Badge>
         );
-      case 'SENDING':
+      case "SENDING":
         return (
           <Badge
             variant="outline"
@@ -86,7 +86,7 @@ export function CampaignReportClient({
             Sending
           </Badge>
         );
-      case 'FAILED':
+      case "FAILED":
         return (
           <Badge
             variant="outline"
@@ -156,10 +156,10 @@ export function CampaignReportClient({
             <div className="flex items-center gap-1.5">
               <Mail className="h-3.5 w-3.5 text-primary" />
               <span>
-                From:{' '}
+                From:{" "}
                 <strong className="text-foreground">
                   {campaign.senderIdentity.name}
-                </strong>{' '}
+                </strong>{" "}
                 ({campaign.senderIdentity.email})
               </span>
             </div>
@@ -169,10 +169,10 @@ export function CampaignReportClient({
             <div className="flex items-center gap-1.5">
               <Server className="h-3.5 w-3.5 text-indigo-500" />
               <span>
-                Provider:{' '}
+                Provider:{" "}
                 <strong className="text-foreground">
                   {campaign.provider.name}
-                </strong>{' '}
+                </strong>{" "}
                 ({campaign.provider.type})
               </span>
             </div>
@@ -181,11 +181,11 @@ export function CampaignReportClient({
           <div className="flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
             <span>
-              Dispatched:{' '}
+              Dispatched:{" "}
               <strong className="text-foreground">
                 {campaign.sentAt
                   ? new Date(campaign.sentAt).toLocaleString()
-                  : 'Not sent yet'}
+                  : "Not sent yet"}
               </strong>
             </span>
           </div>
@@ -193,7 +193,7 @@ export function CampaignReportClient({
       </div>
 
       {/* Live Dispatch Progress (for live campaigns) */}
-      {(campaign.status === 'SENDING' || campaign.status === 'QUEUED') && (
+      {(campaign.status === "SENDING" || campaign.status === "QUEUED") && (
         <LiveProgressBar
           campaignId={campaignId}
           onComplete={() => router.refresh()}
@@ -216,7 +216,7 @@ export function CampaignReportClient({
           colorClass="text-emerald-500 bg-emerald-500/10"
           badge={{
             text: `${campaign.deliveryRate}%`,
-            variant: campaign.deliveryRate >= 95 ? 'success' : 'default',
+            variant: campaign.deliveryRate >= 95 ? "success" : "default",
           }}
         />
         <MetricCard
@@ -227,7 +227,7 @@ export function CampaignReportClient({
           colorClass="text-sky-500 bg-sky-500/10"
           badge={{
             text: `${campaign.openRate}%`,
-            variant: 'info',
+            variant: "info",
           }}
         />
         <MetricCard
@@ -244,8 +244,8 @@ export function CampaignReportClient({
           icon={AlertTriangle}
           colorClass="text-rose-500 bg-rose-500/10"
           badge={{
-            text: campaign.bounceRate < 2 ? 'Healthy' : 'High',
-            variant: campaign.bounceRate < 2 ? 'success' : 'destructive',
+            text: campaign.bounceRate < 2 ? "Healthy" : "High",
+            variant: campaign.bounceRate < 2 ? "success" : "destructive",
           }}
         />
         <MetricCard

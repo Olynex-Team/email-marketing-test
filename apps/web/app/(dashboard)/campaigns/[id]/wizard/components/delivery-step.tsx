@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { format } from 'date-fns';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import {
   CheckCircle2,
   Send,
@@ -11,9 +11,9 @@ import {
   AlertCircle,
   Loader2,
   XCircle,
-} from 'lucide-react';
+} from "lucide-react";
 
-import { Button } from '@repo/ui/components/button';
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardContent,
@@ -21,23 +21,23 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from '@repo/ui/components/card';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { Badge } from '@repo/ui/components/badge';
-import { Separator } from '@repo/ui/components/separator';
-import { Progress } from '@repo/ui/components/progress';
+} from "@repo/ui/components/card";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { Badge } from "@repo/ui/components/badge";
+import { Separator } from "@repo/ui/components/separator";
+import { Progress } from "@repo/ui/components/progress";
 
-import type { AudienceSnapshot } from '@repo/validation';
-import type { Campaign, CampaignProgress } from '../../../types';
+import type { AudienceSnapshot } from "@repo/validation";
+import type { Campaign, CampaignProgress } from "../../../types";
 import {
   sendTestEmail,
   sendCampaign,
   scheduleCampaign,
   cancelCampaign,
   getCampaignProgress,
-} from '../../../../../../lib/actions/campaigns';
+} from "../../../../../../lib/actions/campaigns";
 
 interface DeliveryStepProps {
   campaign: Campaign;
@@ -48,7 +48,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const router = useRouter();
 
   // Test Email State
-  const [testEmail, setTestEmail] = useState('');
+  const [testEmail, setTestEmail] = useState("");
   const [isSendingTest, setIsSendingTest] = useState(false);
 
   // Delivery State
@@ -56,8 +56,8 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const [isScheduling, setIsScheduling] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const [scheduleDate, setScheduleDate] = useState('');
-  const [scheduleTime, setScheduleTime] = useState('');
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("");
 
   // Progress State
   const [progress, setProgress] = useState<CampaignProgress | null>(null);
@@ -67,10 +67,10 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const hasSubject = !!campaign.campaignContent?.subject;
   const hasHtml = !!campaign.campaignContent?.htmlContent;
   const isReadyForDelivery =
-    recipientCount > 0 && hasSubject && hasHtml && campaign.status === 'READY';
+    recipientCount > 0 && hasSubject && hasHtml && campaign.status === "READY";
 
   const isSendingOrQueued =
-    campaign.status === 'QUEUED' || campaign.status === 'SENDING';
+    campaign.status === "QUEUED" || campaign.status === "SENDING";
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -96,9 +96,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const handleSendTestEmail = async () => {
     if (!testEmail) {
       toast({
-        title: 'Error',
-        description: 'Please enter a test email address.',
-        variant: 'destructive',
+        title: "Error",
+        description: "Please enter a test email address.",
+        variant: "destructive",
       });
       return;
     }
@@ -109,15 +109,15 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (result.success) {
       toast({
-        title: 'Success',
-        description: 'Test email has been queued for sending.',
+        title: "Success",
+        description: "Test email has been queued for sending.",
       });
-      setTestEmail('');
+      setTestEmail("");
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Failed to send test email.',
-        variant: 'destructive',
+        title: "Error",
+        description: result.error || "Failed to send test email.",
+        variant: "destructive",
       });
     }
   };
@@ -125,7 +125,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const handleSendNow = async () => {
     if (
       !confirm(
-        'Are you sure you want to send this campaign now? This action cannot be undone.',
+        "Are you sure you want to send this campaign now? This action cannot be undone.",
       )
     ) {
       return;
@@ -137,14 +137,14 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (result.success) {
       toast({
-        title: 'Success',
-        description: 'Campaign has been queued for immediate delivery.',
+        title: "Success",
+        description: "Campaign has been queued for immediate delivery.",
       });
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Failed to send campaign.',
-        variant: 'destructive',
+        title: "Error",
+        description: result.error || "Failed to send campaign.",
+        variant: "destructive",
       });
     }
   };
@@ -152,9 +152,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   const handleSchedule = async () => {
     if (!scheduleDate || !scheduleTime) {
       toast({
-        title: 'Error',
-        description: 'Please select both date and time for scheduling.',
-        variant: 'destructive',
+        title: "Error",
+        description: "Please select both date and time for scheduling.",
+        variant: "destructive",
       });
       return;
     }
@@ -169,20 +169,20 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (result.success) {
       toast({
-        title: 'Success',
-        description: 'Campaign has been scheduled.',
+        title: "Success",
+        description: "Campaign has been scheduled.",
       });
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Failed to schedule campaign.',
-        variant: 'destructive',
+        title: "Error",
+        description: result.error || "Failed to schedule campaign.",
+        variant: "destructive",
       });
     }
   };
 
   const handleCancelSchedule = async () => {
-    if (!confirm('Are you sure you want to cancel the scheduled delivery?')) {
+    if (!confirm("Are you sure you want to cancel the scheduled delivery?")) {
       return;
     }
 
@@ -192,14 +192,14 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (result.success) {
       toast({
-        title: 'Success',
-        description: 'Campaign schedule has been cancelled.',
+        title: "Success",
+        description: "Campaign schedule has been cancelled.",
       });
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Failed to cancel campaign schedule.',
-        variant: 'destructive',
+        title: "Error",
+        description: result.error || "Failed to cancel campaign schedule.",
+        variant: "destructive",
       });
     }
   };
@@ -218,8 +218,8 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
             <div
               className={`p-2 rounded-full ${
                 recipientCount > 0
-                  ? 'bg-emerald-500/10 text-emerald-500'
-                  : 'bg-amber-500/10 text-amber-500'
+                  ? "bg-emerald-500/10 text-emerald-500"
+                  : "bg-amber-500/10 text-amber-500"
               }`}
             >
               {recipientCount > 0 ? (
@@ -247,8 +247,8 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
             <div
               className={`p-2 rounded-full ${
                 hasSubject && hasHtml
-                  ? 'bg-emerald-500/10 text-emerald-500'
-                  : 'bg-amber-500/10 text-amber-500'
+                  ? "bg-emerald-500/10 text-emerald-500"
+                  : "bg-amber-500/10 text-amber-500"
               }`}
             >
               {hasSubject && hasHtml ? (
@@ -260,9 +260,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
             <div>
               <p className="text-base font-medium">Content Created</p>
               <p className="text-sm text-muted-foreground">
-                {hasSubject ? 'Subject defined' : 'Missing subject'}
-                {' • '}
-                {hasHtml ? 'HTML provided' : 'Missing HTML'}
+                {hasSubject ? "Subject defined" : "Missing subject"}
+                {" • "}
+                {hasHtml ? "HTML provided" : "Missing HTML"}
               </p>
             </div>
           </div>
@@ -288,7 +288,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
             placeholder="test@example.com"
             type="email"
             value={testEmail}
-            onChange={e => setTestEmail(e.target.value)}
+            onChange={(e) => setTestEmail(e.target.value)}
             disabled={!hasSubject || !hasHtml || isSendingTest}
           />
           <Button
@@ -310,7 +310,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
   );
 
   const renderDeliveryOptions = () => {
-    if (campaign.status === 'SCHEDULED') {
+    if (campaign.status === "SCHEDULED") {
       return (
         <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-500/5 dark:border-amber-500/20 shadow-xs">
           <CardHeader>
@@ -319,9 +319,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
               <CardTitle className="text-md">Campaign Scheduled</CardTitle>
             </div>
             <CardDescription>
-              This campaign will be sent on{' '}
+              This campaign will be sent on{" "}
               {campaign.scheduledAt &&
-                format(new Date(campaign.scheduledAt), 'PPp')}
+                format(new Date(campaign.scheduledAt), "PPp")}
               .
             </CardDescription>
           </CardHeader>
@@ -343,7 +343,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
       );
     }
 
-    if (campaign.status === 'QUEUED' || campaign.status === 'SENDING') {
+    if (campaign.status === "QUEUED" || campaign.status === "SENDING") {
       return (
         <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-500/5 dark:border-blue-500/20 shadow-xs">
           <CardHeader>
@@ -384,7 +384,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
       );
     }
 
-    if (campaign.status === 'COMPLETED') {
+    if (campaign.status === "COMPLETED") {
       return (
         <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-500/5 dark:border-emerald-500/20 shadow-xs">
           <CardHeader>
@@ -409,7 +409,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
       );
     }
 
-    if (campaign.status === 'CANCELLED' || campaign.status === 'FAILED') {
+    if (campaign.status === "CANCELLED" || campaign.status === "FAILED") {
       return (
         <Card className="border-red-200 bg-red-50/50 dark:bg-red-500/5 dark:border-red-500/20 shadow-xs">
           <CardHeader>
@@ -477,9 +477,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
                   id="date"
                   type="date"
                   value={scheduleDate}
-                  onChange={e => setScheduleDate(e.target.value)}
+                  onChange={(e) => setScheduleDate(e.target.value)}
                   disabled={!isReadyForDelivery || isScheduling}
-                  min={new Date().toISOString().split('T')[0]}
+                  min={new Date().toISOString().split("T")[0]}
                 />
               </div>
               <div className="space-y-2 flex-1 w-full">
@@ -488,7 +488,7 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
                   id="time"
                   type="time"
                   value={scheduleTime}
-                  onChange={e => setScheduleTime(e.target.value)}
+                  onChange={(e) => setScheduleTime(e.target.value)}
                   disabled={!isReadyForDelivery || isScheduling}
                 />
               </div>

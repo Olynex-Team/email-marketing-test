@@ -41,7 +41,9 @@ describe('Public API v1 (e2e)', () => {
     rawKeyTenantB = keyDataB.secretKey;
 
     // Mock prisma.apiKey.findUnique to return tenant-bound keys
-    jest.spyOn(prisma.apiKey, 'findUnique').mockImplementation((async (args: any) => {
+    jest.spyOn(prisma.apiKey, 'findUnique').mockImplementation((async (
+      args: any,
+    ) => {
       if (args.where.keyHash === keyDataA.keyHash) {
         return {
           id: 'key_a',
@@ -49,7 +51,14 @@ describe('Public API v1 (e2e)', () => {
           name: 'Tenant A Key',
           keyPrefix: keyDataA.keyPrefix,
           keyHash: keyDataA.keyHash,
-          scopes: ['contacts:read', 'contacts:write', 'lists:read', 'lists:write', 'campaigns:read', 'campaigns:write'],
+          scopes: [
+            'contacts:read',
+            'contacts:write',
+            'lists:read',
+            'lists:write',
+            'campaigns:read',
+            'campaigns:write',
+          ],
           status: ApiKeyStatus.ACTIVE,
           expiresAt: null,
           lastUsedAt: null,
@@ -117,7 +126,9 @@ describe('Public API v1 (e2e)', () => {
 
       expect(res.body.error).toBeDefined();
       expect(res.body.error.code).toBe('FORBIDDEN');
-      expect(res.body.error.message).toBe('Insufficient scope for this operation');
+      expect(res.body.error.message).toBe(
+        'Insufficient scope for this operation',
+      );
       // Verify granted scopes are not leaked
       expect(JSON.stringify(res.body)).not.toContain('contacts:read');
     });
@@ -125,7 +136,9 @@ describe('Public API v1 (e2e)', () => {
 
   describe('Multi-Tenant Isolation', () => {
     it('should automatically bind query to accountId from API Key context', async () => {
-      const findManySpy = jest.spyOn(prisma.contact, 'findMany').mockResolvedValue([]);
+      const findManySpy = jest
+        .spyOn(prisma.contact, 'findMany')
+        .mockResolvedValue([]);
       jest.spyOn(prisma.contact, 'count').mockResolvedValue(0);
 
       const res = await request(app.getHttpServer())
@@ -145,7 +158,9 @@ describe('Public API v1 (e2e)', () => {
     });
 
     it('should ignore client-supplied accountId parameter and enforce authenticated tenant', async () => {
-      const findManySpy = jest.spyOn(prisma.contact, 'findMany').mockResolvedValue([]);
+      const findManySpy = jest
+        .spyOn(prisma.contact, 'findMany')
+        .mockResolvedValue([]);
       jest.spyOn(prisma.contact, 'count').mockResolvedValue(0);
 
       await request(app.getHttpServer())

@@ -1,8 +1,8 @@
-export const OUTBOUND_WEBHOOK_QUEUE_NAME = 'outbound-webhook';
-export const OUTBOUND_WEBHOOK_DLQ_NAME = 'outbound-webhook-dlq';
+export const OUTBOUND_WEBHOOK_QUEUE_NAME = "outbound-webhook";
+export const OUTBOUND_WEBHOOK_DLQ_NAME = "outbound-webhook-dlq";
 
 export enum OutboundWebhookJobActions {
-  SEND_WEBHOOK = 'webhook-send-outbound',
+  SEND_WEBHOOK = "webhook-send-outbound",
 }
 
 export interface OutboundWebhookPayload {

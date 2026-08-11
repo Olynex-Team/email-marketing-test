@@ -1,17 +1,20 @@
-import { PrismaClient } from '@repo/database';
-import { SuppressionEngine } from './suppression.engine.interface';
-import { Injectable } from '@nestjs/common';
+import { PrismaClient } from "@repo/database";
+import { SuppressionEngine } from "./suppression.engine.interface";
+import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class DatabaseSuppressionEngine implements SuppressionEngine {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async getSuppressedEmails(accountId: string, emails: string[]): Promise<Set<string>> {
+  async getSuppressedEmails(
+    accountId: string,
+    emails: string[],
+  ): Promise<Set<string>> {
     if (emails.length === 0) {
       return new Set();
     }
 
-    const normalizedEmails = emails.map(e => e.toLowerCase().trim());
+    const normalizedEmails = emails.map((e) => e.toLowerCase().trim());
 
     const suppressions = await this.prisma.suppressionRecord.findMany({
       where: {

@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { IdempotencyInterceptor } from './idempotency.interceptor';
 import { Reflector } from '@nestjs/core';
-import { ExecutionContext, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  ExecutionContext,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 import { of, lastValueFrom } from 'rxjs';
 import { prisma } from '@repo/database';
 import * as crypto from 'crypto';
@@ -73,7 +77,10 @@ describe('IdempotencyInterceptor', () => {
   it('should replay cached response and set Idempotency-Replayed header on duplicate identical request', async () => {
     jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
     const body = { action: 'dispatch' };
-    const hash = crypto.createHash('sha256').update(JSON.stringify(body)).digest('hex');
+    const hash = crypto
+      .createHash('sha256')
+      .update(JSON.stringify(body))
+      .digest('hex');
 
     const ctx = createMockContext({ 'idempotency-key': 'idem_key_123' }, body);
     const next: any = { handle: () => of({ freshResult: true }) };

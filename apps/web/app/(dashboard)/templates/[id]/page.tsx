@@ -1,20 +1,20 @@
-import React from 'react';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   LayoutTemplate,
   FileText,
   Calendar,
   Clock,
-} from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
-import { Card, CardHeader, CardTitle } from '@repo/ui/components/card';
-import { serverFetch } from '../../../../lib/api/server';
-import { TemplateHeaderActions } from './components/template-header-actions';
-import { TemplateEditor } from './components/template-editor';
-import type { Template } from '../types';
-import { TEMPLATE_STATUS_COLORS } from '../utils';
+} from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { Card, CardHeader, CardTitle } from "@repo/ui/components/card";
+import { serverFetch } from "../../../../lib/api/server";
+import { TemplateHeaderActions } from "./components/template-header-actions";
+import { TemplateEditor } from "./components/template-editor";
+import type { Template } from "../types";
+import { TEMPLATE_STATUS_COLORS } from "../utils";
 
 export default async function TemplateDetailPage({
   params,
@@ -27,7 +27,7 @@ export default async function TemplateDetailPage({
 
   try {
     template = await serverFetch<Template>(`/templates/${id}`, {
-      cache: 'no-store',
+      cache: "no-store",
     });
   } catch {
     notFound();
@@ -55,7 +55,7 @@ export default async function TemplateDetailPage({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3.5">
               <div className="p-2.5 rounded-lg bg-primary/10 text-primary mt-0.5">
-                {template.type === 'HTML' ? (
+                {template.type === "HTML" ? (
                   <FileText className="h-6 w-6" />
                 ) : (
                   <LayoutTemplate className="h-6 w-6" />
@@ -67,7 +67,7 @@ export default async function TemplateDetailPage({
                     {template.name}
                   </CardTitle>
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${TEMPLATE_STATUS_COLORS[template.status] || ''}`}
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${TEMPLATE_STATUS_COLORS[template.status] || ""}`}
                   >
                     {template.status}
                   </span>
@@ -76,7 +76,7 @@ export default async function TemplateDetailPage({
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  ID:{' '}
+                  ID:{" "}
                   <span className="font-mono text-[11px]">{template.id}</span>
                 </p>
               </div>
@@ -91,9 +91,9 @@ export default async function TemplateDetailPage({
                 </span>
                 <span className="text-foreground font-medium text-[11px]">
                   {new Date(template.createdAt).toLocaleDateString(undefined, {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
                   })}
                 </span>
               </div>
@@ -104,9 +104,9 @@ export default async function TemplateDetailPage({
                 </span>
                 <span className="text-foreground font-medium text-[11px]">
                   {new Date(template.updatedAt).toLocaleDateString(undefined, {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
                   })}
                 </span>
               </div>

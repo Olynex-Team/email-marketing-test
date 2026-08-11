@@ -1,20 +1,20 @@
-import { serverFetch } from '../../../../../lib/api/server';
-import { notFound } from 'next/navigation';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
-import Link from 'next/link';
-import { FileEdit, ArrowLeft } from 'lucide-react';
+import { serverFetch } from "../../../../../lib/api/server";
+import { notFound } from "next/navigation";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
+import Link from "next/link";
+import { FileEdit, ArrowLeft } from "lucide-react";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card';
-import { Separator } from '@repo/ui/components/separator';
-import { ContactT } from '@/types/contacts';
+} from "@repo/ui/components/card";
+import { Separator } from "@repo/ui/components/separator";
+import { ContactT } from "@/types/contacts";
 
 export const metadata = {
-  title: 'Contact Details | Olynex',
+  title: "Contact Details | Olynex",
 };
 
 export default async function ContactDetailsPage({
@@ -35,17 +35,17 @@ export default async function ContactDetailsPage({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'SUBSCRIBED':
-        return 'default';
-      case 'UNSUBSCRIBED':
-        return 'secondary';
-      case 'BOUNCED':
-      case 'COMPLAINED':
-        return 'destructive';
-      case 'PENDING':
-        return 'outline';
+      case "SUBSCRIBED":
+        return "default";
+      case "UNSUBSCRIBED":
+        return "secondary";
+      case "BOUNCED":
+      case "COMPLAINED":
+        return "destructive";
+      case "PENDING":
+        return "outline";
       default:
-        return 'default';
+        return "default";
     }
   };
 
@@ -60,7 +60,7 @@ export default async function ContactDetailsPage({
         <div className="flex-1">
           <h1 className="text-3xl font-bold tracking-tight">
             {contact.firstName || contact.lastName
-              ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim()
+              ? `${contact.firstName || ""} ${contact.lastName || ""}`.trim()
               : contact.email}
           </h1>
           <p className="text-muted-foreground">{contact.email}</p>
@@ -91,7 +91,7 @@ export default async function ContactDetailsPage({
                 First Name
               </div>
               <div className="col-span-2 text-base">
-                {contact.firstName || '—'}
+                {contact.firstName || "—"}
               </div>
             </div>
             <Separator />
@@ -100,7 +100,7 @@ export default async function ContactDetailsPage({
                 Last Name
               </div>
               <div className="col-span-2 text-base">
-                {contact.lastName || '—'}
+                {contact.lastName || "—"}
               </div>
             </div>
             <Separator />
@@ -108,7 +108,7 @@ export default async function ContactDetailsPage({
               <div className="text-base font-medium text-muted-foreground">
                 Phone
               </div>
-              <div className="col-span-2 text-base">{contact.phone || '—'}</div>
+              <div className="col-span-2 text-base">{contact.phone || "—"}</div>
             </div>
             <Separator />
             <div className="grid grid-cols-3 gap-4">
@@ -116,7 +116,7 @@ export default async function ContactDetailsPage({
                 Company
               </div>
               <div className="col-span-2 text-base">
-                {contact.company || '—'}
+                {contact.company || "—"}
               </div>
             </div>
           </CardContent>
@@ -135,10 +135,10 @@ export default async function ContactDetailsPage({
                 <Badge
                   variant={
                     getStatusColor(contact.status as string) as
-                      | 'default'
-                      | 'secondary'
-                      | 'destructive'
-                      | 'outline'
+                      | "default"
+                      | "secondary"
+                      | "destructive"
+                      | "outline"
                   }
                 >
                   {contact.status as string}
@@ -151,7 +151,7 @@ export default async function ContactDetailsPage({
                 Created Date
               </div>
               <div className="col-span-2 text-base">
-                {new Date(contact.createdAt).toLocaleDateString()} at{' '}
+                {new Date(contact.createdAt).toLocaleDateString()} at{" "}
                 {new Date(contact.createdAt).toLocaleTimeString()}
               </div>
             </div>
@@ -161,7 +161,7 @@ export default async function ContactDetailsPage({
                 Last Updated
               </div>
               <div className="col-span-2 text-base">
-                {new Date(contact.updatedAt).toLocaleDateString()} at{' '}
+                {new Date(contact.updatedAt).toLocaleDateString()} at{" "}
                 {new Date(contact.updatedAt).toLocaleTimeString()}
               </div>
             </div>

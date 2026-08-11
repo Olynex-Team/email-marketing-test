@@ -1,12 +1,12 @@
-import React from 'react';
-import { getSenderIdentities } from '../../../../lib/actions/sender-identities';
-import { SenderManager } from '../../../../components/pages/settings/sender-identities/sender-manager';
-import type { SenderIdentitiesResponseT } from '../../../../types/sender-identities';
+import React from "react";
+import { getSenderIdentities } from "../../../../lib/actions/sender-identities";
+import { SenderManager } from "../../../../components/pages/settings/sender-identities/sender-manager";
+import type { SenderIdentitiesResponseT } from "../../../../types/sender-identities";
 
 export const metadata = {
-  title: 'Sender Identities | Settings | Olynex',
+  title: "Sender Identities | Settings | Olynex",
   description:
-    'Manage verified From and Reply-To email identities for campaigns.',
+    "Manage verified From and Reply-To email identities for campaigns.",
 };
 
 export default async function SenderIdentitiesPage({
@@ -17,7 +17,7 @@ export default async function SenderIdentitiesPage({
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
   const limit = Number(resolvedParams.limit) || 50;
-  const search = (resolvedParams.search as string) || '';
+  const search = (resolvedParams.search as string) || "";
   const status = (resolvedParams.status as string) || undefined;
   const providerId = (resolvedParams.providerId as string) || undefined;
 

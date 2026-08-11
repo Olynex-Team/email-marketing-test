@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  BadRequestException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { prisma } from '@repo/database';
 import type {
   UpdateAccountInfoDto,
@@ -423,7 +419,9 @@ export class SettingsService {
     const current = await this.getSettings(accountId);
 
     if (dto.customTrackingDomain !== undefined) {
-      throw new BadRequestException('customTrackingDomain cannot be mutated directly');
+      throw new BadRequestException(
+        'customTrackingDomain cannot be mutated directly',
+      );
     }
 
     let computedCustomTrackingDomain: string | null | undefined = undefined;
@@ -432,15 +430,20 @@ export class SettingsService {
       if (dto.trackingDomainId === null) {
         computedCustomTrackingDomain = null;
       } else {
-        const eligibility = await this.domainsService.checkTrackingEligibility(accountId, dto.trackingDomainId);
+        const eligibility = await this.domainsService.checkTrackingEligibility(
+          accountId,
+          dto.trackingDomainId,
+        );
         if (!eligibility.isEligible) {
-          throw new BadRequestException(`Selected tracking domain is not eligible: ${eligibility.reason}`);
+          throw new BadRequestException(
+            `Selected tracking domain is not eligible: ${eligibility.reason}`,
+          );
         }
-        
+
         const domainRecord = await prisma.domainVerification.findUnique({
-          where: { id: dto.trackingDomainId }
+          where: { id: dto.trackingDomainId },
         });
-        
+
         computedCustomTrackingDomain = `https://${domainRecord!.domain}`;
       }
     }
@@ -605,13 +608,20 @@ export class SettingsService {
       }
     }
     // Validate Sending Domain if specified
-    let finalDefaultSendingDomain = dto.defaultSendingDomain !== undefined ? dto.defaultSendingDomain : current.defaultSendingDomain;
+    let finalDefaultSendingDomain =
+      dto.defaultSendingDomain !== undefined
+        ? dto.defaultSendingDomain
+        : current.defaultSendingDomain;
 
-    if (dto.defaultSendingDomain !== undefined && dto.defaultSendingDomain !== null && dto.defaultSendingDomain.trim() !== '') {
+    if (
+      dto.defaultSendingDomain !== undefined &&
+      dto.defaultSendingDomain !== null &&
+      dto.defaultSendingDomain.trim() !== ''
+    ) {
       const normalizedDomain = dto.defaultSendingDomain.trim().toLowerCase();
       const eligibility = await this.domainsService.checkSendingEligibility(
         accountId,
-        normalizedDomain
+        normalizedDomain,
       );
 
       if (!eligibility.isEligible) {
@@ -620,7 +630,10 @@ export class SettingsService {
         );
       }
       finalDefaultSendingDomain = normalizedDomain;
-    } else if (dto.defaultSendingDomain === '' || dto.defaultSendingDomain === null) {
+    } else if (
+      dto.defaultSendingDomain === '' ||
+      dto.defaultSendingDomain === null
+    ) {
       finalDefaultSendingDomain = null;
     }
 

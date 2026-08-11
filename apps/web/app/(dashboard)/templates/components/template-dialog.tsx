@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Loader2, FileText, LayoutTemplate, Sparkles } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, FileText, LayoutTemplate, Sparkles } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Dialog,
   DialogContent,
@@ -13,17 +13,17 @@ import {
   DialogTitle,
   DialogFooter,
   DialogDescription,
-} from '@repo/ui/components/dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   generateEmailHtml,
   getDefaultStarterBuilderContent,
-} from '@repo/validation';
+} from "@repo/validation";
 import {
   createTemplate,
   updateTemplate,
-} from '../../../../lib/actions/templates';
-import type { TemplateSummary, Template } from '../types';
+} from "../../../../lib/actions/templates";
+import type { TemplateSummary, Template } from "../types";
 
 interface TemplateDialogProps {
   open: boolean;
@@ -75,12 +75,12 @@ export function TemplateDialog({
   const router = useRouter();
   const isEditing = !!template;
 
-  const [name, setName] = useState('');
-  const [subject, setSubject] = useState('');
-  const [previewText, setPreviewText] = useState('');
-  const [content, setContent] = useState('');
-  const [templateType, setTemplateType] = useState<'BUILDER' | 'HTML'>(
-    'BUILDER',
+  const [name, setName] = useState("");
+  const [subject, setSubject] = useState("");
+  const [previewText, setPreviewText] = useState("");
+  const [content, setContent] = useState("");
+  const [templateType, setTemplateType] = useState<"BUILDER" | "HTML">(
+    "BUILDER",
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,14 +90,14 @@ export function TemplateDialog({
       if (template) {
         setName(template.name);
         setSubject(template.subject);
-        setPreviewText(template.previewText || '');
-        setContent('content' in template ? template.content : '');
+        setPreviewText(template.previewText || "");
+        setContent("content" in template ? template.content : "");
         setTemplateType(template.type);
       } else {
-        setName('');
-        setSubject('');
-        setPreviewText('');
-        setTemplateType('BUILDER');
+        setName("");
+        setSubject("");
+        setPreviewText("");
+        setTemplateType("BUILDER");
         setContent(generateEmailHtml(getDefaultStarterBuilderContent()));
       }
       setErrors({});
@@ -106,18 +106,18 @@ export function TemplateDialog({
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!name.trim()) newErrors.name = 'Template name is required.';
+    if (!name.trim()) newErrors.name = "Template name is required.";
     else if (name.trim().length > 150)
-      newErrors.name = 'Name must be less than 150 characters.';
+      newErrors.name = "Name must be less than 150 characters.";
 
-    if (!subject.trim()) newErrors.subject = 'Subject line is required.';
+    if (!subject.trim()) newErrors.subject = "Subject line is required.";
     else if (subject.trim().length > 998)
-      newErrors.subject = 'Subject must be less than 998 characters.';
+      newErrors.subject = "Subject must be less than 998 characters.";
 
-    if (!content.trim()) newErrors.content = 'Email content is required.';
+    if (!content.trim()) newErrors.content = "Email content is required.";
 
     if (previewText.trim().length > 200)
-      newErrors.previewText = 'Preview text must be less than 200 characters.';
+      newErrors.previewText = "Preview text must be less than 200 characters.";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -144,7 +144,7 @@ export function TemplateDialog({
 
       if (!res.success) {
         toast.error(
-          res.error || `Failed to ${isEditing ? 'update' : 'create'} template.`,
+          res.error || `Failed to ${isEditing ? "update" : "create"} template.`,
         );
         return;
       }
@@ -158,14 +158,14 @@ export function TemplateDialog({
       onSuccess?.();
 
       if (!isEditing && res.data?.id) {
-        if (templateType === 'BUILDER') {
+        if (templateType === "BUILDER") {
           router.push(`/templates/${res.data.id}/builder`);
         } else {
           router.push(`/templates/${res.data.id}`);
         }
       }
     } catch {
-      toast.error('An unexpected error occurred. Please try again.');
+      toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -177,7 +177,7 @@ export function TemplateDialog({
         <DialogHeader className="px-6 pt-6 pb-4 border-b shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              {templateType === 'BUILDER' ? (
+              {templateType === "BUILDER" ? (
                 <Sparkles className="h-5 w-5" />
               ) : isEditing ? (
                 <FileText className="h-5 w-5" />
@@ -187,12 +187,12 @@ export function TemplateDialog({
             </div>
             <div>
               <DialogTitle className="text-lg font-semibold">
-                {isEditing ? 'Edit Template' : 'Create Template'}
+                {isEditing ? "Edit Template" : "Create Template"}
               </DialogTitle>
               <DialogDescription className="text-sm text-muted-foreground mt-0.5">
                 {isEditing
-                  ? 'Update the template details and configuration.'
-                  : 'Create a new email template using the visual builder or custom HTML.'}
+                  ? "Update the template details and configuration."
+                  : "Create a new email template using the visual builder or custom HTML."}
               </DialogDescription>
             </div>
           </div>
@@ -211,22 +211,22 @@ export function TemplateDialog({
                   <button
                     type="button"
                     onClick={() => {
-                      setTemplateType('BUILDER');
+                      setTemplateType("BUILDER");
                       setContent(
                         generateEmailHtml(getDefaultStarterBuilderContent()),
                       );
                     }}
                     className={`p-3.5 rounded-lg border text-left flex items-start gap-3 transition-all ${
-                      templateType === 'BUILDER'
-                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                        : 'border-border hover:bg-muted/40'
+                      templateType === "BUILDER"
+                        ? "border-primary ring-2 ring-primary/20 bg-primary/5"
+                        : "border-border hover:bg-muted/40"
                     }`}
                   >
                     <div
                       className={`p-2 rounded-md ${
-                        templateType === 'BUILDER'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
+                        templateType === "BUILDER"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       <Sparkles className="h-4 w-4" />
@@ -248,20 +248,20 @@ export function TemplateDialog({
                   <button
                     type="button"
                     onClick={() => {
-                      setTemplateType('HTML');
+                      setTemplateType("HTML");
                       setContent(STARTER_HTML);
                     }}
                     className={`p-3.5 rounded-lg border text-left flex items-start gap-3 transition-all ${
-                      templateType === 'HTML'
-                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                        : 'border-border hover:bg-muted/40'
+                      templateType === "HTML"
+                        ? "border-primary ring-2 ring-primary/20 bg-primary/5"
+                        : "border-border hover:bg-muted/40"
                     }`}
                   >
                     <div
                       className={`p-2 rounded-md ${
-                        templateType === 'HTML'
-                          ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
+                        templateType === "HTML"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       <FileText className="h-4 w-4" />
@@ -288,12 +288,12 @@ export function TemplateDialog({
                 <Input
                   id="tpl-name"
                   value={name}
-                  onChange={e => {
+                  onChange={(e) => {
                     setName(e.target.value);
-                    if (errors.name) setErrors(p => ({ ...p, name: '' }));
+                    if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                   }}
                   placeholder="e.g. Monthly Newsletter"
-                  className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
+                  className={`h-9 text-base ${errors.name ? "border-destructive" : ""}`}
                   disabled={isSubmitting}
                 />
                 {errors.name && (
@@ -310,12 +310,13 @@ export function TemplateDialog({
                 <Input
                   id="tpl-subject"
                   value={subject}
-                  onChange={e => {
+                  onChange={(e) => {
                     setSubject(e.target.value);
-                    if (errors.subject) setErrors(p => ({ ...p, subject: '' }));
+                    if (errors.subject)
+                      setErrors((p) => ({ ...p, subject: "" }));
                   }}
                   placeholder="e.g. Welcome to our community!"
-                  className={`h-9 text-base ${errors.subject ? 'border-destructive' : ''}`}
+                  className={`h-9 text-base ${errors.subject ? "border-destructive" : ""}`}
                   disabled={isSubmitting}
                 />
                 {errors.subject && (
@@ -329,7 +330,7 @@ export function TemplateDialog({
             {/* Preview Text */}
             <div className="space-y-1.5">
               <Label htmlFor="tpl-preview" className="text-sm font-medium">
-                Preview Text{' '}
+                Preview Text{" "}
                 <span className="text-muted-foreground font-normal">
                   (optional)
                 </span>
@@ -337,13 +338,13 @@ export function TemplateDialog({
               <Input
                 id="tpl-preview"
                 value={previewText}
-                onChange={e => {
+                onChange={(e) => {
                   setPreviewText(e.target.value);
                   if (errors.previewText)
-                    setErrors(p => ({ ...p, previewText: '' }));
+                    setErrors((p) => ({ ...p, previewText: "" }));
                 }}
                 placeholder="A short teaser shown in email clients..."
-                className={`h-9 text-base ${errors.previewText ? 'border-destructive' : ''}`}
+                className={`h-9 text-base ${errors.previewText ? "border-destructive" : ""}`}
                 disabled={isSubmitting}
               />
               {errors.previewText && (
@@ -357,7 +358,7 @@ export function TemplateDialog({
             </div>
 
             {/* HTML Content (Only in HTML mode or editing) */}
-            {templateType === 'HTML' && (
+            {templateType === "HTML" && (
               <div className="space-y-1.5">
                 <Label htmlFor="tpl-content" className="text-sm font-medium">
                   HTML Content <span className="text-destructive">*</span>
@@ -365,15 +366,16 @@ export function TemplateDialog({
                 <textarea
                   id="tpl-content"
                   value={content}
-                  onChange={e => {
+                  onChange={(e) => {
                     setContent(e.target.value);
-                    if (errors.content) setErrors(p => ({ ...p, content: '' }));
+                    if (errors.content)
+                      setErrors((p) => ({ ...p, content: "" }));
                   }}
                   placeholder="Paste your email HTML here..."
                   rows={10}
                   disabled={isSubmitting}
                   className={`w-full resize-y rounded-md border bg-background px-3 py-2 text-sm font-mono shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 min-h-[180px] ${
-                    errors.content ? 'border-destructive' : 'border-input'
+                    errors.content ? "border-destructive" : "border-input"
                   }`}
                 />
                 {errors.content && (
@@ -408,14 +410,14 @@ export function TemplateDialog({
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  {isEditing ? 'Saving...' : 'Creating...'}
+                  {isEditing ? "Saving..." : "Creating..."}
                 </>
               ) : isEditing ? (
-                'Save Changes'
-              ) : templateType === 'BUILDER' ? (
-                'Create & Open Builder'
+                "Save Changes"
+              ) : templateType === "BUILDER" ? (
+                "Create & Open Builder"
               ) : (
-                'Create Template'
+                "Create Template"
               )}
             </Button>
           </DialogFooter>

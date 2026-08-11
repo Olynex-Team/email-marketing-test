@@ -1,11 +1,12 @@
-import React from 'react';
-import { serverFetch } from '../../../lib/api/server';
-import { LandingPagesTable } from './components/landing-pages-table';
-import type { LandingPagesResponse } from './types';
+import React from "react";
+import { serverFetch } from "../../../lib/api/server";
+import { LandingPagesTable } from "./components/landing-pages-table";
+import type { LandingPagesResponse } from "./types";
 
 export const metadata = {
-  title: 'Landing Pages | Olynex',
-  description: 'Create and publish landing pages to capture leads and showcase offers.',
+  title: "Landing Pages | Olynex",
+  description:
+    "Create and publish landing pages to capture leads and showcase offers.",
 };
 
 export default async function LandingPagesPage({
@@ -15,8 +16,8 @@ export default async function LandingPagesPage({
 }) {
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
-  const status = (resolvedSearchParams.status as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
+  const status = (resolvedSearchParams.status as string) || "";
 
   let pagesRes: LandingPagesResponse = {
     data: [],
@@ -25,14 +26,17 @@ export default async function LandingPagesPage({
 
   try {
     const query = new URLSearchParams();
-    query.set('page', page.toString());
-    query.set('limit', '10');
-    if (search) query.set('search', search);
-    if (status) query.set('status', status);
+    query.set("page", page.toString());
+    query.set("limit", "10");
+    if (search) query.set("search", search);
+    if (status) query.set("status", status);
 
-    pagesRes = await serverFetch<LandingPagesResponse>(`/landing-pages?${query.toString()}`, {
-      cache: 'no-store',
-    });
+    pagesRes = await serverFetch<LandingPagesResponse>(
+      `/landing-pages?${query.toString()}`,
+      {
+        cache: "no-store",
+      },
+    );
   } catch {
     pagesRes = {
       data: [],
@@ -45,7 +49,8 @@ export default async function LandingPagesPage({
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold tracking-tight">Landing Pages</h1>
         <p className="text-muted-foreground text-base">
-          Create high-converting landing pages to capture leads and showcase your offers.
+          Create high-converting landing pages to capture leads and showcase
+          your offers.
         </p>
       </div>
 

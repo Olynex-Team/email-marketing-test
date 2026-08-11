@@ -59,10 +59,7 @@ export class CampaignsV1Controller {
 
   @Get(':id')
   @RequireScopes('campaigns:read')
-  findOne(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.campaignsService.findOne(accountId, id);
   }
 
@@ -74,7 +71,11 @@ export class CampaignsV1Controller {
     @CurrentApiKey() apiKey: ApiKey,
     @Body() dto: CreateCampaignDto,
   ) {
-    return this.campaignsService.create(accountId, dto, apiKey.createdById || undefined);
+    return this.campaignsService.create(
+      accountId,
+      dto,
+      apiKey.createdById || undefined,
+    );
   }
 
   @Patch(':id')
@@ -96,10 +97,7 @@ export class CampaignsV1Controller {
   @Post(':id/send')
   @RequireScopes('campaigns:write')
   @RequireIdempotency()
-  send(
-    @CurrentAccountId() accountId: string,
-    @Param('id') id: string,
-  ) {
+  send(@CurrentAccountId() accountId: string, @Param('id') id: string) {
     return this.campaignsService.sendCampaign(accountId, id);
   }
 }

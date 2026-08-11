@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Key,
   Plus,
@@ -16,17 +16,17 @@ import {
   Eye,
   EyeOff,
   CheckCircle2,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Dialog,
   DialogContent,
@@ -34,15 +34,15 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@repo/ui/components/dialog';
+} from "@repo/ui/components/dialog";
 import {
   createApiKey,
   revokeApiKey,
   rotateApiKey,
   type ApiKeyItem,
   type ApiKeyCreatedResult,
-} from '../../../../lib/actions/api-keys';
-import type { ApiKeyScope } from '@repo/validation';
+} from "../../../../lib/actions/api-keys";
+import type { ApiKeyScope } from "@repo/validation";
 
 interface ApiKeysClientProps {
   initialKeys: ApiKeyItem[];
@@ -54,37 +54,37 @@ interface ApiKeysClientProps {
 
 const SCOPE_GROUPS: { name: string; scopes: ApiKeyScope[] }[] = [
   {
-    name: 'Audience & Contacts',
+    name: "Audience & Contacts",
     scopes: [
-      'contacts:read',
-      'contacts:write',
-      'lists:read',
-      'lists:write',
-      'tags:read',
-      'tags:write',
-      'segments:read',
+      "contacts:read",
+      "contacts:write",
+      "lists:read",
+      "lists:write",
+      "tags:read",
+      "tags:write",
+      "segments:read",
     ],
   },
   {
-    name: 'Campaigns & Templates',
-    scopes: ['campaigns:read', 'campaigns:write', 'templates:read'],
+    name: "Campaigns & Templates",
+    scopes: ["campaigns:read", "campaigns:write", "templates:read"],
   },
   {
-    name: 'Forms & Landing Pages',
+    name: "Forms & Landing Pages",
     scopes: [
-      'forms:read',
-      'forms:write',
-      'landing_pages:read',
-      'landing_pages:write',
+      "forms:read",
+      "forms:write",
+      "landing_pages:read",
+      "landing_pages:write",
     ],
   },
   {
-    name: 'Analytics & Tracking',
-    scopes: ['reports:read', 'tracking:read'],
+    name: "Analytics & Tracking",
+    scopes: ["reports:read", "tracking:read"],
   },
   {
-    name: 'Transactional Email',
-    scopes: ['emails:send'],
+    name: "Transactional Email",
+    scopes: ["emails:send"],
   },
 ];
 
@@ -94,21 +94,21 @@ export function ApiKeysClient({
 }: ApiKeysClientProps) {
   const router = useRouter();
   const [keys, setKeys] = useState<ApiKeyItem[]>(initialKeys);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<
-    'ALL' | 'ACTIVE' | 'REVOKED' | 'EXPIRED'
-  >('ALL');
+    "ALL" | "ACTIVE" | "REVOKED" | "EXPIRED"
+  >("ALL");
 
   // Creation State
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [keyName, setKeyName] = useState('');
+  const [keyName, setKeyName] = useState("");
   const [selectedScopes, setSelectedScopes] = useState<ApiKeyScope[]>([
-    'contacts:read',
-    'contacts:write',
+    "contacts:read",
+    "contacts:write",
   ]);
   const [expiryOption, setExpiryOption] = useState<
-    'never' | '30' | '90' | '365'
-  >('never');
+    "never" | "30" | "90" | "365"
+  >("never");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -131,22 +131,22 @@ export function ApiKeysClient({
   // Copied Prefix State
   const [copiedPrefixId, setCopiedPrefixId] = useState<string | null>(null);
 
-  const filteredKeys = keys.filter(k => {
+  const filteredKeys = keys.filter((k) => {
     const matchesSearch =
       k.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       k.keyPrefix.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === 'ALL' || k.status === statusFilter;
+    const matchesStatus = statusFilter === "ALL" || k.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
   const handleCreateKey = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!keyName.trim()) {
-      setErrorMsg('Key name is required');
+      setErrorMsg("Key name is required");
       return;
     }
     if (selectedScopes.length === 0) {
-      setErrorMsg('At least one scope must be selected');
+      setErrorMsg("At least one scope must be selected");
       return;
     }
 
@@ -155,7 +155,7 @@ export function ApiKeysClient({
       setErrorMsg(null);
 
       let expiresAt: string | null = null;
-      if (expiryOption !== 'never') {
+      if (expiryOption !== "never") {
         const days = parseInt(expiryOption, 10);
         expiresAt = new Date(
           Date.now() + days * 24 * 60 * 60 * 1000,
@@ -170,18 +170,18 @@ export function ApiKeysClient({
 
       setRevealedKey(result);
       setIsCreateOpen(false);
-      setKeyName('');
-      setSelectedScopes(['contacts:read', 'contacts:write']);
-      setExpiryOption('never');
+      setKeyName("");
+      setSelectedScopes(["contacts:read", "contacts:write"]);
+      setExpiryOption("never");
 
       // Update local state
-      setKeys(prev => [
+      setKeys((prev) => [
         {
           id: result.id,
           name: result.name,
           keyPrefix: result.keyPrefix,
           scopes: result.scopes,
-          status: 'ACTIVE',
+          status: "ACTIVE",
           lastUsedAt: null,
           expiresAt: result.expiresAt,
           createdAt: result.createdAt,
@@ -193,7 +193,7 @@ export function ApiKeysClient({
       ]);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to create API key');
+      setErrorMsg(err.message || "Failed to create API key");
     } finally {
       setIsSubmitting(false);
     }
@@ -213,13 +213,13 @@ export function ApiKeysClient({
       setKeyToRotate(null);
 
       // Update local list
-      setKeys(prev =>
+      setKeys((prev) =>
         prev
-          .map(k =>
+          .map((k) =>
             k.id === keyToRotate.id
               ? {
                   ...k,
-                  status: 'REVOKED' as const,
+                  status: "REVOKED" as const,
                   revokedAt: new Date().toISOString(),
                 }
               : k,
@@ -230,7 +230,7 @@ export function ApiKeysClient({
               name: result.name,
               keyPrefix: result.keyPrefix,
               scopes: result.scopes,
-              status: 'ACTIVE' as const,
+              status: "ACTIVE" as const,
               lastUsedAt: null,
               expiresAt: result.expiresAt,
               createdAt: result.createdAt,
@@ -242,7 +242,7 @@ export function ApiKeysClient({
       );
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to rotate API key');
+      setErrorMsg(err.message || "Failed to rotate API key");
     } finally {
       setIsSubmitting(false);
     }
@@ -253,12 +253,12 @@ export function ApiKeysClient({
     try {
       setIsSubmitting(true);
       await revokeApiKey(keyToRevoke.id);
-      setKeys(prev =>
-        prev.map(k =>
+      setKeys((prev) =>
+        prev.map((k) =>
           k.id === keyToRevoke.id
             ? {
                 ...k,
-                status: 'REVOKED' as const,
+                status: "REVOKED" as const,
                 revokedAt: new Date().toISOString(),
               }
             : k,
@@ -268,7 +268,7 @@ export function ApiKeysClient({
       setKeyToRevoke(null);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to revoke API key');
+      setErrorMsg(err.message || "Failed to revoke API key");
     } finally {
       setIsSubmitting(false);
     }
@@ -287,8 +287,8 @@ export function ApiKeysClient({
   };
 
   const toggleScope = (scope: ApiKeyScope) => {
-    setSelectedScopes(prev =>
-      prev.includes(scope) ? prev.filter(s => s !== scope) : [...prev, scope],
+    setSelectedScopes((prev) =>
+      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope],
     );
   };
 
@@ -312,10 +312,10 @@ export function ApiKeysClient({
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             API keys allow external applications and scripts to securely
             interact with the Public API (v1). All requests must include the API
-            key in the{' '}
+            key in the{" "}
             <code className="bg-muted px-1.5 py-0.5 rounded text-xs">
               Authorization: Bearer &lt;TOKEN&gt;
-            </code>{' '}
+            </code>{" "}
             header.
           </p>
         </div>
@@ -335,15 +335,15 @@ export function ApiKeysClient({
           <Input
             placeholder="Search keys by name or prefix..."
             value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
           />
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
-          {(['ALL', 'ACTIVE', 'REVOKED', 'EXPIRED'] as const).map(status => (
+          {(["ALL", "ACTIVE", "REVOKED", "EXPIRED"] as const).map((status) => (
             <Button
               key={status}
-              variant={statusFilter === status ? 'default' : 'outline'}
+              variant={statusFilter === status ? "default" : "outline"}
               size="sm"
               onClick={() => setStatusFilter(status)}
               className="text-xs"
@@ -362,11 +362,11 @@ export function ApiKeysClient({
             No API keys found
           </h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-            {searchTerm || statusFilter !== 'ALL'
-              ? 'No API keys matched your filter criteria.'
-              : 'Create your first API key to start integrating your applications with the Public API.'}
+            {searchTerm || statusFilter !== "ALL"
+              ? "No API keys matched your filter criteria."
+              : "Create your first API key to start integrating your applications with the Public API."}
           </p>
-          {!searchTerm && statusFilter === 'ALL' && (
+          {!searchTerm && statusFilter === "ALL" && (
             <Button onClick={() => setIsCreateOpen(true)} className="mt-4">
               <Plus className="h-4 w-4 mr-2" />
               Create API Key
@@ -375,7 +375,7 @@ export function ApiKeysClient({
         </Card>
       ) : (
         <div className="space-y-4">
-          {filteredKeys.map(key => (
+          {filteredKeys.map((key) => (
             <Card
               key={key.id}
               className="overflow-hidden border border-border/80 hover:border-primary/40 transition-colors"
@@ -388,11 +388,11 @@ export function ApiKeysClient({
                     </h3>
                     <Badge
                       variant={
-                        key.status === 'ACTIVE'
-                          ? 'default'
-                          : key.status === 'REVOKED'
-                            ? 'destructive'
-                            : 'secondary'
+                        key.status === "ACTIVE"
+                          ? "default"
+                          : key.status === "REVOKED"
+                            ? "destructive"
+                            : "secondary"
                       }
                       className="text-xs uppercase"
                     >
@@ -427,7 +427,7 @@ export function ApiKeysClient({
                       <div className="flex items-center gap-1 text-amber-500">
                         <AlertTriangle className="h-3.5 w-3.5" />
                         <span>
-                          Expires:{' '}
+                          Expires:{" "}
                           {new Date(key.expiresAt).toLocaleDateString()}
                         </span>
                       </div>
@@ -437,7 +437,7 @@ export function ApiKeysClient({
                       <div className="flex items-center gap-1 text-primary">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>
-                          Last used:{' '}
+                          Last used:{" "}
                           {new Date(key.lastUsedAt).toLocaleDateString()}
                         </span>
                       </div>
@@ -450,7 +450,7 @@ export function ApiKeysClient({
 
                   {/* Scopes Badges */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {key.scopes.map(scope => (
+                    {key.scopes.map((scope) => (
                       <span
                         key={scope}
                         className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary border border-primary/20"
@@ -463,7 +463,7 @@ export function ApiKeysClient({
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 self-end md:self-center">
-                  {key.status === 'ACTIVE' && (
+                  {key.status === "ACTIVE" && (
                     <>
                       <Button
                         variant="outline"
@@ -518,7 +518,7 @@ export function ApiKeysClient({
               <Input
                 placeholder="e.g. Production Backend, Zapier Integration, Mobile App"
                 value={keyName}
-                onChange={e => setKeyName(e.target.value)}
+                onChange={(e) => setKeyName(e.target.value)}
                 required
               />
             </div>
@@ -529,19 +529,19 @@ export function ApiKeysClient({
               </label>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { value: 'never', label: 'Never' },
-                  { value: '30', label: '30 Days' },
-                  { value: '90', label: '90 Days' },
-                  { value: '365', label: '1 Year' },
-                ].map(opt => (
+                  { value: "never", label: "Never" },
+                  { value: "30", label: "30 Days" },
+                  { value: "90", label: "90 Days" },
+                  { value: "365", label: "1 Year" },
+                ].map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setExpiryOption(opt.value as any)}
                     className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition-colors ${
                       expiryOption === opt.value
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     {opt.label}
@@ -575,21 +575,21 @@ export function ApiKeysClient({
               </div>
 
               <div className="space-y-4 max-h-64 overflow-y-auto p-3 bg-muted/40 rounded-lg border border-border">
-                {SCOPE_GROUPS.map(group => (
+                {SCOPE_GROUPS.map((group) => (
                   <div key={group.name} className="space-y-2">
                     <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                       {group.name}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {group.scopes.map(scope => {
+                      {group.scopes.map((scope) => {
                         const isSelected = selectedScopes.includes(scope);
                         return (
                           <label
                             key={scope}
                             className={`flex items-center gap-2 p-2 rounded border text-xs cursor-pointer transition-colors ${
                               isSelected
-                                ? 'border-primary/50 bg-primary/5 text-foreground font-medium'
-                                : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                                ? "border-primary/50 bg-primary/5 text-foreground font-medium"
+                                : "border-border bg-card text-muted-foreground hover:bg-muted"
                             }`}
                           >
                             <input
@@ -617,7 +617,7 @@ export function ApiKeysClient({
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Generating...' : 'Generate API Key'}
+                {isSubmitting ? "Generating..." : "Generate API Key"}
               </Button>
             </DialogFooter>
           </form>
@@ -659,7 +659,7 @@ export function ApiKeysClient({
                   <div className="relative flex-1">
                     <Input
                       readOnly
-                      type={showPlainSecret ? 'text' : 'password'}
+                      type={showPlainSecret ? "text" : "password"}
                       value={revealedKey.secretKey}
                       className="font-mono text-xs pr-10 bg-muted/60"
                     />
@@ -703,11 +703,11 @@ export function ApiKeysClient({
                   <strong>Key Prefix:</strong> {revealedKey.keyPrefix}
                 </div>
                 <div>
-                  <strong>Scopes:</strong> {revealedKey.scopes.join(', ')}
+                  <strong>Scopes:</strong> {revealedKey.scopes.join(", ")}
                 </div>
                 {revealedKey.expiresAt && (
                   <div>
-                    <strong>Expires:</strong>{' '}
+                    <strong>Expires:</strong>{" "}
                     {new Date(revealedKey.expiresAt).toLocaleDateString()}
                   </div>
                 )}
@@ -750,18 +750,18 @@ export function ApiKeysClient({
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { value: undefined, label: 'Keep Same' },
-                  { value: 30, label: '30 Days' },
-                  { value: 90, label: '90 Days' },
-                ].map(opt => (
+                  { value: undefined, label: "Keep Same" },
+                  { value: 30, label: "30 Days" },
+                  { value: 90, label: "90 Days" },
+                ].map((opt) => (
                   <button
                     key={String(opt.value)}
                     type="button"
                     onClick={() => setRotateExpiryDays(opt.value)}
                     className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition-colors ${
                       rotateExpiryDays === opt.value
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border bg-card text-muted-foreground hover:bg-muted'
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     {opt.label}
@@ -776,7 +776,7 @@ export function ApiKeysClient({
               Cancel
             </Button>
             <Button onClick={handleRotateKey} disabled={isSubmitting}>
-              {isSubmitting ? 'Rotating...' : 'Rotate Key Now'}
+              {isSubmitting ? "Rotating..." : "Rotate Key Now"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -788,7 +788,7 @@ export function ApiKeysClient({
           <DialogHeader>
             <DialogTitle>Revoke API Key</DialogTitle>
             <DialogDescription>
-              Are you sure you want to revoke{' '}
+              Are you sure you want to revoke{" "}
               <strong>&quot;{keyToRevoke?.name}&quot;</strong>?
             </DialogDescription>
           </DialogHeader>
@@ -810,7 +810,7 @@ export function ApiKeysClient({
               onClick={handleRevokeKey}
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Revoking...' : 'Revoke Key'}
+              {isSubmitting ? "Revoking..." : "Revoke Key"}
             </Button>
           </DialogFooter>
         </DialogContent>

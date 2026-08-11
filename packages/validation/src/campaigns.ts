@@ -1,31 +1,31 @@
-import { z } from 'zod';
-import { templateTypeSchema } from './templates';
-import { builderContentSchema } from './builder';
+import { z } from "zod";
+import { templateTypeSchema } from "./templates";
+import { builderContentSchema } from "./builder";
 
 export const campaignStatusSchema = z.enum([
-  'DRAFT',
-  'READY',
-  'SCHEDULED',
-  'QUEUED',
-  'SENDING',
-  'PAUSED',
-  'SENT',
-  'COMPLETED',
-  'FAILED',
-  'CANCELLED',
-  'ARCHIVED',
+  "DRAFT",
+  "READY",
+  "SCHEDULED",
+  "QUEUED",
+  "SENDING",
+  "PAUSED",
+  "SENT",
+  "COMPLETED",
+  "FAILED",
+  "CANCELLED",
+  "ARCHIVED",
 ]);
 
 export const createCampaignSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Campaign name is required')
-    .max(150, 'Campaign name must be less than 150 characters'),
+    .min(1, "Campaign name is required")
+    .max(150, "Campaign name must be less than 150 characters"),
   description: z
     .string()
     .trim()
-    .max(500, 'Description must be less than 500 characters')
+    .max(500, "Description must be less than 500 characters")
     .optional()
     .nullable(),
 });
@@ -34,13 +34,13 @@ export const updateCampaignSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Campaign name is required')
-    .max(150, 'Campaign name must be less than 150 characters')
+    .min(1, "Campaign name is required")
+    .max(150, "Campaign name must be less than 150 characters")
     .optional(),
   description: z
     .string()
     .trim()
-    .max(500, 'Description must be less than 500 characters')
+    .max(500, "Description must be less than 500 characters")
     .optional()
     .nullable(),
   status: campaignStatusSchema.optional(),
@@ -54,21 +54,21 @@ export const queryCampaignsSchema = z.object({
 });
 
 export const deliveryStatusSchema = z.enum([
-  'PENDING',
-  'QUEUED',
-  'SENDING',
-  'SENT',
-  'DELIVERED',
-  'FAILED',
-  'BOUNCED',
-  'COMPLAINED',
-  'UNSUBSCRIBED',
+  "PENDING",
+  "QUEUED",
+  "SENDING",
+  "SENT",
+  "DELIVERED",
+  "FAILED",
+  "BOUNCED",
+  "COMPLAINED",
+  "UNSUBSCRIBED",
 ]);
 
 export const queryCampaignRecipientsSchema = z.object({
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
-  status: z.union([deliveryStatusSchema, z.literal('ALL')]).optional(),
+  status: z.union([deliveryStatusSchema, z.literal("ALL")]).optional(),
   search: z.string().optional(),
 });
 
@@ -89,7 +89,7 @@ export const audienceDefinitionSchema = z
       (data.segmentIds?.length ?? 0) > 0,
     {
       message:
-        'At least one audience source (list, tag, or segment) must be selected',
+        "At least one audience source (list, tag, or segment) must be selected",
     },
   );
 
@@ -108,14 +108,14 @@ export const updateCampaignContentSchema = z.object({
   subject: z
     .string()
     .trim()
-    .min(1, 'Subject line is required')
-    .max(998, 'Subject must be less than 998 characters')
+    .min(1, "Subject line is required")
+    .max(998, "Subject must be less than 998 characters")
     .optional()
     .nullable(),
   previewText: z
     .string()
     .trim()
-    .max(200, 'Preview text must be less than 200 characters')
+    .max(200, "Preview text must be less than 200 characters")
     .optional()
     .nullable(),
   builderContent: builderContentSchema.optional().nullable(),
@@ -137,7 +137,7 @@ export interface AudienceSnapshot {
 }
 
 export const sendTestEmailSchema = z.object({
-  email: z.string().email('Valid email address is required'),
+  email: z.string().email("Valid email address is required"),
 });
 
 export const scheduleCampaignSchema = z.object({
@@ -153,23 +153,23 @@ export interface CampaignProgress {
   percentage: number;
 }
 
-export type CampaignEventActorType = 'USER' | 'SYSTEM' | 'WORKER';
+export type CampaignEventActorType = "USER" | "SYSTEM" | "WORKER";
 export type CampaignEventType =
-  | 'CREATED'
-  | 'AUDIENCE_UPDATED'
-  | 'CONTENT_UPDATED'
-  | 'READY_FOR_DELIVERY'
-  | 'SCHEDULED'
-  | 'STARTED'
-  | 'PAUSED'
-  | 'RESUMED'
-  | 'COMPLETED'
-  | 'FAILED'
-  | 'CANCELLED'
-  | 'RETRIED';
+  | "CREATED"
+  | "AUDIENCE_UPDATED"
+  | "CONTENT_UPDATED"
+  | "READY_FOR_DELIVERY"
+  | "SCHEDULED"
+  | "STARTED"
+  | "PAUSED"
+  | "RESUMED"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED"
+  | "RETRIED";
 
 export interface CampaignReadinessError {
-  field: 'details' | 'audience' | 'content';
+  field: "details" | "audience" | "content";
   message: string;
 }
 

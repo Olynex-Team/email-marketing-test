@@ -1,10 +1,10 @@
-import { getAccountSettings } from '../../../lib/actions/settings';
-import { getSenderIdentities } from '../../../lib/actions/sender-identities';
-import { getEmailProviders } from '../../../lib/actions/email-providers';
-import { getDomains } from '../../../lib/actions/domains';
-import { SettingsClient } from '../../../components/pages/settings/settings-client';
+import { getAccountSettings } from "../../../lib/actions/settings";
+import { getSenderIdentities } from "../../../lib/actions/sender-identities";
+import { getEmailProviders } from "../../../lib/actions/email-providers";
+import { getDomains } from "../../../lib/actions/domains";
+import { SettingsClient } from "../../../components/pages/settings/settings-client";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const [settingsRes, sendersRes, providersRes, domainsRes] = await Promise.all(
@@ -17,11 +17,11 @@ export default async function SettingsPage() {
   );
 
   const defaultFallbackSettings = {
-    id: '',
-    accountId: 'default',
-    accountName: 'Default Account',
+    id: "",
+    accountId: "default",
+    accountName: "Default Account",
     billingEmail: null,
-    organizationName: 'My Organization',
+    organizationName: "My Organization",
     logoUrl: null,
     websiteUrl: null,
     supportEmail: null,
@@ -31,17 +31,17 @@ export default async function SettingsPage() {
     postalCode: null,
     country: null,
     industry: null,
-    primaryColor: '#4f46e5',
-    secondaryColor: '#06b6d4',
+    primaryColor: "#4f46e5",
+    secondaryColor: "#06b6d4",
     faviconUrl: null,
     emailFooterText: null,
     emailFooterHtml: null,
     showPoweredBy: true,
-    timezone: 'UTC',
-    language: 'en',
-    dateFormat: 'YYYY_MM_DD' as const,
-    timeFormat: 'H24' as const,
-    currency: 'USD',
+    timezone: "UTC",
+    language: "en",
+    dateFormat: "YYYY_MM_DD" as const,
+    timeFormat: "H24" as const,
+    currency: "USD",
     notifyCampaignCompleted: true,
     notifyCampaignFailed: true,
     notifyImportFinished: true,
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
     notifyDomainVerification: true,
     notifySecurityAlerts: true,
     notificationEmail: null,
-    notificationChannel: 'EMAIL' as const,
+    notificationChannel: "EMAIL" as const,
     trackOpens: true,
     trackClicks: true,
     trackReplies: false,
@@ -61,13 +61,13 @@ export default async function SettingsPage() {
     customTrackingDomain: null,
     twoFactorRequired: false,
     sessionTimeoutMinutes: 1440,
-    passwordPolicy: 'STANDARD' as const,
+    passwordPolicy: "STANDARD" as const,
     allowedIpRanges: null,
     defaultSenderIdentityId: null,
     defaultEmailProviderId: null,
     defaultSendingDomain: null,
-    defaultDashboardView: 'OVERVIEW' as const,
-    defaultCampaignView: 'LIST' as const,
+    defaultDashboardView: "OVERVIEW" as const,
+    defaultCampaignView: "LIST" as const,
     defaultPageSize: 10,
     allowMemberInvites: true,
     featureFlags: {},
@@ -84,7 +84,7 @@ export default async function SettingsPage() {
   const verifiedSenders =
     sendersRes.success && sendersRes.data?.items
       ? sendersRes.data.items
-          .filter((s: any) => s.status === 'VERIFIED')
+          .filter((s: any) => s.status === "VERIFIED")
           .map((s: any) => ({
             id: s.id,
             name: s.name,
@@ -96,7 +96,7 @@ export default async function SettingsPage() {
   const activeProviders =
     providersRes.success && providersRes.data?.items
       ? providersRes.data.items
-          .filter((p: any) => p.status === 'ACTIVE')
+          .filter((p: any) => p.status === "ACTIVE")
           .map((p: any) => ({
             id: p.id,
             name: p.name,
@@ -110,9 +110,9 @@ export default async function SettingsPage() {
       ? domainsRes.data
           .filter(
             (d: any) =>
-              d.status === 'ACTIVE' &&
-              d.verificationStatus === 'VERIFIED' &&
-              d.purposes.includes('TRACKING'),
+              d.status === "ACTIVE" &&
+              d.verificationStatus === "VERIFIED" &&
+              d.purposes.includes("TRACKING"),
           )
           .map((d: any) => ({
             id: d.id,
@@ -125,9 +125,9 @@ export default async function SettingsPage() {
       ? domainsRes.data
           .filter(
             (d: any) =>
-              d.status === 'ACTIVE' &&
-              d.verificationStatus === 'VERIFIED' &&
-              d.purposes.includes('SENDING'),
+              d.status === "ACTIVE" &&
+              d.verificationStatus === "VERIFIED" &&
+              d.purposes.includes("SENDING"),
           )
           .map((d: any) => ({
             id: d.id,

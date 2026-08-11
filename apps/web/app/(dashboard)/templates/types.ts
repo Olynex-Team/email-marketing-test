@@ -1,7 +1,7 @@
-import type { BuilderContent } from '@repo/validation';
+import type { BuilderContent } from "@repo/validation";
 
-export type TemplateType = 'HTML' | 'BUILDER';
-export type TemplateStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+export type TemplateType = "HTML" | "BUILDER";
+export type TemplateStatus = "DRAFT" | "ACTIVE" | "ARCHIVED";
 
 export interface Template {
   id: string;

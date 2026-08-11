@@ -1,12 +1,11 @@
-import {
-  Injectable,
-  NotFoundException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { prisma, WebhookEndpoint } from '@repo/database';
 import * as crypto from 'crypto';
 import { encryptCredentials } from '@repo/email';
-import type { CreateOutboundWebhookDto, UpdateOutboundWebhookDto } from './dto/outbound-webhooks.dto';
+import type {
+  CreateOutboundWebhookDto,
+  UpdateOutboundWebhookDto,
+} from './dto/outbound-webhooks.dto';
 
 @Injectable()
 export class OutboundWebhooksService {
@@ -111,7 +110,11 @@ export class OutboundWebhooksService {
   /**
    * Updates a webhook endpoint.
    */
-  async updateWebhook(accountId: string, id: string, dto: UpdateOutboundWebhookDto) {
+  async updateWebhook(
+    accountId: string,
+    id: string,
+    dto: UpdateOutboundWebhookDto,
+  ) {
     // Verify existence and ownership
     const existing = await prisma.webhookEndpoint.findFirst({
       where: { id, accountId },

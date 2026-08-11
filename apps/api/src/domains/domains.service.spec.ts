@@ -48,9 +48,18 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
 
   describe('updateDomain - Provider Change Handling', () => {
     it('preserves DNS records when provider does not change', async () => {
-      const mockDomain = { id: 'd1', accountId: 'a1', providerId: 'prov1', dnsRecords: [{ purpose: 'DKIM' }] };
-      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(mockDomain);
-      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(mockDomain);
+      const mockDomain = {
+        id: 'd1',
+        accountId: 'a1',
+        providerId: 'prov1',
+        dnsRecords: [{ purpose: 'DKIM' }],
+      };
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
+      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
 
       await service.updateDomain('a1', 'd1', { providerId: 'prov1' });
 
@@ -59,7 +68,7 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
           data: expect.objectContaining({
             dnsRecords: undefined, // no change to dnsRecords
           }),
-        })
+        }),
       );
     });
 
@@ -70,8 +79,12 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
         providerId: 'prov1',
         dnsRecords: [{ purpose: 'DKIM' }, { purpose: 'TRACKING' }],
       };
-      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(mockDomain);
-      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(mockDomain);
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
+      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
 
       await service.updateDomain('a1', 'd1', { providerId: 'prov2' });
 
@@ -80,7 +93,7 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
           data: expect.objectContaining({
             dnsRecords: [{ purpose: 'TRACKING' }],
           }),
-        })
+        }),
       );
     });
 
@@ -91,8 +104,12 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
         providerId: 'prov1',
         dnsRecords: [{ purpose: 'DKIM' }, { purpose: 'TRACKING' }],
       };
-      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(mockDomain);
-      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(mockDomain);
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
+      (prisma.domainVerification.update as jest.Mock).mockResolvedValue(
+        mockDomain,
+      );
 
       await service.updateDomain('a1', 'd1', { providerId: null });
 
@@ -101,7 +118,7 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
           data: expect.objectContaining({
             dnsRecords: [{ purpose: 'TRACKING' }],
           }),
-        })
+        }),
       );
     });
   });
@@ -188,9 +205,7 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
       (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({
         ...baseRecord,
         providerId: 'some-prov',
-        dnsRecords: [
-          { purpose: 'CUSTOM', required: true, status: 'MISSING' },
-        ],
+        dnsRecords: [{ purpose: 'CUSTOM', required: true, status: 'MISSING' }],
       });
 
       emailProvidersService.getProviderInstance.mockResolvedValue({
@@ -199,7 +214,9 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
 
       const result = await service.checkSendingEligibility('a1', 'test.com');
       expect(result.isEligible).toBe(false);
-      expect(result.reason).toBe('Required provider DNS records have not been verified');
+      expect(result.reason).toBe(
+        'Required provider DNS records have not been verified',
+      );
     });
 
     it('allows sending when SPF is missing (informational only)', async () => {

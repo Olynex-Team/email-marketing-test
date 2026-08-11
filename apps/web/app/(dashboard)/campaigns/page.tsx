@@ -1,12 +1,12 @@
-import React from 'react';
-import { serverFetch } from '../../../lib/api/server';
-import { CampaignsTable } from '../../../components/pages/campaigns/campaigns-table';
-import type { CampaignsResponse } from './types';
+import React from "react";
+import { serverFetch } from "../../../lib/api/server";
+import { CampaignsTable } from "../../../components/pages/campaigns/campaigns-table";
+import type { CampaignsResponse } from "./types";
 
 export const metadata = {
-  title: 'Campaigns | Olynex',
+  title: "Campaigns | Olynex",
   description:
-    'Create, schedule, and track email campaigns to engage your audience.',
+    "Create, schedule, and track email campaigns to engage your audience.",
 };
 
 export default async function CampaignsPage({
@@ -16,8 +16,8 @@ export default async function CampaignsPage({
 }) {
   const resolved = await searchParams;
   const page = Number(resolved.page) || 1;
-  const search = (resolved.search as string) || '';
-  const status = (resolved.status as string) || '';
+  const search = (resolved.search as string) || "";
+  const status = (resolved.status as string) || "";
 
   let campaignsRes: CampaignsResponse = {
     data: [],
@@ -26,14 +26,14 @@ export default async function CampaignsPage({
 
   try {
     const query = new URLSearchParams();
-    query.set('page', String(page));
-    query.set('limit', '10');
-    if (search) query.set('search', search);
-    if (status) query.set('status', status);
+    query.set("page", String(page));
+    query.set("limit", "10");
+    if (search) query.set("search", search);
+    if (status) query.set("status", status);
 
     campaignsRes = await serverFetch<CampaignsResponse>(
       `/campaigns?${query.toString()}`,
-      { cache: 'no-store' },
+      { cache: "no-store" },
     );
   } catch {
     // Silently fall back to empty state

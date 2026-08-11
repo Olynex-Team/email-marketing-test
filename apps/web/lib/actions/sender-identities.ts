@@ -1,44 +1,44 @@
-'use server';
+"use server";
 
-import { serverFetch } from '../api/server';
-import { revalidatePath } from 'next/cache';
+import { serverFetch } from "../api/server";
+import { revalidatePath } from "next/cache";
 import type {
   SenderIdentityT,
   SenderIdentitiesResponseT,
   VerifySenderResultT,
-} from '../../types/sender-identities';
+} from "../../types/sender-identities";
 import type {
   CreateSenderIdentityDto,
   UpdateSenderIdentityDto,
   QuerySenderIdentitiesDto,
   TestSenderIdentityDto,
-} from '@repo/validation';
+} from "@repo/validation";
 
 export async function getSenderIdentities(
   query?: Partial<QuerySenderIdentitiesDto>,
 ) {
   try {
     const params = new URLSearchParams();
-    if (query?.page) params.append('page', String(query.page));
-    if (query?.limit) params.append('limit', String(query.limit));
-    if (query?.search) params.append('search', query.search);
-    if (query?.status) params.append('status', query.status);
-    if (query?.providerId) params.append('providerId', query.providerId);
+    if (query?.page) params.append("page", String(query.page));
+    if (query?.limit) params.append("limit", String(query.limit));
+    if (query?.search) params.append("search", query.search);
+    if (query?.status) params.append("status", query.status);
+    if (query?.providerId) params.append("providerId", query.providerId);
 
     const queryString = params.toString();
     const endpoint = queryString
       ? `/sender-identities?${queryString}`
-      : '/sender-identities';
+      : "/sender-identities";
 
     const result = await serverFetch<SenderIdentitiesResponseT>(endpoint, {
-      cache: 'no-store',
+      cache: "no-store",
     });
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to fetch sender identities';
+        : "Failed to fetch sender identities";
     return { success: false, error: message };
   }
 }
@@ -48,7 +48,7 @@ export async function getSenderIdentity(id: string) {
     const result = await serverFetch<SenderIdentityT>(
       `/sender-identities/${id}`,
       {
-        cache: 'no-store',
+        cache: "no-store",
       },
     );
     return { success: true, data: result };
@@ -56,24 +56,24 @@ export async function getSenderIdentity(id: string) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to fetch sender identity';
+        : "Failed to fetch sender identity";
     return { success: false, error: message };
   }
 }
 
 export async function createSenderIdentity(data: CreateSenderIdentityDto) {
   try {
-    const result = await serverFetch<SenderIdentityT>('/sender-identities', {
-      method: 'POST',
+    const result = await serverFetch<SenderIdentityT>("/sender-identities", {
+      method: "POST",
       body: data,
     });
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to create sender identity';
+        : "Failed to create sender identity";
     return { success: false, error: message };
   }
 }
@@ -86,17 +86,17 @@ export async function updateSenderIdentity(
     const result = await serverFetch<SenderIdentityT>(
       `/sender-identities/${id}`,
       {
-        method: 'PATCH',
+        method: "PATCH",
         body: data,
       },
     );
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to update sender identity';
+        : "Failed to update sender identity";
     return { success: false, error: message };
   }
 }
@@ -106,16 +106,16 @@ export async function deleteSenderIdentity(id: string) {
     const result = await serverFetch<{ success: boolean; message: string }>(
       `/sender-identities/${id}`,
       {
-        method: 'DELETE',
+        method: "DELETE",
       },
     );
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to delete sender identity';
+        : "Failed to delete sender identity";
     return { success: false, error: message };
   }
 }
@@ -125,16 +125,16 @@ export async function verifySenderIdentity(id: string) {
     const result = await serverFetch<VerifySenderResultT>(
       `/sender-identities/${id}/verify`,
       {
-        method: 'POST',
+        method: "POST",
       },
     );
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to verify sender identity';
+        : "Failed to verify sender identity";
     return { success: false, error: message };
   }
 }
@@ -144,16 +144,16 @@ export async function setDefaultSenderIdentity(id: string) {
     const result = await serverFetch<SenderIdentityT>(
       `/sender-identities/${id}/default`,
       {
-        method: 'POST',
+        method: "POST",
       },
     );
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
       error instanceof Error
         ? error.message
-        : 'Failed to set default sender identity';
+        : "Failed to set default sender identity";
     return { success: false, error: message };
   }
 }
@@ -168,14 +168,14 @@ export async function testSenderIdentity(
       messageId?: string;
       message: string;
     }>(`/sender-identities/${id}/test`, {
-      method: 'POST',
+      method: "POST",
       body: data,
     });
-    revalidatePath('/settings/sender-identities');
+    revalidatePath("/settings/sender-identities");
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to send test email';
+      error instanceof Error ? error.message : "Failed to send test email";
     return { success: false, error: message };
   }
 }

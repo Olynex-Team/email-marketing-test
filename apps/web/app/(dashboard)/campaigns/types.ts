@@ -20,7 +20,7 @@ import type {
   CampaignReadinessError,
   CampaignReadinessChecks,
   CampaignReadinessResponse,
-} from '@repo/validation';
+} from "@repo/validation";
 
 export type {
   CampaignStatus,
@@ -144,7 +144,7 @@ export interface CampaignAudienceData {
 }
 
 export interface AudienceContactSource {
-  type: 'LIST' | 'TAG' | 'SEGMENT';
+  type: "LIST" | "TAG" | "SEGMENT";
   name: string;
   color?: string | null;
 }
@@ -240,5 +240,3 @@ export interface CampaignEventsResponse {
   data: CampaignEventItem[];
   total: number;
 }
-
-

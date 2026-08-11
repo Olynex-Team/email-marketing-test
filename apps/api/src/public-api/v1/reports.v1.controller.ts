@@ -27,10 +27,7 @@ import {
 @Throttle({ default: { limit: 120, ttl: 60000 } })
 @Controller('v1/reports')
 @UseGuards(ApiKeyGuard, ScopesGuard, PublicApiThrottlerGuard)
-@UseInterceptors(
-  PublicApiResponseInterceptor,
-  ApiUsageInterceptor,
-)
+@UseInterceptors(PublicApiResponseInterceptor, ApiUsageInterceptor)
 @UseFilters(PublicApiExceptionFilter)
 export class ReportsV1Controller {
   constructor(private readonly reportsService: ReportsService) {}

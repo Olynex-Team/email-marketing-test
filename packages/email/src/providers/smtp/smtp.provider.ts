@@ -1,19 +1,19 @@
-import nodemailer, { type Transporter } from 'nodemailer';
+import nodemailer, { type Transporter } from "nodemailer";
 import type {
   EmailProvider,
   EmailSendOptions,
   EmailSendResult,
   TestConnectionResult,
   VerifySenderIdentityResult,
-} from '../email-provider.interface';
-import type { SmtpCredentials } from '../../types';
+} from "../email-provider.interface";
+import type { SmtpCredentials } from "../../types";
 
 export class SmtpProvider implements EmailProvider {
   private readonly transporter: Transporter;
 
   constructor(private readonly credentials: SmtpCredentials) {
     if (!credentials.host || !credentials.port) {
-      throw new Error('SMTP provider requires host and port');
+      throw new Error("SMTP provider requires host and port");
     }
 
     const isSecure =
@@ -49,7 +49,7 @@ export class SmtpProvider implements EmailProvider {
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
       const info = await this.transporter.sendMail({
-        from: options.from || 'noreply@example.com',
+        from: options.from || "noreply@example.com",
         to: options.to,
         subject: options.subject,
         html: options.html,
@@ -63,7 +63,7 @@ export class SmtpProvider implements EmailProvider {
       };
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'Unknown SMTP send error';
+        error instanceof Error ? error.message : "Unknown SMTP send error";
       return {
         success: false,
         error: errorMessage,
@@ -84,31 +84,35 @@ export class SmtpProvider implements EmailProvider {
       };
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'Failed to connect to SMTP server';
+        error instanceof Error
+          ? error.message
+          : "Failed to connect to SMTP server";
       return {
         success: false,
-        message: 'SMTP connection test failed',
+        message: "SMTP connection test failed",
         error: errorMessage,
       };
     }
   }
 
-  async verifySenderIdentity(email: string): Promise<VerifySenderIdentityResult> {
+  async verifySenderIdentity(
+    email: string,
+  ): Promise<VerifySenderIdentityResult> {
     try {
       await this.transporter.verify();
       return {
         success: true,
-        status: 'VERIFIED',
+        status: "VERIFIED",
         message: `SMTP transport verified for sender address ${email}.`,
       };
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : 'SMTP verification failed';
+        error instanceof Error ? error.message : "SMTP verification failed";
       return {
         success: false,
-        status: 'FAILED',
+        status: "FAILED",
         error: errorMessage,
-        message: 'Failed to verify SMTP sender identity.',
+        message: "Failed to verify SMTP sender identity.",
       };
     }
   }

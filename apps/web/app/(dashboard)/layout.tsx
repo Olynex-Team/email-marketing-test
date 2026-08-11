@@ -1,9 +1,9 @@
-import React, { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { AppSidebar } from '../../components/layout/app-sidebar';
-import { Header } from '../../components/layout/Header';
-import { serverFetch } from '../../lib/api/server';
-import { SidebarProvider, SidebarInset } from '@repo/ui/components/sidebar';
+import React, { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { AppSidebar } from "../../components/layout/app-sidebar";
+import { Header } from "../../components/layout/Header";
+import { serverFetch } from "../../lib/api/server";
+import { SidebarProvider, SidebarInset } from "@repo/ui/components/sidebar";
 
 interface AuthUser {
   id: string;
@@ -28,22 +28,22 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
   let user: AuthUser | null = null;
 
   try {
-    user = await serverFetch<AuthUser>('/auth/me', {
-      cache: 'no-store',
+    user = await serverFetch<AuthUser>("/auth/me", {
+      cache: "no-store",
     });
   } catch {
-    redirect('/login');
+    redirect("/login");
   }
 
   if (!user) {
-    redirect('/login');
+    redirect("/login");
   }
 
   return (
     <SidebarProvider>
       <AppSidebar
         user={{
-          name: user.fullName || 'Unknown',
+          name: user.fullName || "Unknown",
           email: user.email,
         }}
       />

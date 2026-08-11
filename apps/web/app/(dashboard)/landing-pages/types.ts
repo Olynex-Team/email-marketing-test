@@ -1,4 +1,4 @@
-export type LandingPageStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type LandingPageStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export interface LandingPageMetrics {
   views: number;

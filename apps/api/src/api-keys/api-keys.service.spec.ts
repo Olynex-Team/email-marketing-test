@@ -96,7 +96,9 @@ describe('ApiKeysService', () => {
       };
 
       jest.spyOn(prisma.apiKey, 'findUnique').mockResolvedValue(mockKey as any);
-      const updateSpy = jest.spyOn(prisma.apiKey, 'update').mockResolvedValue(mockKey as any);
+      const updateSpy = jest
+        .spyOn(prisma.apiKey, 'update')
+        .mockResolvedValue(mockKey as any);
 
       const result = await service.verifyKey('emp_live_expired123');
       expect(result).toBeNull();
@@ -112,7 +114,9 @@ describe('ApiKeysService', () => {
   describe('createKey', () => {
     it('should create an active API key and return secretKey once', async () => {
       jest.spyOn(prisma.apiKey, 'findFirst').mockResolvedValue(null);
-      jest.spyOn(prisma.apiKey, 'create').mockImplementation((async (args: any) => ({
+      jest.spyOn(prisma.apiKey, 'create').mockImplementation((async (
+        args: any,
+      ) => ({
         id: 'new_key_id',
         accountId: args.data.accountId,
         name: args.data.name,
@@ -142,7 +146,9 @@ describe('ApiKeysService', () => {
     });
 
     it('should reject duplicate active key name in the same account', async () => {
-      jest.spyOn(prisma.apiKey, 'findFirst').mockResolvedValue({ id: 'existing' } as any);
+      jest
+        .spyOn(prisma.apiKey, 'findFirst')
+        .mockResolvedValue({ id: 'existing' } as any);
 
       await expect(
         service.createKey('acc_1', 'user_1', {
@@ -187,8 +193,12 @@ describe('ApiKeysService', () => {
       };
 
       jest.spyOn(prisma.apiKey, 'findFirst').mockResolvedValue(oldKey as any);
-      jest.spyOn(prisma.apiKey, 'update').mockResolvedValue({ ...oldKey, status: ApiKeyStatus.REVOKED } as any);
-      jest.spyOn(prisma.apiKey, 'create').mockImplementation((async (args: any) => ({
+      jest
+        .spyOn(prisma.apiKey, 'update')
+        .mockResolvedValue({ ...oldKey, status: ApiKeyStatus.REVOKED } as any);
+      jest.spyOn(prisma.apiKey, 'create').mockImplementation((async (
+        args: any,
+      ) => ({
         id: 'new_key',
         ...args.data,
         createdAt: new Date(),
@@ -196,7 +206,9 @@ describe('ApiKeysService', () => {
       })) as any);
       jest.spyOn(prisma.apiAuditLog, 'create').mockResolvedValue({} as any);
 
-      const result = await service.rotateKey('acc_1', 'old_key', 'user_1', { expiresInDays: 30 });
+      const result = await service.rotateKey('acc_1', 'old_key', 'user_1', {
+        expiresInDays: 30,
+      });
       expect(result.id).toBe('new_key');
       expect(result.scopes).toEqual(['campaigns:read', 'campaigns:write']);
       expect(result.secretKey).toBeDefined();

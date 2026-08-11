@@ -13,9 +13,10 @@ export interface PublicApiResponse<T> {
 }
 
 @Injectable()
-export class PublicApiResponseInterceptor<T>
-  implements NestInterceptor<T, PublicApiResponse<T>>
-{
+export class PublicApiResponseInterceptor<T> implements NestInterceptor<
+  T,
+  PublicApiResponse<T>
+> {
   intercept(
     _context: ExecutionContext,
     next: CallHandler,

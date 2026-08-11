@@ -1,7 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { OutboundWebhooksController } from './outbound-webhooks.controller';
 import { OutboundWebhooksService } from './outbound-webhooks.service';
-import type { CreateOutboundWebhookDto, UpdateOutboundWebhookDto } from './dto/outbound-webhooks.dto';
+import type {
+  CreateOutboundWebhookDto,
+  UpdateOutboundWebhookDto,
+} from './dto/outbound-webhooks.dto';
 
 describe('OutboundWebhooksController', () => {
   let controller: OutboundWebhooksController;
@@ -25,14 +28,21 @@ describe('OutboundWebhooksController', () => {
       ],
     }).compile();
 
-    controller = module.get<OutboundWebhooksController>(OutboundWebhooksController);
+    controller = module.get<OutboundWebhooksController>(
+      OutboundWebhooksController,
+    );
     service = module.get<OutboundWebhooksService>(OutboundWebhooksService);
   });
 
   const mockUser = { accountId: 'acc_1', id: 'user_1' };
 
   it('should call createWebhook with accountId from user', async () => {
-    const dto: CreateOutboundWebhookDto = { name: 'Test', url: 'https://test.com', events: ['transactional.email.sent' as any], enabled: true };
+    const dto: CreateOutboundWebhookDto = {
+      name: 'Test',
+      url: 'https://test.com',
+      events: ['transactional.email.sent' as any],
+      enabled: true,
+    };
     await controller.create(mockUser, dto);
     expect(service.createWebhook).toHaveBeenCalledWith('acc_1', dto);
   });

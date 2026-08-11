@@ -22,7 +22,11 @@ export class ApiKeysService {
    * Centralized cryptographic key generator.
    * Generates a high-entropy secret key with 'emp_live_' prefix.
    */
-  generateSecretKey(): { secretKey: string; keyPrefix: string; keyHash: string } {
+  generateSecretKey(): {
+    secretKey: string;
+    keyPrefix: string;
+    keyHash: string;
+  } {
     const entropy = crypto.randomBytes(32).toString('base64url');
     const secretKey = `emp_live_${entropy}`;
     const keyPrefix = `emp_live_${entropy.slice(0, 8)}...`;
@@ -49,7 +53,10 @@ export class ApiKeysService {
     }
 
     const trimmedKey = rawKey.trim();
-    if (!trimmedKey.startsWith('emp_live_') && !trimmedKey.startsWith('emp_test_')) {
+    if (
+      !trimmedKey.startsWith('emp_live_') &&
+      !trimmedKey.startsWith('emp_test_')
+    ) {
       return null;
     }
 
@@ -77,7 +84,9 @@ export class ApiKeysService {
             where: { id: apiKey.id },
             data: { status: ApiKeyStatus.EXPIRED },
           })
-          .catch((err) => this.logger.error(`Failed to mark key as expired: ${err.message}`));
+          .catch((err) =>
+            this.logger.error(`Failed to mark key as expired: ${err.message}`),
+          );
       }
       return null;
     }
@@ -92,7 +101,9 @@ export class ApiKeysService {
         where: { id: apiKey.id },
         data: { lastUsedAt: new Date() },
       })
-      .catch((err) => this.logger.error(`Failed to update lastUsedAt: ${err.message}`));
+      .catch((err) =>
+        this.logger.error(`Failed to update lastUsedAt: ${err.message}`),
+      );
 
     return apiKey;
   }
@@ -322,7 +333,9 @@ export class ApiKeysService {
     // Calculate new expiration if requested
     let newExpiresAt: Date | null = null;
     if (dto.expiresInDays) {
-      newExpiresAt = new Date(Date.now() + dto.expiresInDays * 24 * 60 * 60 * 1000);
+      newExpiresAt = new Date(
+        Date.now() + dto.expiresInDays * 24 * 60 * 60 * 1000,
+      );
     } else {
       newExpiresAt = oldKey.expiresAt;
     }
@@ -395,7 +408,9 @@ export class ApiKeysService {
           actorId: data.actorId || null,
           ipAddress: data.ipAddress || null,
           userAgent: data.userAgent || null,
-          metadata: data.metadata ? (data.metadata as Prisma.InputJsonValue) : Prisma.JsonNull,
+          metadata: data.metadata
+            ? (data.metadata as Prisma.InputJsonValue)
+            : Prisma.JsonNull,
         },
       });
     } catch (err: any) {
@@ -437,7 +452,9 @@ export class ApiKeysService {
    * Deletes usage log entries older than specified retention period (default: 30 days).
    */
   async cleanupUsageLogs(daysToRetain = 30): Promise<{ deletedCount: number }> {
-    const cutoffDate = new Date(Date.now() - daysToRetain * 24 * 60 * 60 * 1000);
+    const cutoffDate = new Date(
+      Date.now() - daysToRetain * 24 * 60 * 60 * 1000,
+    );
     const result = await prisma.apiUsageLog.deleteMany({
       where: {
         createdAt: { lt: cutoffDate },

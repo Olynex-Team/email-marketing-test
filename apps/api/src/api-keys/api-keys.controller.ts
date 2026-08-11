@@ -37,7 +37,11 @@ export class ApiKeysController {
   @Post()
   @UsePipes(new ZodValidationPipe(createApiKeySchema))
   create(@CurrentUser() user: any, @Body() dto: CreateApiKeyDto) {
-    return this.apiKeysService.createKey(user.accountId || user.id, user.id, dto);
+    return this.apiKeysService.createKey(
+      user.accountId || user.id,
+      user.id,
+      dto,
+    );
   }
 
   @Get()
@@ -53,12 +57,20 @@ export class ApiKeysController {
 
   @Delete(':id')
   revoke(@CurrentUser() user: any, @Param('id') id: string) {
-    return this.apiKeysService.revokeKey(user.accountId || user.id, id, user.id);
+    return this.apiKeysService.revokeKey(
+      user.accountId || user.id,
+      id,
+      user.id,
+    );
   }
 
   @Post(':id/revoke')
   revokePost(@CurrentUser() user: any, @Param('id') id: string) {
-    return this.apiKeysService.revokeKey(user.accountId || user.id, id, user.id);
+    return this.apiKeysService.revokeKey(
+      user.accountId || user.id,
+      id,
+      user.id,
+    );
   }
 
   @Post(':id/rotate')
@@ -68,6 +80,11 @@ export class ApiKeysController {
     @Param('id') id: string,
     @Body() dto: RotateApiKeyDto,
   ) {
-    return this.apiKeysService.rotateKey(user.accountId || user.id, id, user.id, dto);
+    return this.apiKeysService.rotateKey(
+      user.accountId || user.id,
+      id,
+      user.id,
+      dto,
+    );
   }
 }

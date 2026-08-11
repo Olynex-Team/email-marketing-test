@@ -2,7 +2,8 @@ import { sanitizeHtml } from '@repo/validation';
 
 describe('sanitizeHtml', () => {
   it('should strip <script> tags and executable JavaScript', () => {
-    const maliciousHtml = '<div>Hello</div><script>alert("xss")</script><p>World</p>';
+    const maliciousHtml =
+      '<div>Hello</div><script>alert("xss")</script><p>World</p>';
     const sanitized = sanitizeHtml(maliciousHtml);
     expect(sanitized).not.toContain('<script>');
     expect(sanitized).not.toContain('alert("xss")');
@@ -11,7 +12,8 @@ describe('sanitizeHtml', () => {
   });
 
   it('should strip event handlers like onerror and onclick', () => {
-    const maliciousHtml = '<img src="invalid.jpg" onerror="alert(1)" onclick="stealCookies()" />';
+    const maliciousHtml =
+      '<img src="invalid.jpg" onerror="alert(1)" onclick="stealCookies()" />';
     const sanitized = sanitizeHtml(maliciousHtml);
     expect(sanitized).not.toContain('onerror');
     expect(sanitized).not.toContain('onclick');

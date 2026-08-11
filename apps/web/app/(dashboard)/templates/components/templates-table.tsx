@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Plus,
@@ -15,9 +15,9 @@ import {
   LayoutTemplate,
   FileText,
   Sparkles,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
 import {
   Table,
   TableHeader,
@@ -25,14 +25,14 @@ import {
   TableHead,
   TableBody,
   TableCell,
-} from '@repo/ui/components/table';
+} from "@repo/ui/components/table";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -42,16 +42,16 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
   AlertDialogAction,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { TemplateDialog } from './template-dialog';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { TemplateDialog } from "./template-dialog";
 import {
   deleteTemplate,
   duplicateTemplate,
   updateTemplate,
-} from '../../../../lib/actions/templates';
-import type { TemplateSummary, TemplatesResponse } from '../types';
-import { TEMPLATE_STATUS_COLORS } from '../utils';
+} from "../../../../lib/actions/templates";
+import type { TemplateSummary, TemplatesResponse } from "../types";
+import { TEMPLATE_STATUS_COLORS } from "../utils";
 
 interface TemplatesTableProps {
   initialData: TemplatesResponse;
@@ -62,9 +62,9 @@ interface TemplatesTableProps {
 
 export function TemplatesTable({
   initialData,
-  initialSearch = '',
-  initialStatus = '',
-  initialType = '',
+  initialSearch = "",
+  initialStatus = "",
+  initialType = "",
 }: TemplatesTableProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -102,7 +102,7 @@ export function TemplatesTable({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateFilters({ search: search.trim() || undefined, page: '1' });
+    updateFilters({ search: search.trim() || undefined, page: "1" });
   };
 
   const handleDeleteConfirm = async () => {
@@ -114,10 +114,10 @@ export function TemplatesTable({
         toast.success(`Template "${deleteTarget.name}" deleted.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to delete template.');
+        toast.error(res.error || "Failed to delete template.");
       }
     } catch {
-      toast.error('An error occurred while deleting the template.');
+      toast.error("An error occurred while deleting the template.");
     } finally {
       setIsDeleting(false);
       setDeleteTarget(null);
@@ -129,16 +129,16 @@ export function TemplatesTable({
     setIsArchiving(true);
     try {
       const res = await updateTemplate(archiveTarget.id, {
-        status: 'ARCHIVED',
+        status: "ARCHIVED",
       });
       if (res.success) {
         toast.success(`Template "${archiveTarget.name}" archived.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to archive template.');
+        toast.error(res.error || "Failed to archive template.");
       }
     } catch {
-      toast.error('An error occurred while archiving the template.');
+      toast.error("An error occurred while archiving the template.");
     } finally {
       setIsArchiving(false);
       setArchiveTarget(null);
@@ -153,10 +153,10 @@ export function TemplatesTable({
         toast.success(`Created "${res.data.name}" as a copy.`);
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to duplicate template.');
+        toast.error(res.error || "Failed to duplicate template.");
       }
     } catch {
-      toast.error('An error occurred while duplicating the template.');
+      toast.error("An error occurred while duplicating the template.");
     } finally {
       setDuplicatingId(null);
     }
@@ -172,15 +172,15 @@ export function TemplatesTable({
             <Input
               placeholder="Search templates by name or subject..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
               className="pl-8 h-9 text-base"
             />
           </form>
 
           <select
             value={initialStatus}
-            onChange={e =>
-              updateFilters({ status: e.target.value || undefined, page: '1' })
+            onChange={(e) =>
+              updateFilters({ status: e.target.value || undefined, page: "1" })
             }
             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
@@ -192,8 +192,8 @@ export function TemplatesTable({
 
           <select
             value={initialType}
-            onChange={e =>
-              updateFilters({ type: e.target.value || undefined, page: '1' })
+            onChange={(e) =>
+              updateFilters({ type: e.target.value || undefined, page: "1" })
             }
             className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
@@ -242,8 +242,8 @@ export function TemplatesTable({
                     <p className="text-base font-medium">No templates found</p>
                     <p className="text-sm max-w-xs">
                       {initialSearch || initialStatus || initialType
-                        ? 'Try adjusting your filters.'
-                        : 'Create your first email template to get started.'}
+                        ? "Try adjusting your filters."
+                        : "Create your first email template to get started."}
                     </p>
                     {!initialSearch && !initialStatus && !initialType && (
                       <Button
@@ -263,7 +263,7 @@ export function TemplatesTable({
                 </TableCell>
               </TableRow>
             ) : (
-              templates.map(tpl => (
+              templates.map((tpl) => (
                 <TableRow
                   key={tpl.id}
                   className="hover:bg-muted/40 transition-colors"
@@ -286,7 +286,7 @@ export function TemplatesTable({
 
                   <TableCell>
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      {tpl.type === 'HTML' ? (
+                      {tpl.type === "HTML" ? (
                         <FileText className="h-3.5 w-3.5 text-primary" />
                       ) : (
                         <LayoutTemplate className="h-3.5 w-3.5 text-primary" />
@@ -311,17 +311,17 @@ export function TemplatesTable({
 
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(tpl.updatedAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
                     })}
                   </TableCell>
 
                   <TableCell className="text-sm text-muted-foreground">
                     {new Date(tpl.createdAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
                     })}
                   </TableCell>
 
@@ -370,11 +370,11 @@ export function TemplatesTable({
                           <Copy className="h-3.5 w-3.5 text-muted-foreground" />
                           <span>
                             {duplicatingId === tpl.id
-                              ? 'Duplicating...'
-                              : 'Duplicate'}
+                              ? "Duplicating..."
+                              : "Duplicate"}
                           </span>
                         </DropdownMenuItem>
-                        {tpl.status !== 'ARCHIVED' && (
+                        {tpl.status !== "ARCHIVED" && (
                           <DropdownMenuItem
                             onClick={() => setArchiveTarget(tpl)}
                             className="flex items-center gap-2 cursor-pointer"
@@ -405,8 +405,8 @@ export function TemplatesTable({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 pt-2">
           <span className="text-sm text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
             templates
           </span>
           <div className="flex items-center gap-1.5">
@@ -446,7 +446,7 @@ export function TemplatesTable({
       {/* Archive Confirmation */}
       <AlertDialog
         open={!!archiveTarget}
-        onOpenChange={open => !open && setArchiveTarget(null)}
+        onOpenChange={(open) => !open && setArchiveTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -463,7 +463,7 @@ export function TemplatesTable({
               onClick={handleArchiveConfirm}
               disabled={isArchiving}
             >
-              {isArchiving ? 'Archiving...' : 'Archive'}
+              {isArchiving ? "Archiving..." : "Archive"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -472,7 +472,7 @@ export function TemplatesTable({
       {/* Delete Confirmation */}
       <AlertDialog
         open={!!deleteTarget}
-        onOpenChange={open => !open && setDeleteTarget(null)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -490,7 +490,7 @@ export function TemplatesTable({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete'}
+              {isDeleting ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

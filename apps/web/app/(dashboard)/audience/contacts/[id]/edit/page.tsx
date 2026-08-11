@@ -1,10 +1,10 @@
-import { serverFetch } from '../../../../../../lib/api/server';
-import { notFound } from 'next/navigation';
-import { ContactT } from '@/types/contacts';
-import { ContactForm } from '@/components/pages/audience/contacts/contact-form';
+import { serverFetch } from "../../../../../../lib/api/server";
+import { notFound } from "next/navigation";
+import { ContactT } from "@/types/contacts";
+import { ContactForm } from "@/components/pages/audience/contacts/contact-form";
 
 export const metadata = {
-  title: 'Edit ContactT | Olynex',
+  title: "Edit ContactT | Olynex",
 };
 
 export default async function EditContactPage({

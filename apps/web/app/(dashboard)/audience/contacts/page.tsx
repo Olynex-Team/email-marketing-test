@@ -1,10 +1,10 @@
-import React from 'react';
-import { serverFetch } from '../../../../lib/api/server';
-import type { ContactsResponseT } from '../../../../types/contacts';
-import { ContactsTable } from '@/components/pages/audience/contacts/contacts-table';
+import React from "react";
+import { serverFetch } from "../../../../lib/api/server";
+import type { ContactsResponseT } from "../../../../types/contacts";
+import { ContactsTable } from "@/components/pages/audience/contacts/contacts-table";
 
 export const metadata = {
-  title: 'Contacts | Olynex',
+  title: "Contacts | Olynex",
 };
 
 export default async function ContactsPage({
@@ -14,12 +14,12 @@ export default async function ContactsPage({
 }) {
   const resolvedParams = await searchParams;
   const page = Number(resolvedParams.page) || 1;
-  const search = (resolvedParams.search as string) || '';
+  const search = (resolvedParams.search as string) || "";
 
   const res = await serverFetch<ContactsResponseT>(
     `/contacts?page=${page}&search=${search}`,
     {
-      cache: 'no-store', // Always fetch fresh data
+      cache: "no-store", // Always fetch fresh data
     },
   );
 

@@ -1,30 +1,30 @@
-import React from 'react';
-import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronLeft, Users, Calendar, Activity } from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
-import { Button } from '@repo/ui/components/button';
+import React from "react";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ChevronLeft, Users, Calendar, Activity } from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from '@repo/ui/components/card';
+} from "@repo/ui/components/card";
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from '@repo/ui/components/tabs';
-import { serverFetch } from '../../../../../lib/api/server';
-import { EmptyState } from '../../../../../components/ui/EmptyState';
-import { ListContactsTab } from '../../../../../components/pages/audience/lists/list-contacts-tab';
-import { ListHeaderActions } from '../../../../../components/pages/audience/lists/list-header-actions';
-import type { ListT, ListContactsResponseT } from '../../../../../types/lists';
+} from "@repo/ui/components/tabs";
+import { serverFetch } from "../../../../../lib/api/server";
+import { EmptyState } from "../../../../../components/ui/EmptyState";
+import { ListContactsTab } from "../../../../../components/pages/audience/lists/list-contacts-tab";
+import { ListHeaderActions } from "../../../../../components/pages/audience/lists/list-header-actions";
+import type { ListT, ListContactsResponseT } from "../../../../../types/lists";
 
 export const metadata = {
-  title: 'List Details | Olynex',
+  title: "List Details | Olynex",
 };
 
 export default async function ListDetailsPage({
@@ -37,7 +37,7 @@ export default async function ListDetailsPage({
   const { id } = await params;
   const resolvedSearchParams = await searchParams;
   const page = Number(resolvedSearchParams.page) || 1;
-  const search = (resolvedSearchParams.search as string) || '';
+  const search = (resolvedSearchParams.search as string) || "";
 
   let list: ListT | null = null;
   let contactsRes: ListContactsResponseT = {
@@ -47,10 +47,10 @@ export default async function ListDetailsPage({
 
   try {
     const [listData, contactsData] = await Promise.all([
-      serverFetch<ListT>(`/lists/${id}`, { cache: 'no-store' }),
+      serverFetch<ListT>(`/lists/${id}`, { cache: "no-store" }),
       serverFetch<ListContactsResponseT>(
         `/lists/${id}/contacts?page=${page}&search=${encodeURIComponent(search)}`,
-        { cache: 'no-store' },
+        { cache: "no-store" },
       ),
     ]);
 
@@ -90,7 +90,7 @@ export default async function ListDetailsPage({
                 {list.name}
               </CardTitle>
               <Badge
-                variant={list.status === 'ACTIVE' ? 'default' : 'secondary'}
+                variant={list.status === "ACTIVE" ? "default" : "secondary"}
               >
                 {list.status}
               </Badge>
@@ -118,11 +118,11 @@ export default async function ListDetailsPage({
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-foreground/70" />
               <span>
-                Created on{' '}
+                Created on{" "}
                 {new Date(list.createdAt).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
                 })}
               </span>
             </div>

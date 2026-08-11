@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from '@repo/ui/components/dialog';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/dialog";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Loader2,
   CheckCircle2,
@@ -19,12 +19,12 @@ import {
   Send,
   AlertTriangle,
   UserX,
-} from 'lucide-react';
-import { getRecipientTimeline } from '../../../../lib/actions/reports';
+} from "lucide-react";
+import { getRecipientTimeline } from "../../../../lib/actions/reports";
 import type {
   RecipientTimelineResponse,
   RecipientTimelineEvent,
-} from '@repo/validation';
+} from "@repo/validation";
 
 interface RecipientTimelineModalProps {
   campaignId: string;
@@ -48,15 +48,15 @@ export function RecipientTimelineModal({
       setLoading(true);
       setError(null);
       getRecipientTimeline(campaignId, recipientId)
-        .then(res => {
+        .then((res) => {
           if (res.success && res.data) {
             setData(res.data);
           } else {
-            setError(res.error || 'Failed to load timeline');
+            setError(res.error || "Failed to load timeline");
           }
         })
-        .catch(err => {
-          setError(err.message || 'Error loading timeline');
+        .catch((err) => {
+          setError(err.message || "Error loading timeline");
         })
         .finally(() => {
           setLoading(false);
@@ -68,21 +68,21 @@ export function RecipientTimelineModal({
 
   const getEventIcon = (type: string) => {
     switch (type) {
-      case 'DELIVERED':
+      case "DELIVERED":
         return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
-      case 'FAILED':
+      case "FAILED":
         return <XCircle className="h-4 w-4 text-rose-500" />;
-      case 'OPENED':
+      case "OPENED":
         return <Eye className="h-4 w-4 text-indigo-500" />;
-      case 'CLICKED':
+      case "CLICKED":
         return <MousePointer className="h-4 w-4 text-sky-500" />;
-      case 'BOUNCED':
-      case 'HARD_BOUNCE':
-      case 'SOFT_BOUNCE':
+      case "BOUNCED":
+      case "HARD_BOUNCE":
+      case "SOFT_BOUNCE":
         return <AlertTriangle className="h-4 w-4 text-amber-500" />;
-      case 'UNSUBSCRIBED':
+      case "UNSUBSCRIBED":
         return <UserX className="h-4 w-4 text-slate-500" />;
-      case 'DISPATCHED':
+      case "DISPATCHED":
       default:
         return <Send className="h-4 w-4 text-primary" />;
     }
@@ -117,7 +117,7 @@ export function RecipientTimelineModal({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="font-semibold text-foreground">
-                    {data.recipient.name || 'Unnamed Recipient'}
+                    {data.recipient.name || "Unnamed Recipient"}
                   </h4>
                   <p className="text-sm text-muted-foreground">
                     {data.recipient.email}
@@ -125,11 +125,11 @@ export function RecipientTimelineModal({
                 </div>
                 <Badge
                   variant={
-                    data.recipient.deliveryStatus === 'SENT'
-                      ? 'outline'
-                      : data.recipient.deliveryStatus === 'FAILED'
-                        ? 'destructive'
-                        : 'secondary'
+                    data.recipient.deliveryStatus === "SENT"
+                      ? "outline"
+                      : data.recipient.deliveryStatus === "FAILED"
+                        ? "destructive"
+                        : "secondary"
                   }
                   className="capitalize"
                 >

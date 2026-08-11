@@ -1,8 +1,8 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { getPublicForm } from '../../../../lib/actions/forms';
-import { PublicFormRenderer } from '../../../../components/forms/public-form-renderer';
-import { AlertCircle } from 'lucide-react';
+import React from "react";
+import type { Metadata } from "next";
+import { getPublicForm } from "../../../../lib/actions/forms";
+import { PublicFormRenderer } from "../../../../components/forms/public-form-renderer";
+import { AlertCircle } from "lucide-react";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -16,7 +16,7 @@ export async function generateMetadata({
 
   if (!res.success || !res.data) {
     return {
-      title: 'Form Unavailable',
+      title: "Form Unavailable",
     };
   }
 
@@ -35,7 +35,7 @@ export default async function EmbedFormPage({ params }: PageProps) {
         <AlertCircle className="h-5 w-5 text-destructive mb-2" />
         <p className="font-medium text-foreground">Form Unavailable</p>
         <p className="mt-1">
-          {res.error || 'This form is inactive or no longer available.'}
+          {res.error || "This form is inactive or no longer available."}
         </p>
       </div>
     );

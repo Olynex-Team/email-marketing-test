@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useTransition, useEffect } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import Link from 'next/link';
+import React, { useState, useTransition, useEffect } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import Link from "next/link";
 import {
   Table,
   TableBody,
@@ -10,10 +10,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
 import {
   Search,
   Users,
@@ -21,9 +21,9 @@ import {
   ChevronRight,
   ExternalLink,
   Info,
-} from 'lucide-react';
-import { EmptyState } from '../../../ui/EmptyState';
-import { SegmentContact } from '@/types/segments';
+} from "lucide-react";
+import { EmptyState } from "../../../ui/EmptyState";
+import { SegmentContact } from "@/types/segments";
 
 interface SegmentContactsTabProps {
   contacts: SegmentContact[];
@@ -44,7 +44,7 @@ export function SegmentContactsTab({
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
 
-  const currentSearch = searchParams.get('search') || '';
+  const currentSearch = searchParams.get("search") || "";
   const [searchValue, setSearchValue] = useState(currentSearch);
 
   // Sync search debounce
@@ -53,11 +53,11 @@ export function SegmentContactsTab({
       if (searchValue !== currentSearch) {
         const params = new URLSearchParams(searchParams.toString());
         if (searchValue) {
-          params.set('search', searchValue);
+          params.set("search", searchValue);
         } else {
-          params.delete('search');
+          params.delete("search");
         }
-        params.delete('page');
+        params.delete("page");
         startTransition(() => {
           router.push(`${pathname}?${params.toString()}`);
         });
@@ -69,7 +69,7 @@ export function SegmentContactsTab({
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set('page', newPage.toString());
+    params.set("page", newPage.toString());
     startTransition(() => {
       router.push(`${pathname}?${params.toString()}`);
     });
@@ -84,7 +84,7 @@ export function SegmentContactsTab({
           <Input
             placeholder="Search matching contacts..."
             value={searchValue}
-            onChange={e => setSearchValue(e.target.value)}
+            onChange={(e) => setSearchValue(e.target.value)}
             className="pl-9 h-9 text-base"
           />
         </div>
@@ -104,13 +104,13 @@ export function SegmentContactsTab({
             <EmptyState
               title={
                 searchValue
-                  ? 'No matching contacts found'
-                  : 'No contacts currently match this segment'
+                  ? "No matching contacts found"
+                  : "No contacts currently match this segment"
               }
               description={
                 searchValue
-                  ? 'Try searching with a different email, name, or company.'
-                  : 'As contacts in your audience match the defined rules, they will automatically appear here.'
+                  ? "Try searching with a different email, name, or company."
+                  : "As contacts in your audience match the defined rules, they will automatically appear here."
               }
               icon={Users}
             />
@@ -128,10 +128,10 @@ export function SegmentContactsTab({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {contacts.map(contact => {
+              {contacts.map((contact) => {
                 const fullName = [contact.firstName, contact.lastName]
                   .filter(Boolean)
-                  .join(' ');
+                  .join(" ");
 
                 return (
                   <TableRow key={contact.id} className="hover:bg-muted/40">
@@ -152,17 +152,17 @@ export function SegmentContactsTab({
                     </TableCell>
 
                     <TableCell className="text-base text-muted-foreground">
-                      {contact.company || '—'}
+                      {contact.company || "—"}
                     </TableCell>
 
                     <TableCell>
                       <Badge
                         variant={
-                          contact.status === 'SUBSCRIBED'
-                            ? 'default'
-                            : contact.status === 'UNSUBSCRIBED'
-                              ? 'secondary'
-                              : 'destructive'
+                          contact.status === "SUBSCRIBED"
+                            ? "default"
+                            : contact.status === "UNSUBSCRIBED"
+                              ? "secondary"
+                              : "destructive"
                         }
                         className="text-[11px]"
                       >
@@ -223,9 +223,9 @@ export function SegmentContactsTab({
                       {new Date(contact.createdAt).toLocaleDateString(
                         undefined,
                         {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
                         },
                       )}
                     </TableCell>

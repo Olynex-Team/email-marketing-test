@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Edit2,
   Copy,
@@ -15,15 +15,15 @@ import {
   Play,
   XCircle,
   RefreshCcw,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,8 +33,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
 import {
   deleteCampaign,
   duplicateCampaign,
@@ -43,9 +43,9 @@ import {
   resumeCampaign,
   cancelCampaign,
   retryCampaign,
-} from '../../../../../lib/actions/campaigns';
-import { CampaignDialog } from '../../../../../components/pages/campaigns/campaign-dialog';
-import type { Campaign } from '../../types';
+} from "../../../../../lib/actions/campaigns";
+import { CampaignDialog } from "../../../../../components/pages/campaigns/campaign-dialog";
+import type { Campaign } from "../../types";
 
 interface CampaignHeaderActionsProps {
   campaign: Campaign;
@@ -62,27 +62,27 @@ export function CampaignHeaderActions({
   const [isLoading, setIsLoading] = useState(false);
 
   const canPause =
-    campaign.status === 'SENDING' || campaign.status === 'QUEUED';
-  const canResume = campaign.status === 'PAUSED';
+    campaign.status === "SENDING" || campaign.status === "QUEUED";
+  const canResume = campaign.status === "PAUSED";
   const canCancel =
-    campaign.status === 'SCHEDULED' || campaign.status === 'QUEUED';
+    campaign.status === "SCHEDULED" || campaign.status === "QUEUED";
   const canRetry =
-    campaign.status === 'COMPLETED' ||
-    campaign.status === 'FAILED' ||
-    campaign.status === 'SENDING';
+    campaign.status === "COMPLETED" ||
+    campaign.status === "FAILED" ||
+    campaign.status === "SENDING";
 
   const handlePause = async () => {
     setIsLoading(true);
     try {
       const res = await pauseCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to pause campaign.');
+        toast.error(res.error || "Failed to pause campaign.");
         return;
       }
-      toast.success('Campaign paused.');
+      toast.success("Campaign paused.");
       router.refresh();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -93,13 +93,13 @@ export function CampaignHeaderActions({
     try {
       const res = await resumeCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to resume campaign.');
+        toast.error(res.error || "Failed to resume campaign.");
         return;
       }
-      toast.success('Campaign resumed.');
+      toast.success("Campaign resumed.");
       router.refresh();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -110,14 +110,14 @@ export function CampaignHeaderActions({
     try {
       const res = await cancelCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to cancel campaign.');
+        toast.error(res.error || "Failed to cancel campaign.");
         return;
       }
-      toast.success('Campaign cancelled.');
+      toast.success("Campaign cancelled.");
       setIsCancelOpen(false);
       router.refresh();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -128,14 +128,14 @@ export function CampaignHeaderActions({
     try {
       const res = await retryCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to retry failed recipients.');
+        toast.error(res.error || "Failed to retry failed recipients.");
         return;
       }
-      toast.success(res.data?.message || 'Retrying failed recipients.');
+      toast.success(res.data?.message || "Retrying failed recipients.");
       setIsRetryOpen(false);
       router.refresh();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +146,7 @@ export function CampaignHeaderActions({
     try {
       const res = await duplicateCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to duplicate campaign.');
+        toast.error(res.error || "Failed to duplicate campaign.");
         return;
       }
       toast.success(`Campaign duplicated as draft.`);
@@ -156,7 +156,7 @@ export function CampaignHeaderActions({
         router.refresh();
       }
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -167,13 +167,13 @@ export function CampaignHeaderActions({
     try {
       const res = await archiveCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to archive campaign.');
+        toast.error(res.error || "Failed to archive campaign.");
         return;
       }
       toast.success(`Campaign archived.`);
       router.refresh();
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -184,13 +184,13 @@ export function CampaignHeaderActions({
     try {
       const res = await deleteCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || 'Failed to delete campaign.');
+        toast.error(res.error || "Failed to delete campaign.");
         return;
       }
       toast.success(`Campaign deleted.`);
-      router.push('/campaigns');
+      router.push("/campaigns");
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -296,7 +296,7 @@ export function CampaignHeaderActions({
             <Copy className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
             Duplicate
           </DropdownMenuItem>
-          {campaign.status !== 'ARCHIVED' && (
+          {campaign.status !== "ARCHIVED" && (
             <DropdownMenuItem
               onClick={handleArchive}
               className="cursor-pointer"
@@ -350,7 +350,7 @@ export function CampaignHeaderActions({
                   Cancelling...
                 </>
               ) : (
-                'Cancel Campaign'
+                "Cancel Campaign"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -379,7 +379,7 @@ export function CampaignHeaderActions({
                   Enqueuing Retries...
                 </>
               ) : (
-                'Retry Failed'
+                "Retry Failed"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -409,7 +409,7 @@ export function CampaignHeaderActions({
                   Deleting...
                 </>
               ) : (
-                'Delete Campaign'
+                "Delete Campaign"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -1,4 +1,8 @@
-import { CreateWebhookInput, UpdateWebhookInput, WebhookEvent } from '@repo/validation';
+import {
+  CreateWebhookInput,
+  UpdateWebhookInput,
+  WebhookEvent,
+} from '@repo/validation';
 
 export class CreateOutboundWebhookDto implements CreateWebhookInput {
   name!: string;

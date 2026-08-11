@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from '@repo/ui/components/button';
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@repo/ui/components/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,12 +12,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { Pencil, Trash2, Archive, ArchiveRestore } from 'lucide-react';
-import { SegmentDialog } from './segment-dialog';
-import { deleteSegment, updateSegment } from '../../../../lib/actions/segments';
-import { SegmentT } from '@/types/segments';
+} from "@repo/ui/components/alert-dialog";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { Pencil, Trash2, Archive, ArchiveRestore } from "lucide-react";
+import { SegmentDialog } from "./segment-dialog";
+import { deleteSegment, updateSegment } from "../../../../lib/actions/segments";
+import { SegmentT } from "@/types/segments";
 
 export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
   const router = useRouter();
@@ -32,12 +32,12 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
       const res = await deleteSegment(segment.id);
       if (res.success) {
         toast.success(`Segment "${segment.name}" deleted successfully`);
-        router.push('/audience/segments');
+        router.push("/audience/segments");
       } else {
-        toast.error(res.error || 'Failed to delete segment');
+        toast.error(res.error || "Failed to delete segment");
       }
     } catch {
-      toast.error('An unexpected error occurred while deleting');
+      toast.error("An unexpected error occurred while deleting");
     } finally {
       setIsDeleting(false);
     }
@@ -45,19 +45,19 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
 
   const handleToggleStatus = async () => {
     setIsUpdating(true);
-    const newStatus = segment.status === 'ACTIVE' ? 'ARCHIVED' : 'ACTIVE';
+    const newStatus = segment.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE";
     try {
       const res = await updateSegment(segment.id, { status: newStatus });
       if (res.success) {
         toast.success(
-          `Segment ${newStatus === 'ARCHIVED' ? 'archived' : 'reactivated'} successfully`,
+          `Segment ${newStatus === "ARCHIVED" ? "archived" : "reactivated"} successfully`,
         );
         router.refresh();
       } else {
-        toast.error(res.error || 'Failed to update status');
+        toast.error(res.error || "Failed to update status");
       }
     } catch {
-      toast.error('An unexpected error occurred');
+      toast.error("An unexpected error occurred");
     } finally {
       setIsUpdating(false);
     }
@@ -83,7 +83,7 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
           onClick={handleToggleStatus}
           disabled={isUpdating}
         >
-          {segment.status === 'ACTIVE' ? (
+          {segment.status === "ACTIVE" ? (
             <>
               <Archive className="h-3.5 w-3.5 text-amber-500" />
               <span>Archive</span>
@@ -127,14 +127,14 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={e => {
+              onClick={(e) => {
                 e.preventDefault();
                 handleDelete();
               }}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Deleting...' : 'Delete SegmentT'}
+              {isDeleting ? "Deleting..." : "Delete SegmentT"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

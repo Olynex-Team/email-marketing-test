@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback } from "react";
 import {
   Send,
   CheckCircle2,
@@ -8,17 +8,17 @@ import {
   Clock,
   RotateCw,
   TrendingUp,
-} from 'lucide-react';
-import { Progress } from '@repo/ui/components/progress';
+} from "lucide-react";
+import { Progress } from "@repo/ui/components/progress";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardContent,
-} from '@repo/ui/components/card';
-import { Button } from '@repo/ui/components/button';
-import { getCampaignOverview } from '../../../../../lib/actions/campaigns';
-import type { CampaignOverviewData } from '../../types';
+} from "@repo/ui/components/card";
+import { Button } from "@repo/ui/components/button";
+import { getCampaignOverview } from "../../../../../lib/actions/campaigns";
+import type { CampaignOverviewData } from "../../types";
 
 interface CampaignProgressCardProps {
   initialData: CampaignOverviewData;
@@ -50,7 +50,7 @@ export function CampaignProgressCard({
   }, [initialData]);
 
   useEffect(() => {
-    if (data.status === 'SENDING' || data.status === 'QUEUED') {
+    if (data.status === "SENDING" || data.status === "QUEUED") {
       const interval = setInterval(() => {
         void refreshProgress();
       }, 3000);
@@ -59,9 +59,9 @@ export function CampaignProgressCard({
   }, [data.status, refreshProgress]);
 
   const { stats } = data;
-  const isComplete = data.status === 'COMPLETED' || data.status === 'SENT';
-  const isFailed = data.status === 'FAILED';
-  const isPaused = data.status === 'PAUSED';
+  const isComplete = data.status === "COMPLETED" || data.status === "SENT";
+  const isFailed = data.status === "FAILED";
+  const isPaused = data.status === "PAUSED";
 
   return (
     <Card className="shadow-xs border bg-card">
@@ -70,7 +70,7 @@ export function CampaignProgressCard({
           <CardTitle className="text-base font-semibold">
             Delivery Progress
           </CardTitle>
-          {data.status === 'SENDING' && (
+          {data.status === "SENDING" && (
             <span className="flex h-2 w-2 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
@@ -85,7 +85,7 @@ export function CampaignProgressCard({
           className="h-8 text-sm text-muted-foreground hover:text-foreground"
         >
           <RotateCw
-            className={`h-3.5 w-3.5 mr-1.5 ${isRefreshing ? 'animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 mr-1.5 ${isRefreshing ? "animate-spin" : ""}`}
           />
           Refresh
         </Button>
@@ -105,12 +105,12 @@ export function CampaignProgressCard({
             value={stats.percentage}
             className={`h-2.5 ${
               isFailed
-                ? 'bg-destructive/20'
+                ? "bg-destructive/20"
                 : isComplete
-                  ? 'bg-emerald-500/20'
+                  ? "bg-emerald-500/20"
                   : isPaused
-                    ? 'bg-amber-500/20'
-                    : 'bg-primary/20'
+                    ? "bg-amber-500/20"
+                    : "bg-primary/20"
             }`}
           />
         </div>

@@ -1,12 +1,12 @@
-export const AUTOMATION_QUEUE_NAME = 'automation';
+export const AUTOMATION_QUEUE_NAME = "automation";
 
 export enum AutomationJobActions {
   /** Enrolls a contact into a workflow */
-  ENROLL_CONTACT = 'automation-enroll-contact',
+  ENROLL_CONTACT = "automation-enroll-contact",
   /** Executes a specific node in a workflow execution */
-  EXECUTE_STEP = 'automation-execute-step',
+  EXECUTE_STEP = "automation-execute-step",
   /** Resumes execution after delay or wait timer expires */
-  RESUME_DELAYED_STEP = 'automation-resume-delayed-step',
+  RESUME_DELAYED_STEP = "automation-resume-delayed-step",
 }
 
 /** Payload for enrolling a contact into a workflow */

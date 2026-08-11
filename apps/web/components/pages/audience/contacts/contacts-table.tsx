@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -8,12 +8,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@repo/ui/components/table';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+} from "@repo/ui/components/table";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Plus,
@@ -23,22 +23,22 @@ import {
   Eye,
   Download,
   Upload,
-} from 'lucide-react';
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
-} from '@repo/ui/components/dropdown-menu';
+} from "@repo/ui/components/dropdown-menu";
 import {
   deleteContact,
   bulkDeleteContacts,
   exportContacts,
-} from '../../../../lib/actions/contacts';
-import { EmptyState } from '../../../ui/EmptyState';
-import { ExportProgressModal } from './export-progress-modal';
-import { ContactsMeta, ContactT } from '@/types/contacts';
+} from "../../../../lib/actions/contacts";
+import { EmptyState } from "../../../ui/EmptyState";
+import { ExportProgressModal } from "./export-progress-modal";
+import { ContactsMeta, ContactT } from "@/types/contacts";
 
 export function ContactsTable({
   contacts,
@@ -49,20 +49,20 @@ export function ContactsTable({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Export state
   const [exportJobId, setExportJobId] = useState<string | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [exportTitle, setExportTitle] = useState('Export Contacts');
+  const [exportTitle, setExportTitle] = useState("Export Contacts");
   const [isExporting, setIsExporting] = useState(false);
 
   const toggleAll = () => {
     if (selectedIds.size === contacts.length && contacts.length > 0) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(contacts.map(c => c.id)));
+      setSelectedIds(new Set(contacts.map((c) => c.id)));
     }
   };
 
@@ -82,13 +82,13 @@ export function ContactsTable({
       const res = await exportContacts();
       if (res.success && res.jobId) {
         setExportJobId(res.jobId);
-        setExportTitle('Export All Contacts');
+        setExportTitle("Export All Contacts");
         setIsExportModalOpen(true);
       } else {
-        alert(res.error || 'Failed to start export');
+        alert(res.error || "Failed to start export");
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Export failed');
+      alert(err instanceof Error ? err.message : "Export failed");
     } finally {
       setIsExporting(false);
     }
@@ -102,14 +102,14 @@ export function ContactsTable({
       if (res.success && res.jobId) {
         setExportJobId(res.jobId);
         setExportTitle(
-          `Export ${selectedIds.size} Selected Contact${selectedIds.size === 1 ? '' : 's'}`,
+          `Export ${selectedIds.size} Selected Contact${selectedIds.size === 1 ? "" : "s"}`,
         );
         setIsExportModalOpen(true);
       } else {
-        alert(res.error || 'Failed to start export');
+        alert(res.error || "Failed to start export");
       }
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Export failed');
+      alert(err instanceof Error ? err.message : "Export failed");
     } finally {
       setIsExporting(false);
     }
@@ -134,14 +134,14 @@ export function ContactsTable({
     const timer = setTimeout(() => {
       const current = new URLSearchParams(searchParams.toString());
       if (search) {
-        current.set('search', search);
-        current.set('page', '1'); // reset page on search
+        current.set("search", search);
+        current.set("page", "1"); // reset page on search
       } else {
-        current.delete('search');
+        current.delete("search");
       }
       const searchStr = current.toString();
-      const newUrl = `/audience/contacts${searchStr ? `?${searchStr}` : ''}`;
-      const currentUrl = `/audience/contacts${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+      const newUrl = `/audience/contacts${searchStr ? `?${searchStr}` : ""}`;
+      const currentUrl = `/audience/contacts${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
       // Only push if the URL actually changed to avoid loops
       if (newUrl !== currentUrl) {
         router.push(newUrl);
@@ -153,15 +153,15 @@ export function ContactsTable({
 
   const handlePageChange = (newPage: number) => {
     const current = new URLSearchParams(Array.from(searchParams.entries()));
-    current.set('page', newPage.toString());
+    current.set("page", newPage.toString());
     router.push(`/audience/contacts?${current.toString()}`);
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this contact?')) {
+    if (confirm("Are you sure you want to delete this contact?")) {
       const res = await deleteContact(id);
       if (res.success) {
-        alert('Contact deleted successfully');
+        alert("Contact deleted successfully");
       } else {
         alert(res.error);
       }
@@ -170,17 +170,17 @@ export function ContactsTable({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'SUBSCRIBED':
-        return 'default';
-      case 'UNSUBSCRIBED':
-        return 'secondary';
-      case 'BOUNCED':
-      case 'COMPLAINED':
-        return 'destructive';
-      case 'PENDING':
-        return 'outline';
+      case "SUBSCRIBED":
+        return "default";
+      case "UNSUBSCRIBED":
+        return "secondary";
+      case "BOUNCED":
+      case "COMPLAINED":
+        return "destructive";
+      case "PENDING":
+        return "outline";
       default:
-        return 'default';
+        return "default";
     }
   };
 
@@ -203,7 +203,7 @@ export function ContactsTable({
               placeholder="Search contacts..."
               className="pl-8"
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
         </div>
@@ -277,7 +277,7 @@ export function ContactsTable({
                     title="No contacts found"
                     description={
                       search
-                        ? 'Try adjusting your search query.'
+                        ? "Try adjusting your search query."
                         : "You haven't added any contacts yet."
                     }
                     icon={Search}
@@ -285,7 +285,7 @@ export function ContactsTable({
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map(contact => (
+              contacts.map((contact) => (
                 <TableRow key={contact.id}>
                   <TableCell>
                     <input
@@ -297,19 +297,19 @@ export function ContactsTable({
                   </TableCell>
                   <TableCell className="font-medium">
                     {contact.firstName || contact.lastName
-                      ? `${contact.firstName || ''} ${contact.lastName || ''}`.trim()
-                      : '—'}
+                      ? `${contact.firstName || ""} ${contact.lastName || ""}`.trim()
+                      : "—"}
                   </TableCell>
                   <TableCell>{contact.email}</TableCell>
-                  <TableCell>{contact.company || '—'}</TableCell>
+                  <TableCell>{contact.company || "—"}</TableCell>
                   <TableCell>
                     <Badge
                       variant={
                         getStatusColor(contact.status) as
-                          | 'default'
-                          | 'secondary'
-                          | 'destructive'
-                          | 'outline'
+                          | "default"
+                          | "secondary"
+                          | "destructive"
+                          | "outline"
                       }
                     >
                       {contact.status.toLowerCase()}
@@ -359,8 +359,8 @@ export function ContactsTable({
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-base text-muted-foreground">
-            Showing {(meta.page - 1) * meta.limit + 1} to{' '}
-            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
+            Showing {(meta.page - 1) * meta.limit + 1} to{" "}
+            {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
             contacts
           </div>
           <div className="flex gap-2">

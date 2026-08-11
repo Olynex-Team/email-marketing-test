@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LandingPagesService } from './landing-pages.service';
 import { prisma } from '@repo/database';
-import { NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 
 jest.mock('@repo/database', () => ({
   prisma: {
@@ -79,7 +83,9 @@ describe('LandingPagesService', () => {
     });
 
     it('should throw ConflictException if slug already exists in account', async () => {
-      (prisma.landingPage.findFirst as jest.Mock).mockResolvedValue({ id: 'existing-lp' });
+      (prisma.landingPage.findFirst as jest.Mock).mockResolvedValue({
+        id: 'existing-lp',
+      });
 
       await expect(
         service.create('acc-1', {
@@ -223,7 +229,10 @@ describe('LandingPagesService', () => {
       });
       expect(prisma.landingPage.update).toHaveBeenCalledWith({
         where: { id: 'lp-1' },
-        data: expect.objectContaining({ status: 'PUBLISHED', currentVersion: 2 }),
+        data: expect.objectContaining({
+          status: 'PUBLISHED',
+          currentVersion: 2,
+        }),
       });
       expect(result.success).toBe(true);
     });
@@ -233,7 +242,9 @@ describe('LandingPagesService', () => {
         id: 'lp-1',
         accountId: 'acc-1',
       });
-      (prisma.landingPageVersion.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.landingPageVersion.findFirst as jest.Mock).mockResolvedValue(
+        null,
+      );
 
       await expect(service.publish('acc-1', 'lp-1')).rejects.toThrow(
         BadRequestException,

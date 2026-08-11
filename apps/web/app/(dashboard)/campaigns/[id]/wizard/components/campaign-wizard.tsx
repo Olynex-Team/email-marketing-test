@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
+import React, { useState } from "react";
+import Link from "next/link";
 import {
   FileText,
   Users,
@@ -12,45 +12,45 @@ import {
   ArrowRight,
   Save,
   Loader2,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@repo/ui/components/card';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { updateCampaign } from '../../../../../../lib/actions/campaigns';
-import type { Campaign } from '../../../types';
-import { AudienceStep } from './audience-step';
-import { ContentStep } from './content-step';
-import { ReviewStep } from './review-step';
-import { DeliveryStep } from './delivery-step';
+} from "@repo/ui/components/card";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { updateCampaign } from "../../../../../../lib/actions/campaigns";
+import type { Campaign } from "../../../types";
+import { AudienceStep } from "./audience-step";
+import { ContentStep } from "./content-step";
+import { ReviewStep } from "./review-step";
+import { DeliveryStep } from "./delivery-step";
 
 interface CampaignWizardProps {
   campaign: Campaign;
 }
 
 const WIZARD_STEPS = [
-  { id: 1, label: 'Details', description: 'Name & Info', icon: FileText },
-  { id: 2, label: 'Audience', description: 'Recipients', icon: Users },
+  { id: 1, label: "Details", description: "Name & Info", icon: FileText },
+  { id: 2, label: "Audience", description: "Recipients", icon: Users },
   {
     id: 3,
-    label: 'Content',
-    description: 'Template & Design',
+    label: "Content",
+    description: "Template & Design",
     icon: LayoutTemplate,
   },
   {
     id: 4,
-    label: 'Review',
-    description: 'Pre-flight check',
+    label: "Review",
+    description: "Pre-flight check",
     icon: CheckCircle2,
   },
-  { id: 5, label: 'Delivery', description: 'Schedule & Send', icon: Send },
+  { id: 5, label: "Delivery", description: "Schedule & Send", icon: Send },
 ];
 
 export function CampaignWizard({ campaign }: CampaignWizardProps) {
@@ -59,7 +59,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
 
   // Step 1 Form state
   const [name, setName] = useState(campaign.name);
-  const [description, setDescription] = useState(campaign.description || '');
+  const [description, setDescription] = useState(campaign.description || "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
@@ -67,13 +67,13 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
   const validateStep1 = () => {
     const newErrors: Record<string, string> = {};
     if (!name.trim()) {
-      newErrors.name = 'Campaign name is required.';
+      newErrors.name = "Campaign name is required.";
     } else if (name.trim().length > 150) {
-      newErrors.name = 'Campaign name must be less than 150 characters.';
+      newErrors.name = "Campaign name must be less than 150 characters.";
     }
 
     if (description.trim().length > 500) {
-      newErrors.description = 'Description must be less than 500 characters.';
+      newErrors.description = "Description must be less than 500 characters.";
     }
 
     setErrors(newErrors);
@@ -91,11 +91,11 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
       });
 
       if (!res.success) {
-        toast.error(res.error || 'Failed to save campaign details.');
+        toast.error(res.error || "Failed to save campaign details.");
         return false;
       }
 
-      setCurrentCampaign(prev => ({
+      setCurrentCampaign((prev) => ({
         ...prev,
         name: name.trim(),
         description: description.trim() || null,
@@ -103,7 +103,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
 
       setHasChanges(false);
       if (showToast) {
-        toast.success('Campaign details saved successfully.');
+        toast.success("Campaign details saved successfully.");
       }
 
       if (proceedToNext) {
@@ -111,7 +111,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
       }
       return true;
     } catch {
-      toast.error('An unexpected error occurred.');
+      toast.error("An unexpected error occurred.");
       return false;
     } finally {
       setIsSaving(false);
@@ -140,7 +140,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Campaign Setup Wizard &bull; ID:{' '}
+              Campaign Setup Wizard &bull; ID:{" "}
               <span className="font-mono">{campaign.id}</span>
             </p>
           </div>
@@ -169,7 +169,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
 
       {/* Stepper Navigation Bar */}
       <div className="grid grid-cols-5 gap-2 border rounded-xl p-2 bg-card/60 shadow-xs">
-        {WIZARD_STEPS.map(step => {
+        {WIZARD_STEPS.map((step) => {
           const Icon = step.icon;
           const isActive = currentStep === step.id;
           const isCompleted = currentStep > step.id;
@@ -186,19 +186,19 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
               }}
               className={`flex flex-col sm:flex-row items-center sm:items-start gap-2.5 p-3 rounded-lg text-left transition-all relative ${
                 isActive
-                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  ? "bg-primary text-primary-foreground shadow-xs"
                   : isCompleted
-                    ? 'hover:bg-muted text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/40'
+                    ? "hover:bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/40"
               }`}
             >
               <div
                 className={`p-1.5 rounded-md shrink-0 ${
                   isActive
-                    ? 'bg-primary-foreground/20 text-primary-foreground'
+                    ? "bg-primary-foreground/20 text-primary-foreground"
                     : isCompleted
-                      ? 'bg-primary/10 text-primary'
-                      : 'bg-muted text-muted-foreground'
+                      ? "bg-primary/10 text-primary"
+                      : "bg-muted text-muted-foreground"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -210,8 +210,8 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                 <span
                   className={`text-[10px] truncate ${
                     isActive
-                      ? 'text-primary-foreground/80'
-                      : 'text-muted-foreground'
+                      ? "text-primary-foreground/80"
+                      : "text-muted-foreground"
                   }`}
                 >
                   {step.description}
@@ -244,13 +244,13 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                 <Input
                   id="wiz-name"
                   value={name}
-                  onChange={e => {
+                  onChange={(e) => {
                     setName(e.target.value);
                     setHasChanges(true);
-                    if (errors.name) setErrors(p => ({ ...p, name: '' }));
+                    if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                   }}
                   placeholder="e.g. Q3 Customer Newsletter"
-                  className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
+                  className={`h-9 text-base ${errors.name ? "border-destructive" : ""}`}
                   disabled={isSaving}
                 />
                 {errors.name && (
@@ -266,7 +266,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
 
               <div className="space-y-1.5">
                 <Label htmlFor="wiz-desc" className="text-sm font-medium">
-                  Internal Description{' '}
+                  Internal Description{" "}
                   <span className="text-muted-foreground font-normal">
                     (optional)
                   </span>
@@ -274,17 +274,17 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                 <textarea
                   id="wiz-desc"
                   value={description}
-                  onChange={e => {
+                  onChange={(e) => {
                     setDescription(e.target.value);
                     setHasChanges(true);
                     if (errors.description)
-                      setErrors(p => ({ ...p, description: '' }));
+                      setErrors((p) => ({ ...p, description: "" }));
                   }}
                   placeholder="Notes about the goals, target group, or promo codes for this broadcast..."
                   rows={4}
                   disabled={isSaving}
                   className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                    errors.description ? 'border-destructive' : 'border-input'
+                    errors.description ? "border-destructive" : "border-input"
                   }`}
                 />
                 {errors.description && (
@@ -349,7 +349,7 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
             onCampaignUpdated={setCurrentCampaign}
             onNextStep={() => setCurrentStep(5)}
             onPrevStep={() => setCurrentStep(3)}
-            onGoToStep={step => setCurrentStep(step)}
+            onGoToStep={(step) => setCurrentStep(step)}
           />
         )}
 

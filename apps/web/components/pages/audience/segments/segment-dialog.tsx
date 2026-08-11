@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Dialog,
   DialogContent,
@@ -9,26 +9,26 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@repo/ui/components/dialog';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
-import { toast } from '@repo/ui/hooks/use-toast';
-import { Users, Eye, Loader2, Sparkles } from 'lucide-react';
-import { Badge } from '@repo/ui/components/badge';
+} from "@repo/ui/components/dialog";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { toast } from "@repo/ui/hooks/use-toast";
+import { Users, Eye, Loader2, Sparkles } from "lucide-react";
+import { Badge } from "@repo/ui/components/badge";
 import {
   createSegment,
   updateSegment,
   previewSegmentRules,
   getSegmentFilterOptions,
-} from '../../../../lib/actions/segments';
-import { RuleBuilder } from './rule-builder';
+} from "../../../../lib/actions/segments";
+import { RuleBuilder } from "./rule-builder";
 import type {
   SegmentT,
   SegmentRules,
   FilterOptionsResponse,
   SegmentContact,
-} from '../../../../types/segments';
+} from "../../../../types/segments";
 
 interface SegmentDialogProps {
   open: boolean;
@@ -37,12 +37,12 @@ interface SegmentDialogProps {
 }
 
 const DEFAULT_RULES: SegmentRules = {
-  matchType: 'AND',
+  matchType: "AND",
   conditions: [
     {
-      field: 'email',
-      operator: 'CONTAINS',
-      value: '',
+      field: "email",
+      operator: "CONTAINS",
+      value: "",
     },
   ],
 };
@@ -55,8 +55,8 @@ export function SegmentDialog({
   const router = useRouter();
   const isEditing = !!segment;
 
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [rules, setRules] = useState<SegmentRules>(DEFAULT_RULES);
   const [filterOptions, setFilterOptions] = useState<FilterOptionsResponse>({
     lists: [],
@@ -72,7 +72,7 @@ export function SegmentDialog({
   // Load filter options on open
   useEffect(() => {
     if (open) {
-      getSegmentFilterOptions().then(res => {
+      getSegmentFilterOptions().then((res) => {
         if (res.success && res.data) {
           setFilterOptions(res.data);
         }
@@ -84,11 +84,11 @@ export function SegmentDialog({
   useEffect(() => {
     if (segment) {
       setName(segment.name);
-      setDescription(segment.description || '');
+      setDescription(segment.description || "");
       setRules(segment.rules || DEFAULT_RULES);
     } else {
-      setName('');
-      setDescription('');
+      setName("");
+      setDescription("");
       setRules(DEFAULT_RULES);
     }
     setPreviewTotal(null);
@@ -105,10 +105,10 @@ export function SegmentDialog({
         setPreviewContacts(res.data.data);
         setShowPreviewList(true);
       } else {
-        toast.error(res.error || 'Failed to preview matching contacts');
+        toast.error(res.error || "Failed to preview matching contacts");
       }
     } catch {
-      toast.error('An unexpected error occurred while previewing');
+      toast.error("An unexpected error occurred while previewing");
     } finally {
       setIsPreviewing(false);
     }
@@ -118,12 +118,12 @@ export function SegmentDialog({
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error('Please enter a segment name');
+      toast.error("Please enter a segment name");
       return;
     }
 
     if (!rules.conditions || rules.conditions.length === 0) {
-      toast.error('Please add at least one rule condition');
+      toast.error("Please add at least one rule condition");
       return;
     }
 
@@ -138,11 +138,11 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success('SegmentT updated successfully');
+          toast.success("SegmentT updated successfully");
           onOpenChange(false);
           router.refresh();
         } else {
-          toast.error(res.error || 'Failed to update segment');
+          toast.error(res.error || "Failed to update segment");
         }
       } else {
         const res = await createSegment({
@@ -152,15 +152,15 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success('SegmentT created successfully');
+          toast.success("SegmentT created successfully");
           onOpenChange(false);
           router.refresh();
         } else {
-          toast.error(res.error || 'Failed to create segment');
+          toast.error(res.error || "Failed to create segment");
         }
       }
     } catch {
-      toast.error('An unexpected error occurred. Please try again.');
+      toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -172,12 +172,12 @@ export function SegmentDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {isEditing ? 'Edit SegmentT' : 'Create New SegmentT'}
+              {isEditing ? "Edit SegmentT" : "Create New SegmentT"}
             </DialogTitle>
             <DialogDescription>
               {isEditing
-                ? 'Modify the segmentation rules to update which contacts dynamically belong to this audience.'
-                : 'Create a dynamic segment of contacts by defining attribute, list, and tag criteria.'}
+                ? "Modify the segmentation rules to update which contacts dynamically belong to this audience."
+                : "Create a dynamic segment of contacts by defining attribute, list, and tag criteria."}
             </DialogDescription>
           </DialogHeader>
 
@@ -191,7 +191,7 @@ export function SegmentDialog({
                 id="segment-name"
                 placeholder="e.g., Active VIP Customers, Newsletter Unsubscribers"
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={(e) => setName(e.target.value)}
                 maxLength={100}
                 required
               />
@@ -200,7 +200,7 @@ export function SegmentDialog({
             {/* SegmentT Description */}
             <div className="flex flex-col gap-2">
               <Label htmlFor="segment-desc" className="text-base font-medium">
-                Description{' '}
+                Description{" "}
                 <span className="text-sm text-muted-foreground font-normal">
                   (Optional)
                 </span>
@@ -209,7 +209,7 @@ export function SegmentDialog({
                 id="segment-desc"
                 placeholder="Briefly describe the purpose of this dynamic segment..."
                 value={description}
-                onChange={e => setDescription(e.target.value)}
+                onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 maxLength={500}
                 className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -247,7 +247,7 @@ export function SegmentDialog({
 
               <RuleBuilder
                 rules={rules}
-                onChange={newRules => {
+                onChange={(newRules) => {
                   setRules(newRules);
                   setPreviewTotal(null);
                   setShowPreviewList(false);
@@ -281,7 +281,7 @@ export function SegmentDialog({
                       Sample Matching Contacts:
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-                      {previewContacts.map(c => (
+                      {previewContacts.map((c) => (
                         <div
                           key={c.id}
                           className="flex items-center gap-1.5 text-sm bg-background border px-2 py-1 rounded-md"
@@ -294,7 +294,7 @@ export function SegmentDialog({
                               (
                               {[c.firstName, c.lastName]
                                 .filter(Boolean)
-                                .join(' ')}
+                                .join(" ")}
                               )
                             </span>
                           )}
@@ -325,11 +325,11 @@ export function SegmentDialog({
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? isEditing
-                  ? 'Saving Changes...'
-                  : 'Creating SegmentT...'
+                  ? "Saving Changes..."
+                  : "Creating SegmentT..."
                 : isEditing
-                  ? 'Save Changes'
-                  : 'Create SegmentT'}
+                  ? "Save Changes"
+                  : "Create SegmentT"}
             </Button>
           </DialogFooter>
         </form>

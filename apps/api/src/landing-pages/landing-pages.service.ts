@@ -82,7 +82,10 @@ export class LandingPagesService {
     ]);
 
     const pageIds = landingPages.map((lp) => lp.id);
-    const metricsMap = new Map<string, { views: number; submissions: number; conversionRate: number }>();
+    const metricsMap = new Map<
+      string,
+      { views: number; submissions: number; conversionRate: number }
+    >();
     for (const id of pageIds) {
       metricsMap.set(id, { views: 0, submissions: 0, conversionRate: 0 });
     }
@@ -113,15 +116,20 @@ export class LandingPagesService {
       }
 
       for (const [, stats] of metricsMap.entries()) {
-        stats.conversionRate = stats.views > 0
-          ? Number(((stats.submissions / stats.views) * 100).toFixed(2))
-          : 0;
+        stats.conversionRate =
+          stats.views > 0
+            ? Number(((stats.submissions / stats.views) * 100).toFixed(2))
+            : 0;
       }
     }
 
     const dataWithMetrics = landingPages.map((lp) => ({
       ...lp,
-      metrics: metricsMap.get(lp.id) || { views: 0, submissions: 0, conversionRate: 0 },
+      metrics: metricsMap.get(lp.id) || {
+        views: 0,
+        submissions: 0,
+        conversionRate: 0,
+      },
     }));
 
     return {

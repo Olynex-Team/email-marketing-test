@@ -1,55 +1,55 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-export const templateTypeSchema = z.enum(['HTML', 'BUILDER']);
-export const templateStatusSchema = z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']);
+export const templateTypeSchema = z.enum(["HTML", "BUILDER"]);
+export const templateStatusSchema = z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]);
 
 export const createTemplateSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Template name is required')
-    .max(150, 'Template name must be less than 150 characters'),
+    .min(1, "Template name is required")
+    .max(150, "Template name must be less than 150 characters"),
   subject: z
     .string()
     .trim()
-    .min(1, 'Subject line is required')
-    .max(998, 'Subject must be less than 998 characters'),
+    .min(1, "Subject line is required")
+    .max(998, "Subject must be less than 998 characters"),
   previewText: z
     .string()
     .trim()
-    .max(200, 'Preview text must be less than 200 characters')
+    .max(200, "Preview text must be less than 200 characters")
     .optional()
     .nullable(),
   content: z
     .string()
-    .min(1, 'Email content is required')
-    .max(500_000, 'Content must be less than 500,000 characters'),
-  type: templateTypeSchema.default('HTML'),
+    .min(1, "Email content is required")
+    .max(500_000, "Content must be less than 500,000 characters"),
+  type: templateTypeSchema.default("HTML"),
 });
 
 export const updateTemplateSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Template name is required')
-    .max(150, 'Template name must be less than 150 characters')
+    .min(1, "Template name is required")
+    .max(150, "Template name must be less than 150 characters")
     .optional(),
   subject: z
     .string()
     .trim()
-    .min(1, 'Subject line is required')
-    .max(998, 'Subject must be less than 998 characters')
+    .min(1, "Subject line is required")
+    .max(998, "Subject must be less than 998 characters")
     .optional(),
   previewText: z
     .string()
     .trim()
-    .max(200, 'Preview text must be less than 200 characters')
+    .max(200, "Preview text must be less than 200 characters")
     .optional()
     .nullable(),
   content: z
     .string()
-    .min(1, 'Email content is required')
-    .max(500_000, 'Content must be less than 500,000 characters')
+    .min(1, "Email content is required")
+    .max(500_000, "Content must be less than 500,000 characters")
     .optional(),
   status: templateStatusSchema.optional(),
 });
@@ -71,4 +71,3 @@ export type QueryTemplatesInput = z.infer<typeof queryTemplatesSchema>;
 export type CreateTemplateDto = CreateTemplateInput;
 export type UpdateTemplateDto = UpdateTemplateInput;
 export type QueryTemplatesDto = QueryTemplatesInput;
-

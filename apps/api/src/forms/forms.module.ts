@@ -8,10 +8,7 @@ import { QueueModule } from '@repo/queue';
 import { EmailModule } from '@repo/email';
 
 @Module({
-  imports: [
-    QueueModule.registerTrackingQueue(),
-    EmailModule.forRoot(),
-  ],
+  imports: [QueueModule.registerTrackingQueue(), EmailModule.forRoot()],
   controllers: [FormsController, PublicFormsController],
   providers: [FormsService],
   exports: [FormsService],

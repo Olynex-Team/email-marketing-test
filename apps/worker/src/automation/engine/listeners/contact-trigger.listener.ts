@@ -1,14 +1,14 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from "@nestjs/common";
 
 export interface ContactTriggerEvent {
   accountId: string;
   contactId: string;
   type:
-    | 'CONTACT_ADDED'
-    | 'TAG_ADDED'
-    | 'TAG_REMOVED'
-    | 'LIST_JOINED'
-    | 'LIST_LEFT';
+    | "CONTACT_ADDED"
+    | "TAG_ADDED"
+    | "TAG_REMOVED"
+    | "LIST_JOINED"
+    | "LIST_LEFT";
   tagId?: string;
   listId?: string;
   metadata?: Record<string, any>;
@@ -30,13 +30,13 @@ export class ContactTriggerListener {
       return false;
     }
 
-    if (event.type === 'TAG_ADDED' || event.type === 'TAG_REMOVED') {
+    if (event.type === "TAG_ADDED" || event.type === "TAG_REMOVED") {
       if (triggerNodeConfig.tagId && triggerNodeConfig.tagId !== event.tagId) {
         return false;
       }
     }
 
-    if (event.type === 'LIST_JOINED' || event.type === 'LIST_LEFT') {
+    if (event.type === "LIST_JOINED" || event.type === "LIST_LEFT") {
       if (
         triggerNodeConfig.listId &&
         triggerNodeConfig.listId !== event.listId

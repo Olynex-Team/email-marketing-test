@@ -1,21 +1,21 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Label } from '@repo/ui/components/label';
+import React, { useState } from "react";
+import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@repo/ui/components/card';
-import { submitFormSchema } from '@repo/validation';
-import { submitPublicFormAction } from '../../lib/actions/forms';
-import { submitLandingPageFormAction } from '../../lib/actions/landing-pages';
-import type { FormField } from '../../app/(dashboard)/forms/types';
+} from "@repo/ui/components/card";
+import { submitFormSchema } from "@repo/validation";
+import { submitPublicFormAction } from "../../lib/actions/forms";
+import { submitLandingPageFormAction } from "../../lib/actions/landing-pages";
+import type { FormField } from "../../app/(dashboard)/forms/types";
 
 export interface PublicFormRendererProps {
   form: {
@@ -23,7 +23,7 @@ export interface PublicFormRendererProps {
     name: string;
     description: string | null;
     fields: FormField[];
-    status: 'ACTIVE' | 'ARCHIVED';
+    status: "ACTIVE" | "ARCHIVED";
   };
   embed?: boolean;
   landingPageSlug?: string;
@@ -42,11 +42,11 @@ export function PublicFormRenderer({
     company: string;
     [key: string]: string;
   }>({
-    email: '',
-    firstName: '',
-    lastName: '',
-    phone: '',
-    company: '',
+    email: "",
+    firstName: "",
+    lastName: "",
+    phone: "",
+    company: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -55,13 +55,13 @@ export function PublicFormRenderer({
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const enabledFields = (form.fields || [])
-    .filter(f => f.enabled)
+    .filter((f) => f.enabled)
     .sort((a, b) => a.order - b.order);
 
   const handleChange = (key: string, value: string) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
+    setFormData((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const next = { ...prev };
         delete next[key];
         return next;
@@ -76,19 +76,19 @@ export function PublicFormRenderer({
     const newErrors: Record<string, string> = {};
 
     // Validate email
-    const emailVal = formData.email?.trim() || '';
+    const emailVal = formData.email?.trim() || "";
     if (!emailVal) {
-      newErrors.email = 'Email address is required.';
+      newErrors.email = "Email address is required.";
     } else {
       const emailValidation = submitFormSchema.shape.email.safeParse(emailVal);
       if (!emailValidation.success) {
-        newErrors.email = 'Please enter a valid email address.';
+        newErrors.email = "Please enter a valid email address.";
       }
     }
 
     // Validate other required fields
     for (const field of enabledFields) {
-      if (field.fieldKey === 'email') continue;
+      if (field.fieldKey === "email") continue;
       if (field.required) {
         const value = formData[field.fieldKey]?.trim();
         if (!value) {
@@ -106,8 +106,8 @@ export function PublicFormRenderer({
     e.preventDefault();
     setServerError(null);
 
-    if (form.status !== 'ACTIVE') {
-      setServerError('This form is currently not accepting submissions.');
+    if (form.status !== "ACTIVE") {
+      setServerError("This form is currently not accepting submissions.");
       return;
     }
 
@@ -119,7 +119,7 @@ export function PublicFormRenderer({
 
     try {
       const payload = {
-        email: (formData.email || '').trim(),
+        email: (formData.email || "").trim(),
         firstName: formData.firstName?.trim() || null,
         lastName: formData.lastName?.trim() || null,
         phone: formData.phone?.trim() || null,
@@ -128,20 +128,24 @@ export function PublicFormRenderer({
 
       let result;
       if (landingPageSlug) {
-        result = await submitLandingPageFormAction(landingPageSlug, form.id, payload);
+        result = await submitLandingPageFormAction(
+          landingPageSlug,
+          form.id,
+          payload,
+        );
       } else {
         result = await submitPublicFormAction(form.id, payload);
       }
 
       if (!result.success) {
         setServerError(
-          result.error || 'Failed to submit form. Please try again.',
+          result.error || "Failed to submit form. Please try again.",
         );
       } else {
         setIsSubmitted(true);
       }
     } catch {
-      setServerError('An unexpected network error occurred. Please try again.');
+      setServerError("An unexpected network error occurred. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -149,11 +153,11 @@ export function PublicFormRenderer({
 
   const handleReset = () => {
     setFormData({
-      email: '',
-      firstName: '',
-      lastName: '',
-      phone: '',
-      company: '',
+      email: "",
+      firstName: "",
+      lastName: "",
+      phone: "",
+      company: "",
     });
     setErrors({});
     setServerError(null);
@@ -163,7 +167,7 @@ export function PublicFormRenderer({
   const content = (
     <>
       <CardHeader
-        className={`text-center ${embed ? 'px-0 pt-0 pb-4' : 'pb-4'}`}
+        className={`text-center ${embed ? "px-0 pt-0 pb-4" : "pb-4"}`}
       >
         <CardTitle className="text-xl font-bold tracking-tight text-foreground">
           {form.name}
@@ -175,7 +179,7 @@ export function PublicFormRenderer({
         )}
       </CardHeader>
 
-      <CardContent className={embed ? 'px-0 pb-0' : ''}>
+      <CardContent className={embed ? "px-0 pb-0" : ""}>
         {isSubmitted ? (
           <div className="flex flex-col items-center justify-center py-6 text-center gap-3 animate-in fade-in zoom-in-95 duration-300">
             <div className="rounded-full bg-emerald-500/10 p-3 text-emerald-600 dark:text-emerald-400">
@@ -213,11 +217,11 @@ export function PublicFormRenderer({
                 This form has no active fields.
               </div>
             ) : (
-              enabledFields.map(field => {
+              enabledFields.map((field) => {
                 const key = field.fieldKey;
                 const fieldError = errors[key];
                 const inputType =
-                  key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text';
+                  key === "email" ? "email" : key === "phone" ? "tel" : "text";
 
                 return (
                   <div key={field.id} className="space-y-1.5">
@@ -235,14 +239,14 @@ export function PublicFormRenderer({
                     <Input
                       id={`field-${field.id}`}
                       type={inputType}
-                      placeholder={field.placeholder || ''}
-                      value={formData[key] || ''}
-                      onChange={e => handleChange(key, e.target.value)}
+                      placeholder={field.placeholder || ""}
+                      value={formData[key] || ""}
+                      onChange={(e) => handleChange(key, e.target.value)}
                       disabled={isSubmitting}
                       className={`h-9 text-base ${
                         fieldError
-                          ? 'border-destructive focus-visible:ring-destructive/30'
-                          : ''
+                          ? "border-destructive focus-visible:ring-destructive/30"
+                          : ""
                       }`}
                     />
                     {fieldError && (
@@ -267,7 +271,7 @@ export function PublicFormRenderer({
                   <span>Submitting...</span>
                 </>
               ) : (
-                'Subscribe'
+                "Subscribe"
               )}
             </Button>
           </form>

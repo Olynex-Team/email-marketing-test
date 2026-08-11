@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import { Card, CardContent } from '@repo/ui/components/card';
-import { Badge } from '@repo/ui/components/badge';
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { getLiveCampaignProgress } from '../../../../lib/actions/reports';
-import type { LiveCampaignProgressResponse } from '@repo/validation';
+import React, { useEffect, useState } from "react";
+import { Card, CardContent } from "@repo/ui/components/card";
+import { Badge } from "@repo/ui/components/badge";
+import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { getLiveCampaignProgress } from "../../../../lib/actions/reports";
+import type { LiveCampaignProgressResponse } from "@repo/validation";
 
 interface LiveProgressBarProps {
   campaignId: string;
@@ -36,15 +36,15 @@ export function LiveProgressBar({
           }
         }
       } catch (err) {
-        console.error('Failed to poll campaign progress', err);
+        console.error("Failed to poll campaign progress", err);
       }
     };
 
     // If campaign is sending/queued, poll every 3 seconds
     if (
       !progress ||
-      progress.status === 'SENDING' ||
-      progress.status === 'QUEUED' ||
+      progress.status === "SENDING" ||
+      progress.status === "QUEUED" ||
       !progress.isComplete
     ) {
       fetchProgress();
@@ -60,7 +60,7 @@ export function LiveProgressBar({
   if (!progress) return null;
 
   const isSending =
-    progress.status === 'SENDING' || progress.status === 'QUEUED';
+    progress.status === "SENDING" || progress.status === "QUEUED";
 
   return (
     <Card className="border border-primary/20 bg-primary/5 backdrop-blur-sm">
@@ -69,7 +69,7 @@ export function LiveProgressBar({
           <div className="flex items-center gap-2.5">
             {isSending ? (
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
-            ) : progress.status === 'COMPLETED' ? (
+            ) : progress.status === "COMPLETED" ? (
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             ) : (
               <AlertCircle className="h-4 w-4 text-amber-500" />
@@ -77,11 +77,11 @@ export function LiveProgressBar({
             <div>
               <span className="text-base font-semibold text-foreground">
                 {isSending
-                  ? 'Sending in Progress...'
+                  ? "Sending in Progress..."
                   : `Campaign ${progress.status}`}
               </span>
               <p className="text-sm text-muted-foreground">
-                {progress.processedCount} of {progress.totalRecipients}{' '}
+                {progress.processedCount} of {progress.totalRecipients}{" "}
                 recipients processed
               </p>
             </div>

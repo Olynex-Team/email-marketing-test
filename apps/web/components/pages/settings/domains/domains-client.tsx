@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Globe,
   Plus,
@@ -15,11 +15,11 @@ import {
   HelpCircle,
   Loader2,
   ShieldCheck,
-} from 'lucide-react';
-import { Button } from '@repo/ui/components/button';
-import { Input } from '@repo/ui/components/input';
-import { Badge } from '@repo/ui/components/badge';
-import { Card } from '@repo/ui/components/card';
+} from "lucide-react";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import { Badge } from "@repo/ui/components/badge";
+import { Card } from "@repo/ui/components/card";
 import {
   Dialog,
   DialogContent,
@@ -27,9 +27,9 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from '@repo/ui/components/dialog';
-import { useToast } from '@repo/ui/hooks/use-toast';
-import { createDomainSchema } from '@repo/validation';
+} from "@repo/ui/components/dialog";
+import { useToast } from "@repo/ui/hooks/use-toast";
+import { createDomainSchema } from "@repo/validation";
 import {
   createDomain,
   deleteDomain,
@@ -39,7 +39,7 @@ import {
   type DomainItem,
   type DomainDnsRecord,
   type DomainPurpose,
-} from '../../../../lib/actions/domains';
+} from "../../../../lib/actions/domains";
 
 export function DomainsClient({
   initialDomains,
@@ -54,11 +54,11 @@ export function DomainsClient({
 
   // Create Domain State
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [newDomain, setNewDomain] = useState('');
+  const [newDomain, setNewDomain] = useState("");
   const [selectedPurposes, setSelectedPurposes] = useState<DomainPurpose[]>([
-    'SENDING',
+    "SENDING",
   ]);
-  const [selectedProvider, setSelectedProvider] = useState<string>('');
+  const [selectedProvider, setSelectedProvider] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -77,9 +77,9 @@ export function DomainsClient({
   const [domainToDelete, setDomainToDelete] = useState<DomainItem | null>(null);
 
   const togglePurpose = (purpose: DomainPurpose) => {
-    setSelectedPurposes(prev =>
+    setSelectedPurposes((prev) =>
       prev.includes(purpose)
-        ? prev.filter(p => p !== purpose)
+        ? prev.filter((p) => p !== purpose)
         : [...prev, purpose],
     );
   };
@@ -99,7 +99,7 @@ export function DomainsClient({
 
       if (!validationResult.success) {
         setErrorMsg(
-          validationResult.error.issues[0]?.message || 'Invalid input',
+          validationResult.error.issues[0]?.message || "Invalid input",
         );
         return;
       }
@@ -107,22 +107,22 @@ export function DomainsClient({
       const res = await createDomain(validationResult.data);
 
       if (!res.success) {
-        throw new Error('Failed to create domain');
+        throw new Error("Failed to create domain");
       }
 
-      setDomains(prev => [res.data, ...prev]);
+      setDomains((prev) => [res.data, ...prev]);
       setIsCreateOpen(false);
-      setNewDomain('');
-      setSelectedPurposes(['SENDING']);
-      setSelectedProvider('');
+      setNewDomain("");
+      setSelectedPurposes(["SENDING"]);
+      setSelectedProvider("");
 
       toast({
-        title: 'Success',
-        description: 'Domain added successfully.',
+        title: "Success",
+        description: "Domain added successfully.",
       });
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to create domain');
+      setErrorMsg(err.message || "Failed to create domain");
     } finally {
       setIsSubmitting(false);
     }
@@ -150,8 +150,8 @@ export function DomainsClient({
       setIsVerifying(true);
       const res = await verifyDomain(selectedDomain.id);
 
-      setDomains(prev =>
-        prev.map(d =>
+      setDomains((prev) =>
+        prev.map((d) =>
           d.id === selectedDomain.id
             ? {
                 ...d,
@@ -162,29 +162,29 @@ export function DomainsClient({
         ),
       );
 
-      setSelectedDomain(prev =>
+      setSelectedDomain((prev) =>
         prev ? { ...prev, verificationStatus: res.data.status } : null,
       );
 
-      if (res.data.status === 'VERIFIED') {
+      if (res.data.status === "VERIFIED") {
         toast({
-          title: 'Success',
-          description: 'Ownership verified successfully.',
+          title: "Success",
+          description: "Ownership verified successfully.",
         });
       } else {
         toast({
-          title: 'Verification Check Complete',
+          title: "Verification Check Complete",
           description:
-            'Ownership not yet verified. DNS changes may take time to propagate.',
+            "Ownership not yet verified. DNS changes may take time to propagate.",
         });
       }
 
       router.refresh();
     } catch (e: any) {
       toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: e.message || 'Failed to verify ownership.',
+        variant: "destructive",
+        title: "Error",
+        description: e.message || "Failed to verify ownership.",
       });
     } finally {
       setIsVerifying(false);
@@ -198,8 +198,8 @@ export function DomainsClient({
       const res = await checkDns(selectedDomain.id);
 
       if (res.success) {
-        setDomains(prev =>
-          prev.map(d =>
+        setDomains((prev) =>
+          prev.map((d) =>
             d.id === selectedDomain.id
               ? {
                   ...d,
@@ -210,7 +210,7 @@ export function DomainsClient({
               : d,
           ),
         );
-        setSelectedDomain(prev =>
+        setSelectedDomain((prev) =>
           prev
             ? {
                 ...prev,
@@ -225,15 +225,15 @@ export function DomainsClient({
           setDnsRecords(recordsRes.data);
         }
 
-        toast({ title: 'Success', description: 'DNS check completed.' });
+        toast({ title: "Success", description: "DNS check completed." });
       }
 
       router.refresh();
     } catch (e: any) {
       toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: e.message || 'Failed to check DNS.',
+        variant: "destructive",
+        title: "Error",
+        description: e.message || "Failed to check DNS.",
       });
     } finally {
       setIsCheckingDns(false);
@@ -245,25 +245,25 @@ export function DomainsClient({
     try {
       setIsSubmitting(true);
       await deleteDomain(domainToDelete.id);
-      setDomains(prev => prev.filter(d => d.id !== domainToDelete.id));
+      setDomains((prev) => prev.filter((d) => d.id !== domainToDelete.id));
       setDomainToDelete(null);
 
-      toast({ title: 'Success', description: 'Domain deleted successfully.' });
+      toast({ title: "Success", description: "Domain deleted successfully." });
       router.refresh();
     } catch (e: any) {
       toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: e.message || 'Failed to delete domain.',
+        variant: "destructive",
+        title: "Error",
+        description: e.message || "Failed to delete domain.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const copyText = (text: string, type: 'host' | 'value') => {
+  const copyText = (text: string, type: "host" | "value") => {
     navigator.clipboard.writeText(text);
-    if (type === 'host') {
+    if (type === "host") {
       setCopiedHost(true);
       setTimeout(() => setCopiedHost(false), 2000);
     } else {
@@ -273,49 +273,49 @@ export function DomainsClient({
   };
 
   const renderStatusBadge = (status: string | null) => {
-    if (status === 'VERIFIED')
+    if (status === "VERIFIED")
       return (
         <Badge className="bg-green-500/10 text-green-500 hover:bg-green-500/20">
           <CheckCircle2 className="w-3 h-3 mr-1" /> Verified
         </Badge>
       );
-    if (status === 'FAILED')
+    if (status === "FAILED")
       return (
         <Badge variant="destructive">
           <XCircle className="w-3 h-3 mr-1" /> Failed
         </Badge>
       );
-    if (status === 'VERIFYING')
+    if (status === "VERIFYING")
       return (
         <Badge variant="secondary" className="animate-pulse">
           <Loader2 className="w-3 h-3 mr-1 animate-spin" /> Verifying
         </Badge>
       );
-    if (status === 'DETECTED')
+    if (status === "DETECTED")
       return (
         <Badge className="bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
           <CheckCircle2 className="w-3 h-3 mr-1" /> Detected
         </Badge>
       );
-    if (status === 'NOT_DETECTED')
+    if (status === "NOT_DETECTED")
       return (
         <Badge variant="secondary">
           <HelpCircle className="w-3 h-3 mr-1" /> Not Detected
         </Badge>
       );
-    if (status === 'MISSING')
+    if (status === "MISSING")
       return (
         <Badge variant="destructive">
           <XCircle className="w-3 h-3 mr-1" /> Missing
         </Badge>
       );
-    if (status === 'PARTIAL')
+    if (status === "PARTIAL")
       return (
         <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20">
           <AlertTriangle className="w-3 h-3 mr-1" /> Partial
         </Badge>
       );
-    if (status === 'ERROR')
+    if (status === "ERROR")
       return (
         <Badge variant="destructive">
           <AlertTriangle className="w-3 h-3 mr-1" /> Error
@@ -329,15 +329,15 @@ export function DomainsClient({
   };
 
   const formatFailureReason = (reason: string | null) => {
-    if (reason === 'TXT_NOT_FOUND')
-      return 'DNS TXT record not found yet. DNS changes can take time to propagate.';
-    if (reason === 'TXT_VALUE_MISMATCH')
-      return 'DNS TXT record found, but the value does not match exactly.';
-    if (reason === 'DNS_TIMEOUT')
-      return 'DNS query timed out. Please try again.';
-    if (reason === 'DNS_ERROR')
-      return 'A temporary DNS error occurred. Please try again.';
-    return 'Verification failed. Please check your DNS records.';
+    if (reason === "TXT_NOT_FOUND")
+      return "DNS TXT record not found yet. DNS changes can take time to propagate.";
+    if (reason === "TXT_VALUE_MISMATCH")
+      return "DNS TXT record found, but the value does not match exactly.";
+    if (reason === "DNS_TIMEOUT")
+      return "DNS query timed out. Please try again.";
+    if (reason === "DNS_ERROR")
+      return "A temporary DNS error occurred. Please try again.";
+    return "Verification failed. Please check your DNS records.";
   };
 
   const getAuthStatus = (domain: DomainItem) => {
@@ -345,20 +345,22 @@ export function DomainsClient({
     let tracking = null;
 
     if (Array.isArray(domain.dnsRecords)) {
-      const hasDkim = domain.dnsRecords.some(r => r.purpose === 'DKIM');
+      const hasDkim = domain.dnsRecords.some((r) => r.purpose === "DKIM");
       if (hasDkim) {
         const dkimVerified = domain.dnsRecords
-          .filter(r => r.purpose === 'DKIM')
-          .every(r => r.status === 'VERIFIED');
-        dkim = dkimVerified ? 'VERIFIED' : 'MISSING';
+          .filter((r) => r.purpose === "DKIM")
+          .every((r) => r.status === "VERIFIED");
+        dkim = dkimVerified ? "VERIFIED" : "MISSING";
       }
 
-      const hasTracking = domain.dnsRecords.some(r => r.purpose === 'TRACKING');
+      const hasTracking = domain.dnsRecords.some(
+        (r) => r.purpose === "TRACKING",
+      );
       if (hasTracking) {
         const trackingVerified = domain.dnsRecords
-          .filter(r => r.purpose === 'TRACKING')
-          .every(r => r.status === 'VERIFIED');
-        tracking = trackingVerified ? 'VERIFIED' : 'MISSING';
+          .filter((r) => r.purpose === "TRACKING")
+          .every((r) => r.status === "VERIFIED");
+        tracking = trackingVerified ? "VERIFIED" : "MISSING";
       }
     }
 
@@ -409,7 +411,7 @@ export function DomainsClient({
         </Card>
       ) : (
         <div className="space-y-4">
-          {domains.map(domain => {
+          {domains.map((domain) => {
             const auth = getAuthStatus(domain);
             return (
               <Card
@@ -423,7 +425,7 @@ export function DomainsClient({
                         {domain.domain}
                       </h3>
                       {renderStatusBadge(domain.verificationStatus)}
-                      {domain.status !== 'ACTIVE' && (
+                      {domain.status !== "ACTIVE" && (
                         <Badge variant="outline" className="text-xs uppercase">
                           {domain.status}
                         </Badge>
@@ -433,24 +435,24 @@ export function DomainsClient({
                     <div className="flex flex-wrap gap-2 mt-1">
                       {auth.dkim && (
                         <span
-                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dkim === 'VERIFIED' ? 'bg-green-500/10 text-green-600 border-green-200' : 'bg-muted text-muted-foreground border-border'}`}
+                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dkim === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
                         >
                           DKIM: {auth.dkim}
                         </span>
                       )}
                       <span
-                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.spf === 'DETECTED' ? 'bg-green-500/10 text-green-600 border-green-200' : 'bg-muted text-muted-foreground border-border'}`}
+                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.spf === "DETECTED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
                       >
-                        SPF: {auth.spf || 'NOT SCANNED'}
+                        SPF: {auth.spf || "NOT SCANNED"}
                       </span>
                       <span
-                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dmarc === 'DETECTED' ? 'bg-green-500/10 text-green-600 border-green-200' : 'bg-muted text-muted-foreground border-border'}`}
+                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dmarc === "DETECTED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
                       >
-                        DMARC: {auth.dmarc || 'NOT SCANNED'}
+                        DMARC: {auth.dmarc || "NOT SCANNED"}
                       </span>
                       {auth.tracking && (
                         <span
-                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.tracking === 'VERIFIED' ? 'bg-green-500/10 text-green-600 border-green-200' : 'bg-muted text-muted-foreground border-border'}`}
+                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.tracking === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
                         >
                           Tracking: {auth.tracking}
                         </span>
@@ -509,7 +511,7 @@ export function DomainsClient({
               <Input
                 placeholder="e.g. example.com"
                 value={newDomain}
-                onChange={e => setNewDomain(e.target.value)}
+                onChange={(e) => setNewDomain(e.target.value)}
               />
             </div>
 
@@ -522,8 +524,8 @@ export function DomainsClient({
                   <input
                     type="checkbox"
                     className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                    checked={selectedPurposes.includes('SENDING')}
-                    onChange={() => togglePurpose('SENDING')}
+                    checked={selectedPurposes.includes("SENDING")}
+                    onChange={() => togglePurpose("SENDING")}
                   />
                   Sending
                 </label>
@@ -531,8 +533,8 @@ export function DomainsClient({
                   <input
                     type="checkbox"
                     className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
-                    checked={selectedPurposes.includes('TRACKING')}
-                    onChange={() => togglePurpose('TRACKING')}
+                    checked={selectedPurposes.includes("TRACKING")}
+                    onChange={() => togglePurpose("TRACKING")}
                   />
                   Tracking
                 </label>
@@ -546,10 +548,10 @@ export function DomainsClient({
               <select
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedProvider}
-                onChange={e => setSelectedProvider(e.target.value)}
+                onChange={(e) => setSelectedProvider(e.target.value)}
               >
                 <option value="">No provider selected</option>
-                {providers.map(p => (
+                {providers.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
@@ -570,7 +572,7 @@ export function DomainsClient({
                 Cancel
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Adding...' : 'Add Domain'}
+                {isSubmitting ? "Adding..." : "Add Domain"}
               </Button>
             </DialogFooter>
           </form>
@@ -605,7 +607,7 @@ export function DomainsClient({
                   renderStatusBadge(selectedDomain.verificationStatus)}
               </div>
 
-              {selectedDomain?.verificationStatus === 'FAILED' &&
+              {selectedDomain?.verificationStatus === "FAILED" &&
                 selectedDomain.failureReason && (
                   <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -615,7 +617,7 @@ export function DomainsClient({
                   </div>
                 )}
 
-              {selectedDomain?.verificationStatus === 'VERIFIED' && (
+              {selectedDomain?.verificationStatus === "VERIFIED" && (
                 <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-lg text-sm text-green-600 flex flex-col items-center justify-center gap-2 text-center">
                   <CheckCircle2 className="h-8 w-8 mb-2" />
                   <p className="font-semibold text-base">Ownership Verified</p>
@@ -665,7 +667,7 @@ export function DomainsClient({
                       <Button
                         variant="outline"
                         size="icon"
-                        onClick={() => copyText(record.hostname, 'host')}
+                        onClick={() => copyText(record.hostname, "host")}
                       >
                         {copiedHost ? (
                           <Check className="w-4 h-4 text-green-500" />
@@ -675,7 +677,7 @@ export function DomainsClient({
                       </Button>
                     </div>
 
-                    {record.value === 'MISSING_TRACKING_CNAME_TARGET' ? (
+                    {record.value === "MISSING_TRACKING_CNAME_TARGET" ? (
                       <div className="col-span-3 p-3 mt-2 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-start gap-2">
                         <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                         <span>
@@ -697,7 +699,7 @@ export function DomainsClient({
                         <Button
                           variant="outline"
                           size="icon"
-                          onClick={() => copyText(record.value, 'value')}
+                          onClick={() => copyText(record.value, "value")}
                         >
                           {copiedValue ? (
                             <Check className="w-4 h-4 text-green-500" />
@@ -720,7 +722,7 @@ export function DomainsClient({
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-medium">SPF</h4>
                       {renderStatusBadge(
-                        selectedDomain?.spfStatus || 'NOT_DETECTED',
+                        selectedDomain?.spfStatus || "NOT_DETECTED",
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -732,7 +734,7 @@ export function DomainsClient({
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-medium">DMARC</h4>
                       {renderStatusBadge(
-                        selectedDomain?.dmarcStatus || 'NOT_DETECTED',
+                        selectedDomain?.dmarcStatus || "NOT_DETECTED",
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -748,14 +750,14 @@ export function DomainsClient({
             <Button variant="outline" onClick={() => setSelectedDomain(null)}>
               Close
             </Button>
-            {selectedDomain?.verificationStatus !== 'VERIFIED' && (
+            {selectedDomain?.verificationStatus !== "VERIFIED" && (
               <Button
                 onClick={handleVerify}
                 disabled={isVerifying || isLoadingRecords || isCheckingDns}
               >
                 {isVerifying ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />{' '}
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />{" "}
                     Verifying...
                   </>
                 ) : (
@@ -793,7 +795,7 @@ export function DomainsClient({
           <DialogHeader>
             <DialogTitle>Delete Domain</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete{' '}
+              Are you sure you want to delete{" "}
               <strong>{domainToDelete?.domain}</strong>?
             </DialogDescription>
           </DialogHeader>
@@ -812,7 +814,7 @@ export function DomainsClient({
               onClick={handleDelete}
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Deleting...' : 'Delete Domain'}
+              {isSubmitting ? "Deleting..." : "Delete Domain"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,19 +1,19 @@
-import React from 'react';
+import React from "react";
 import {
   getReportsDashboard,
   getCampaignReportsList,
-} from '../../../lib/actions/reports';
-import { ReportsDashboardClient } from './components/reports-dashboard-client';
+} from "../../../lib/actions/reports";
+import { ReportsDashboardClient } from "./components/reports-dashboard-client";
 import type {
   DashboardOverviewResponse,
   CampaignReportsListResponse,
   DateRangePreset,
-} from '@repo/validation';
+} from "@repo/validation";
 
 export const metadata = {
-  title: 'Reports & Analytics | Olynex',
+  title: "Reports & Analytics | Olynex",
   description:
-    'Track delivery, opens, clicks, and bounces across your email campaigns.',
+    "Track delivery, opens, clicks, and bounces across your email campaigns.",
 };
 
 export default async function ReportsPage({
@@ -22,21 +22,21 @@ export default async function ReportsPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolved = await searchParams;
-  const rawDateRange = (resolved.dateRange as string) || '30d';
+  const rawDateRange = (resolved.dateRange as string) || "30d";
   const dateRange: DateRangePreset = [
-    'today',
-    '7d',
-    '30d',
-    '90d',
-    '12m',
-    'all',
-    'custom',
+    "today",
+    "7d",
+    "30d",
+    "90d",
+    "12m",
+    "all",
+    "custom",
   ].includes(rawDateRange)
     ? (rawDateRange as DateRangePreset)
-    : '30d';
+    : "30d";
   const page = Number(resolved.page) || 1;
-  const search = (resolved.search as string) || '';
-  const status = (resolved.status as string) || '';
+  const search = (resolved.search as string) || "";
+  const status = (resolved.status as string) || "";
 
   const [overviewResult, campaignsResult] = await Promise.all([
     getReportsDashboard({ dateRange }),

@@ -18,6 +18,7 @@ import {
 } from "@repo/email";
 import { prisma } from "@repo/database";
 import { Logger } from "@nestjs/common";
+import { OutboundWebhookDispatcherService } from "../outbound-webhook/outbound-webhook.dispatcher";
 
 interface ResolvedSenderContext {
   emailProvider: EmailProvider;
@@ -31,8 +32,19 @@ interface ResolvedSenderContext {
 export class EmailWorker extends WorkerHost {
   private readonly logger = new Logger(EmailWorker.name);
   private readonly tokenGenerator = new TrackingTokenGenerator();
-  private readonly linkRewriter = new LinkRewriteService(prisma, this.tokenGenerator);
-  private readonly suppressionEngine = new DatabaseSuppressionEngine(prisma as any);
+  private readonly linkRewriter = new LinkRewriteService(
+    prisma as any,
+    this.tokenGenerator,
+  );
+  private readonly suppressionEngine = new DatabaseSuppressionEngine(
+    prisma as any,
+  );
+
+  constructor(
+    private readonly webhookDispatcher: OutboundWebhookDispatcherService,
+  ) {
+    super();
+  }
 
   async process(job: Job<any, any, string>): Promise<any> {
     this.logger.log(`Received job ${job.id} of type ${job.name}`);
@@ -45,7 +57,9 @@ export class EmailWorker extends WorkerHost {
         await this.handleTestEmail(job.data as SendTestEmailPayload);
         break;
       case EmailJobActions.SEND_TRANSACTIONAL as string:
-        await this.handleTransactionalEmail(job.data as SendTransactionalEmailPayload);
+        await this.handleTransactionalEmail(
+          job.data as SendTransactionalEmailPayload,
+        );
         break;
       default:
         this.logger.warn(`Unknown job name: ${job.name}`);
@@ -266,9 +280,9 @@ export class EmailWorker extends WorkerHost {
 
     const trackOpens = settings?.trackOpens ?? true;
     const trackClicks = settings?.trackClicks ?? true;
-    
+
     // Resolve tracking domain: Sender Identity (later) -> Account Settings -> Platform Default
-    let baseTrackingUrl = process.env.API_URL || 'http://localhost:4000';
+    let baseTrackingUrl = process.env.API_URL || "http://localhost:4000";
     if (settings?.customTrackingDomain) {
       baseTrackingUrl = settings.customTrackingDomain;
     }
@@ -276,27 +290,39 @@ export class EmailWorker extends WorkerHost {
     let senderContext: ResolvedSenderContext;
     try {
       senderContext = await this.resolveSenderContext(accountId, campaign);
-      
+
       // Phase 5 Worker Safety Boundary: Ensure domain is still eligible for sending
-      const domain = senderContext.from.substring(senderContext.from.lastIndexOf('@') + 1, senderContext.from.lastIndexOf('>')).trim().toLowerCase();
+      const domain = senderContext.from
+        .substring(
+          senderContext.from.lastIndexOf("@") + 1,
+          senderContext.from.lastIndexOf(">"),
+        )
+        .trim()
+        .toLowerCase();
       const domainRecord = await prisma.domainVerification.findFirst({
         where: { accountId, domain, deletedAt: null },
       });
-      
+
       if (domainRecord) {
-        if (domainRecord.status === 'SUSPENDED' || domainRecord.status === 'ARCHIVED') {
-          throw new Error(`Domain ${domain} is ${domainRecord.status.toLowerCase()} and cannot send emails.`);
+        if (
+          domainRecord.status === "SUSPENDED" ||
+          domainRecord.status === "ARCHIVED"
+        ) {
+          throw new Error(
+            `Domain ${domain} is ${domainRecord.status.toLowerCase()} and cannot send emails.`,
+          );
         }
-        if (domainRecord.verificationStatus !== 'VERIFIED') {
+        if (domainRecord.verificationStatus !== "VERIFIED") {
           throw new Error(`Domain ${domain} ownership is no longer verified.`);
         }
-        if (!(domainRecord.purposes as string[]).includes('SENDING')) {
-          throw new Error(`Domain ${domain} is no longer authorized for sending.`);
+        if (!(domainRecord.purposes as string[]).includes("SENDING")) {
+          throw new Error(
+            `Domain ${domain} is no longer authorized for sending.`,
+          );
         }
       }
-      // If no domainRecord exists, it falls back to the legacy SenderIdentity VERIFIED status 
+      // If no domainRecord exists, it falls back to the legacy SenderIdentity VERIFIED status
       // already enforced inside resolveSenderContext.
-
     } catch (error) {
       const errorMsg =
         error instanceof Error
@@ -348,7 +374,7 @@ export class EmailWorker extends WorkerHost {
 
     const suppressedEmails = await this.suppressionEngine.getSuppressedEmails(
       accountId,
-      recipients.map((r) => r.contact.email)
+      recipients.map((r) => r.contact.email),
     );
 
     const sentRecipientIds: string[] = [];
@@ -371,14 +397,17 @@ export class EmailWorker extends WorkerHost {
     // Send emails with dynamic SenderIdentity From & Reply-To headers
     for (const recipient of recipients) {
       if (suppressedEmails.has(recipient.contact.email)) {
-        suppressedRecipients.push({ id: recipient.id, email: recipient.contact.email });
+        suppressedRecipients.push({
+          id: recipient.id,
+          email: recipient.contact.email,
+        });
         continue;
       }
 
       const sendTime = new Date();
-      
+
       let htmlContent = campaign.campaignContent.htmlContent;
-      
+
       if (trackOpens || trackClicks) {
         htmlContent = await this.linkRewriter.processEmailContent(
           htmlContent,
@@ -394,10 +423,10 @@ export class EmailWorker extends WorkerHost {
             trackOpens,
             trackClicks,
             trackingBaseUrl: baseTrackingUrl,
-          }
+          },
         );
       }
-      
+
       const result = await senderContext.emailProvider.sendEmail({
         from: senderContext.from,
         replyTo: senderContext.replyTo,
@@ -470,7 +499,7 @@ export class EmailWorker extends WorkerHost {
         accountId,
         campaignId,
         campaignRecipientId: recipient.id,
-        contactId: recipients.find(r => r.id === recipient.id)!.contactId,
+        contactId: recipients.find((r) => r.id === recipient.id)!.contactId,
         senderIdentityId: senderContext.senderIdentityId || null,
         providerId: senderContext.providerId || null,
         type: "SUPPRESSED" as const,
@@ -554,23 +583,54 @@ export class EmailWorker extends WorkerHost {
     }
   }
 
-  private async handleTransactionalEmail(payload: SendTransactionalEmailPayload) {
-    const { transactionalEmailId, accountId, senderIdentityId, to, subject, html, replyTo, previewText, trackOpens, trackClicks } = payload;
-    this.logger.log(`Processing transactional email for record ${transactionalEmailId}`);
+  private async handleTransactionalEmail(
+    payload: SendTransactionalEmailPayload,
+  ) {
+    const {
+      transactionalEmailId,
+      accountId,
+      senderIdentityId,
+      to,
+      subject,
+      html,
+      replyTo,
+      previewText,
+      trackOpens,
+      trackClicks,
+    } = payload;
+    this.logger.log(
+      `Processing transactional email for record ${transactionalEmailId}`,
+    );
 
     try {
       // 1. Resolve Sender Identity and Provider
       const senderRecord = await prisma.senderIdentity.findFirst({
-        where: { id: senderIdentityId, accountId, status: "VERIFIED", deletedAt: null },
+        where: {
+          id: senderIdentityId,
+          accountId,
+          status: "VERIFIED",
+          deletedAt: null,
+        },
         include: { provider: true },
       });
 
-      if (!senderRecord || !senderRecord.provider || senderRecord.provider.status !== "ACTIVE") {
-        throw new Error("Verified sender identity or active provider not found");
+      if (
+        !senderRecord ||
+        !senderRecord.provider ||
+        senderRecord.provider.status !== "ACTIVE"
+      ) {
+        throw new Error(
+          "Verified sender identity or active provider not found",
+        );
       }
 
-      const credentials = decryptCredentials<Record<string, unknown>>(senderRecord.provider.credentials);
-      const emailProvider = EmailProviderFactory.create(senderRecord.provider.type as EmailProviderType, credentials);
+      const credentials = decryptCredentials<Record<string, unknown>>(
+        senderRecord.provider.credentials,
+      );
+      const emailProvider = EmailProviderFactory.create(
+        senderRecord.provider.type as EmailProviderType,
+        credentials,
+      );
       const from = `"${senderRecord.name}" <${senderRecord.email}>`;
       const finalReplyTo = replyTo || senderRecord.replyTo || undefined;
 
@@ -589,8 +649,9 @@ export class EmailWorker extends WorkerHost {
           {
             trackOpens: trackOpens || false,
             trackClicks: trackClicks || false,
-            trackingBaseUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000", // Fallback to APP_URL
-          }
+            trackingBaseUrl:
+              process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000", // Fallback to APP_URL
+          },
         );
       }
 
@@ -605,11 +666,14 @@ export class EmailWorker extends WorkerHost {
       });
 
       if (!result.success) {
-        throw new Error(result.error || "Provider rejected the email without a specific error message");
+        throw new Error(
+          result.error ||
+            "Provider rejected the email without a specific error message",
+        );
       }
 
       // 4. Update Database Success
-      await prisma.transactionalEmail.update({
+      const txEmail = await prisma.transactionalEmail.update({
         where: { id: transactionalEmailId },
         data: {
           status: "SENT",
@@ -617,10 +681,29 @@ export class EmailWorker extends WorkerHost {
         },
       });
 
+      // 5. Dispatch Webhook Event
+      await this.webhookDispatcher.dispatch(
+        accountId,
+        "transactional.email.sent",
+        transactionalEmailId,
+        {
+          id: transactionalEmailId,
+          messageId: txEmail.messageId,
+          to: txEmail.to,
+          status: txEmail.status,
+          createdAt: txEmail.createdAt.toISOString(),
+        },
+      );
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : "Unknown transactional email error";
-      this.logger.error(`Failed to send transactional email ${transactionalEmailId}: ${errorMsg}`, error);
-      
+      const errorMsg =
+        error instanceof Error
+          ? error.message
+          : "Unknown transactional email error";
+      this.logger.error(
+        `Failed to send transactional email ${transactionalEmailId}: ${errorMsg}`,
+        error,
+      );
+
       // Update Database Failure
       await prisma.transactionalEmail.update({
         where: { id: transactionalEmailId },
@@ -629,7 +712,7 @@ export class EmailWorker extends WorkerHost {
           error: errorMsg,
         },
       });
-      
+
       // We throw to allow BullMQ to retry according to the queue's retry config
       throw error;
     }
