@@ -63,6 +63,7 @@ model TrackingEvent {
   @@index([accountId, campaignId])
   @@index([accountId, contactId])
   @@index([accountId, type])
+  @@index([accountId, occurredAt])
   @@index([campaignId, type])
   @@index([campaignRecipientId, type])
 }

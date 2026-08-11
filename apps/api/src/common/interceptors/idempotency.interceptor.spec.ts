@@ -6,7 +6,7 @@ import {
   ConflictException,
   BadRequestException,
 } from '@nestjs/common';
-import { of, lastValueFrom } from 'rxjs';
+import { of, lastValueFrom, Observable } from 'rxjs';
 import { prisma } from '@repo/database';
 import * as crypto from 'crypto';
 
@@ -122,5 +122,70 @@ describe('IdempotencyInterceptor', () => {
 
     const result$ = interceptor.intercept(ctx, next);
     await expect(lastValueFrom(result$)).rejects.toThrow(ConflictException);
+  });
+
+  it('should delete idempotency record on normal handler exception', async () => {
+    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
+    const body = { action: 'fail' };
+    const ctx = createMockContext({ 'idempotency-key': 'idem_key_123' }, body);
+
+    const error = new Error('Normal failure');
+    const next: any = { 
+      handle: () => new Observable(subscriber => {
+        subscriber.error(error);
+      }) 
+    };
+
+    jest.spyOn(prisma.apiIdempotencyRecord, 'findUnique').mockResolvedValue(null);
+    jest.spyOn(prisma.apiIdempotencyRecord, 'create').mockResolvedValue(null as any);
+    const deleteSpy = jest.spyOn(prisma.apiIdempotencyRecord, 'delete').mockResolvedValue(null as any);
+
+    const result$ = interceptor.intercept(ctx, next);
+    await expect(lastValueFrom(result$)).rejects.toThrow('Normal failure');
+    
+    expect(deleteSpy).toHaveBeenCalledWith({
+      where: {
+        account_idempotency_unique: { accountId: 'acc_123', idempotencyKey: 'idem_key_123' }
+      }
+    });
+  });
+
+  it('should preserve idempotency record and mark COMPLETED on exception with preserveIdempotency flag', async () => {
+    jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
+    const body = { action: 'partial_fail' };
+    const ctx = createMockContext({ 'idempotency-key': 'idem_key_123' }, body);
+
+    const error: any = new Error('Partial failure after side effects');
+    error.preserveIdempotency = true;
+    error.getStatus = () => 500;
+    
+    const next: any = { 
+      handle: () => new Observable(subscriber => {
+        subscriber.error(error);
+      }) 
+    };
+
+    jest.spyOn(prisma.apiIdempotencyRecord, 'findUnique').mockResolvedValue(null);
+    jest.spyOn(prisma.apiIdempotencyRecord, 'create').mockResolvedValue(null as any);
+    
+    const updateSpy = jest.spyOn(prisma.apiIdempotencyRecord, 'update').mockResolvedValue(null as any);
+    const deleteSpy = jest.spyOn(prisma.apiIdempotencyRecord, 'delete').mockResolvedValue(null as any);
+
+    const result$ = interceptor.intercept(ctx, next);
+    await expect(lastValueFrom(result$)).rejects.toThrow('Partial failure after side effects');
+    
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(updateSpy).toHaveBeenCalledWith({
+      where: {
+        account_idempotency_unique: { accountId: 'acc_123', idempotencyKey: 'idem_key_123' }
+      },
+      data: {
+        status: 'COMPLETED',
+        statusCode: 500,
+        responseBody: {
+          error: 'Partial failure after side effects'
+        }
+      }
+    });
   });
 });

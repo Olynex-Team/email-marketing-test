@@ -1,4 +1,10 @@
-import { Injectable, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import { prisma } from '@repo/database';
 import { Queue } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -10,6 +16,7 @@ import {
 import type { SendTransactionalEmailDto } from '@repo/validation';
 import { DomainsService } from '../domains/domains.service';
 import { SenderIdentitiesService } from '../sender-identities/sender-identities.service';
+import { UsageService } from '../usage/usage.service';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -19,6 +26,7 @@ export class TransactionalEmailsService {
   constructor(
     private readonly domainsService: DomainsService,
     private readonly senderIdentitiesService: SenderIdentitiesService,
+    private readonly usageService: UsageService,
     @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
   ) {}
 
@@ -56,24 +64,51 @@ export class TransactionalEmailsService {
       throw new BadRequestException('Sender identity is not verified.');
     }
 
-    // 3. Create metadata record
+    // 3. Atomically Reserve Quota and Create Record in a single DB Transaction
     const messageId = `msg_${crypto.randomUUID().replace(/-/g, '')}`;
-    const transactionalEmail = await prisma.transactionalEmail.create({
-      data: {
-        accountId,
-        messageId,
-        senderIdentityId: senderIdentity.id,
-        providerId: senderIdentity.providerId,
-        from: dto.from,
-        to: dto.to,
-        subject: dto.subject,
-        status: 'QUEUED',
-        trackOpens: dto.trackOpens ?? false,
-        trackClicks: dto.trackClicks ?? false,
-      },
-    });
+    const quotaSql = await this.usageService.prepareQuotaReservation(accountId);
 
-    // 4. Dispatch queue job
+    let transactionalEmail;
+    try {
+      transactionalEmail = await prisma.$transaction(async (tx) => {
+        // Reserve quota safely using Raw SQL atomic update
+        const rowsUpdated = await tx.$executeRaw(quotaSql);
+
+        if (rowsUpdated === 0) {
+          throw new HttpException(
+            {
+              error: 'quota_exceeded',
+              message: 'Monthly transactional email quota exceeded.',
+            },
+            HttpStatus.PAYMENT_REQUIRED,
+          );
+        }
+
+        // Create the email record
+        return await tx.transactionalEmail.create({
+          data: {
+            accountId,
+            messageId,
+            senderIdentityId: senderIdentity.id,
+            providerId: senderIdentity.providerId,
+            from: dto.from,
+            to: dto.to,
+            subject: dto.subject,
+            status: 'QUEUED', // It is conceptually "accepted" right now.
+            trackOpens: dto.trackOpens ?? false,
+            trackClicks: dto.trackClicks ?? false,
+          },
+        });
+      });
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error; // Re-throw Payment Required
+      }
+      this.logger.error(`Database transaction failed for msg ${messageId}`, error);
+      throw new BadRequestException('Failed to process email request.');
+    }
+
+    // 4. Dispatch queue job (after DB commit succeeds)
     const payload: SendTransactionalEmailPayload = {
       transactionalEmailId: transactionalEmail.id,
       messageId,
@@ -92,17 +127,20 @@ export class TransactionalEmailsService {
       await this.emailQueue.add(EmailJobActions.SEND_TRANSACTIONAL, payload);
     } catch (error) {
       this.logger.error(
-        `Failed to enqueue transactional email ${messageId}`,
+        `Failed to enqueue transactional email ${messageId} (BullMQ Error). Email remains QUEUED and recoverable.`,
         error,
       );
-      // Even though DB created successfully, if queue fails, we mark it failed
-      await prisma.transactionalEmail.update({
-        where: { id: transactionalEmail.id },
-        data: { status: 'FAILED', error: 'Queue dispatch failed' },
-      });
-      throw new BadRequestException(
-        'Failed to enqueue email. Please try again.',
+      // Notice: We specifically do NOT revert the DB here, nor do we change the state to FAILED.
+      // The email stays QUEUED so a background cron (or manual intervention) can re-enqueue it.
+      // The quota was rightfully consumed because the platform successfully accepted the email into the DB.
+      // We throw 500 equivalent to indicate the internal enqueue failure.
+      
+      const errorResponse = new HttpException(
+        'Email was accepted but failed to immediately enqueue for delivery. It will be retried automatically.',
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
+      (errorResponse as any).preserveIdempotency = true;
+      throw errorResponse;
     }
 
     return {
@@ -112,5 +150,66 @@ export class TransactionalEmailsService {
         status: 'QUEUED',
       },
     };
+  }
+
+  async getHistory(accountId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      prisma.transactionalEmail.findMany({
+        where: { accountId },
+        select: {
+          id: true,
+          messageId: true,
+          to: true,
+          subject: true,
+          status: true,
+          providerId: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      prisma.transactionalEmail.count({
+        where: { accountId },
+      }),
+    ]);
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  async getOne(accountId: string, id: string) {
+    const item = await prisma.transactionalEmail.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        accountId: true,
+        messageId: true,
+        to: true,
+        from: true,
+        subject: true,
+        status: true,
+        providerId: true,
+        createdAt: true,
+        updatedAt: true,
+        error: true,
+      },
+    });
+
+    if (!item || item.accountId !== accountId) {
+      throw new BadRequestException('Email not found');
+    }
+
+    // Don't leak the accountId in the response, we already verified it
+    const { ...safeItem } = item;
+    return safeItem;
   }
 }

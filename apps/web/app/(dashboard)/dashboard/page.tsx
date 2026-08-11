@@ -1,4 +1,5 @@
 import { SummaryCards } from "../../../components/pages/dashboard/SummaryCards";
+import { TransactionalSummary } from "../../../components/pages/dashboard/TransactionalSummary";
 import { QuickActions } from "../../../components/pages/dashboard/QuickActions";
 import { RecentCampaigns } from "../../../components/pages/dashboard/RecentCampaigns";
 import { RecentContacts } from "../../../components/pages/dashboard/RecentContacts";
@@ -44,10 +45,12 @@ export default async function DashboardPage() {
   let summary: DashboardSummary | null = null;
   let campaigns: Campaign[] = [];
   let contacts: ContactT[] = [];
+  let transactionalMetrics: any = null;
+  let quota: any = null;
   let error: string | null = null;
 
   try {
-    [summary, campaigns, contacts] = await Promise.all([
+    [summary, campaigns, contacts, transactionalMetrics, quota] = await Promise.all([
       serverFetch<DashboardSummary>("/dashboard/summary", {
         revalidate: 60,
         tags: ["dashboard-summary"],
@@ -59,6 +62,14 @@ export default async function DashboardPage() {
       serverFetch<ContactT[]>("/dashboard/recent-contacts", {
         revalidate: 60,
         tags: ["dashboard-contacts"],
+      }),
+      serverFetch<any>("/analytics/transactional", {
+        revalidate: 60,
+        tags: ["dashboard-transactional-metrics"],
+      }),
+      serverFetch<any>("/usage/quota", {
+        revalidate: 60,
+        tags: ["dashboard-quota"],
       }),
     ]);
 
@@ -81,6 +92,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       {summary && <SummaryCards data={summary} />}
+      <TransactionalSummary metrics={transactionalMetrics} quota={quota} />
 
       <div className="grid gap-6 md:grid-cols-[1fr_250px] lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-6 overflow-hidden">

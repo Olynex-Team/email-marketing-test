@@ -19,3 +19,17 @@ model TransactionalEmail {
   @@index([messageId])
   @@index([status])
 }
+
+model TransactionalEmailUsage {
+  id              String   @id @default(cuid())
+  accountId       String
+  periodStart     DateTime
+  periodEnd       DateTime
+  emailsUsed      Int      @default(0)
+  emailLimit      Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([accountId, periodStart], name: "account_period_unique")
+  @@index([accountId])
+}
