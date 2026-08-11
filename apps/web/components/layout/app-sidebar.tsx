@@ -47,6 +47,13 @@ const navigation = [
   { name: "Web Forms", href: "/forms", icon: FormInput },
   { name: "Landing Pages", href: "/landing-pages", icon: Globe },
   { name: "Campaigns", href: "/campaigns", icon: Megaphone },
+  {
+    name: "Transactional",
+    icon: Mail,
+    children: [
+      { name: "History", href: "/transactional-history" },
+    ],
+  },
   { name: "Templates", href: "/templates", icon: LayoutTemplate },
   { name: "Email Editor", href: "/editor", icon: PenTool },
   { name: "Automation", href: "/automation", icon: Workflow },

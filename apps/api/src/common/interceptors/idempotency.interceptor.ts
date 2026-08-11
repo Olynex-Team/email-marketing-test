@@ -103,14 +103,36 @@ export class IdempotencyInterceptor implements NestInterceptor {
               });
           }),
           catchError((error) => {
-            // Delete pending record on handler failure to allow clean retries
-            prisma.apiIdempotencyRecord
-              .delete({
-                where: {
-                  account_idempotency_unique: { accountId, idempotencyKey },
-                },
-              })
-              .catch(() => {});
+            if (error.preserveIdempotency) {
+              // The request failed AFTER side effects were committed.
+              // Update the record to COMPLETED so retries get the same deterministic error,
+              // rather than deleting it and allowing a duplicate side effect.
+              prisma.apiIdempotencyRecord
+                .update({
+                  where: {
+                    account_idempotency_unique: { accountId, idempotencyKey },
+                  },
+                  data: {
+                    status: 'COMPLETED',
+                    statusCode: error.getStatus ? error.getStatus() : 500,
+                    responseBody: {
+                      error: error.message || 'Internal Server Error',
+                    },
+                  },
+                })
+                .catch((err) => {
+                  this.logger.error(`Failed to preserve idempotency record: ${err.message}`);
+                });
+            } else {
+              // Delete pending record on standard validation/handler failure to allow clean retries
+              prisma.apiIdempotencyRecord
+                .delete({
+                  where: {
+                    account_idempotency_unique: { accountId, idempotencyKey },
+                  },
+                })
+                .catch(() => {});
+            }
 
             throw error;
           }),
