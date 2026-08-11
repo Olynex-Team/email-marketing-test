@@ -2,7 +2,7 @@ import { getAccountSettings } from '../../../lib/actions/settings';
 import { getSenderIdentities } from '../../../lib/actions/sender-identities';
 import { getEmailProviders } from '../../../lib/actions/email-providers';
 import { getDomains } from '../../../lib/actions/domains';
-import { SettingsClient } from './settings-client';
+import { SettingsClient } from '../../../components/settings/settings-client';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,8 +79,8 @@ export default async function SettingsPage() {
   const verifiedSenders =
     sendersRes.success && sendersRes.data?.items
       ? sendersRes.data.items
-          .filter((s) => s.status === 'VERIFIED')
-          .map((s) => ({
+          .filter((s: any) => s.status === 'VERIFIED')
+          .map((s: any) => ({
             id: s.id,
             name: s.name,
             email: s.email,
@@ -91,8 +91,8 @@ export default async function SettingsPage() {
   const activeProviders =
     providersRes.success && providersRes.data?.items
       ? providersRes.data.items
-          .filter((p) => p.status === 'ACTIVE')
-          .map((p) => ({
+          .filter((p: any) => p.status === 'ACTIVE')
+          .map((p: any) => ({
             id: p.id,
             name: p.name,
             type: p.type,
@@ -104,12 +104,12 @@ export default async function SettingsPage() {
     domainsRes.success && domainsRes.data
       ? domainsRes.data
           .filter(
-            (d) =>
+            (d: any) =>
               d.status === 'ACTIVE' &&
               d.verificationStatus === 'VERIFIED' &&
               d.purposes.includes('TRACKING')
           )
-          .map((d) => ({
+          .map((d: any) => ({
             id: d.id,
             domain: d.domain,
           }))
@@ -119,26 +119,24 @@ export default async function SettingsPage() {
     domainsRes.success && domainsRes.data
       ? domainsRes.data
           .filter(
-            (d) =>
+            (d: any) =>
               d.status === 'ACTIVE' &&
               d.verificationStatus === 'VERIFIED' &&
               d.purposes.includes('SENDING')
           )
-          .map((d) => ({
+          .map((d: any) => ({
             id: d.id,
             domain: d.domain,
           }))
       : [];
 
   return (
-    <div className="container max-w-6xl mx-auto py-6">
-      <SettingsClient
-        initialSettings={initialSettings}
-        verifiedSenders={verifiedSenders}
-        activeProviders={activeProviders}
-        verifiedTrackingDomains={verifiedTrackingDomains}
-        verifiedSendingDomains={verifiedSendingDomains}
-      />
-    </div>
+    <SettingsClient
+      initialSettings={initialSettings}
+      verifiedSenders={verifiedSenders}
+      activeProviders={activeProviders}
+      verifiedTrackingDomains={verifiedTrackingDomains}
+      verifiedSendingDomains={verifiedSendingDomains}
+    />
   );
 }

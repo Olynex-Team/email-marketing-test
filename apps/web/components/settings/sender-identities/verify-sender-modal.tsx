@@ -11,8 +11,8 @@ import {
 } from '@repo/ui/components/dialog';
 import { Button } from '@repo/ui/components/button';
 import { Badge } from '@repo/ui/components/badge';
-import { verifySenderIdentity } from '../../../../../lib/actions/sender-identities';
-import type { SenderIdentity } from '../types';
+import { verifySenderIdentity } from '../../../lib/actions/sender-identities';
+import type { SenderIdentityT } from '../../../types/sender-identities';
 import {
   Loader2,
   CheckCircle2,
@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 interface VerifySenderModalProps {
-  sender: SenderIdentity | null;
+  sender: SenderIdentityT | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;

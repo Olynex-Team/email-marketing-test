@@ -12,7 +12,7 @@ import {
 } from '@repo/ui/components/dialog';
 import { Input } from '@repo/ui/components/input';
 import { useToast } from '@repo/ui/hooks/use-toast';
-import { updateWebhook, regenerateWebhookSecret, WebhookEndpoint } from '../../../../../lib/actions/webhooks';
+import { updateWebhook, regenerateWebhookSecret, WebhookEndpoint } from '../../../lib/actions/webhooks';
 import { Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
 import {
   AlertDialog,

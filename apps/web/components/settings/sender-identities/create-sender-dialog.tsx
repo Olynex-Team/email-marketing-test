@@ -12,9 +12,9 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
-import { createSenderIdentity } from '../../../../../lib/actions/sender-identities';
-import { getEmailProviders } from '../../../../../lib/actions/email-providers';
-import type { EmailProvider } from '../../email-providers/types';
+import { createSenderIdentity } from '../../../lib/actions/sender-identities';
+import { getEmailProviders } from '../../../lib/actions/email-providers';
+import type { EmailProviderT } from '../../../types/email-providers';
 import { Loader2, AlertCircle, UserCheck, ShieldCheck } from 'lucide-react';
 
 interface CreateSenderDialogProps {
@@ -30,7 +30,7 @@ export function CreateSenderDialog({
 }: CreateSenderDialogProps) {
   const [loading, setLoading] = useState(false);
   const [loadingProviders, setLoadingProviders] = useState(false);
-  const [providers, setProviders] = useState<EmailProvider[]>([]);
+  const [providers, setProviders] = useState<EmailProviderT[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const [name, setName] = useState('');
@@ -61,7 +61,8 @@ export function CreateSenderDialog({
       setProviders(res.data.items);
       // Pre-select default provider if available
       const defaultProv =
-        res.data.items.find(p => p.isDefault) || res.data.items[0];
+        res.data.items.find((p: EmailProviderT) => p.isDefault) ||
+        res.data.items[0];
       if (defaultProv) {
         setProviderId(defaultProv.id);
       }

@@ -25,8 +25,8 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
-import { createEmailProvider } from '../../../../../lib/actions/email-providers';
-import type { EmailProviderType } from '../types';
+import { createEmailProvider } from '../../../lib/actions/email-providers';
+import type { EmailProviderType } from '../../../types/email-providers';
 
 interface CreateProviderDialogProps {
   open: boolean;

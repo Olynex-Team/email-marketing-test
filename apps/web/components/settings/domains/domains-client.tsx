@@ -39,7 +39,7 @@ import {
   type DomainItem,
   type DomainDnsRecord,
   type DomainPurpose,
-} from '../../../../../lib/actions/domains';
+} from '../../../lib/actions/domains';
 
 export function DomainsClient({ initialDomains, providers = [] }: { initialDomains: DomainItem[], providers?: { id: string, name: string }[] }) {
   const router = useRouter();

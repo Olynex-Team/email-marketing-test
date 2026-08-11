@@ -13,11 +13,11 @@ import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
 import { Key, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { updateEmailProvider } from '../../../../../lib/actions/email-providers';
-import type { EmailProvider, EmailProviderStatus } from '../types';
+import { updateEmailProvider } from '../../../lib/actions/email-providers';
+import type { EmailProviderT, EmailProviderStatus } from '../../../types/email-providers';
 
 interface EditProviderDialogProps {
-  provider: EmailProvider | null;
+  provider: EmailProviderT | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;

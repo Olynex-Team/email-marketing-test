@@ -2,7 +2,7 @@ export type EmailProviderType = 'AWS_SES' | 'SMTP';
 
 export type EmailProviderStatus = 'ACTIVE' | 'DISABLED' | 'ERROR';
 
-export interface EmailProvider {
+export interface EmailProviderT {
   id: string;
   accountId: string;
   name: string;
@@ -17,15 +17,15 @@ export interface EmailProvider {
   updatedAt: string;
 }
 
-export interface EmailProvidersResponse {
-  items: EmailProvider[];
+export interface EmailProvidersResponseT {
+  items: EmailProviderT[];
   total: number;
   page: number;
   limit: number;
   totalPages: number;
 }
 
-export interface TestConnectionResult {
+export interface TestConnectionResultT {
   success: boolean;
   message: string;
   latencyMs?: number;

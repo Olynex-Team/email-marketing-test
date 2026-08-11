@@ -3,10 +3,10 @@
 import { serverFetch } from '../api/server';
 import { revalidatePath } from 'next/cache';
 import type {
-  EmailProvider,
-  EmailProvidersResponse,
-  TestConnectionResult,
-} from '../../app/(dashboard)/settings/email-providers/types';
+  EmailProviderT,
+  EmailProvidersResponseT,
+  TestConnectionResultT,
+} from '../../types/email-providers';
 import type {
   CreateEmailProviderDto,
   UpdateEmailProviderDto,
@@ -14,7 +14,9 @@ import type {
   TestEmailProviderDto,
 } from '@repo/validation';
 
-export async function getEmailProviders(query?: Partial<QueryEmailProvidersDto>) {
+export async function getEmailProviders(
+  query?: Partial<QueryEmailProvidersDto>,
+) {
   try {
     const params = new URLSearchParams();
     if (query?.page) params.append('page', String(query.page));
@@ -28,20 +30,22 @@ export async function getEmailProviders(query?: Partial<QueryEmailProvidersDto>)
       ? `/email-providers?${queryString}`
       : '/email-providers';
 
-    const result = await serverFetch<EmailProvidersResponse>(endpoint, {
+    const result = await serverFetch<EmailProvidersResponseT>(endpoint, {
       cache: 'no-store',
     });
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to fetch email providers';
+      error instanceof Error
+        ? error.message
+        : 'Failed to fetch email providers';
     return { success: false, error: message };
   }
 }
 
 export async function getEmailProvider(id: string) {
   try {
-    const result = await serverFetch<EmailProvider>(`/email-providers/${id}`, {
+    const result = await serverFetch<EmailProviderT>(`/email-providers/${id}`, {
       cache: 'no-store',
     });
     return { success: true, data: result };
@@ -54,7 +58,7 @@ export async function getEmailProvider(id: string) {
 
 export async function createEmailProvider(data: CreateEmailProviderDto) {
   try {
-    const result = await serverFetch<EmailProvider>('/email-providers', {
+    const result = await serverFetch<EmailProviderT>('/email-providers', {
       method: 'POST',
       body: data,
     });
@@ -62,7 +66,9 @@ export async function createEmailProvider(data: CreateEmailProviderDto) {
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to create email provider';
+      error instanceof Error
+        ? error.message
+        : 'Failed to create email provider';
     return { success: false, error: message };
   }
 }
@@ -72,7 +78,7 @@ export async function updateEmailProvider(
   data: UpdateEmailProviderDto,
 ) {
   try {
-    const result = await serverFetch<EmailProvider>(`/email-providers/${id}`, {
+    const result = await serverFetch<EmailProviderT>(`/email-providers/${id}`, {
       method: 'PATCH',
       body: data,
     });
@@ -80,7 +86,9 @@ export async function updateEmailProvider(
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to update email provider';
+      error instanceof Error
+        ? error.message
+        : 'Failed to update email provider';
     return { success: false, error: message };
   }
 }
@@ -97,7 +105,9 @@ export async function deleteEmailProvider(id: string) {
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to delete email provider';
+      error instanceof Error
+        ? error.message
+        : 'Failed to delete email provider';
     return { success: false, error: message };
   }
 }
@@ -107,7 +117,7 @@ export async function testEmailProvider(
   data?: TestEmailProviderDto,
 ) {
   try {
-    const result = await serverFetch<TestConnectionResult>(
+    const result = await serverFetch<TestConnectionResultT>(
       `/email-providers/${id}/test`,
       {
         method: 'POST',
@@ -125,7 +135,7 @@ export async function testEmailProvider(
 
 export async function setDefaultEmailProvider(id: string) {
   try {
-    const result = await serverFetch<EmailProvider>(
+    const result = await serverFetch<EmailProviderT>(
       `/email-providers/${id}/default`,
       {
         method: 'POST',
@@ -144,7 +154,7 @@ export async function setDefaultEmailProvider(id: string) {
 
 export async function enableEmailProvider(id: string) {
   try {
-    const result = await serverFetch<EmailProvider>(
+    const result = await serverFetch<EmailProviderT>(
       `/email-providers/${id}/enable`,
       {
         method: 'POST',
@@ -154,14 +164,16 @@ export async function enableEmailProvider(id: string) {
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to enable email provider';
+      error instanceof Error
+        ? error.message
+        : 'Failed to enable email provider';
     return { success: false, error: message };
   }
 }
 
 export async function disableEmailProvider(id: string) {
   try {
-    const result = await serverFetch<EmailProvider>(
+    const result = await serverFetch<EmailProviderT>(
       `/email-providers/${id}/disable`,
       {
         method: 'POST',
@@ -171,7 +183,9 @@ export async function disableEmailProvider(id: string) {
     return { success: true, data: result };
   } catch (error: unknown) {
     const message =
-      error instanceof Error ? error.message : 'Failed to disable email provider';
+      error instanceof Error
+        ? error.message
+        : 'Failed to disable email provider';
     return { success: false, error: message };
   }
 }

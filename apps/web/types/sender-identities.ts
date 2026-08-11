@@ -1,8 +1,12 @@
-import type { EmailProviderType } from '../email-providers/types';
+import type { EmailProviderType } from './email-providers';
 
-export type SenderIdentityStatus = 'PENDING' | 'VERIFIED' | 'FAILED' | 'DISABLED';
+export type SenderIdentityStatus =
+  | 'PENDING'
+  | 'VERIFIED'
+  | 'FAILED'
+  | 'DISABLED';
 
-export interface SenderIdentity {
+export interface SenderIdentityT {
   id: string;
   accountId: string;
   providerId: string;
@@ -24,16 +28,16 @@ export interface SenderIdentity {
   };
 }
 
-export interface SenderIdentitiesResponse {
-  items: SenderIdentity[];
+export interface SenderIdentitiesResponseT {
+  items: SenderIdentityT[];
   total: number;
   page: number;
   limit: number;
   totalPages: number;
 }
 
-export interface VerifySenderResult {
-  sender: SenderIdentity;
+export interface VerifySenderResultT {
+  sender: SenderIdentityT;
   result: {
     success: boolean;
     status: SenderIdentityStatus;
