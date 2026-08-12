@@ -170,7 +170,7 @@ export class WebhookWorker extends WorkerHost {
             type: rawEvent.type as TrackingEventType,
             source: "WEBHOOK",
             providerMessageId: rawEvent.providerMessageId || null,
-            metadata: rawEvent.metadata || null,
+            metadata: rawEvent.metadata ? (rawEvent.metadata as any) : undefined,
             occurredAt: rawEvent.occurredAt
               ? new Date(rawEvent.occurredAt)
               : new Date(),
