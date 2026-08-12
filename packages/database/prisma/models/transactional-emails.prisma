@@ -14,10 +14,25 @@ model TransactionalEmail {
   trackClicks       Boolean  @default(false)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  payload           TransactionalEmailPayload?
 
   @@index([accountId])
   @@index([messageId])
   @@index([status])
+  @@index([status, createdAt]) // Required for sweeper querying
+}
+
+model TransactionalEmailPayload {
+  id                   String             @id @default(cuid())
+  transactionalEmailId String             @unique
+  html                 String             @db.Text
+  replyTo              String?
+  previewText          String?
+  createdAt            DateTime           @default(now())
+
+  transactionalEmail   TransactionalEmail @relation(fields: [transactionalEmailId], references: [id], onDelete: Cascade)
+  
+  @@index([transactionalEmailId])
 }
 
 model TransactionalEmailUsage {

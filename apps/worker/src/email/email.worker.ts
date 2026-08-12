@@ -51,21 +51,17 @@ export class EmailWorker extends WorkerHost {
 
     switch (job.name) {
       case EmailJobActions.SEND_CAMPAIGN_CHUNK as string:
-        await this.handleCampaignChunk(job.data as SendCampaignChunkPayload);
-        break;
+        return await this.handleCampaignChunk(job.data as SendCampaignChunkPayload);
       case EmailJobActions.SEND_TEST_EMAIL as string:
-        await this.handleTestEmail(job.data as SendTestEmailPayload);
-        break;
+        return await this.handleTestEmail(job.data as SendTestEmailPayload);
       case EmailJobActions.SEND_TRANSACTIONAL as string:
-        await this.handleTransactionalEmail(
+        return await this.handleTransactionalEmail(
           job.data as SendTransactionalEmailPayload,
         );
-        break;
       default:
         this.logger.warn(`Unknown job name: ${job.name}`);
+        return { status: "success" };
     }
-
-    return { status: "success" };
   }
 
   /**
@@ -602,8 +598,20 @@ export class EmailWorker extends WorkerHost {
       `Processing transactional email for record ${transactionalEmailId}`,
     );
 
+    // 1. Worker State Guard
+    const txEmailGuard = await prisma.transactionalEmail.findUnique({
+      where: { id: transactionalEmailId },
+    });
+
+    if (!txEmailGuard || txEmailGuard.status !== "QUEUED") {
+      this.logger.warn(
+        `Transactional email ${transactionalEmailId} is in status '${txEmailGuard?.status}'. Aborting to prevent duplicate dispatch.`,
+      );
+      return { status: "skipped", reason: "not_queued" };
+    }
+
     try {
-      // 1. Resolve Sender Identity and Provider
+      // 2. Resolve Sender Identity and Provider
       const senderRecord = await prisma.senderIdentity.findFirst({
         where: {
           id: senderIdentityId,
@@ -634,15 +642,14 @@ export class EmailWorker extends WorkerHost {
       const from = `"${senderRecord.name}" <${senderRecord.email}>`;
       const finalReplyTo = replyTo || senderRecord.replyTo || undefined;
 
-      // 2. Track & Rewrite HTML
+      // 3. Track & Rewrite HTML
       let processedHtml = html;
       if (trackOpens || trackClicks) {
-        // We use LinkRewriteService with campaignId = null
         processedHtml = await this.linkRewriter.processEmailContent(
           html,
           {
             accountId,
-            contactId: "transactional", // Placeholder since we don't have a contactId for purely transactional sends
+            contactId: "transactional", // Placeholder
             senderIdentityId,
             providerId: senderRecord.provider.id,
           },
@@ -650,12 +657,12 @@ export class EmailWorker extends WorkerHost {
             trackOpens: trackOpens || false,
             trackClicks: trackClicks || false,
             trackingBaseUrl:
-              process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000", // Fallback to APP_URL
+              process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
           },
         );
       }
 
-      // 3. Send
+      // 4. Send to Provider
       const result = await emailProvider.sendEmail({
         to,
         from,
@@ -666,22 +673,38 @@ export class EmailWorker extends WorkerHost {
       });
 
       if (!result.success) {
-        throw new Error(
-          result.error ||
-            "Provider rejected the email without a specific error message",
-        );
+        // Permanent Provider Failure
+        const errorMsg = result.error || "Provider rejected the email without a specific error message";
+        this.logger.error(`Permanent failure sending transactional email ${transactionalEmailId}: ${errorMsg}`);
+        
+        await prisma.$transaction([
+          prisma.transactionalEmail.update({
+            where: { id: transactionalEmailId },
+            data: { status: "FAILED", error: errorMsg },
+          }),
+          prisma.transactionalEmailPayload.deleteMany({
+            where: { transactionalEmailId },
+          })
+        ]);
+
+        return { status: "failed", reason: "permanent" };
       }
 
-      // 4. Update Database Success
-      const txEmail = await prisma.transactionalEmail.update({
-        where: { id: transactionalEmailId },
-        data: {
-          status: "SENT",
-          providerMessageId: result.messageId || null,
-        },
-      });
+      // 5. Update Database Success (Atomic)
+      const [txEmail] = await prisma.$transaction([
+        prisma.transactionalEmail.update({
+          where: { id: transactionalEmailId },
+          data: {
+            status: "SENT",
+            providerMessageId: result.messageId || null,
+          },
+        }),
+        prisma.transactionalEmailPayload.deleteMany({
+          where: { transactionalEmailId },
+        })
+      ]);
 
-      // 5. Dispatch Webhook Event
+      // 6. Dispatch Webhook Event
       await this.webhookDispatcher.dispatch(
         accountId,
         "transactional.email.sent",
@@ -694,26 +717,21 @@ export class EmailWorker extends WorkerHost {
           createdAt: txEmail.createdAt.toISOString(),
         },
       );
+
+      return { status: "success" };
     } catch (error) {
       const errorMsg =
         error instanceof Error
           ? error.message
           : "Unknown transactional email error";
+      
       this.logger.error(
-        `Failed to send transactional email ${transactionalEmailId}: ${errorMsg}`,
+        `Retryable failure for transactional email ${transactionalEmailId}: ${errorMsg}`,
         error,
       );
 
-      // Update Database Failure
-      await prisma.transactionalEmail.update({
-        where: { id: transactionalEmailId },
-        data: {
-          status: "FAILED",
-          error: errorMsg,
-        },
-      });
-
-      // We throw to allow BullMQ to retry according to the queue's retry config
+      // We explicitly DO NOT update status to FAILED and DO NOT delete the payload here.
+      // The email remains QUEUED so BullMQ can safely retry it (the worker guard will permit it).
       throw error;
     }
   }

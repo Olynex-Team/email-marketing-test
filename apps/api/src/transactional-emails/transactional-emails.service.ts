@@ -85,7 +85,7 @@ export class TransactionalEmailsService {
         }
 
         // Create the email record
-        return await tx.transactionalEmail.create({
+        const email = await tx.transactionalEmail.create({
           data: {
             accountId,
             messageId,
@@ -97,8 +97,17 @@ export class TransactionalEmailsService {
             status: 'QUEUED', // It is conceptually "accepted" right now.
             trackOpens: dto.trackOpens ?? false,
             trackClicks: dto.trackClicks ?? false,
+            payload: {
+              create: {
+                html: dto.html,
+                replyTo: dto.replyTo,
+                previewText: dto.previewText,
+              }
+            }
           },
         });
+        
+        return email;
       });
     } catch (error) {
       if (error instanceof HttpException) {
@@ -124,7 +133,9 @@ export class TransactionalEmailsService {
     };
 
     try {
-      await this.emailQueue.add(EmailJobActions.SEND_TRANSACTIONAL, payload);
+      await this.emailQueue.add(EmailJobActions.SEND_TRANSACTIONAL, payload, {
+        jobId: transactionalEmail.id,
+      });
     } catch (error) {
       this.logger.error(
         `Failed to enqueue transactional email ${messageId} (BullMQ Error). Email remains QUEUED and recoverable.`,

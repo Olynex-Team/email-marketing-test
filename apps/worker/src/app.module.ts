@@ -17,6 +17,8 @@ import { CampaignTriggerListener } from "./automation/engine/listeners/campaign-
 import { ManualTriggerListener } from "./automation/engine/listeners/manual-trigger.listener";
 import { OutboundWebhookWorker } from "./outbound-webhook/outbound-webhook.worker";
 import { OutboundWebhookDispatcherService } from "./outbound-webhook/outbound-webhook.dispatcher";
+import { TransactionalEmailSweeperService } from "./email/transactional-email-sweeper.service";
+
 @Module({
   imports: [
     QueueModule.forRoot(), // Initializes BullMQ with Redis
@@ -50,6 +52,7 @@ import { OutboundWebhookDispatcherService } from "./outbound-webhook/outbound-we
     ManualTriggerListener,
     OutboundWebhookWorker,
     OutboundWebhookDispatcherService,
+    TransactionalEmailSweeperService,
   ],
 })
 export class AppModule {}

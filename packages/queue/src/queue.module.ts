@@ -42,7 +42,16 @@ export class QueueModule {
   }
 
   static registerEmailQueue(): DynamicModule {
-    const q = BullModule.registerQueue({ name: EMAIL_QUEUE_NAME });
+    const q = BullModule.registerQueue({
+      name: EMAIL_QUEUE_NAME,
+      defaultJobOptions: {
+        removeOnComplete: true, // Immediately free memory and lock, deduplication is handled by DB state (SENT)
+        removeOnFail: {
+          age: 24 * 3600, // Retain failed jobs for 24 hours for operational debugging and temporary deduplication
+          count: 10000,
+        },
+      },
+    });
     return {
       module: QueueModule,
       imports: [q],
