@@ -6,17 +6,17 @@ import {
   type SendCampaignEmailPayload,
 } from "@repo/queue";
 import {
+  DatabaseSuppressionEngine, 
+  LinkRewriteService, 
+  TrackingTokenGenerator,
+  TemplateEngineService,
   EmailProviderFactory,
   decryptCredentials,
-  LinkRewriteService,
-  TrackingTokenGenerator,
-  DatabaseSuppressionEngine,
-  TemplateEngineService,
   generateUnsubscribeToken,
   type EmailProvider,
   type EmailProviderType,
 } from "@repo/email";
-import { prisma } from "@repo/database";
+import { prisma, resolveTenantId } from "@repo/database";
 import { Logger } from "@nestjs/common";
 
 interface ResolvedSenderContext {
@@ -189,7 +189,25 @@ export class CampaignEmailWorker extends WorkerHost {
   }
 
   private async handleCampaignEmail(job: Job, payload: SendCampaignEmailPayload) {
-    const { campaignId, accountId, campaignRecipientId } = payload;
+    let { campaignId, accountId, campaignRecipientId } = payload;
+    
+    try {
+      const canonicalAccountId = await resolveTenantId(prisma, accountId);
+      if (canonicalAccountId !== accountId) {
+        this.logger.warn({
+          msg: "Legacy tenant resolved in CampaignEmailWorker",
+          queue: CAMPAIGN_EMAIL_QUEUE_NAME,
+          jobId: job.id,
+          legacyId: accountId,
+          canonicalWorkspaceId: canonicalAccountId
+        });
+        accountId = canonicalAccountId;
+      }
+    } catch (err: any) {
+      this.logger.error(`Failed to resolve tenant for accountId ${accountId}: ${err.message}`);
+      throw err;
+    }
+
     this.logger.log(
       `Processing campaign email for campaign ${campaignId}, recipient ${campaignRecipientId}`
     );

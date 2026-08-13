@@ -470,6 +470,25 @@ export async function resumeCampaign(id: string) {
   }
 }
 
+export async function recoverCampaignFailedRecipients(id: string) {
+  try {
+    const result = await serverFetch<{
+      success: boolean;
+      recoveredCount: number;
+    }>(`/campaigns/${id}/recover`, {
+      method: "POST",
+    });
+    revalidatePath("/campaigns");
+    revalidatePath(`/campaigns/${id}`);
+    revalidatePath(`/campaigns/${id}/wizard`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to recover failed recipients";
+    return { success: false, error: message };
+  }
+}
+
 export async function getCampaign(id: string) {
   try {
     const result = await serverFetch<Campaign>(`/campaigns/${id}`, {

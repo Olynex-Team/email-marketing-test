@@ -169,8 +169,11 @@ export type CampaignEventType =
   | "RETRIED";
 
 export interface CampaignReadinessError {
-  field: "details" | "audience" | "content";
+  code?: string;
+  field: "details" | "audience" | "content" | "provider" | "sender" | "domain" | "quota";
   message: string;
+  action?: string;
+  href?: string;
 }
 
 export interface CampaignReadinessChecks {
@@ -180,6 +183,10 @@ export interface CampaignReadinessChecks {
   subjectPresent: boolean;
   htmlGenerated: boolean;
   templateSnapshotAttached: boolean;
+  providerActive: boolean;
+  senderVerified: boolean;
+  domainVerified: boolean;
+  quotaSufficient: boolean;
 }
 
 export interface CampaignReadinessResponse {

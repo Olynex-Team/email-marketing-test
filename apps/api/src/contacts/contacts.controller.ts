@@ -27,8 +27,9 @@ import {
   bulkDeleteSchema,
   exportContactsSchema,
 } from './dto/contacts.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { UploadedFile, UseInterceptors } from '@nestjs/common';
@@ -43,26 +44,26 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 @Controller('contacts')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class ContactsController {
   constructor(private readonly contactsService: ContactsService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createContactSchema))
     createContactDto: CreateContactDto,
   ) {
     // Note: Assuming user object has id mapping to accountId for this MVP
-    return this.contactsService.create(user.id, createContactDto);
+    return this.contactsService.create(accountId, createContactDto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryContactsSchema)) query: QueryContactsDto,
   ) {
-    return this.contactsService.findAll(user.id, query);
+    return this.contactsService.findAll(accountId, query);
   }
 
   // ── Import routes MUST come before :id wildcard ──────────────────────
@@ -83,7 +84,7 @@ export class ContactsController {
     }),
   )
   async importContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @UploadedFile() file: Express.Multer.File,
     @Body() body: any,
   ) {
@@ -103,42 +104,42 @@ export class ContactsController {
 
     // Resolve to absolute path so the worker (running from a different CWD) can find it
     const absolutePath = resolve(file.path);
-    return this.contactsService.importContacts(user.id, absolutePath, mappings);
+    return this.contactsService.importContacts(accountId, absolutePath, mappings);
   }
 
   @Get('import/:jobId')
   getImportStatus(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('jobId') jobId: string,
   ) {
-    return this.contactsService.getImportStatus(user.id, jobId);
+    return this.contactsService.getImportStatus(accountId, jobId);
   }
 
   // ── Export routes MUST come before :id wildcard ──────────────────────
   @Post('export')
   exportContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(exportContactsSchema))
     exportContactsDto: ExportContactsDto,
   ) {
-    return this.contactsService.exportContacts(user.id, exportContactsDto?.ids);
+    return this.contactsService.exportContacts(accountId, exportContactsDto?.ids);
   }
 
   @Get('export/:jobId')
   getExportStatus(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('jobId') jobId: string,
   ) {
-    return this.contactsService.getExportStatus(user.id, jobId);
+    return this.contactsService.getExportStatus(accountId, jobId);
   }
 
   @Get('export/:jobId/download')
   async downloadExport(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('jobId') jobId: string,
     @Res() res: Response,
   ) {
-    const filePath = await this.contactsService.getExportFile(user.id, jobId);
+    const filePath = await this.contactsService.getExportFile(accountId, jobId);
     if (!fs.existsSync(filePath)) {
       throw new NotFoundException('Export file not found on disk');
     }
@@ -148,31 +149,31 @@ export class ContactsController {
   // ── Bulk operations ──────────────────────────────────────────────────
   @Post('bulk-delete')
   bulkDelete(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(bulkDeleteSchema))
     bulkDeleteDto: BulkDeleteDto,
   ) {
-    return this.contactsService.bulkDelete(user.id, bulkDeleteDto.ids);
+    return this.contactsService.bulkDelete(accountId, bulkDeleteDto.ids);
   }
 
   // ── Wildcard :id routes MUST be last ─────────────────────────────────
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.contactsService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.contactsService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateContactSchema))
     updateContactDto: UpdateContactDto,
   ) {
-    return this.contactsService.update(user.id, id, updateContactDto);
+    return this.contactsService.update(accountId, id, updateContactDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.contactsService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.contactsService.remove(accountId, id);
   }
 }

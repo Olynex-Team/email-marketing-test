@@ -20,55 +20,56 @@ import {
   updateFormSchema,
   queryFormsSchema,
 } from './dto/forms.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('forms')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class FormsController {
   constructor(private readonly formsService: FormsService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createFormSchema))
     createFormDto: CreateFormDto,
   ) {
-    return this.formsService.create(user.id, createFormDto);
+    return this.formsService.create(accountId, createFormDto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryFormsSchema))
     query: QueryFormsDto,
   ) {
-    return this.formsService.findAll(user.id, query);
+    return this.formsService.findAll(accountId, query);
   }
 
   @Get('options')
-  getOptions(@CurrentUser() user: { id: string }) {
-    return this.formsService.getOptions(user.id);
+  getOptions(@CurrentWorkspaceId() accountId: string) {
+    return this.formsService.getOptions(accountId);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.formsService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.formsService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateFormSchema))
     updateFormDto: UpdateFormDto,
   ) {
-    return this.formsService.update(user.id, id, updateFormDto);
+    return this.formsService.update(accountId, id, updateFormDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.formsService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.formsService.remove(accountId, id);
   }
 }

@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { DomainsService } from './domains.service';
 import { DnsVerificationService } from './dns-verification.service';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentAccountId } from '../auth/decorators/current-account-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -18,7 +19,7 @@ import type { CreateDomainInput, UpdateDomainInput } from '@repo/validation';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('domains')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class DomainsController {
   constructor(
     private readonly domainsService: DomainsService,

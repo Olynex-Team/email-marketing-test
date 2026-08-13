@@ -1,11 +1,12 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { UsageService } from './usage.service';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentAccountId } from '../auth/decorators/current-account-id.decorator';
 import { prisma } from '@repo/database';
 
 @Controller('usage')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class UsageController {
   constructor(private readonly usageService: UsageService) {}
 

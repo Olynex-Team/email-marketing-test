@@ -96,25 +96,7 @@ export async function bulkDeleteContacts(ids: string[]) {
   }
 }
 
-export async function uploadContactsCsv(formData: FormData) {
-  try {
-    const response = await serverFetch<{
-      success: boolean;
-      jobId: string;
-      message: string;
-    }>(`/contacts/import`, {
-      method: "POST",
-      body: formData,
-    });
 
-    return { success: true, jobId: response.jobId, message: response.message };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Failed to start import",
-    };
-  }
-}
 
 export async function getImportJobStatus(jobId: string) {
   try {

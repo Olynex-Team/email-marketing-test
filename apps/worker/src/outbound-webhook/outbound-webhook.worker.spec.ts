@@ -13,6 +13,7 @@ jest.mock("@repo/database", () => ({
     webhookEndpoint: { findUnique: jest.fn() },
     webhookDelivery: { create: jest.fn() },
   },
+  resolveTenantId: jest.fn().mockImplementation(async (prisma, id) => id),
 }));
 
 jest.mock("@repo/email", () => ({
@@ -227,5 +228,54 @@ describe("OutboundWebhookWorker", () => {
         }),
       }),
     );
+  });
+
+  it('should resolve legacy tenant correctly in outbound-webhook worker', async () => {
+    const { resolveTenantId } = require('@repo/database');
+    (resolveTenantId as jest.Mock).mockResolvedValueOnce('work_canonical_1');
+    
+    const payload = {
+      accountId: 'usr_legacy_1',
+      endpointId: 'ep_1',
+      event: { type: 'TEST' }
+    };
+    
+    const job = mockJob(payload);
+    
+    (prisma.webhookEndpoint.findUnique as jest.Mock).mockResolvedValue({
+      id: 'ep_1',
+      accountId: 'work_canonical_1', // Canonical ID
+      url: 'https://example.com',
+      secret: 'mocked',
+      enabled: true,
+    });
+    (decryptCredentials as jest.Mock).mockReturnValue({ secret: 'sec' });
+    (safeWebhookRequest as jest.Mock).mockResolvedValue({ status: 200, error: null });
+
+    await worker.process(job);
+
+    expect(resolveTenantId).toHaveBeenCalledWith(prisma, 'usr_legacy_1');
+  });
+
+  it('should throw on unknown/ambiguous tenant resolution failure in outbound-webhook worker', async () => {
+    const { resolveTenantId } = require('@repo/database');
+    (resolveTenantId as jest.Mock).mockRejectedValueOnce(new Error('Ambiguous legacy resolution.'));
+    
+    const payload = {
+      accountId: 'usr_legacy_ambiguous',
+      endpointId: 'ep_1',
+      event: { type: 'TEST' }
+    };
+    (prisma.webhookEndpoint.findUnique as jest.Mock).mockResolvedValue({
+      id: 'ep_1',
+      accountId: 'work_canonical_1', // Canonical ID
+      url: 'https://example.com',
+      secret: 'mocked',
+      enabled: true,
+    });
+    
+    const job = mockJob(payload);
+
+    await expect(worker.process(job)).rejects.toThrow('Account resolution failed');
   });
 });

@@ -51,7 +51,8 @@ jest.mock('@repo/database', () => ({
     transactionalEmailPayload: {
       deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
-  }
+  },
+  resolveTenantId: jest.fn().mockImplementation(async (prisma, id) => id),
 }));
 
 import { prisma } from '@repo/database';
@@ -255,6 +256,57 @@ describe('CampaignEmailWorker', () => {
           })
         })
       );
+    });
+
+    it('should resolve legacy tenant correctly in campaign-email worker', async () => {
+      const { resolveTenantId } = require('@repo/database');
+      (resolveTenantId as jest.Mock).mockResolvedValueOnce('work_canonical_1');
+      
+      const payload = {
+        accountId: 'usr_legacy_1',
+        campaignId: 'camp_1',
+        campaignRecipientId: 'rec_1',
+      };
+      const job = { name: EmailJobActions.SEND_CAMPAIGN_EMAIL, data: payload, attemptsMade: 1, opts: {} } as any;
+
+      (prisma.campaign.findUnique as jest.Mock).mockResolvedValue({
+        id: 'camp_1',
+        accountId: 'work_canonical_1',
+        campaignContent: { htmlContent: '<p>Hi</p>', subject: 'Subject' }
+      });
+
+      (prisma.campaignRecipient.count as jest.Mock).mockResolvedValue(0);
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({ status: 'ACTIVE', verificationStatus: 'VERIFIED', purposes: ['SENDING'] });
+      (prisma.campaignRecipient.findUnique as jest.Mock).mockResolvedValue({
+        id: 'rec_1', 
+        contactId: 'con_1', 
+        deliveryStatus: 'QUEUED',
+        contact: { email: 'user@example.com' },
+        campaign: { id: 'camp_1', senderIdentityId: 'sender_1', campaignContent: { htmlContent: '<p>Hi</p>', subject: 'Subject' } }
+      });
+      (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue({
+        email: 'test@example.com',
+        provider: { id: 'prov_1', status: 'ACTIVE', deletedAt: null, type: 'SES', credentials: 'mocked' }
+      });
+      mockEmailProvider.sendEmail.mockResolvedValue({ success: true, messageId: 'msg_1' });
+
+      await worker.process(job);
+
+      expect(resolveTenantId).toHaveBeenCalledWith(prisma, 'usr_legacy_1');
+    });
+
+    it('should throw on unknown/ambiguous tenant resolution failure in campaign-email worker', async () => {
+      const { resolveTenantId } = require('@repo/database');
+      (resolveTenantId as jest.Mock).mockRejectedValueOnce(new Error('Ambiguous legacy resolution.'));
+      
+      const payload = {
+        accountId: 'usr_legacy_ambiguous',
+        campaignId: 'camp_1',
+        campaignRecipientId: 'rec_1',
+      };
+      const job = { name: EmailJobActions.SEND_CAMPAIGN_EMAIL, data: payload, attemptsMade: 1, opts: {} } as any;
+
+      await expect(worker.process(job)).rejects.toThrow('Ambiguous legacy resolution.');
     });
   });
 });

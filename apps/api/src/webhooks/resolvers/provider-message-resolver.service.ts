@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { prisma, TrackingEventType } from '@repo/database';
+import { prisma, TrackingEventType, resolveTenantId } from '@repo/database';
 import { NormalizedEvent } from '../dto/normalized-event.dto';
 
 export interface ResolvedEventContext {
@@ -55,6 +55,24 @@ export class ProviderMessageResolver {
         contactId = priorEvent.contactId;
         senderIdentityId = priorEvent.senderIdentityId;
         providerId = priorEvent.providerId;
+      }
+    }
+
+    // 1.5 Tenant Normalization
+    if (accountId) {
+      try {
+        const canonicalAccountId = await resolveTenantId(prisma, accountId);
+        if (canonicalAccountId !== accountId) {
+          this.logger.warn({
+            msg: "Legacy tenant resolved in ProviderMessageResolver",
+            legacyId: accountId,
+            canonicalWorkspaceId: canonicalAccountId
+          });
+        }
+        accountId = canonicalAccountId;
+      } catch (err: any) {
+        this.logger.error(`Failed to resolve tenant for inbound webhook: ${accountId}. ${err.message}`);
+        return null; // Route to DLQ if tenant cannot be resolved safely
       }
     }
 

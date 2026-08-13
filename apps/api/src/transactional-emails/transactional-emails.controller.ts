@@ -1,10 +1,11 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { TransactionalEmailsService } from './transactional-emails.service';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import { CurrentAccountId } from '../auth/decorators/current-account-id.decorator';
 
 @Controller('transactional-emails')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class TransactionalEmailsController {
   constructor(
     private readonly transactionalEmailsService: TransactionalEmailsService,

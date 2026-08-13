@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import {
   CheckCircle2,
   XCircle,
@@ -371,10 +372,19 @@ export function ReviewStep({
                 {readiness.errors.map((err, idx) => (
                   <li
                     key={idx}
-                    className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md px-3 py-1.5"
+                    className="flex flex-col gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-md p-3"
                   >
-                    <XCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{err.message}</span>
+                    <div className="flex items-center gap-2">
+                      <XCircle className="h-4 w-4 shrink-0" />
+                      <span className="font-medium">{err.message}</span>
+                    </div>
+                    {err.action && err.href && (
+                      <Button asChild variant="outline" size="sm" className="w-fit mt-1 h-7 text-xs">
+                        <Link href={err.href}>
+                          {err.action} <ArrowRight className="h-3 w-3 ml-1" />
+                        </Link>
+                      </Button>
+                    )}
                   </li>
                 ))}
               </ul>

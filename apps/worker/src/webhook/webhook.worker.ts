@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
 import { Job, Queue } from "bullmq";
-import { prisma, TrackingEventType } from "@repo/database";
+import { prisma, TrackingEventType, resolveTenantId } from "@repo/database";
 import { DatabaseSuppressionEngine } from "@repo/email";
 import {
   WEBHOOK_QUEUE_NAME,
@@ -53,7 +53,25 @@ export class WebhookWorker extends WorkerHost {
 
     for (const rawEvent of events) {
       try {
-        let accountId = rawEvent.accountId || payload.accountId;
+        let legacyId = rawEvent.accountId || payload.accountId;
+        let accountId: string | null = null;
+
+        // 0. Tenant Normalization
+        if (legacyId) {
+          try {
+            accountId = await resolveTenantId(prisma, legacyId);
+            if (accountId !== legacyId) {
+              this.logger.warn({
+                msg: "Legacy tenant resolved in WebhookWorker",
+                legacyId,
+                canonicalWorkspaceId: accountId,
+              });
+            }
+          } catch (err: any) {
+            this.logger.error(`WebhookWorker tenant resolution failed for legacyId ${legacyId}: ${err.message}`);
+            // Let accountId remain null to force DLQ routing
+          }
+        }
         let campaignId: string | null = null;
         let campaignRecipientId: string | null = null;
         let contactId: string | null = null;

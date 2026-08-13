@@ -21,8 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
+import { apiFetch } from "../../../../../lib/api";
 import {
-  uploadContactsCsv,
   getImportJobStatus,
   revalidateContacts,
 } from "../../../../../lib/actions/contacts";
@@ -117,14 +117,23 @@ export default function ImportContactsPage() {
     formData.append("file", file);
     formData.append("mappings", JSON.stringify(finalMappings));
 
-    const res = await uploadContactsCsv(formData);
-    setIsUploading(false);
+    try {
+      const res = await apiFetch("/contacts/import", {
+        method: "POST",
+        body: formData,
+      });
 
-    if (res.success && res.jobId) {
-      setJobId(res.jobId);
-      setStep("PROGRESS");
-    } else {
-      alert(res.error || "Failed to start import");
+      setIsUploading(false);
+
+      if (res.jobId) {
+        setJobId(res.jobId);
+        setStep("PROGRESS");
+      } else {
+        alert(res.message || "Failed to start import");
+      }
+    } catch (error: any) {
+      setIsUploading(false);
+      alert(error.message || "Failed to start import");
     }
   };
 

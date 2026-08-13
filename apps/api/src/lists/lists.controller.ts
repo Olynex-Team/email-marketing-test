@@ -24,82 +24,83 @@ import {
   addContactsToListSchema,
   queryListContactsSchema,
 } from './dto/lists.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('lists')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class ListsController {
   constructor(private readonly listsService: ListsService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createListSchema))
     createListDto: CreateListDto,
   ) {
-    return this.listsService.create(user.id, createListDto);
+    return this.listsService.create(accountId, createListDto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryListsSchema))
     query: QueryListsDto,
   ) {
-    return this.listsService.findAll(user.id, query);
+    return this.listsService.findAll(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.listsService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.listsService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateListSchema))
     updateListDto: UpdateListDto,
   ) {
-    return this.listsService.update(user.id, id, updateListDto);
+    return this.listsService.update(accountId, id, updateListDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.listsService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.listsService.remove(accountId, id);
   }
 
   @Get(':id/contacts')
   findListContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryListContactsSchema))
     query: QueryListContactsDto,
   ) {
-    return this.listsService.findListContacts(user.id, id, query);
+    return this.listsService.findListContacts(accountId, id, query);
   }
 
   @Get(':id/available-contacts')
   findAvailableContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryListContactsSchema))
     query: QueryListContactsDto,
   ) {
-    return this.listsService.findAvailableContacts(user.id, id, query);
+    return this.listsService.findAvailableContacts(accountId, id, query);
   }
 
   @Post(':id/contacts')
   addContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(addContactsToListSchema))
     addContactsDto: AddContactsToListDto,
   ) {
     return this.listsService.addContacts(
-      user.id,
+      accountId,
       id,
       addContactsDto.contactIds,
     );
@@ -107,10 +108,10 @@ export class ListsController {
 
   @Delete(':id/contacts/:contactId')
   removeContact(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Param('contactId') contactId: string,
   ) {
-    return this.listsService.removeContact(user.id, id, contactId);
+    return this.listsService.removeContact(accountId, id, contactId);
   }
 }

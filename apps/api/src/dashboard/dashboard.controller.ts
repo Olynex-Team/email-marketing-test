@@ -1,25 +1,26 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 
 @Controller('dashboard')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('summary')
-  getSummary(@CurrentUser() user: { id: string }) {
-    return this.dashboardService.getSummary(user.id);
+  getSummary(@CurrentWorkspaceId() accountId: string) {
+    return this.dashboardService.getSummary(accountId);
   }
 
   @Get('recent-campaigns')
-  getRecentCampaigns(@CurrentUser() user: { id: string }) {
-    return this.dashboardService.getRecentCampaigns(user.id);
+  getRecentCampaigns(@CurrentWorkspaceId() accountId: string) {
+    return this.dashboardService.getRecentCampaigns(accountId);
   }
 
   @Get('recent-contacts')
-  getRecentContacts(@CurrentUser() user: { id: string }) {
-    return this.dashboardService.getRecentContacts(user.id);
+  getRecentContacts(@CurrentWorkspaceId() accountId: string) {
+    return this.dashboardService.getRecentContacts(accountId);
   }
 }

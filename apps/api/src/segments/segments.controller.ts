@@ -24,84 +24,85 @@ import {
   previewSegmentRulesSchema,
   querySegmentContactsSchema,
 } from './dto/segments.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('segments')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class SegmentsController {
   constructor(private readonly segmentsService: SegmentsService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createSegmentSchema))
     createSegmentDto: CreateSegmentDto,
   ) {
-    return this.segmentsService.create(user.id, createSegmentDto);
+    return this.segmentsService.create(accountId, createSegmentDto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(querySegmentsSchema))
     query: QuerySegmentsDto,
   ) {
-    return this.segmentsService.findAll(user.id, query);
+    return this.segmentsService.findAll(accountId, query);
   }
 
   @Get('filter-options')
-  getFilterOptions(@CurrentUser() user: { id: string }) {
-    return this.segmentsService.getFilterOptions(user.id);
+  getFilterOptions(@CurrentWorkspaceId() accountId: string) {
+    return this.segmentsService.getFilterOptions(accountId);
   }
 
   @Post('preview')
   previewRules(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(previewSegmentRulesSchema))
     previewDto: PreviewSegmentRulesDto,
   ) {
-    return this.segmentsService.previewRules(user.id, previewDto);
+    return this.segmentsService.previewRules(accountId, previewDto);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.segmentsService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.segmentsService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateSegmentSchema))
     updateSegmentDto: UpdateSegmentDto,
   ) {
-    return this.segmentsService.update(user.id, id, updateSegmentDto);
+    return this.segmentsService.update(accountId, id, updateSegmentDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.segmentsService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.segmentsService.remove(accountId, id);
   }
 
   @Post(':id/preview')
   previewSegmentWithRules(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') _id: string,
     @Body(new ZodValidationPipe(previewSegmentRulesSchema))
     previewDto: PreviewSegmentRulesDto,
   ) {
-    return this.segmentsService.previewRules(user.id, previewDto);
+    return this.segmentsService.previewRules(accountId, previewDto);
   }
 
   @Get(':id/contacts')
   getSegmentContacts(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(querySegmentContactsSchema))
     query: QuerySegmentContactsDto,
   ) {
-    return this.segmentsService.getSegmentContacts(user.id, id, query);
+    return this.segmentsService.getSegmentContacts(accountId, id, query);
   }
 }

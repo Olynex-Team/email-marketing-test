@@ -20,75 +20,76 @@ import {
   type QueryEmailProvidersDto,
   type TestEmailProviderDto,
 } from './dto/email-providers.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('email-providers')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class EmailProvidersController {
   constructor(private readonly emailProvidersService: EmailProvidersService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createEmailProviderSchema))
     dto: CreateEmailProviderDto,
   ) {
-    return this.emailProvidersService.create(user.id, dto);
+    return this.emailProvidersService.create(accountId, dto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryEmailProvidersSchema))
     query: QueryEmailProvidersDto,
   ) {
-    return this.emailProvidersService.findAll(user.id, query);
+    return this.emailProvidersService.findAll(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.emailProvidersService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.emailProvidersService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateEmailProviderSchema))
     dto: UpdateEmailProviderDto,
   ) {
-    return this.emailProvidersService.update(user.id, id, dto);
+    return this.emailProvidersService.update(accountId, id, dto);
   }
 
   @Delete(':id')
-  delete(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.emailProvidersService.delete(user.id, id);
+  delete(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.emailProvidersService.delete(accountId, id);
   }
 
   @Post(':id/test')
   testConnection(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(testEmailProviderSchema))
     dto: TestEmailProviderDto,
   ) {
-    return this.emailProvidersService.testConnection(user.id, id, dto);
+    return this.emailProvidersService.testConnection(accountId, id, dto);
   }
 
   @Post(':id/default')
-  setDefault(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.emailProvidersService.setDefault(user.id, id);
+  setDefault(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.emailProvidersService.setDefault(accountId, id);
   }
 
   @Post(':id/enable')
-  enable(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.emailProvidersService.enable(user.id, id);
+  enable(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.emailProvidersService.enable(accountId, id);
   }
 
   @Post(':id/disable')
-  disable(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.emailProvidersService.disable(user.id, id);
+  disable(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.emailProvidersService.disable(accountId, id);
   }
 }

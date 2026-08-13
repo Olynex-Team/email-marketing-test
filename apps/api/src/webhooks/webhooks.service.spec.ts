@@ -21,6 +21,7 @@ jest.mock('@repo/database', () => ({
       findFirst: jest.fn(),
     },
   },
+  resolveTenantId: jest.fn().mockImplementation(async (prisma, id) => id),
   TrackingEventType: {
     DELIVERED: 'DELIVERED',
     BOUNCED: 'BOUNCED',

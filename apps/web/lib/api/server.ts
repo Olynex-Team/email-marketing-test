@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 const API_URL =
   process.env.API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:4000/api";
+  "http://127.0.0.1:4000/api";
 
 export async function serverFetch<T>(
   endpoint: string,
