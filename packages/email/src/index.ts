@@ -24,3 +24,7 @@ export * from "./tracking/link-rewrite.service";
 // Suppressions
 export * from "./suppressions/suppression.engine.interface";
 export * from "./suppressions/database-suppression.engine";
+
+// Templates & Compliance
+export * from "./template-engine.service";
+export * from "./crypto/unsubscribe.crypto";

@@ -122,6 +122,12 @@ export class AwsSesProvider implements EmailProvider {
                 Charset: "UTF-8",
               },
             },
+            Headers: options.headers
+              ? Object.entries(options.headers).map(([Name, Value]) => ({
+                  Name,
+                  Value,
+                }))
+              : undefined,
           },
         },
         ConfigurationSetName: this.configurationSet || undefined,

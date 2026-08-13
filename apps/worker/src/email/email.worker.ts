@@ -13,6 +13,8 @@ import {
   LinkRewriteService,
   TrackingTokenGenerator,
   DatabaseSuppressionEngine,
+  TemplateEngineService,
+  generateUnsubscribeToken,
   type EmailProvider,
   type EmailProviderType,
 } from "@repo/email";
@@ -39,6 +41,7 @@ export class EmailWorker extends WorkerHost {
   private readonly suppressionEngine = new DatabaseSuppressionEngine(
     prisma as any,
   );
+  private readonly templateEngine = new TemplateEngineService();
 
   constructor(
     private readonly webhookDispatcher: OutboundWebhookDispatcherService,
@@ -373,6 +376,30 @@ export class EmailWorker extends WorkerHost {
       recipients.map((r) => r.contact.email),
     );
 
+    // Compile template ONCE per chunk
+    let compiledTemplate: any[];
+    try {
+      compiledTemplate = this.templateEngine.compile(
+        campaign.campaignContent.htmlContent,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to compile template for campaign ${campaignId}`,
+      );
+      const now = new Date();
+      await prisma.campaignRecipient.updateMany({
+        where: { id: { in: recipients.map((r) => r.id) } },
+        data: {
+          deliveryStatus: "FAILED",
+          failedAt: now,
+          failureReason: "Template compilation failed",
+        },
+      });
+      return;
+    }
+
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
     const sentRecipientIds: string[] = [];
     const failedRecipients: { id: string; error?: string }[] = [];
     const suppressedRecipients: { id: string; email: string }[] = [];
@@ -392,7 +419,8 @@ export class EmailWorker extends WorkerHost {
 
     // Send emails with dynamic SenderIdentity From & Reply-To headers
     for (const recipient of recipients) {
-      if (suppressedEmails.has(recipient.contact.email)) {
+      const normalizedEmail = recipient.contact.email.toLowerCase().trim();
+      if (suppressedEmails.has(normalizedEmail)) {
         suppressedRecipients.push({
           id: recipient.id,
           email: recipient.contact.email,
@@ -402,7 +430,39 @@ export class EmailWorker extends WorkerHost {
 
       const sendTime = new Date();
 
-      let htmlContent = campaign.campaignContent.htmlContent;
+      // Generate Unsubscribe Token and URL
+      const unsubToken = generateUnsubscribeToken(
+        accountId,
+        recipient.contactId,
+        campaignId,
+      );
+      const unsubscribe_url = `${appUrl}/unsubscribe?token=${unsubToken}`;
+      const oneClickUrl = `${baseTrackingUrl}/unsubscribe/one-click?token=${unsubToken}`;
+
+      // Personalize HTML using Template Engine
+      const templateData = {
+        firstName: recipient.contact.firstName || "",
+        lastName: recipient.contact.lastName || "",
+        email: recipient.contact.email || "",
+        unsubscribe_url,
+      };
+
+      let htmlContent = "";
+      try {
+        htmlContent = this.templateEngine.render(compiledTemplate, templateData);
+      } catch (error) {
+        this.logger.error(`Template rendering failed for recipient ${recipient.id}`);
+        failedRecipients.push({
+          id: recipient.id,
+          error: "Template rendering failed",
+        });
+        continue;
+      }
+
+      // Enforce Compliance Footer Fallback
+      if (!htmlContent.includes(unsubscribe_url)) {
+        htmlContent += `<br><br><p style="font-size: 12px; color: #666; text-align: center;">If you no longer wish to receive these emails, you can <a href="${unsubscribe_url}">unsubscribe here</a>.</p>`;
+      }
 
       if (trackOpens || trackClicks) {
         htmlContent = await this.linkRewriter.processEmailContent(
@@ -427,9 +487,13 @@ export class EmailWorker extends WorkerHost {
         from: senderContext.from,
         replyTo: senderContext.replyTo,
         to: recipient.contact.email,
-        subject: campaign.campaignContent.subject,
-        html: htmlContent, // TODO: Token replacement (e.g. {{firstName}})
+        subject: campaign.campaignContent.subject, // Consider personalizing subject too in future
+        html: htmlContent,
         previewText: campaign.campaignContent.previewText || undefined,
+        headers: {
+          "List-Unsubscribe": `<${oneClickUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
       });
 
       if (result.success) {

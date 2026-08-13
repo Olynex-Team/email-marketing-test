@@ -14,6 +14,27 @@ jest.mock('@repo/database', () => ({
       findUnique: jest.fn(),
       update: jest.fn(),
     },
+    campaign: {
+      findUnique: jest.fn(),
+      update: jest.fn(),
+    },
+    campaignRecipient: {
+      findMany: jest.fn(),
+      updateMany: jest.fn(),
+      count: jest.fn(),
+    },
+    accountSettings: {
+      findUnique: jest.fn(),
+    },
+    trackingEvent: {
+      createMany: jest.fn(),
+    },
+    campaignEvent: {
+      create: jest.fn(),
+    },
+    domainVerification: {
+      findFirst: jest.fn(),
+    },
     senderIdentity: {
       findFirst: jest.fn(),
     },
@@ -43,6 +64,11 @@ jest.mock('@repo/email', () => ({
   DatabaseSuppressionEngine: jest.fn().mockImplementation(() => ({
     getSuppressedEmails: jest.fn().mockResolvedValue(new Set()),
   })),
+  TemplateEngineService: jest.fn().mockImplementation(() => ({
+    compile: jest.fn().mockReturnValue([]),
+    render: jest.fn().mockReturnValue("mocked html content"),
+  })),
+  generateUnsubscribeToken: jest.fn().mockReturnValue("mock_token"),
   TrackingTokenGenerator: jest.fn(),
 }));
 
@@ -231,6 +257,120 @@ describe('EmailWorker', () => {
       expect(prisma.transactionalEmailPayload.deleteMany).toHaveBeenCalledWith({
         where: { transactionalEmailId: 'tx_123' },
       });
+    });
+  });
+
+  describe('Campaign Email Processing', () => {
+    let mockSuppressionEngine: any;
+    let mockTemplateEngine: any;
+
+    beforeEach(() => {
+      mockSuppressionEngine = {
+        getSuppressedEmails: jest.fn().mockResolvedValue(new Set()),
+      };
+      (worker as any).suppressionEngine = mockSuppressionEngine;
+
+      mockTemplateEngine = {
+        compile: jest.fn().mockReturnValue(['compiled']),
+        render: jest.fn().mockReturnValue('<p>Rendered html content</p>'),
+      };
+      (worker as any).templateEngine = mockTemplateEngine;
+    });
+
+    it('should correctly process campaign chunks and generate compliance headers', async () => {
+      const payload = {
+        accountId: 'acc_1',
+        campaignId: 'camp_1',
+        chunkIndex: 0,
+        recipientIds: ['rec_1'],
+      };
+      const job = { name: EmailJobActions.SEND_CAMPAIGN_CHUNK, data: payload } as any;
+
+      (prisma.campaign.findUnique as jest.Mock).mockResolvedValue({
+        id: 'camp_1',
+        accountId: 'acc_1',
+        campaignContent: { htmlContent: '<p>Hi {{firstName}}</p>', subject: 'Subject' }
+      });
+
+      (prisma.campaignRecipient.count as jest.Mock).mockResolvedValue(0);
+
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({
+        status: 'ACTIVE',
+        verificationStatus: 'VERIFIED',
+        purposes: ['SENDING']
+      });
+
+      (prisma.campaignRecipient.findMany as jest.Mock).mockResolvedValue([
+        { id: 'rec_1', contactId: 'con_1', contact: { email: 'user@example.com', firstName: 'User' } }
+      ]);
+
+      (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue({
+        email: 'test@example.com',
+        provider: { id: 'prov_1', status: 'ACTIVE', deletedAt: null, type: 'SES', credentials: 'mocked' }
+      });
+
+      mockEmailProvider.sendEmail.mockResolvedValue({ success: true, messageId: 'msg_1' });
+
+      await worker.process(job);
+
+      expect(mockTemplateEngine.compile).toHaveBeenCalledWith('<p>Hi {{firstName}}</p>');
+      expect(mockTemplateEngine.render).toHaveBeenCalled();
+      
+      expect(mockEmailProvider.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'user@example.com',
+          headers: expect.objectContaining({
+            'List-Unsubscribe': expect.stringContaining('<http'),
+            'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'
+          })
+        })
+      );
+    });
+
+    it('should correctly apply mixed-case final suppression check', async () => {
+      const payload = {
+        accountId: 'acc_1',
+        campaignId: 'camp_1',
+        chunkIndex: 0,
+        recipientIds: ['rec_1'],
+      };
+      const job = { name: EmailJobActions.SEND_CAMPAIGN_CHUNK, data: payload } as any;
+
+      (prisma.campaign.findUnique as jest.Mock).mockResolvedValue({
+        id: 'camp_1',
+        accountId: 'acc_1',
+        campaignContent: { htmlContent: '<p>Hi</p>', subject: 'Subject' }
+      });
+
+      (prisma.campaignRecipient.count as jest.Mock).mockResolvedValue(0);
+
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({
+        status: 'ACTIVE',
+        verificationStatus: 'VERIFIED',
+        purposes: ['SENDING']
+      });
+
+      (prisma.campaignRecipient.findMany as jest.Mock).mockResolvedValue([
+        { id: 'rec_1', contactId: 'con_1', contact: { email: 'USER@EXAMPLE.COM' } }
+      ]);
+
+      (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue({
+        email: 'test@example.com',
+        provider: { id: 'prov_1', status: 'ACTIVE', deletedAt: null, type: 'SES', credentials: 'mocked' }
+      });
+
+      mockSuppressionEngine.getSuppressedEmails.mockResolvedValue(new Set(['user@example.com']));
+
+      await worker.process(job);
+
+      expect(mockEmailProvider.sendEmail).not.toHaveBeenCalled();
+      expect(prisma.campaignRecipient.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            deliveryStatus: 'SUPPRESSED'
+          })
+        })
+      );
     });
   });
 });
