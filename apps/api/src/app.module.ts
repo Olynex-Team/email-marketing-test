@@ -27,6 +27,7 @@ import { DomainsModule } from './domains/domains.module';
 import { TransactionalEmailsModule } from './transactional-emails/transactional-emails.module';
 import { UsageModule } from './usage/usage.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { UnsubscribeModule } from './unsubscribe/unsubscribe.module';
 import { QueueModule } from '@repo/queue';
 
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -66,6 +67,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
     TransactionalEmailsModule,
     UsageModule,
     AnalyticsModule,
+    UnsubscribeModule,
     QueueModule.forRoot(), // Initializes BullMQ with Redis globally for the API
   ],
   controllers: [AppController],

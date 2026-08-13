@@ -18,6 +18,7 @@ import {
   FileCode,
   Mail,
   Sparkles,
+  Info,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
@@ -511,6 +512,19 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               Starter Template
             </Button>
           )}
+
+          <div className="relative group ml-1 flex items-center justify-center">
+            <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+            <div className="absolute top-full right-0 mt-2 w-64 p-3 bg-popover border shadow-md rounded-md text-sm text-popover-foreground opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+              <p className="font-semibold mb-1 text-[13px]">Personalization Variables</p>
+              <ul className="space-y-1 text-[12px] text-muted-foreground font-mono">
+                <li>{"{{firstName}}"}</li>
+                <li>{"{{lastName}}"}</li>
+                <li>{"{{email}}"}</li>
+                <li>{"{{unsubscribe_url}}"}</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
 
