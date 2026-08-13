@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { QueueModule } from "@repo/queue";
 import { EmailModule } from "@repo/email";
 import { EmailWorker } from "./email/email.worker";
+import { CampaignEmailWorker } from "./email/campaign-email.worker";
 import { ContactsWorker } from "./contacts/contacts.worker";
 import { ContactsExportWorker } from "./contacts/contacts-export.worker";
 import { CampaignWorker } from "./campaign/campaign.worker";
@@ -23,6 +24,7 @@ import { TransactionalEmailSweeperService } from "./email/transactional-email-sw
   imports: [
     QueueModule.forRoot(), // Initializes BullMQ with Redis
     QueueModule.registerEmailQueue(),
+    QueueModule.registerCampaignEmailQueue(),
     QueueModule.registerCampaignQueue(),
     QueueModule.registerContactsQueue(),
     QueueModule.registerContactsExportQueue(),
@@ -37,6 +39,7 @@ import { TransactionalEmailSweeperService } from "./email/transactional-email-sw
   ],
   providers: [
     EmailWorker,
+    CampaignEmailWorker,
     ContactsWorker,
     ContactsExportWorker,
     CampaignWorker,

@@ -1,9 +1,11 @@
 export const EMAIL_QUEUE_NAME = "email";
+export const CAMPAIGN_EMAIL_QUEUE_NAME = "campaign-email";
 
 export enum EmailJobActions {
   SEND_CAMPAIGN = "email-send",
   SEND_TRANSACTIONAL = "email-send-transactional",
   SEND_CAMPAIGN_CHUNK = "email-send-campaign-chunk",
+  SEND_CAMPAIGN_EMAIL = "email-send-campaign-email",
   SEND_TEST_EMAIL = "email-send-test",
 }
 
@@ -13,7 +15,14 @@ export interface SendCampaignPayload {
   contactIds: string[];
 }
 
-/** Payload for chunked campaign sending via the worker */
+/** Payload for single-recipient campaign email delivery */
+export interface SendCampaignEmailPayload {
+  campaignId: string;
+  accountId: string;
+  campaignRecipientId: string;
+}
+
+/** Payload for chunked campaign sending via the worker (Deprecated) */
 export interface SendCampaignChunkPayload {
   campaignId: string;
   accountId: string;

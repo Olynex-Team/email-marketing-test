@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Processor, WorkerHost, InjectQueue } from "@nestjs/bullmq";
 import { Job, Queue } from "bullmq";
 import { prisma, TrackingEventType } from "@repo/database";
+import { DatabaseSuppressionEngine } from "@repo/email";
 import {
   WEBHOOK_QUEUE_NAME,
   WEBHOOK_DLQ_NAME,
@@ -16,6 +17,7 @@ import { OutboundWebhookDispatcherService } from "../outbound-webhook/outbound-w
 @Injectable()
 export class WebhookWorker extends WorkerHost {
   private readonly logger = new Logger(WebhookWorker.name);
+  private readonly suppressionEngine = new DatabaseSuppressionEngine(prisma as any);
 
   constructor(
     @InjectQueue(WEBHOOK_DLQ_NAME) private readonly dlqQueue: Queue,
@@ -176,6 +178,34 @@ export class WebhookWorker extends WorkerHost {
               : new Date(),
           },
         });
+
+        // 4.5. Phase 8 Auto-Suppression for Hard Bounces and Complaints
+        if (["HARD_BOUNCE", "COMPLAINED", "SPAM"].includes(rawEvent.type)) {
+          let suppressionEmail = rawEvent.recipientEmail;
+
+          // Prefer authoritative internal contact record if we resolved it
+          if (contactId) {
+            const contact = await prisma.contact.findUnique({
+              where: { id: contactId, accountId },
+              select: { email: true }
+            });
+            if (contact) {
+              suppressionEmail = contact.email;
+            }
+          }
+
+          if (suppressionEmail) {
+            const reason = rawEvent.type === "HARD_BOUNCE" ? "HARD_BOUNCE" : "COMPLAINT";
+            await this.suppressionEngine.addSuppression(
+              accountId,
+              suppressionEmail,
+              reason,
+              "WEBHOOK",
+              contactId || undefined
+            );
+            this.logger.log(`Created permanent suppression for ${suppressionEmail} in account ${accountId} due to ${reason}`);
+          }
+        }
 
         // 5. Dispatch Outbound Webhook for Transactional Emails
         if (isTransactional && transactionalEmailId) {

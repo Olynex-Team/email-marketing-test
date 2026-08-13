@@ -2,16 +2,16 @@ import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job } from "bullmq";
 import {
   CAMPAIGN_QUEUE_NAME,
-  EMAIL_QUEUE_NAME,
+  CAMPAIGN_EMAIL_QUEUE_NAME,
   CampaignJobActions,
   EmailJobActions,
   type InitiateCampaignSendPayload,
   type ScheduleCampaignPayload,
   type RetryCampaignPayload,
   type ResumeCampaignPayload,
-  type SendCampaignChunkPayload,
+  type SendCampaignEmailPayload,
 } from "@repo/queue";
-import { prisma } from "@repo/database";
+import { prisma, Prisma } from "@repo/database";
 import { DatabaseSuppressionEngine } from "@repo/email";
 import { Logger } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
@@ -23,7 +23,7 @@ export class CampaignWorker extends WorkerHost {
   private readonly suppressionEngine = new DatabaseSuppressionEngine(prisma as any);
 
   constructor(
-    @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
+    @InjectQueue(CAMPAIGN_EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
   ) {
     super();
   }
@@ -51,6 +51,103 @@ export class CampaignWorker extends WorkerHost {
     return { status: "success" };
   }
 
+  private async dispatchRecipientsInBatches(
+    campaignId: string,
+    accountId: string,
+    recipientWhereClause: Prisma.CampaignRecipientWhereInput
+  ) {
+    const BATCH_SIZE = parseInt(process.env.CAMPAIGN_EMAIL_DISPATCH_BATCH_SIZE || "5000", 10);
+    let totalValid = 0;
+    let totalSuppressed = 0;
+    const now = new Date();
+    let hasMore = true;
+    let cursor: string | undefined = undefined;
+
+    while (hasMore) {
+      const pendingRecipients: Array<{ id: string; contact: { email: string } }> = await prisma.campaignRecipient.findMany({
+        where: recipientWhereClause,
+        take: BATCH_SIZE,
+        skip: cursor ? 1 : 0,
+        ...(cursor ? { cursor: { id: cursor } } : {}),
+        orderBy: { id: "asc" },
+        select: { id: true, contact: { select: { email: true } } },
+      });
+
+      if (pendingRecipients.length === 0) {
+        hasMore = false;
+        break;
+      }
+
+      cursor = pendingRecipients[pendingRecipients.length - 1]?.id;
+
+      const allEmails = pendingRecipients.map((r: any) => r.contact.email);
+      const suppressedEmails = await this.suppressionEngine.getSuppressedEmails(
+        accountId,
+        allEmails
+      );
+
+      const validRecipientIds: string[] = [];
+      const suppressedRecipientIds: string[] = [];
+
+      for (const r of pendingRecipients as any[]) {
+        const normalizedEmail = r.contact.email.toLowerCase().trim();
+        if (suppressedEmails.has(normalizedEmail)) {
+          suppressedRecipientIds.push(r.id);
+        } else {
+          validRecipientIds.push(r.id);
+        }
+      }
+
+      totalSuppressed += suppressedRecipientIds.length;
+      totalValid += validRecipientIds.length;
+
+      // Mark suppressed recipients as FAILED (Suppressed)
+      if (suppressedRecipientIds.length > 0) {
+        await prisma.campaignRecipient.updateMany({
+          where: { id: { in: suppressedRecipientIds } },
+          data: {
+            deliveryStatus: "FAILED",
+            failureReason: "Suppressed before sending",
+            failedAt: now,
+          },
+        });
+        this.logger.log(
+          `Filtered out ${suppressedRecipientIds.length} suppressed recipients for campaign ${campaignId}`
+        );
+      }
+
+      if (validRecipientIds.length > 0) {
+        await prisma.campaignRecipient.updateMany({
+          where: { id: { in: validRecipientIds } },
+          data: {
+            deliveryStatus: "QUEUED",
+            queuedAt: now,
+          },
+        });
+
+        const jobs = validRecipientIds.map((id) => {
+          const payload: SendCampaignEmailPayload = {
+            campaignId,
+            accountId,
+            campaignRecipientId: id,
+          };
+          return {
+            name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
+            data: payload,
+            opts: { jobId: id }, // deterministic Job ID prevents duplicate dispatch
+          };
+        });
+
+        this.logger.log(
+          `Dispatching ${jobs.length} individual campaign email jobs to queue for campaign ${campaignId}`
+        );
+        await this.emailQueue.addBulk(jobs);
+      }
+    }
+
+    return { totalValid, totalSuppressed };
+  }
+
   private async handleInitiateSend(payload: InitiateCampaignSendPayload) {
     const { campaignId, accountId } = payload;
     this.logger.log(`Initiating send for campaign ${campaignId}`);
@@ -64,37 +161,25 @@ export class CampaignWorker extends WorkerHost {
       return;
     }
 
-    if (campaign.status === "CANCELLED") {
-      this.logger.warn(`Campaign ${campaignId} was cancelled. Aborting send.`);
+    if (campaign.status === "CANCELLED" || campaign.status === "PAUSED") {
+      this.logger.warn(`Campaign ${campaignId} is ${campaign.status}. Aborting send.`);
       return;
     }
 
-    if (campaign.status === "PAUSED") {
-      this.logger.warn(
-        `Campaign ${campaignId} is paused. Aborting new chunk dispatch.`,
-      );
-      return;
-    }
-
-    // Transition to SENDING
     await prisma.campaign.update({
       where: { id: campaignId },
       data: { status: "SENDING" },
     });
 
-    // Fetch pending recipients to reserve and chunk them
-    const pendingRecipients = await prisma.campaignRecipient.findMany({
-      where: {
-        campaignId,
-        accountId,
-        deliveryStatus: "PENDING",
-      },
-      select: { id: true, contact: { select: { email: true } } },
-    });
+    const { totalValid, totalSuppressed } = await this.dispatchRecipientsInBatches(
+      campaignId,
+      accountId,
+      { campaignId, accountId, deliveryStatus: "PENDING" }
+    );
 
-    if (pendingRecipients.length === 0) {
+    if (totalValid === 0) {
       this.logger.log(
-        `No pending recipients for campaign ${campaignId}. Marking completed.`,
+        `No valid recipients for campaign ${campaignId}. Marking completed.`
       );
       await prisma.campaign.update({
         where: { id: campaignId },
@@ -106,74 +191,11 @@ export class CampaignWorker extends WorkerHost {
           campaignId,
           type: "COMPLETED",
           actorType: "WORKER",
-          metadata: { totalRecipients: 0 },
+          metadata: { totalRecipients: 0, suppressedRecipients: totalSuppressed },
         },
       });
       return;
     }
-
-    const now = new Date();
-
-    // Identify suppressed emails
-    const allEmails = pendingRecipients.map((r) => r.contact.email);
-    const suppressedEmails = await this.suppressionEngine.getSuppressedEmails(
-      accountId,
-      allEmails
-    );
-
-    const validRecipientIds: string[] = [];
-    const suppressedRecipientIds: string[] = [];
-
-    for (const r of pendingRecipients) {
-      const normalizedEmail = r.contact.email.toLowerCase().trim();
-      if (suppressedEmails.has(normalizedEmail)) {
-        suppressedRecipientIds.push(r.id);
-      } else {
-        validRecipientIds.push(r.id);
-      }
-    }
-
-    // Mark suppressed recipients as FAILED (Suppressed)
-    if (suppressedRecipientIds.length > 0) {
-      await prisma.campaignRecipient.updateMany({
-        where: { id: { in: suppressedRecipientIds } },
-        data: {
-          deliveryStatus: "FAILED",
-          failureReason: "Suppressed before sending",
-          failedAt: now,
-        },
-      });
-      this.logger.log(`Filtered out ${suppressedRecipientIds.length} suppressed recipients for campaign ${campaignId}`);
-    }
-
-    if (validRecipientIds.length === 0) {
-      this.logger.log(`No valid (unsuppressed) recipients for campaign ${campaignId}. Marking completed.`);
-      await prisma.campaign.update({
-        where: { id: campaignId },
-        data: { status: "COMPLETED", sentAt: now },
-      });
-      await prisma.campaignEvent.create({
-        data: {
-          accountId,
-          campaignId,
-          type: "COMPLETED",
-          actorType: "WORKER",
-          metadata: { totalRecipients: 0, suppressedRecipients: suppressedRecipientIds.length },
-        },
-      });
-      return;
-    }
-
-    // Transition valid recipients: PENDING -> QUEUED and populate queuedAt timestamp
-    await prisma.campaignRecipient.updateMany({
-      where: {
-        id: { in: validRecipientIds },
-      },
-      data: {
-        deliveryStatus: "QUEUED",
-        queuedAt: now,
-      },
-    });
 
     // Record STARTED event by Worker
     await prisma.campaignEvent.create({
@@ -182,35 +204,12 @@ export class CampaignWorker extends WorkerHost {
         campaignId,
         type: "STARTED",
         actorType: "WORKER",
-        metadata: { totalRecipients: validRecipientIds.length, suppressedRecipients: suppressedRecipientIds.length },
+        metadata: {
+          totalRecipients: totalValid,
+          suppressedRecipients: totalSuppressed,
+        },
       },
     });
-
-    const chunkSize = 500;
-    const chunkJobs = [];
-
-    for (let i = 0; i < validRecipientIds.length; i += chunkSize) {
-      const chunkRecipientIds = validRecipientIds.slice(i, i + chunkSize);
-      const chunkIndex = Math.floor(i / chunkSize);
-
-      const chunkPayload: SendCampaignChunkPayload = {
-        campaignId,
-        accountId,
-        chunkIndex,
-        chunkSize,
-        recipientIds: chunkRecipientIds,
-      };
-
-      chunkJobs.push({
-        name: EmailJobActions.SEND_CAMPAIGN_CHUNK,
-        data: chunkPayload,
-      });
-    }
-
-    this.logger.log(
-      `Creating ${chunkJobs.length} chunk jobs with reserved recipients for campaign ${campaignId}`,
-    );
-    await this.emailQueue.addBulk(chunkJobs);
   }
 
   private async handleRetryFailed(payload: RetryCampaignPayload) {
@@ -221,19 +220,15 @@ export class CampaignWorker extends WorkerHost {
       where: { id: campaignId, accountId },
     });
 
-    if (!campaign) {
-      this.logger.error(`Campaign ${campaignId} not found`);
-      return;
-    }
-
-    if (campaign.status === "CANCELLED" || campaign.status === "PAUSED") {
+    if (!campaign || campaign.status === "CANCELLED" || campaign.status === "PAUSED") {
       this.logger.warn(
-        `Campaign ${campaignId} is ${campaign.status}. Aborting retry chunk creation.`,
+        `Campaign ${campaignId} is missing or ${campaign?.status}. Aborting retry.`
       );
       return;
     }
 
-    const failedRecipients = await prisma.campaignRecipient.findMany({
+    // First transition eligible recipients back to PENDING and increment retry count
+    await prisma.campaignRecipient.updateMany({
       where: {
         campaignId,
         accountId,
@@ -241,64 +236,33 @@ export class CampaignWorker extends WorkerHost {
         retryCount: { lt: maxRetries },
         ...(recipientIds?.length ? { id: { in: recipientIds } } : {}),
       },
-      select: { id: true },
-    });
-
-    if (failedRecipients.length === 0) {
-      this.logger.log(
-        `No eligible failed recipients for retry on campaign ${campaignId}.`,
-      );
-      return;
-    }
-
-    const retryIds = failedRecipients.map((r) => r.id);
-    const now = new Date();
-
-    // Transition recipients: FAILED -> QUEUED, clear failureReason & failedAt, increment retryCount
-    await prisma.campaignRecipient.updateMany({
-      where: {
-        id: { in: retryIds },
-      },
       data: {
-        deliveryStatus: "QUEUED",
-        queuedAt: now,
+        deliveryStatus: "PENDING",
         failureReason: null,
         failedAt: null,
         retryCount: { increment: 1 },
       },
     });
 
-    // Make sure campaign status is SENDING
     await prisma.campaign.update({
       where: { id: campaignId },
       data: { status: "SENDING" },
     });
 
-    const chunkSize = 500;
-    const chunkJobs = [];
-
-    for (let i = 0; i < retryIds.length; i += chunkSize) {
-      const chunkRecipientIds = retryIds.slice(i, i + chunkSize);
-      const chunkIndex = Math.floor(i / chunkSize);
-
-      const chunkPayload: SendCampaignChunkPayload = {
-        campaignId,
-        accountId,
-        chunkIndex,
-        chunkSize,
-        recipientIds: chunkRecipientIds,
-      };
-
-      chunkJobs.push({
-        name: EmailJobActions.SEND_CAMPAIGN_CHUNK,
-        data: chunkPayload,
-      });
-    }
-
-    this.logger.log(
-      `Creating ${chunkJobs.length} chunk jobs for ${retryIds.length} retried recipients on campaign ${campaignId}`,
+    const { totalValid } = await this.dispatchRecipientsInBatches(
+      campaignId,
+      accountId,
+      { 
+        campaignId, 
+        accountId, 
+        deliveryStatus: "PENDING",
+        ...(recipientIds?.length ? { id: { in: recipientIds } } : {}),
+      }
     );
-    await this.emailQueue.addBulk(chunkJobs);
+
+    if (totalValid === 0) {
+      this.logger.log(`No eligible failed recipients for retry on campaign ${campaignId}.`);
+    }
   }
 
   private async handleResumeSend(payload: ResumeCampaignPayload) {
@@ -311,51 +275,16 @@ export class CampaignWorker extends WorkerHost {
 
     if (!campaign || campaign.status !== "SENDING") {
       this.logger.warn(
-        `Campaign ${campaignId} status is not SENDING (current: ${campaign?.status}). Aborting resume.`,
+        `Campaign ${campaignId} status is not SENDING (current: ${campaign?.status}). Aborting resume.`
       );
       return;
     }
 
-    // Check for any remaining PENDING recipients
-    const pendingRecipients = await prisma.campaignRecipient.findMany({
-      where: {
-        campaignId,
-        accountId,
-        deliveryStatus: "PENDING",
-      },
-      select: { id: true },
+    await this.dispatchRecipientsInBatches(campaignId, accountId, {
+      campaignId,
+      accountId,
+      deliveryStatus: "PENDING",
     });
-
-    if (pendingRecipients.length > 0) {
-      const pendingIds = pendingRecipients.map((r) => r.id);
-      const now = new Date();
-
-      await prisma.campaignRecipient.updateMany({
-        where: { id: { in: pendingIds } },
-        data: { deliveryStatus: "QUEUED", queuedAt: now },
-      });
-
-      const chunkSize = 500;
-      const chunkJobs = [];
-
-      for (let i = 0; i < pendingIds.length; i += chunkSize) {
-        const chunkRecipientIds = pendingIds.slice(i, i + chunkSize);
-        const chunkIndex = Math.floor(i / chunkSize);
-
-        chunkJobs.push({
-          name: EmailJobActions.SEND_CAMPAIGN_CHUNK,
-          data: {
-            campaignId,
-            accountId,
-            chunkIndex,
-            chunkSize,
-            recipientIds: chunkRecipientIds,
-          },
-        });
-      }
-
-      await this.emailQueue.addBulk(chunkJobs);
-    }
   }
 
   private async handleScheduleSend(payload: ScheduleCampaignPayload) {
@@ -371,22 +300,13 @@ export class CampaignWorker extends WorkerHost {
       return;
     }
 
-    // If it was cancelled while scheduled, abort.
-    if (campaign.status === "CANCELLED") {
+    if (campaign.status === "CANCELLED" || campaign.status !== "SCHEDULED") {
       this.logger.warn(
-        `Scheduled campaign ${campaignId} was cancelled. Aborting.`,
+        `Scheduled campaign ${campaignId} is ${campaign.status}. Aborting.`
       );
       return;
     }
 
-    if (campaign.status !== "SCHEDULED") {
-      this.logger.warn(
-        `Campaign ${campaignId} is not in SCHEDULED state (current: ${campaign.status}). Aborting.`,
-      );
-      return;
-    }
-
-    // Transition to QUEUED and kick off the INITIATE_SEND process immediately
     await prisma.campaign.update({
       where: { id: campaignId },
       data: { status: "QUEUED" },
