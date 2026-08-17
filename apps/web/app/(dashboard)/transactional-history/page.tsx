@@ -29,9 +29,10 @@ interface PaginatedResponse {
 export default async function TransactionalHistoryPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const page = searchParams.page ? Number(searchParams.page) : 1;
+  const resolvedParams = await searchParams;
+  const page = resolvedParams.page ? Number(resolvedParams.page) : 1;
   const limit = 25;
 
   let response: PaginatedResponse | null = null;

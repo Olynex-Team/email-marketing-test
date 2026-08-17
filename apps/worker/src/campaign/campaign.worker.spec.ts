@@ -62,11 +62,11 @@ describe('CampaignWorker', () => {
         status: 'PENDING',
       });
 
-      (prisma.campaignRecipient.findMany as jest.Mock).mockResolvedValue([
+      (prisma.campaignRecipient.findMany as jest.Mock).mockResolvedValueOnce([
         { id: 'rec_1', contact: { email: 'Alice@example.com' } },
         { id: 'rec_2', contact: { email: 'bob@example.com' } },
         { id: 'rec_3', contact: { email: ' Charlie@Example.com ' } },
-      ]);
+      ]).mockResolvedValueOnce([]); // end of pagination
 
       // DatabaseSuppressionEngine normalizes everything to lowercase internally for the returned Set
       mockSuppressionEngine.getSuppressedEmails.mockResolvedValue(
@@ -87,9 +87,9 @@ describe('CampaignWorker', () => {
       expect(mockQueueService.addBulk).toHaveBeenCalledWith(
         expect.arrayContaining([
           expect.objectContaining({
-            name: 'email-send-campaign-chunk',
+            name: 'email-send-campaign-email',
             data: expect.objectContaining({
-              recipientIds: ['rec_2'],
+              campaignRecipientId: 'rec_2',
             }),
           }),
         ]),

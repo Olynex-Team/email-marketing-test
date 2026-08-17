@@ -22,75 +22,76 @@ import {
   queryTemplatesSchema,
   updateTemplateBuilderSchema,
 } from './dto/templates.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('templates')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class TemplatesController {
   constructor(private readonly templatesService: TemplatesService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createTemplateSchema))
     createTemplateDto: CreateTemplateDto,
   ) {
-    return this.templatesService.create(user.id, createTemplateDto);
+    return this.templatesService.create(accountId, createTemplateDto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryTemplatesSchema))
     query: QueryTemplatesDto,
   ) {
-    return this.templatesService.findAll(user.id, query);
+    return this.templatesService.findAll(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.templatesService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.templatesService.findOne(accountId, id);
   }
 
   @Get(':id/preview')
-  preview(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.templatesService.getPreview(user.id, id);
+  preview(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.templatesService.getPreview(accountId, id);
   }
 
   @Get(':id/builder')
-  getBuilder(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.templatesService.getBuilder(user.id, id);
+  getBuilder(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.templatesService.getBuilder(accountId, id);
   }
 
   @Patch(':id/builder')
   updateBuilder(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateTemplateBuilderSchema))
     dto: UpdateTemplateBuilderDto,
   ) {
-    return this.templatesService.updateBuilder(user.id, id, dto);
+    return this.templatesService.updateBuilder(accountId, id, dto);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateTemplateSchema))
     updateTemplateDto: UpdateTemplateDto,
   ) {
-    return this.templatesService.update(user.id, id, updateTemplateDto);
+    return this.templatesService.update(accountId, id, updateTemplateDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.templatesService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.templatesService.remove(accountId, id);
   }
 
   @Post(':id/duplicate')
-  duplicate(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.templatesService.duplicate(user.id, id);
+  duplicate(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.templatesService.duplicate(accountId, id);
   }
 }

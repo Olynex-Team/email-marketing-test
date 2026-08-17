@@ -36,213 +36,219 @@ import type {
   SendTestEmailDto,
   ScheduleCampaignDto,
 } from './dto/campaigns.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('campaigns')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class CampaignsController {
   constructor(private readonly campaignsService: CampaignsService) {}
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createCampaignSchema))
     createCampaignDto: CreateCampaignDto,
   ) {
-    return this.campaignsService.create(user.id, createCampaignDto, user.id);
+    return this.campaignsService.create(accountId, createCampaignDto, accountId);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryCampaignsSchema))
     query: QueryCampaignsDto,
   ) {
-    return this.campaignsService.findAll(user.id, query);
+    return this.campaignsService.findAll(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateCampaignSchema))
     updateCampaignDto: UpdateCampaignDto,
   ) {
-    return this.campaignsService.update(user.id, id, updateCampaignDto);
+    return this.campaignsService.update(accountId, id, updateCampaignDto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.remove(user.id, id);
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.remove(accountId, id);
   }
 
   @Post(':id/duplicate')
-  duplicate(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.duplicate(user.id, id);
+  duplicate(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.duplicate(accountId, id);
   }
 
   @Post(':id/archive')
-  archive(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.archive(user.id, id);
+  archive(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.archive(accountId, id);
   }
 
   @Get(':id/audience')
-  getAudience(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.getAudience(user.id, id);
+  getAudience(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.getAudience(accountId, id);
   }
 
   @Patch(':id/audience')
   updateAudience(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateCampaignAudienceSchema))
     dto: UpdateCampaignAudienceDto,
   ) {
-    return this.campaignsService.updateAudience(user.id, id, dto, user.id);
+    return this.campaignsService.updateAudience(accountId, id, dto, accountId);
   }
 
   @Post(':id/audience/preview')
   previewAudience(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(previewCampaignAudienceSchema))
     dto: PreviewCampaignAudienceDto,
   ) {
-    return this.campaignsService.previewAudience(user.id, id, dto);
+    return this.campaignsService.previewAudience(accountId, id, dto);
   }
 
   @Post(':id/audience/refresh')
   refreshAudience(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.campaignsService.refreshAudience(user.id, id);
+    return this.campaignsService.refreshAudience(accountId, id);
   }
 
   @Get(':id/content')
-  getContent(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.getContent(user.id, id);
+  getContent(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.getContent(accountId, id);
   }
 
   @Patch(':id/content')
   updateContent(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateCampaignContentSchema))
     dto: UpdateCampaignContentDto,
   ) {
-    return this.campaignsService.updateContent(user.id, id, dto, user.id);
+    return this.campaignsService.updateContent(accountId, id, dto, accountId);
   }
 
   @Post(':id/content/template')
   selectTemplate(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(selectCampaignTemplateSchema))
     dto: SelectCampaignTemplateDto,
   ) {
-    return this.campaignsService.selectTemplate(user.id, id, dto, user.id);
+    return this.campaignsService.selectTemplate(accountId, id, dto, accountId);
   }
 
   @Post(':id/content/reset')
-  resetContent(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.resetContent(user.id, id);
+  resetContent(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.resetContent(accountId, id);
   }
 
   @Post(':id/test')
   sendTestEmail(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(sendTestEmailSchema)) dto: SendTestEmailDto,
   ) {
-    return this.campaignsService.sendTestEmail(user.id, id, dto);
+    return this.campaignsService.sendTestEmail(accountId, id, dto);
   }
 
   @Get(':id/readiness')
-  getReadiness(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.checkReadiness(user.id, id);
+  getReadiness(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.checkReadiness(accountId, id);
   }
 
   @Post(':id/prepare')
   prepareForDelivery(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.campaignsService.prepareForDelivery(user.id, id, user.id);
+    return this.campaignsService.prepareForDelivery(accountId, id, accountId);
   }
 
   @Post(':id/send')
-  sendCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.sendCampaign(user.id, id);
+  sendCampaign(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.sendCampaign(accountId, id);
   }
 
   @Post(':id/schedule')
   scheduleCampaign(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(scheduleCampaignSchema))
     dto: ScheduleCampaignDto,
   ) {
-    return this.campaignsService.scheduleCampaign(user.id, id, dto, user.id);
+    return this.campaignsService.scheduleCampaign(accountId, id, dto, accountId);
   }
 
   @Post(':id/cancel')
-  cancelCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.cancelCampaign(user.id, id, user.id);
+  cancelCampaign(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.cancelCampaign(accountId, id, accountId);
   }
 
   @Get(':id/progress')
   getCampaignProgress(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.campaignsService.getCampaignProgress(user.id, id);
+    return this.campaignsService.getCampaignProgress(accountId, id);
   }
 
   @Get(':id/overview')
-  getOverview(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.getOverview(user.id, id);
+  getOverview(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.getOverview(accountId, id);
   }
 
   @Get(':id/recipients')
   getRecipients(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryCampaignRecipientsSchema))
     query: QueryCampaignRecipientsDto,
   ) {
-    return this.campaignsService.getRecipients(user.id, id, query);
+    return this.campaignsService.getRecipients(accountId, id, query);
   }
 
   @Get(':id/events')
-  getEvents(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.getEvents(user.id, id);
+  getEvents(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.getEvents(accountId, id);
   }
 
   @Post(':id/retry')
   retryFailed(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(retryCampaignSchema))
     dto: RetryCampaignDto,
   ) {
-    return this.campaignsService.retryFailed(user.id, id, user.id, dto);
+    return this.campaignsService.retryFailed(accountId, id, accountId, dto);
   }
 
   @Post(':id/pause')
-  pauseCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.pauseCampaign(user.id, id, user.id);
+  pauseCampaign(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.pauseCampaign(accountId, id, accountId);
   }
 
   @Post(':id/resume')
-  resumeCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.campaignsService.resumeCampaign(user.id, id, user.id);
+  resumeCampaign(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.resumeCampaign(accountId, id, accountId);
+  }
+
+  @Post(':id/recover')
+  recoverFailedRecipients(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.campaignsService.recoverFailedRecipients(accountId, id);
   }
 }

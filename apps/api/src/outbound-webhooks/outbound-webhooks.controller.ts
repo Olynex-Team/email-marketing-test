@@ -12,8 +12,9 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { InternalThrottlerGuard } from '../common/guards/internal-throttler.guard';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { createWebhookSchema, updateWebhookSchema } from '@repo/validation';
 import { OutboundWebhooksService } from './outbound-webhooks.service';
@@ -23,7 +24,7 @@ import type {
 } from './dto/outbound-webhooks.dto';
 
 @Controller('outbound-webhooks')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class OutboundWebhooksController {
   constructor(
     private readonly outboundWebhooksService: OutboundWebhooksService,
@@ -31,22 +32,22 @@ export class OutboundWebhooksController {
 
   @Post()
   @UsePipes(new ZodValidationPipe(createWebhookSchema))
-  create(@CurrentUser() user: any, @Body() dto: CreateOutboundWebhookDto) {
+  create(@CurrentWorkspaceId() accountId: string, @Body() dto: CreateOutboundWebhookDto) {
     return this.outboundWebhooksService.createWebhook(
-      user.accountId || user.id,
+      accountId,
       dto,
     );
   }
 
   @Get()
-  findAll(@CurrentUser() user: any) {
-    return this.outboundWebhooksService.listWebhooks(user.accountId || user.id);
+  findAll(@CurrentWorkspaceId() accountId: string) {
+    return this.outboundWebhooksService.listWebhooks(accountId);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: any, @Param('id') id: string) {
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.outboundWebhooksService.getWebhookById(
-      user.accountId || user.id,
+      accountId,
       id,
     );
   }
@@ -54,36 +55,36 @@ export class OutboundWebhooksController {
   @Patch(':id')
   @UsePipes(new ZodValidationPipe(updateWebhookSchema))
   update(
-    @CurrentUser() user: any,
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body() dto: UpdateOutboundWebhookDto,
   ) {
     return this.outboundWebhooksService.updateWebhook(
-      user.accountId || user.id,
+      accountId,
       id,
       dto,
     );
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: any, @Param('id') id: string) {
+  remove(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.outboundWebhooksService.deleteWebhook(
-      user.accountId || user.id,
+      accountId,
       id,
     );
   }
 
   @Post(':id/secret/regenerate')
-  regenerateSecret(@CurrentUser() user: any, @Param('id') id: string) {
+  regenerateSecret(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.outboundWebhooksService.regenerateSecret(
-      user.accountId || user.id,
+      accountId,
       id,
     );
   }
 
   @Get(':id/deliveries')
   listDeliveries(
-    @CurrentUser() user: any,
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -91,7 +92,7 @@ export class OutboundWebhooksController {
     const pageNum = page ? parseInt(page, 10) : 1;
     const limitNum = limit ? parseInt(limit, 10) : 10;
     return this.outboundWebhooksService.listDeliveries(
-      user.accountId || user.id,
+      accountId,
       id,
       pageNum,
       limitNum,
@@ -100,12 +101,12 @@ export class OutboundWebhooksController {
 
   @Get(':id/deliveries/:deliveryId')
   getDeliveryDetail(
-    @CurrentUser() user: any,
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Param('deliveryId') deliveryId: string,
   ) {
     return this.outboundWebhooksService.getDeliveryDetail(
-      user.accountId || user.id,
+      accountId,
       id,
       deliveryId,
     );
@@ -114,9 +115,9 @@ export class OutboundWebhooksController {
   @Post(':id/test')
   @UseGuards(InternalThrottlerGuard)
   @Throttle({ default: { limit: 5, ttl: 60000 } }) // 5 requests per minute
-  triggerTestWebhook(@CurrentUser() user: any, @Param('id') id: string) {
+  triggerTestWebhook(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.outboundWebhooksService.triggerTestWebhook(
-      user.accountId || user.id,
+      accountId,
       id,
     );
   }

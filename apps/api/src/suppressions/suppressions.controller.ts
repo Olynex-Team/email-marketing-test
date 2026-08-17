@@ -8,8 +8,9 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { SuppressionsService } from './services/suppressions.service';
 import { SuppressionSource } from '@repo/database';
 
@@ -32,7 +33,7 @@ import type {
   ExportSuppressionsDto,
 } from '@repo/validation';
 
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 @Controller('suppressions')
 export class SuppressionsController {
   constructor(
@@ -45,29 +46,29 @@ export class SuppressionsController {
 
   @Get()
   async getSuppressions(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(querySuppressionsSchema))
     query: QuerySuppressionsDto,
   ) {
-    return this.suppressionsService.getSuppressions(user.id, query);
+    return this.suppressionsService.getSuppressions(accountId, query);
   }
 
   @Get(':id')
   async getSuppression(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.suppressionsService.getSuppressionById(user.id, id);
+    return this.suppressionsService.getSuppressionById(accountId, id);
   }
 
   @Post()
   async createSuppression(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createSuppressionSchema))
     body: CreateSuppressionDto,
   ) {
     return this.suppressionsService.createSuppression({
-      accountId: user.id,
+      accountId: accountId,
       email: body.email,
       reason: body.reason,
       source: SuppressionSource.MANUAL,
@@ -77,13 +78,13 @@ export class SuppressionsController {
 
   @Post('import')
   async importSuppressions(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body() body: { fileUrl: string; mapping: Record<string, string> },
   ) {
     const job = await this.importQueue.add(
       SuppressionJobActions.PROCESS_IMPORT,
       {
-        accountId: user.id,
+        accountId: accountId,
         fileUrl: body.fileUrl,
         mapping: body.mapping || {},
         source: 'IMPORT',
@@ -94,14 +95,14 @@ export class SuppressionsController {
 
   @Post('export')
   async exportSuppressions(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(exportSuppressionsSchema))
     body: ExportSuppressionsDto,
   ) {
     const job = await this.exportQueue.add(
       SuppressionJobActions.PROCESS_EXPORT,
       {
-        accountId: user.id,
+        accountId: accountId,
         filters: {
           reason: body.reason,
           active: body.active,
@@ -114,18 +115,18 @@ export class SuppressionsController {
 
   @Post(':id/restore')
   async restoreSuppression(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.suppressionsService.restoreSuppression(user.id, id, user.id);
+    return this.suppressionsService.restoreSuppression(accountId, id, accountId);
   }
 
   @Delete(':id')
   async deleteSuppression(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
     // Alias for restore to preserve audit log
-    return this.suppressionsService.restoreSuppression(user.id, id, user.id);
+    return this.suppressionsService.restoreSuppression(accountId, id, accountId);
   }
 }

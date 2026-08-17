@@ -4,12 +4,13 @@ import {
   queryTrackingEventsSchema,
   type QueryTrackingEventsDto,
 } from './dto/tracking.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('tracking')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class TrackingController {
   constructor(private readonly trackingService: TrackingService) {}
 
@@ -18,19 +19,19 @@ export class TrackingController {
    */
   @Get('events')
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryTrackingEventsSchema))
     query: QueryTrackingEventsDto,
   ) {
-    return this.trackingService.findAll(user.id, query);
+    return this.trackingService.findAll(accountId, query);
   }
 
   /**
    * Get a single tracking event by ID.
    */
   @Get('events/:id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.trackingService.findById(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.trackingService.findById(accountId, id);
   }
 
   /**
@@ -38,12 +39,12 @@ export class TrackingController {
    */
   @Get('campaigns/:campaignId')
   findByCampaign(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('campaignId') campaignId: string,
     @Query(new ZodValidationPipe(queryTrackingEventsSchema))
     query: QueryTrackingEventsDto,
   ) {
-    return this.trackingService.findByCampaign(user.id, campaignId, query);
+    return this.trackingService.findByCampaign(accountId, campaignId, query);
   }
 
   /**
@@ -51,10 +52,10 @@ export class TrackingController {
    */
   @Get('recipients/:recipientId')
   findByRecipient(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('recipientId') recipientId: string,
   ) {
-    return this.trackingService.findByRecipient(user.id, recipientId);
+    return this.trackingService.findByRecipient(accountId, recipientId);
   }
 
   /**
@@ -62,11 +63,11 @@ export class TrackingController {
    */
   @Get('contacts/:contactId')
   findByContact(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('contactId') contactId: string,
     @Query(new ZodValidationPipe(queryTrackingEventsSchema))
     query: QueryTrackingEventsDto,
   ) {
-    return this.trackingService.findByContact(user.id, contactId, query);
+    return this.trackingService.findByContact(accountId, contactId, query);
   }
 }

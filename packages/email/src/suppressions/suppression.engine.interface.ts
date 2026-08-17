@@ -10,4 +10,15 @@ export interface SuppressionEngine {
     accountId: string,
     emails: string[],
   ): Promise<Set<string>>;
+
+  /**
+   * Adds a permanent suppression for an email address.
+   */
+  addSuppression(
+    accountId: string,
+    email: string,
+    reason: string,
+    source: string,
+    contactId?: string | null,
+  ): Promise<void>;
 }

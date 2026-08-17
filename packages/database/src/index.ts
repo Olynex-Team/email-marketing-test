@@ -8,3 +8,5 @@ export * from "../generated/client";
 export { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 // @ts-ignore -- better-auth subpath types are resolved at build time by tsup
 export { hashPassword } from "better-auth/crypto";
+export * from "./tenant-resolver";  
+ 

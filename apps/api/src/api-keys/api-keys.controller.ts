@@ -9,7 +9,9 @@ import {
   UseGuards,
   UsePipes,
 } from '@nestjs/common';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
+import { CurrentAccountId } from '../auth/decorators/current-account-id.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import {
@@ -25,7 +27,7 @@ import type {
 } from './dto/api-keys.dto';
 
 @Controller('api-keys')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class ApiKeysController {
   constructor(private readonly apiKeysService: ApiKeysService) {}
 
@@ -36,54 +38,55 @@ export class ApiKeysController {
 
   @Post()
   @UsePipes(new ZodValidationPipe(createApiKeySchema))
-  create(@CurrentUser() user: any, @Body() dto: CreateApiKeyDto) {
+  create(@CurrentAccountId() accountId: string, @CurrentUser() user: any, @Body() dto: CreateApiKeyDto) {
     return this.apiKeysService.createKey(
-      user.accountId || user.id,
-      user.id,
+      accountId,
+      user?.id || null,
       dto,
     );
   }
 
   @Get()
   @UsePipes(new ZodValidationPipe(queryApiKeysSchema))
-  findAll(@CurrentUser() user: any, @Query() query: QueryApiKeysDto) {
-    return this.apiKeysService.listKeys(user.accountId || user.id, query);
+  findAll(@CurrentAccountId() accountId: string, @Query() query: QueryApiKeysDto) {
+    return this.apiKeysService.listKeys(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: any, @Param('id') id: string) {
-    return this.apiKeysService.getKeyById(user.accountId || user.id, id);
+  findOne(@CurrentAccountId() accountId: string, @Param('id') id: string) {
+    return this.apiKeysService.getKeyById(accountId, id);
   }
 
   @Delete(':id')
-  revoke(@CurrentUser() user: any, @Param('id') id: string) {
+  revoke(@CurrentAccountId() accountId: string, @CurrentUser() user: any, @Param('id') id: string) {
     return this.apiKeysService.revokeKey(
-      user.accountId || user.id,
+      accountId,
       id,
-      user.id,
+      user?.id || null,
     );
   }
 
   @Post(':id/revoke')
-  revokePost(@CurrentUser() user: any, @Param('id') id: string) {
+  revokePost(@CurrentAccountId() accountId: string, @CurrentUser() user: any, @Param('id') id: string) {
     return this.apiKeysService.revokeKey(
-      user.accountId || user.id,
+      accountId,
       id,
-      user.id,
+      user?.id || null,
     );
   }
 
   @Post(':id/rotate')
   @UsePipes(new ZodValidationPipe(rotateApiKeySchema))
   rotate(
+    @CurrentAccountId() accountId: string,
     @CurrentUser() user: any,
     @Param('id') id: string,
     @Body() dto: RotateApiKeyDto,
   ) {
     return this.apiKeysService.rotateKey(
-      user.accountId || user.id,
+      accountId,
       id,
-      user.id,
+      user?.id || null,
       dto,
     );
   }

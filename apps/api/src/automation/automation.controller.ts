@@ -26,117 +26,118 @@ import type {
   QueryWorkflowsDto,
   QueryWorkflowExecutionsDto,
 } from './dto/automation.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('automation/workflows')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class AutomationController {
   constructor(private readonly automationService: AutomationService) {}
 
   @Post()
   createWorkflow(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createWorkflowSchema)) dto: CreateWorkflowDto,
   ) {
-    return this.automationService.createWorkflow(user.id, dto);
+    return this.automationService.createWorkflow(accountId, dto);
   }
 
   @Get()
   getWorkflows(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryWorkflowsSchema))
     query: QueryWorkflowsDto,
   ) {
-    return this.automationService.findWorkflows(user.id, query);
+    return this.automationService.findWorkflows(accountId, query);
   }
 
   @Get(':id')
-  getWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.automationService.findOneWorkflow(user.id, id);
+  getWorkflow(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.automationService.findOneWorkflow(accountId, id);
   }
 
   @Put(':id')
   updateWorkflow(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateWorkflowSchema)) dto: UpdateWorkflowDto,
   ) {
-    return this.automationService.updateWorkflow(user.id, id, dto);
+    return this.automationService.updateWorkflow(accountId, id, dto);
   }
 
   @Put(':id/graph')
   saveDraftGraph(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(saveWorkflowGraphSchema))
     dto: SaveWorkflowGraphDto,
   ) {
-    return this.automationService.saveDraftGraph(user.id, id, dto);
+    return this.automationService.saveDraftGraph(accountId, id, dto);
   }
 
   @Post(':id/publish')
   publishWorkflow(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.automationService.publishWorkflow(user.id, id);
+    return this.automationService.publishWorkflow(accountId, id);
   }
 
   @Post(':id/pause')
-  pauseWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.automationService.pauseWorkflow(user.id, id);
+  pauseWorkflow(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.automationService.pauseWorkflow(accountId, id);
   }
 
   @Post(':id/resume')
-  resumeWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.automationService.resumeWorkflow(user.id, id);
+  resumeWorkflow(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.automationService.resumeWorkflow(accountId, id);
   }
 
   @Delete(':id')
-  deleteWorkflow(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.automationService.deleteWorkflow(user.id, id);
+  deleteWorkflow(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.automationService.deleteWorkflow(accountId, id);
   }
 
   @Post(':id/duplicate')
   duplicateWorkflow(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.automationService.duplicateWorkflow(user.id, id);
+    return this.automationService.duplicateWorkflow(accountId, id);
   }
 
   @Post(':id/enroll')
   enrollContact(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(enrollContactSchema)) dto: EnrollContactDto,
   ) {
-    return this.automationService.enrollContact(user.id, id, dto);
+    return this.automationService.enrollContact(accountId, id, dto);
   }
 
   @Get(':id/executions')
   getExecutions(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryWorkflowExecutionsSchema))
     query: QueryWorkflowExecutionsDto,
   ) {
-    return this.automationService.listExecutions(user.id, id, query);
+    return this.automationService.listExecutions(accountId, id, query);
   }
 
   @Get(':id/executions/:executionId')
   getExecutionDetail(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Param('executionId') executionId: string,
   ) {
-    return this.automationService.getExecutionDetail(user.id, id, executionId);
+    return this.automationService.getExecutionDetail(accountId, id, executionId);
   }
 
   @Get(':id/stats')
-  getStats(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.automationService.getWorkflowStats(user.id, id);
+  getStats(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.automationService.getWorkflowStats(accountId, id);
   }
 }

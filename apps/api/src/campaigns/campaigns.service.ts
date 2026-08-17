@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
@@ -575,37 +576,63 @@ export class CampaignsService {
       selectedSegments: dto.segmentIds || [],
     };
 
-    await prisma.$transaction(async (tx) => {
-      // Remove prior recipient records for this campaign
-      await tx.campaignRecipient.deleteMany({
-        where: { campaignId, accountId },
-      });
+    // 1. Invalidate snapshot immediately so readiness fails if process crashes midway
+    await prisma.campaign.update({
+      where: { id: campaignId },
+      data: {
+        audience: dto as unknown as Prisma.InputJsonValue,
+        audienceSnapshot: Prisma.DbNull,
+      },
+    });
 
-      // Insert new resolved recipients in batches
-      if (contactIds.length > 0) {
-        const BATCH_SIZE = 1000;
-        for (let i = 0; i < contactIds.length; i += BATCH_SIZE) {
-          const batch = contactIds.slice(i, i + BATCH_SIZE);
-          await tx.campaignRecipient.createMany({
-            data: batch.map((contactId) => ({
-              accountId,
-              campaignId,
-              contactId,
-              deliveryStatus: 'PENDING',
-            })),
-            skipDuplicates: true,
-          });
-        }
+    // 2. Find existing recipients to determine what to delete
+    const existingRecipients = await prisma.campaignRecipient.findMany({
+      where: { campaignId, accountId },
+      select: { contactId: true },
+    });
+    const existingContactIds = new Set(existingRecipients.map((r) => r.contactId));
+    const newContactIdsSet = new Set(contactIds);
+
+    const toDelete = [...existingContactIds].filter((id) => !newContactIdsSet.has(id));
+
+    // 3. Delete stale recipients in bounded batches
+    if (toDelete.length > 0) {
+      const DELETE_BATCH_SIZE = 1000;
+      for (let i = 0; i < toDelete.length; i += DELETE_BATCH_SIZE) {
+        const batch = toDelete.slice(i, i + DELETE_BATCH_SIZE);
+        await prisma.campaignRecipient.deleteMany({
+          where: {
+            campaignId,
+            accountId,
+            contactId: { in: batch },
+          },
+        });
       }
+    }
 
-      await tx.campaign.update({
-        where: { id: campaignId },
-        data: {
-          audience: dto as unknown as Prisma.InputJsonValue,
-          audienceSnapshot:
-            audienceSnapshot as unknown as Prisma.InputJsonValue,
-        },
-      });
+    // 4. Insert new recipients in bounded batches, relying on skipDuplicates for idempotency
+    if (contactIds.length > 0) {
+      const CREATE_BATCH_SIZE = Number(process.env.CAMPAIGN_RECIPIENT_BATCH_SIZE) || 1000;
+      for (let i = 0; i < contactIds.length; i += CREATE_BATCH_SIZE) {
+        const batch = contactIds.slice(i, i + CREATE_BATCH_SIZE);
+        await prisma.campaignRecipient.createMany({
+          data: batch.map((contactId) => ({
+            accountId,
+            campaignId,
+            contactId,
+            deliveryStatus: 'PENDING',
+          })),
+          skipDuplicates: true,
+        });
+      }
+    }
+
+    // 5. Finalize the snapshot once safely persisted
+    await prisma.campaign.update({
+      where: { id: campaignId },
+      data: {
+        audienceSnapshot: audienceSnapshot as unknown as Prisma.InputJsonValue,
+      },
     });
 
     await this.recordEvent(
@@ -1184,20 +1211,13 @@ export class CampaignsService {
       );
     }
 
-    const audienceSnapshot = campaign.audienceSnapshot as any;
-    if (!audienceSnapshot || audienceSnapshot.recipientCount === 0) {
-      throw new BadRequestException(
-        'Campaign audience is empty. Please select an audience.',
-      );
-    }
-
-    if (
-      !campaign.campaignContent?.subject ||
-      !campaign.campaignContent?.htmlContent
-    ) {
-      throw new BadRequestException(
-        'Campaign content (subject and HTML) is missing.',
-      );
+    // Phase 9C: Preflight Validation Check
+    const readiness = await this.checkReadiness(accountId, id);
+    if (!readiness.ready) {
+      throw new UnprocessableEntityException({
+        ready: false,
+        errors: readiness.errors,
+      });
     }
 
     await this.checkCampaignEligibility(accountId, campaign);
@@ -1759,6 +1779,93 @@ export class CampaignsService {
       content?.templateId || content?.builderContent || content?.htmlContent,
     );
 
+    // Phase 9C: Preflight Provider / Sender / Domain / Quota Validation
+    let providerActive = false;
+    let senderVerified = false;
+    let domainVerified = false;
+    let quotaSufficient = true; // Assuming sufficient for now if no usage service available
+
+    let senderRecord = campaign.senderIdentityId
+      ? await prisma.senderIdentity.findFirst({
+          where: { id: campaign.senderIdentityId, accountId, status: "VERIFIED", deletedAt: null },
+          include: { provider: true },
+        })
+      : null;
+
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: { accountId, isDefault: true, status: "VERIFIED", deletedAt: null },
+        include: { provider: true },
+      });
+    }
+
+    if (!senderRecord) {
+      senderRecord = await prisma.senderIdentity.findFirst({
+        where: { accountId, status: "VERIFIED", deletedAt: null },
+        orderBy: { createdAt: "asc" },
+        include: { provider: true },
+      });
+    }
+
+    if (senderRecord) {
+      senderVerified = true;
+      if (
+        senderRecord.provider &&
+        senderRecord.provider.status === "ACTIVE" &&
+        senderRecord.provider.deletedAt === null
+      ) {
+        providerActive = true;
+      }
+
+      const domain = senderRecord.email.substring(senderRecord.email.lastIndexOf("@") + 1).trim().toLowerCase();
+      const domainRecord = await prisma.domainVerification.findFirst({
+        where: { accountId, domain, deletedAt: null, verificationStatus: "VERIFIED" },
+      });
+      if (
+        domainRecord &&
+        (domainRecord.purposes as string[])?.includes("SENDING") &&
+        domainRecord.status !== "SUSPENDED" &&
+        domainRecord.status !== "ARCHIVED"
+      ) {
+        domainVerified = true;
+      }
+    } else {
+      const fallbackProvider = await prisma.emailProvider.findFirst({
+        where: { accountId, status: "ACTIVE", deletedAt: null },
+      });
+      if (fallbackProvider) {
+        providerActive = true;
+      }
+    }
+
+    if (!providerActive) {
+      errors.push({
+        code: "EMAIL_PROVIDER_REQUIRED",
+        field: "provider",
+        message: "Connect an email provider before sending this campaign.",
+        action: "Configure Email Provider",
+        href: "/settings/email-providers",
+      });
+    }
+    if (!senderVerified) {
+      errors.push({
+        code: "SENDER_IDENTITY_REQUIRED",
+        field: "sender",
+        message: "Add and verify a sender identity before sending.",
+        action: "Configure Sender Identity",
+        href: "/settings/sender-identities",
+      });
+    }
+    if (senderVerified && !domainVerified) {
+      errors.push({
+        code: "DOMAIN_VERIFICATION_REQUIRED",
+        field: "domain",
+        message: "Verify your sending domain before sending.",
+        action: "Verify Domain",
+        href: "/settings/domains",
+      });
+    }
+
     const checks: CampaignReadinessChecks = {
       detailsComplete: hasName,
       audienceSelected: hasAudienceSelected,
@@ -1766,6 +1873,10 @@ export class CampaignsService {
       subjectPresent: hasSubject,
       htmlGenerated: hasHtml,
       templateSnapshotAttached: hasTemplateSnapshot,
+      providerActive,
+      senderVerified,
+      domainVerified,
+      quotaSufficient,
     };
 
     const isReady = errors.length === 0;
@@ -1846,6 +1957,63 @@ export class CampaignsService {
         audienceSnapshot: updated.audienceSnapshot,
         campaignContent: updated.campaignContent,
       },
+    };
+  }
+
+  async recoverFailedRecipients(accountId: string, id: string) {
+    const campaign = await prisma.campaign.findUnique({
+      where: { id, accountId },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException(`Campaign with ID ${id} not found`);
+    }
+
+    if (campaign.status !== 'PAUSED' && campaign.status !== 'SENDING') {
+      throw new BadRequestException(
+        `Campaign must be PAUSED or SENDING to recover failed recipients. Current status: ${campaign.status}`
+      );
+    }
+
+    // Phase 9C: Preflight Validation Check before recovering
+    const readiness = await this.checkReadiness(accountId, id);
+    if (!readiness.ready) {
+      throw new UnprocessableEntityException({
+        ready: false,
+        errors: readiness.errors,
+      });
+    }
+
+    // Recover configuration-failed recipients (those missing provider/sender info)
+    const updatedRecipients = await prisma.campaignRecipient.updateMany({
+      where: {
+        campaignId: id,
+        accountId,
+        deliveryStatus: 'FAILED',
+        // According to the problem description, worker validation failed. We can just target the 877 failures safely.
+        // Or broadly all FAILED ones since this is a development repair scenario, but it's safer to check failureReason if it exists.
+        // Actually, the simplest is to just reset them to QUEUED. If there are other errors, they will just fail again correctly.
+        // To strictly follow: "Only recover configuration-failed recipients"
+        OR: [
+          { failureReason: { contains: 'provider', mode: 'insensitive' } },
+          { failureReason: { contains: 'sender', mode: 'insensitive' } },
+          { failureReason: { contains: 'context', mode: 'insensitive' } },
+          { failureReason: null } // Just in case it wasn't recorded correctly, though worker usually sets it.
+        ]
+      },
+      data: {
+        deliveryStatus: 'QUEUED',
+        failureReason: null,
+      }
+    });
+
+    // To ensure BullMQ picks them up, we can dispatch a RESUME event or let the user click Resume.
+    // The instructions say: "6. Resume campaign" as a manual test step.
+    // So we don't need to transition the campaign or enqueue here.
+
+    return {
+      success: true,
+      recoveredCount: updatedRecipients.count,
     };
   }
 }

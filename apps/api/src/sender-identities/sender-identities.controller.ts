@@ -20,12 +20,13 @@ import {
   type QuerySenderIdentitiesDto,
   type TestSenderIdentityDto,
 } from './dto/sender-identities.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('sender-identities')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class SenderIdentitiesController {
   constructor(
     private readonly senderIdentitiesService: SenderIdentitiesService,
@@ -33,59 +34,59 @@ export class SenderIdentitiesController {
 
   @Post()
   create(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Body(new ZodValidationPipe(createSenderIdentitySchema))
     dto: CreateSenderIdentityDto,
   ) {
-    return this.senderIdentitiesService.create(user.id, dto);
+    return this.senderIdentitiesService.create(accountId, dto);
   }
 
   @Get()
   findAll(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(querySenderIdentitiesSchema))
     query: QuerySenderIdentitiesDto,
   ) {
-    return this.senderIdentitiesService.findAll(user.id, query);
+    return this.senderIdentitiesService.findAll(accountId, query);
   }
 
   @Get(':id')
-  findOne(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.senderIdentitiesService.findOne(user.id, id);
+  findOne(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.senderIdentitiesService.findOne(accountId, id);
   }
 
   @Patch(':id')
   update(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(updateSenderIdentitySchema))
     dto: UpdateSenderIdentityDto,
   ) {
-    return this.senderIdentitiesService.update(user.id, id, dto);
+    return this.senderIdentitiesService.update(accountId, id, dto);
   }
 
   @Delete(':id')
-  delete(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.senderIdentitiesService.delete(user.id, id);
+  delete(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.senderIdentitiesService.delete(accountId, id);
   }
 
   @Post(':id/verify')
-  verify(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.senderIdentitiesService.verify(user.id, id);
+  verify(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.senderIdentitiesService.verify(accountId, id);
   }
 
   @Post(':id/default')
-  setDefault(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.senderIdentitiesService.setDefault(user.id, id);
+  setDefault(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.senderIdentitiesService.setDefault(accountId, id);
   }
 
   @Post(':id/test')
   test(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Body(new ZodValidationPipe(testSenderIdentitySchema))
     dto: TestSenderIdentityDto,
   ) {
-    return this.senderIdentitiesService.test(user.id, id, dto);
+    return this.senderIdentitiesService.test(accountId, id, dto);
   }
 }

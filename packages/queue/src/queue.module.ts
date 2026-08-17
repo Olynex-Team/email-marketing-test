@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from "@nestjs/common";
 import { BullModule } from "@nestjs/bullmq";
-import { EMAIL_QUEUE_NAME } from "./queues/email.queue";
+import { EMAIL_QUEUE_NAME, CAMPAIGN_EMAIL_QUEUE_NAME } from "./queues/email.queue";
 import { CONTACTS_IMPORT_QUEUE_NAME } from "./queues/contacts.queue";
 import { CONTACTS_EXPORT_QUEUE_NAME } from "./queues/contacts-export.queue";
 import { CAMPAIGN_QUEUE_NAME } from "./queues/campaign.queue";
@@ -48,6 +48,24 @@ export class QueueModule {
         removeOnComplete: true, // Immediately free memory and lock, deduplication is handled by DB state (SENT)
         removeOnFail: {
           age: 24 * 3600, // Retain failed jobs for 24 hours for operational debugging and temporary deduplication
+          count: 10000,
+        },
+      },
+    });
+    return {
+      module: QueueModule,
+      imports: [q],
+      exports: [q],
+    };
+  }
+
+  static registerCampaignEmailQueue(): DynamicModule {
+    const q = BullModule.registerQueue({
+      name: CAMPAIGN_EMAIL_QUEUE_NAME,
+      defaultJobOptions: {
+        removeOnComplete: true,
+        removeOnFail: {
+          age: 24 * 3600,
           count: 10000,
         },
       },

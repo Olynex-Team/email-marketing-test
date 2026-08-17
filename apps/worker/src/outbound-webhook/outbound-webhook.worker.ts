@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Job, UnrecoverableError } from "bullmq";
-import { prisma } from "@repo/database";
+import { prisma, resolveTenantId } from "@repo/database";
 import {
   OUTBOUND_WEBHOOK_QUEUE_NAME,
   OutboundWebhookJobActions,
@@ -66,9 +66,26 @@ export class OutboundWebhookWorker extends WorkerHost {
     }
 
     // 3. Explicit Account Isolation Check
-    if (endpoint.accountId !== accountId) {
+    let canonicalAccountId = accountId;
+    try {
+      canonicalAccountId = await resolveTenantId(prisma, accountId);
+      if (canonicalAccountId !== accountId) {
+        this.logger.warn({
+          msg: "Legacy tenant resolved in OutboundWebhookWorker",
+          queue: OUTBOUND_WEBHOOK_QUEUE_NAME,
+          jobId: job.id,
+          legacyId: accountId,
+          canonicalWorkspaceId: canonicalAccountId
+        });
+      }
+    } catch (err: any) {
+      this.logger.error(`Failed to resolve tenant for accountId ${accountId}: ${err.message}`);
+      throw new WebhookDeliveryPermanentError("Account resolution failed");
+    }
+
+    if (endpoint.accountId !== canonicalAccountId) {
       this.logger.error(
-        `Account mismatch for endpoint ${endpointId}. Expected ${accountId}, got ${endpoint.accountId}`,
+        `Account mismatch for endpoint ${endpointId}. Expected ${canonicalAccountId}, got ${endpoint.accountId}`,
       );
       throw new WebhookDeliveryPermanentError("Account mismatch");
     }

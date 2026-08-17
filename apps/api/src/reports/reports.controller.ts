@@ -15,56 +15,57 @@ import type {
   QueryDeliveryStatsDto,
   ExportReportDto,
 } from './dto/reports.dto';
+import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
-import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { CurrentWorkspaceId } from '../auth/decorators/current-workspace-id.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
 @Controller('reports')
-@UseGuards(AuthGuard)
+@UseGuards(AuthGuard, WorkspaceGuard)
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
   @Get('dashboard')
   getDashboard(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryDashboardReportsSchema))
     query: QueryDashboardReportsDto,
   ) {
-    return this.reportsService.getDashboardOverview(user.id, query);
+    return this.reportsService.getDashboardOverview(accountId, query);
   }
 
   @Get('campaigns')
   getCampaigns(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryCampaignReportsSchema))
     query: QueryCampaignReportsDto,
   ) {
-    return this.reportsService.getCampaignsReport(user.id, query);
+    return this.reportsService.getCampaignsReport(accountId, query);
   }
 
   @Get('delivery-stats')
   getDeliveryStats(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Query(new ZodValidationPipe(queryDeliveryStatsSchema))
     query: QueryDeliveryStatsDto,
   ) {
-    return this.reportsService.getDeliveryStatistics(user.id, query);
+    return this.reportsService.getDeliveryStatistics(accountId, query);
   }
 
   @Get('campaigns/:id')
-  getCampaign(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.reportsService.getCampaignReport(user.id, id);
+  getCampaign(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.reportsService.getCampaignReport(accountId, id);
   }
 
   @Get('campaigns/:id/recipients')
   getRecipients(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryRecipientActivitySchema))
     query: QueryRecipientActivityDto,
   ) {
     return this.reportsService.getCampaignRecipientsActivity(
-      user.id,
+      accountId,
       id,
       query,
     );
@@ -72,13 +73,13 @@ export class ReportsController {
 
   @Get('campaigns/:id/activity')
   getActivity(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(queryRecipientActivitySchema))
     query: QueryRecipientActivityDto,
   ) {
     return this.reportsService.getCampaignRecipientsActivity(
-      user.id,
+      accountId,
       id,
       query,
     );
@@ -86,33 +87,33 @@ export class ReportsController {
 
   @Get('campaigns/:id/recipients/:recipientId/timeline')
   getRecipientTimeline(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Param('recipientId') recipientId: string,
   ) {
-    return this.reportsService.getRecipientTimeline(user.id, id, recipientId);
+    return this.reportsService.getRecipientTimeline(accountId, id, recipientId);
   }
 
   @Get('campaigns/:id/links')
-  getLinks(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.reportsService.getLinkAnalytics(user.id, id);
+  getLinks(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.reportsService.getLinkAnalytics(accountId, id);
   }
 
   @Get('campaigns/:id/progress')
-  getProgress(@CurrentUser() user: { id: string }, @Param('id') id: string) {
-    return this.reportsService.getLiveProgress(user.id, id);
+  getProgress(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
+    return this.reportsService.getLiveProgress(accountId, id);
   }
 
   @Get('campaigns/:id/export')
   async exportCampaign(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
     @Query(new ZodValidationPipe(exportReportSchema))
     query: ExportReportDto,
     @Res() res: Response,
   ) {
     const file = await this.reportsService.exportCampaignReport(
-      user.id,
+      accountId,
       id,
       query,
     );
@@ -126,17 +127,17 @@ export class ReportsController {
 
   @Get('forms/:id/analytics')
   getFormAnalytics(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.reportsService.getFormAnalytics(user.id, id);
+    return this.reportsService.getFormAnalytics(accountId, id);
   }
 
   @Get('landing-pages/:id/analytics')
   getLandingPageAnalytics(
-    @CurrentUser() user: { id: string },
+    @CurrentWorkspaceId() accountId: string,
     @Param('id') id: string,
   ) {
-    return this.reportsService.getLandingPageAnalytics(user.id, id);
+    return this.reportsService.getLandingPageAnalytics(accountId, id);
   }
 }
