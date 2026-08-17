@@ -32,6 +32,19 @@ export class DatabaseSuppressionEngine implements SuppressionEngine {
     return new Set(suppressions.map((s) => s.email.toLowerCase().trim()));
   }
 
+  async getWorkspaceSuppressions(accountId: string): Promise<Set<string>> {
+    const suppressions = await this.prisma.suppressionRecord.findMany({
+      where: {
+        accountId,
+        active: true,
+      },
+      select: {
+        email: true,
+      },
+    });
+    return new Set(suppressions.map((s) => s.email.toLowerCase().trim()));
+  }
+
   async addSuppression(
     accountId: string,
     email: string,

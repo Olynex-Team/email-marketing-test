@@ -67,6 +67,7 @@ jest.mock('@repo/email', () => ({
   })),
   DatabaseSuppressionEngine: jest.fn().mockImplementation(() => ({
     getSuppressedEmails: jest.fn().mockResolvedValue(new Set()),
+    getWorkspaceSuppressions: jest.fn().mockResolvedValue(new Set()),
   })),
   TemplateEngineService: jest.fn().mockImplementation(() => ({
     compile: jest.fn().mockReturnValue([]),
@@ -137,6 +138,7 @@ describe('CampaignEmailWorker', () => {
     beforeEach(() => {
       mockSuppressionEngine = {
         getSuppressedEmails: jest.fn().mockResolvedValue(new Set()),
+        getWorkspaceSuppressions: jest.fn().mockResolvedValue(new Set()),
       };
       (worker as any).suppressionEngine = mockSuppressionEngine;
 
@@ -243,7 +245,7 @@ describe('CampaignEmailWorker', () => {
         provider: { id: 'prov_1', status: 'ACTIVE', deletedAt: null, type: 'SES', credentials: 'mocked' }
       });
 
-      mockSuppressionEngine.getSuppressedEmails.mockResolvedValue(new Set(['user@example.com']));
+      mockSuppressionEngine.getWorkspaceSuppressions.mockResolvedValue(new Set(['user@example.com']));
 
       await worker.process(job);
 

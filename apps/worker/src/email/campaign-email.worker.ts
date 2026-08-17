@@ -27,7 +27,17 @@ interface ResolvedSenderContext {
   providerId?: string | null;
 }
 
+interface CampaignExecutionContext {
+  campaign: any;
+  senderContext: ResolvedSenderContext;
+  settings: any;
+  compiledTemplate: any[];
+  suppressions: Set<string>;
+  initializedAt: number;
+}
+
 @Processor(CAMPAIGN_EMAIL_QUEUE_NAME, {
+  concurrency: process.env.CAMPAIGN_EMAIL_WORKER_CONCURRENCY ? parseInt(process.env.CAMPAIGN_EMAIL_WORKER_CONCURRENCY, 10) : 10,
   limiter: {
     max: process.env.CAMPAIGN_PROVIDER_RATE_LIMIT ? parseInt(process.env.CAMPAIGN_PROVIDER_RATE_LIMIT, 10) : 14,
     duration: 1000,
@@ -44,6 +54,8 @@ export class CampaignEmailWorker extends WorkerHost {
     prisma as any,
   );
   private readonly templateEngine = new TemplateEngineService();
+  
+  private readonly contextCache = new Map<string, CampaignExecutionContext>();
 
   constructor() {
     super();
@@ -169,6 +181,79 @@ export class CampaignEmailWorker extends WorkerHost {
     };
   }
 
+  private async getCampaignContext(accountId: string, campaignId: string): Promise<CampaignExecutionContext> {
+    const cacheKey = `${accountId}:${campaignId}`;
+    let context = this.contextCache.get(cacheKey);
+
+    // TTL check: expire after 5 minutes
+    if (context && Date.now() - context.initializedAt > 5 * 60 * 1000) {
+      this.contextCache.delete(cacheKey);
+      context = undefined;
+    }
+
+    if (!context) {
+      this.logger.log(`Building execution context for campaign ${campaignId}`);
+      
+      const campaign = await prisma.campaign.findUnique({
+        where: { id: campaignId, accountId },
+        include: { campaignContent: true },
+      });
+
+      if (!campaign || !campaign.campaignContent?.subject || !campaign.campaignContent?.htmlContent) {
+        throw new Error(`Missing campaign or content for campaign ${campaignId}`);
+      }
+
+      const senderContext = await this.resolveSenderContext(accountId, campaign);
+
+      const domain = senderContext.from
+        .substring(
+          senderContext.from.lastIndexOf("@") + 1,
+          senderContext.from.lastIndexOf(">")
+        )
+        .trim()
+        .toLowerCase();
+        
+      const domainRecord = await prisma.domainVerification.findFirst({
+        where: { accountId, domain, deletedAt: null },
+      });
+
+      if (domainRecord) {
+        if (domainRecord.status === "SUSPENDED" || domainRecord.status === "ARCHIVED") {
+          throw new Error(`Domain ${domain} is ${domainRecord.status.toLowerCase()} and cannot send emails.`);
+        }
+        if (domainRecord.verificationStatus !== "VERIFIED") {
+          throw new Error(`Domain ${domain} ownership is no longer verified.`);
+        }
+        if (!(domainRecord.purposes as string[]).includes("SENDING")) {
+          throw new Error(`Domain ${domain} is no longer authorized for sending.`);
+        }
+      }
+
+      const settings = await prisma.accountSettings.findUnique({
+        where: { accountId },
+      }) || { trackOpens: true, trackClicks: true, customTrackingDomain: null };
+
+      const compiledTemplate = this.templateEngine.compile(
+        campaign.campaignContent.htmlContent
+      );
+
+      const suppressions = await this.suppressionEngine.getWorkspaceSuppressions(accountId);
+
+      context = {
+        campaign,
+        senderContext,
+        settings,
+        compiledTemplate,
+        suppressions,
+        initializedAt: Date.now(),
+      };
+
+      this.contextCache.set(cacheKey, context);
+    }
+
+    return context;
+  }
+
   private isRetryableProviderError(error: unknown): boolean {
     if (error instanceof Error) {
       const msg = error.message.toLowerCase();
@@ -214,7 +299,7 @@ export class CampaignEmailWorker extends WorkerHost {
 
     const recipient = await prisma.campaignRecipient.findUnique({
       where: { id: campaignRecipientId, campaignId, accountId },
-      include: { contact: true, campaign: { include: { campaignContent: true } } },
+      include: { contact: true },
     });
 
     if (!recipient) {
@@ -228,24 +313,22 @@ export class CampaignEmailWorker extends WorkerHost {
       return;
     }
 
-    const campaign = recipient.campaign;
-    if (
-      !campaign ||
-      !campaign.campaignContent?.subject ||
-      !campaign.campaignContent?.htmlContent
-    ) {
-      this.logger.error(
-        `Missing campaign or content for send. Campaign ID: ${campaignId}`
-      );
-      await this.markRecipientFailed(recipient.id, "Missing campaign or content");
+    // Retrieve Campaign Execution Context (Stage A Optimization)
+    let context: CampaignExecutionContext;
+    try {
+      context = await this.getCampaignContext(accountId, campaignId);
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : "Failed to load campaign context";
+      this.logger.error(`Cannot deliver to recipient ${recipient.id}: ${errorMsg}`);
+      await this.markRecipientFailed(recipient.id, errorMsg);
+      await this.checkCampaignCompletion(campaignId, accountId);
       return;
     }
 
-    // Final Suppression Check before dispatch
-    const suppressedEmails = await this.suppressionEngine.getSuppressedEmails(
-      accountId,
-      [recipient.contact.email]
-    );
+    const campaign = context.campaign;
+
+    // Final Suppression Check before dispatch using cached workspace suppressions
+    const suppressedEmails = context.suppressions;
 
     const normalizedEmail = recipient.contact.email.toLowerCase().trim();
     if (suppressedEmails.has(normalizedEmail)) {
@@ -274,63 +357,17 @@ export class CampaignEmailWorker extends WorkerHost {
           occurredAt: now,
         }
       });
-      await this.checkCampaignCompletion(campaignId, accountId);
+      await this.checkCampaignCompletion(campaignId, accountId, context);
       return;
     }
 
-    // Resolve Provider
-    let senderContext: ResolvedSenderContext;
-    try {
-      senderContext = await this.resolveSenderContext(accountId, campaign);
-
-      const domain = senderContext.from
-        .substring(
-          senderContext.from.lastIndexOf("@") + 1,
-          senderContext.from.lastIndexOf(">")
-        )
-        .trim()
-        .toLowerCase();
-      const domainRecord = await prisma.domainVerification.findFirst({
-        where: { accountId, domain, deletedAt: null },
-      });
-
-      if (domainRecord) {
-        if (
-          domainRecord.status === "SUSPENDED" ||
-          domainRecord.status === "ARCHIVED"
-        ) {
-          throw new Error(
-            `Domain ${domain} is ${domainRecord.status.toLowerCase()} and cannot send emails.`
-          );
-        }
-        if (domainRecord.verificationStatus !== "VERIFIED") {
-          throw new Error(`Domain ${domain} ownership is no longer verified.`);
-        }
-        if (!(domainRecord.purposes as string[]).includes("SENDING")) {
-          throw new Error(
-            `Domain ${domain} is no longer authorized for sending.`
-          );
-        }
-      }
-    } catch (error) {
-      const errorMsg =
-        error instanceof Error
-          ? error.message
-          : "Failed to resolve active email provider and sender identity";
-      this.logger.error(
-        `Cannot deliver to recipient ${recipient.id}: ${errorMsg}`
-      );
-      await this.markRecipientFailed(recipient.id, errorMsg);
-      await this.checkCampaignCompletion(campaignId, accountId);
-      return;
-    }
+    // Resolve Provider from context cache
+    const senderContext = context.senderContext;
 
     // Compile template
     let htmlContent = "";
     try {
-      const compiledTemplate = this.templateEngine.compile(
-        campaign.campaignContent.htmlContent
-      );
+      const compiledTemplate = context.compiledTemplate;
       
       const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
       const unsubToken = generateUnsubscribeToken(
@@ -355,9 +392,7 @@ export class CampaignEmailWorker extends WorkerHost {
         htmlContent += `<br><br><p style="font-size: 12px; color: #666; text-align: center;">If you no longer wish to receive these emails, you can <a href="${unsubscribe_url}">unsubscribe here</a>.</p>`;
       }
 
-      const settings = await prisma.accountSettings.findUnique({
-        where: { accountId },
-      });
+      const settings = context.settings;
       const trackOpens = settings?.trackOpens ?? true;
       const trackClicks = settings?.trackClicks ?? true;
       const trackingDomain = settings?.customTrackingDomain || baseTrackingUrl;
@@ -462,7 +497,7 @@ export class CampaignEmailWorker extends WorkerHost {
         throw error;
       }
     } finally {
-      await this.checkCampaignCompletion(campaignId, accountId);
+      await this.checkCampaignCompletion(campaignId, accountId, context);
     }
   }
 
@@ -477,7 +512,34 @@ export class CampaignEmailWorker extends WorkerHost {
     });
   }
 
-  private async checkCampaignCompletion(campaignId: string, accountId: string) {
+  private async checkCampaignCompletion(
+    campaignId: string, 
+    accountId: string,
+    context?: CampaignExecutionContext
+  ) {
+    // Stage C Optimization: Avoid heavy DB COUNT unless we've reached the recipient count
+    if (context && (context.campaign?.audienceSnapshot as any)?.recipientCount) {
+      try {
+        const redis = await this.worker.client as any;
+        const key = `campaign_processed:${campaignId}`;
+        const processed = await redis.incr(key);
+        if (processed === 1) {
+          await redis.expire(key, 86400); // 24 hour TTL
+        }
+
+        const total = (context.campaign.audienceSnapshot as any).recipientCount;
+        if (processed < total) {
+          // Debounce: we can randomly check 1% of the time just in case of drift
+          if (Math.random() > 0.01) {
+            return;
+          }
+        }
+      } catch (err) {
+        this.logger.warn(`Redis increment failed for completion check: ${err}`);
+        // Fallback to heavy count if Redis fails
+      }
+    }
+
     const remainingCount = await prisma.campaignRecipient.count({
       where: {
         campaignId,
@@ -523,3 +585,10 @@ export class CampaignEmailWorker extends WorkerHost {
     }
   }
 }
+// trigger restart
+
+// trigger restart 15
+
+// trigger restart 20
+
+// trigger restart 15 dual
