@@ -129,7 +129,48 @@ describe('CampaignEmailWorker', () => {
     jest.clearAllMocks();
   });
 
+  it('should initialize Redis counter from PostgreSQL if key is missing (Restart Safety)', async () => {
+    const payload = { accountId: 'acc_1', campaignId: 'camp_1', campaignRecipientId: 'rec_1' };
+    const job = { name: EmailJobActions.SEND_CAMPAIGN_EMAIL, data: payload, attemptsMade: 1 } as any;
 
+    (prisma.campaign.findUnique as jest.Mock).mockResolvedValue({
+      id: 'camp_1', accountId: 'acc_1',
+      campaignContent: { htmlContent: 'test', subject: 'test' },
+      audienceSnapshot: { recipientCount: 10 }
+    });
+    (prisma.campaignRecipient.findUnique as jest.Mock).mockResolvedValue({
+      id: 'rec_1', contactId: 'con_1', deliveryStatus: 'QUEUED',
+      contact: { email: 'test@example.com' },
+      campaign: { id: 'camp_1', senderIdentityId: 'sender_1' }
+    });
+    (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({ status: 'ACTIVE', verificationStatus: 'VERIFIED', purposes: ['SENDING'] });
+    (prisma.senderIdentity.findFirst as jest.Mock).mockResolvedValue({
+      email: 'test@example.com',
+      provider: { id: 'prov_1', status: 'ACTIVE', deletedAt: null, type: 'SES', credentials: 'mocked' }
+    });
+    
+    const mockRedisClient = {
+      exists: jest.fn().mockResolvedValue(0), // Key missing
+      set: jest.fn().mockResolvedValue('OK'), // Lock acquired
+      del: jest.fn().mockResolvedValue(1),
+      incr: jest.fn().mockResolvedValue(1),
+      expire: jest.fn().mockResolvedValue(1),
+    };
+    jest.spyOn(worker as any, 'worker', 'get').mockReturnValue({ client: Promise.resolve(mockRedisClient) });
+
+    (prisma.campaignRecipient.count as jest.Mock)
+      .mockResolvedValueOnce(5) // terminalCount
+      .mockResolvedValueOnce(10) // remainingCount
+
+    mockEmailProvider.sendEmail.mockResolvedValue({ success: true, messageId: 'msg_1' });
+
+    await worker.process(job);
+
+    expect(mockRedisClient.exists).toHaveBeenCalledWith('campaign_processed:camp_1');
+    expect(mockRedisClient.set).toHaveBeenCalledWith('lock:campaign_processed:camp_1', '1', 'NX', 'EX', 10);
+    expect(mockRedisClient.set).toHaveBeenCalledWith('campaign_processed:camp_1', 4, 'EX', 86400); // Math.max(0, 5 - 1)
+    expect(mockRedisClient.del).toHaveBeenCalledWith('lock:campaign_processed:camp_1');
+  });
 
   describe('Campaign Email Processing', () => {
     let mockSuppressionEngine: any;

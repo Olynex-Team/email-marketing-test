@@ -22,13 +22,16 @@ export class BotDetectorService {
     }
 
     // 2. Google Image Proxy (Gmail)
+    // We intentionally DO NOT return true here because Gmail routes all images
+    // through this proxy. Blocking it would prevent tracking any Gmail opens.
     if (ua.includes('googleimageproxy')) {
-      return true; // Very likely a pre-fetch or proxy load
+      // return false implicitly by continuing
     }
 
     // 3. Outlook Image Proxy
-    if (ua.includes('outlook-ios-android')) {
-      return true;
+    // Similar to Google, Outlook routes images through its proxy.
+    if (ua.includes('outlook-ios-android') || ua.includes('outlook')) {
+      // return false implicitly by continuing
     }
 
     // 4. General Bots and Crawlers

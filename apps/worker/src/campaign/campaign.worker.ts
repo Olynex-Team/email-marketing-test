@@ -117,31 +117,57 @@ export class CampaignWorker extends WorkerHost {
       }
 
       if (validRecipientIds.length > 0) {
-        await prisma.campaignRecipient.updateMany({
-          where: { id: { in: validRecipientIds } },
-          data: {
-            deliveryStatus: "QUEUED",
-            queuedAt: now,
-          },
-        });
+        const executableIds: string[] = [];
 
-        const jobs = validRecipientIds.map((id) => {
-          const payload: SendCampaignEmailPayload = {
-            campaignId,
-            accountId,
-            campaignRecipientId: id,
-          };
-          return {
-            name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
-            data: payload,
-            opts: { jobId: id }, // deterministic Job ID prevents duplicate dispatch
-          };
-        });
+        // Determine which jobs can be safely added/replaced
+        for (const id of validRecipientIds) {
+          const job = await this.emailQueue.getJob(id);
+          
+          if (job) {
+            const state = await job.getState();
+            if (state === "failed") {
+              // Remove terminal failed job to allow re-enqueue
+              await job.remove();
+              executableIds.push(id);
+            } else if (state === "completed") {
+              // Completed jobs shouldn't be blindly resent
+              this.logger.warn(`Recipient ${id} has COMPLETED job in BullMQ but is PENDING in DB. Skipping duplicate.`);
+            } else {
+              // active, waiting, delayed
+              this.logger.warn(`Recipient ${id} has existing ${state} job. Preserving existing job.`);
+            }
+          } else {
+            executableIds.push(id);
+          }
+        }
 
-        this.logger.log(
-          `Dispatching ${jobs.length} individual campaign email jobs to queue for campaign ${campaignId}`
-        );
-        await this.emailQueue.addBulk(jobs);
+        if (executableIds.length > 0) {
+          await prisma.campaignRecipient.updateMany({
+            where: { id: { in: executableIds } },
+            data: {
+              deliveryStatus: "QUEUED",
+              queuedAt: now,
+            },
+          });
+
+          const jobs = executableIds.map((id) => {
+            const payload: SendCampaignEmailPayload = {
+              campaignId,
+              accountId,
+              campaignRecipientId: id,
+            };
+            return {
+              name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
+              data: payload,
+              opts: { jobId: id }, // deterministic Job ID prevents duplicate dispatch
+            };
+          });
+
+          this.logger.log(
+            `Dispatching ${jobs.length} individual campaign email jobs to queue for campaign ${campaignId}`
+          );
+          await this.emailQueue.addBulk(jobs);
+        }
       }
     }
 
@@ -168,7 +194,10 @@ export class CampaignWorker extends WorkerHost {
 
     await prisma.campaign.update({
       where: { id: campaignId },
-      data: { status: "SENDING" },
+      data: { 
+        status: "SENDING",
+        sentAt: campaign.sentAt ?? new Date()
+      },
     });
 
     const { totalValid, totalSuppressed } = await this.dispatchRecipientsInBatches(

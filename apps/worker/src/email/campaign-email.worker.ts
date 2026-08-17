@@ -517,14 +517,35 @@ export class CampaignEmailWorker extends WorkerHost {
     accountId: string,
     context?: CampaignExecutionContext
   ) {
-    // Stage C Optimization: Avoid heavy DB COUNT unless we've reached the recipient count
     if (context && (context.campaign?.audienceSnapshot as any)?.recipientCount) {
       try {
         const redis = await this.worker.client as any;
         const key = `campaign_processed:${campaignId}`;
+        const lockKey = `lock:campaign_processed:${campaignId}`;
+
+        const exists = await redis.exists(key);
+        if (!exists) {
+          const acquired = await redis.set(lockKey, '1', 'NX', 'EX', 10);
+          if (acquired) {
+            const doubleCheck = await redis.exists(key);
+            if (!doubleCheck) {
+              const terminalCount = await prisma.campaignRecipient.count({
+                where: {
+                  campaignId,
+                  deliveryStatus: { in: ["SENT", "FAILED", "SUPPRESSED"] },
+                },
+              });
+              // Initialize with terminal count minus 1 (since the subsequent incr covers this job)
+              const initialVal = Math.max(0, terminalCount - 1);
+              await redis.set(key, initialVal, 'EX', 86400);
+            }
+            await redis.del(lockKey);
+          }
+        }
+
         const processed = await redis.incr(key);
         if (processed === 1) {
-          await redis.expire(key, 86400); // 24 hour TTL
+          await redis.expire(key, 86400);
         }
 
         const total = (context.campaign.audienceSnapshot as any).recipientCount;
