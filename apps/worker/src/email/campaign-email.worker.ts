@@ -327,6 +327,19 @@ export class CampaignEmailWorker extends WorkerHost {
 
     const campaign = context.campaign;
 
+    // Check if campaign has been paused or cancelled since this job was queued
+    const freshCampaign = await prisma.campaign.findUnique({
+      where: { id: campaignId },
+      select: { status: true },
+    });
+
+    if (!freshCampaign || freshCampaign.status === 'PAUSED' || freshCampaign.status === 'CANCELLED') {
+      this.logger.log(
+        `Campaign ${campaignId} is ${freshCampaign?.status || 'not found'} — skipping recipient ${campaignRecipientId}.`,
+      );
+      return;
+    }
+
     // Final Suppression Check before dispatch using cached workspace suppressions
     const suppressedEmails = context.suppressions;
 

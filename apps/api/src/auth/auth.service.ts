@@ -28,28 +28,52 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(dto.password, 10);
     const userId = crypto.randomUUID();
-    const accountId = crypto.randomUUID(); // Simulated multi-tenant account ID per spec
+    const accountId = crypto.randomUUID();
+    const workspaceId = crypto.randomUUID();
 
-    const user = await prisma.user.create({
-      data: {
-        id: userId,
-        email: dto.email.toLowerCase(),
-        name: dto.fullName,
-        emailVerified: false,
-        updatedAt: new Date(),
-        accounts: {
-          create: {
-            id: crypto.randomUUID(),
-            accountId,
-            providerId: 'credentials',
-            password: hashedPassword,
-            updatedAt: new Date(),
+    // Atomic transaction: create User + Account + Workspace + WorkspaceMember
+    const user = await prisma.$transaction(async (tx) => {
+      const newUser = await tx.user.create({
+        data: {
+          id: userId,
+          email: dto.email.toLowerCase(),
+          name: dto.fullName,
+          emailVerified: false,
+          updatedAt: new Date(),
+          accounts: {
+            create: {
+              id: crypto.randomUUID(),
+              accountId,
+              providerId: 'credentials',
+              password: hashedPassword,
+              updatedAt: new Date(),
+            },
           },
         },
-      },
+      });
+
+      // Create workspace so WorkspaceGuard doesn't reject the new user
+      await tx.workspace.create({
+        data: {
+          id: workspaceId,
+          name: `${dto.fullName}'s Workspace`,
+          updatedAt: new Date(),
+        },
+      });
+
+      await tx.workspaceMember.create({
+        data: {
+          workspaceId,
+          userId: newUser.id,
+          role: 'OWNER',
+          updatedAt: new Date(),
+        },
+      });
+
+      return newUser;
     });
 
-    // Create verification token
+    // Create verification token (outside transaction — non-critical)
     const token = crypto.randomUUID();
     await prisma.verification.create({
       data: {
@@ -60,7 +84,7 @@ export class AuthService {
       },
     });
 
-    // In a real app, send email here.
+    // TODO: Send verification email
 
     const session = await this.createSession(user.id);
     return { user, sessionToken: session.token };
@@ -119,8 +143,8 @@ export class AuthService {
       },
     });
 
-    // In a real app, send email here.
-    return { success: true, mockTokenForTesting: token };
+    // TODO: Send password reset email with token
+    return { success: true };
   }
 
   async resetPassword(dto: ResetPasswordInput) {

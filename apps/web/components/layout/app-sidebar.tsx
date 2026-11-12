@@ -9,10 +9,8 @@ import {
   FormInput,
   Megaphone,
   LayoutTemplate,
-  PenTool,
   Workflow,
   BarChart3,
-  Inbox,
   Settings,
   Globe,
 } from "lucide-react";
@@ -55,10 +53,8 @@ const navigation = [
     ],
   },
   { name: "Templates", href: "/templates", icon: LayoutTemplate },
-  { name: "Email Editor", href: "/editor", icon: PenTool },
   { name: "Automation", href: "/automation", icon: Workflow },
   { name: "Reports", href: "/reports", icon: BarChart3 },
-  { name: "Inbox Tracker", href: "/inbox-tracker", icon: Inbox },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 

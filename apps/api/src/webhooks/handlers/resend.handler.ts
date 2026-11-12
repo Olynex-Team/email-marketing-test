@@ -95,6 +95,15 @@ export class ResendWebhookHandler implements ProviderWebhookHandler {
           reason: 'Invalid svix signature for Resend webhook payload.',
         };
       }
+    } else if (process.env.NODE_ENV === 'production') {
+      // Fail-closed: reject webhooks when no secret is configured in production
+      this.logger.error(
+        'RESEND_WEBHOOK_SECRET not configured — rejecting webhook in production.',
+      );
+      return {
+        isValid: false,
+        reason: 'Webhook secret not configured for production.',
+      };
     }
 
     return { isValid: true };

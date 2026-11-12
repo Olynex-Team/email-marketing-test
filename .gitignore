@@ -36,3 +36,9 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Upload/export data (PII)
+apps/api/uploads/*
+!apps/api/uploads/.gitkeep
+apps/worker/exports/*
+!apps/worker/exports/.gitkeep

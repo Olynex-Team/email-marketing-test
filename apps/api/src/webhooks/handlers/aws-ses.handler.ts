@@ -78,7 +78,22 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
       }
     }
 
-    // In local dev/test or when SNS signing verification is simulated
+    // In production, require proper SNS signature verification
+    if (process.env.NODE_ENV === 'production') {
+      this.logger.error(
+        'AWS SNS signature verification not fully implemented — rejecting webhook in production. Configure proper X.509 certificate verification.',
+      );
+      return {
+        isValid: false,
+        reason:
+          'SNS signature verification not configured for production.',
+      };
+    }
+
+    // In local dev/test, allow unverified payloads
+    this.logger.warn(
+      'AWS SNS signature verification skipped (non-production environment)',
+    );
     return { isValid: true };
   }
 
