@@ -71,7 +71,10 @@ jobs:
               - 'pnpm-lock.yaml'
 
       - name: Build & Push API
-        if: github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'api') || steps.filter.outputs.api == 'true'
+        if:
+          github.event_name == 'workflow_dispatch' &&
+          (github.event.inputs.target == 'all' || github.event.inputs.target ==
+          'api') || steps.filter.outputs.api == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -82,7 +85,10 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build & Push Worker
-        if: github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'worker') || steps.filter.outputs.worker == 'true'
+        if:
+          github.event_name == 'workflow_dispatch' &&
+          (github.event.inputs.target == 'all' || github.event.inputs.target ==
+          'worker') || steps.filter.outputs.worker == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -93,7 +99,10 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build & Push Web
-        if: github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'web') || steps.filter.outputs.web == 'true'
+        if:
+          github.event_name == 'workflow_dispatch' &&
+          (github.event.inputs.target == 'all' || github.event.inputs.target ==
+          'web') || steps.filter.outputs.web == 'true'
         uses: docker/build-push-action@v6
         with:
           context: .

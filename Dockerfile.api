@@ -1,48 +1,34 @@
-# ==========================================
-# Dockerfile for NestJS API (apps/api)
-# ==========================================
 FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
 RUN corepack enable pnpm
 
-FROM base AS builder
 WORKDIR /app
 
-# Copy dependency definition files
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
-COPY apps/api/package.json ./apps/api/
-COPY packages/database/package.json ./packages/database/
-COPY packages/email/package.json ./packages/email/
-COPY packages/queue/package.json ./packages/queue/
-COPY packages/utils/package.json ./packages/utils/
-COPY packages/validation/package.json ./packages/validation/
-COPY packages/typescript-config ./packages/typescript-config
-COPY packages/eslint-config ./packages/eslint-config
+# Copy monorepo files (.dockerignore excludes node_modules, dist, .next)
+COPY . .
 
-# Install dependencies
+# Install dependencies with frozen lockfile
 RUN pnpm install --frozen-lockfile
 
-# Copy source code
-COPY packages ./packages
-COPY apps/api ./apps/api
-
-# Build dependencies and API
+# Build shared packages
 RUN pnpm --filter @repo/database build
 RUN pnpm --filter @repo/email build
 RUN pnpm --filter @repo/queue build
 RUN pnpm --filter @repo/utils build
 RUN pnpm --filter @repo/validation build
+
+# Build API
 RUN pnpm --filter api build
 
 FROM node:20-alpine AS runner
+RUN apk add --no-cache openssl
 WORKDIR /app
-RUN corepack enable pnpm
 
 ENV NODE_ENV=production
 ENV PORT=4000
 
-COPY --from=builder /app ./
+COPY --from=base /app ./
 
-# Ensure uploads directory exists
 RUN mkdir -p /app/apps/api/uploads
 
 EXPOSE 4000

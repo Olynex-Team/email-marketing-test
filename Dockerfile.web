@@ -1,35 +1,20 @@
-# ==========================================
-# Dockerfile for Next.js Web App (apps/web)
-# ==========================================
 FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
 RUN corepack enable pnpm
-RUN apk add --no-cache libc6-compat
 
-FROM base AS builder
 WORKDIR /app
 
-# Copy dependency definition files
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
-COPY apps/web/package.json ./apps/web/
-COPY packages/database/package.json ./packages/database/
-COPY packages/ui/package.json ./packages/ui/
-COPY packages/utils/package.json ./packages/utils/
-COPY packages/validation/package.json ./packages/validation/
-COPY packages/typescript-config ./packages/typescript-config
-COPY packages/eslint-config ./packages/eslint-config
+# Copy monorepo files (.dockerignore excludes node_modules, dist, .next)
+COPY . .
 
-# Install dependencies
+# Install dependencies with frozen lockfile
 RUN pnpm install --frozen-lockfile
-
-# Copy source code
-COPY packages ./packages
-COPY apps/web ./apps/web
 
 # Next.js inlines NEXT_PUBLIC_* variables during build
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_APP_URL
-ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api-marketing.olynex.space/api}
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://marketing.olynex.space}
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Build required packages and Next.js app in standalone mode
@@ -50,9 +35,9 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copy static assets and standalone server
-COPY --from=builder /app/apps/web/public ./apps/web/public
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=base /app/apps/web/public ./apps/web/public
+COPY --from=base --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
+COPY --from=base --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 
 USER nextjs
 
