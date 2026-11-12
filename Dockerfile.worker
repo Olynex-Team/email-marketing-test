@@ -1,0 +1,47 @@
+# ==========================================
+# Dockerfile for NestJS Worker (apps/worker)
+# ==========================================
+FROM node:20-alpine AS base
+RUN corepack enable pnpm
+
+FROM base AS builder
+WORKDIR /app
+
+# Copy dependency definition files
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json turbo.json ./
+COPY apps/worker/package.json ./apps/worker/
+COPY packages/database/package.json ./packages/database/
+COPY packages/email/package.json ./packages/email/
+COPY packages/queue/package.json ./packages/queue/
+COPY packages/utils/package.json ./packages/utils/
+COPY packages/validation/package.json ./packages/validation/
+COPY packages/typescript-config ./packages/typescript-config
+COPY packages/eslint-config ./packages/eslint-config
+
+# Install dependencies
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY packages ./packages
+COPY apps/worker ./apps/worker
+
+# Build dependencies and Worker
+RUN pnpm --filter @repo/database build
+RUN pnpm --filter @repo/email build
+RUN pnpm --filter @repo/queue build
+RUN pnpm --filter @repo/utils build
+RUN pnpm --filter @repo/validation build
+RUN pnpm --filter worker build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+RUN corepack enable pnpm
+
+ENV NODE_ENV=production
+
+COPY --from=builder /app ./
+
+# Ensure exports directory exists
+RUN mkdir -p /app/apps/worker/exports
+
+CMD ["node", "apps/worker/dist/main.js"]

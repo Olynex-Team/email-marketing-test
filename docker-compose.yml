@@ -1,12 +1,65 @@
+version: '3.8'
+
 services:
   redis:
-    image: redis:7-alpine
+    image: redis:alpine
+    container_name: olynex-redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    # Use environment variables if you want to set passwords, or simple no password for local
-    # command: redis-server --requirepass password123
+
+  api:
+    image: ghcr.io/olynexdev/email-marketing-api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: olynex-api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - shared_uploads:/app/apps/api/uploads
+    depends_on:
+      - redis
+
+  worker:
+    image: ghcr.io/olynexdev/email-marketing-worker:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: olynex-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - shared_uploads:/app/apps/api/uploads
+      - shared_exports:/app/apps/worker/exports
+    depends_on:
+      - redis
+      - api
+
+  web:
+    image: ghcr.io/olynexdev/email-marketing-web:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api-mail.youragency.com/api}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://mail.youragency.com}
+    container_name: olynex-web
+    restart: unless-stopped
+    ports:
+      - "3010:3000"
+    env_file:
+      - .env
+    depends_on:
+      - api
 
 volumes:
   redis_data:
+  shared_uploads:
+  shared_exports:
