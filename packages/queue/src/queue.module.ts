@@ -20,21 +20,40 @@ import {
 } from "./queues/outbound-webhook.queue";
 @Module({})
 export class QueueModule {
-  static forRoot(_redisUrl?: string): DynamicModule {
-    // If not provided, fallback to standard env vars or localhost
-    const host = process.env.REDIS_HOST || "localhost";
-    const port = parseInt(process.env.REDIS_PORT || "6379", 10);
-    const password = process.env.REDIS_PASSWORD || undefined;
+  static forRoot(customRedisUrl?: string): DynamicModule {
+    const redisUrl = customRedisUrl || process.env.REDIS_URL;
+    let connectionConfig: any;
+
+    if (redisUrl) {
+      try {
+        const parsed = new URL(redisUrl);
+        connectionConfig = {
+          host: parsed.hostname,
+          port: parseInt(parsed.port || "6379", 10),
+          username: parsed.username ? decodeURIComponent(parsed.username) : undefined,
+          password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
+          ...(parsed.protocol === "rediss:" ? { tls: {} } : {}),
+        };
+      } catch {
+        connectionConfig = {
+          host: process.env.REDIS_HOST || "localhost",
+          port: parseInt(process.env.REDIS_PORT || "6379", 10),
+          password: process.env.REDIS_PASSWORD || undefined,
+        };
+      }
+    } else {
+      connectionConfig = {
+        host: process.env.REDIS_HOST || "localhost",
+        port: parseInt(process.env.REDIS_PORT || "6379", 10),
+        password: process.env.REDIS_PASSWORD || undefined,
+      };
+    }
 
     return {
       module: QueueModule,
       imports: [
         BullModule.forRoot({
-          connection: {
-            host,
-            port,
-            password,
-          },
+          connection: connectionConfig,
         }),
       ],
       exports: [BullModule],

@@ -7,7 +7,8 @@ import { SidebarProvider, SidebarInset } from "@repo/ui/components/sidebar";
 
 interface AuthUser {
   id: string;
-  fullName: string;
+  name?: string;
+  fullName?: string;
   email: string;
 }
 
@@ -43,7 +44,7 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar
         user={{
-          name: user.fullName || "Unknown",
+          name: user.name || user.fullName || "User",
           email: user.email,
         }}
       />
