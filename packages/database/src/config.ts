@@ -18,15 +18,14 @@ function findEnvFile(startDir: string, fileName: string): string | null {
   return null;
 }
 
-// Find and load the root .env.local file starting from current file directory
-const envPath = findEnvFile(__dirname, ".env.local");
-if (envPath) {
-  dotenv.config({ path: envPath });
+// Find and load .env.local or .env starting from current file directory
+const envLocalPath = findEnvFile(__dirname, ".env.local") || path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath)) {
+  dotenv.config({ path: envLocalPath });
 } else {
-  // Fallback to process.cwd() if __dirname search didn't locate it
-  const fallbackPath = path.resolve(process.cwd(), ".env.local");
-  if (fs.existsSync(fallbackPath)) {
-    dotenv.config({ path: fallbackPath });
+  const envPath = findEnvFile(__dirname, ".env") || path.resolve(process.cwd(), ".env");
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath });
   }
 }
 
