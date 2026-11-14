@@ -82,6 +82,21 @@ export class DomainsController {
     return { success: true, data };
   }
 
+  @Post(':id/mail-from')
+  @UseGuards(ThrottlerGuard)
+  async configureMailFrom(
+    @CurrentAccountId() accountId: string,
+    @Param('id') id: string,
+    @Body() body: { subdomain?: string },
+  ) {
+    const data = await this.domainsService.configureMailFrom(
+      accountId,
+      id,
+      body?.subdomain,
+    );
+    return { success: true, data };
+  }
+
   @Patch(':id')
   async updateDomain(
     @CurrentAccountId() accountId: string,

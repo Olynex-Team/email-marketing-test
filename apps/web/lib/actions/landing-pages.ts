@@ -99,7 +99,12 @@ export async function submitLandingPageFormAction(
   payload: any,
 ) {
   try {
-    const data = await serverFetch<{ success: boolean; message: string }>(
+    const data = await serverFetch<{
+      success: boolean;
+      message: string;
+      doubleOptInPending?: boolean;
+      redirectUrl?: string | null;
+    }>(
       `/public/pages/${slug}/forms/${formId}/submit`,
       {
         method: "POST",
@@ -109,6 +114,8 @@ export async function submitLandingPageFormAction(
     return {
       success: true,
       message: data.message || "Thank you for subscribing!",
+      doubleOptInPending: data.doubleOptInPending,
+      redirectUrl: data.redirectUrl ?? null,
     };
   } catch (error: unknown) {
     const message =

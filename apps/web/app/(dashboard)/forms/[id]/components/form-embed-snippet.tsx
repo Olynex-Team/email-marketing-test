@@ -36,8 +36,9 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
     }
   }, []);
 
-  const publicUrl = `${origin}/p/forms/${form.id}`;
-  const embedUrl = `${origin}/embed/forms/${form.id}`;
+  const formPublicKey = form.publicId || form.id;
+  const publicUrl = `${origin}/p/forms/${formPublicKey}`;
+  const embedUrl = `${origin}/embed/forms/${formPublicKey}`;
 
   const iframeSnippet = `<!-- Olynex Web Form: ${form.name} -->
 <iframe

@@ -2,10 +2,12 @@ export { EmailModule } from "./email.module";
 export { EmailService } from "./email.service";
 export {
   EMAIL_PROVIDER,
+  type DomainDnsRecord,
   type EmailProvider,
   type EmailSendOptions,
   type EmailSendResult,
   type TestConnectionResult,
+  type VerifySenderIdentityResult,
 } from "./providers/email-provider.interface";
 export { EmailProviderFactory } from "./providers/provider-factory";
 export { AwsSesProvider } from "./providers/ses/ses.provider";
@@ -28,3 +30,4 @@ export * from "./suppressions/database-suppression.engine";
 // Templates & Compliance
 export * from "./template-engine.service";
 export * from "./crypto/unsubscribe.crypto";
+export * from "./utils/email-content.utils";

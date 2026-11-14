@@ -19,8 +19,10 @@ export class MaintenanceGuard implements CanActivate {
       
       // Maintenance Allowlist (Endpoints that MUST remain functional)
       const allowedPaths = [
-        '/api/v1/unsubscribe', // Unsubscribe must remain available
-        '/api/v1/health',      // Health checks
+        '/api/unsubscribe', // Public unsubscribe must remain available in maintenance mode
+        '/api/v1/unsubscribe',
+        '/api/health',
+        '/health',
       ];
       
       // Check if the current request path matches any allowed paths (or starts with allowed path)

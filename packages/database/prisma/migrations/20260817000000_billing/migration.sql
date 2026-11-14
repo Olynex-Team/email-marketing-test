@@ -1,5 +1,5 @@
 -- CreateTable
-CREATE TABLE "WorkspaceBilling" (
+CREATE TABLE IF NOT EXISTS "WorkspaceBilling" (
     "id" TEXT NOT NULL,
     "accountId" TEXT NOT NULL,
     "stripeCustomerId" TEXT,
@@ -16,7 +16,7 @@ CREATE TABLE "WorkspaceBilling" (
 );
 
 -- CreateTable
-CREATE TABLE "StripeWebhookEvent" (
+CREATE TABLE IF NOT EXISTS "StripeWebhookEvent" (
     "id" TEXT NOT NULL,
     "stripeEventId" TEXT NOT NULL,
     "type" TEXT NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE "StripeWebhookEvent" (
 );
 
 -- CreateTable
-CREATE TABLE "CampaignEmailUsage" (
+CREATE TABLE IF NOT EXISTS "CampaignEmailUsage" (
     "id" TEXT NOT NULL,
     "accountId" TEXT NOT NULL,
     "periodStart" TIMESTAMP(3) NOT NULL,
@@ -44,22 +44,22 @@ CREATE TABLE "CampaignEmailUsage" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WorkspaceBilling_accountId_key" ON "WorkspaceBilling"("accountId");
+CREATE UNIQUE INDEX IF NOT EXISTS "WorkspaceBilling_accountId_key" ON "WorkspaceBilling"("accountId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WorkspaceBilling_stripeCustomerId_key" ON "WorkspaceBilling"("stripeCustomerId");
+CREATE UNIQUE INDEX IF NOT EXISTS "WorkspaceBilling_stripeCustomerId_key" ON "WorkspaceBilling"("stripeCustomerId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WorkspaceBilling_stripeSubscriptionId_key" ON "WorkspaceBilling"("stripeSubscriptionId");
+CREATE UNIQUE INDEX IF NOT EXISTS "WorkspaceBilling_stripeSubscriptionId_key" ON "WorkspaceBilling"("stripeSubscriptionId");
 
 -- CreateIndex
-CREATE INDEX "WorkspaceBilling_accountId_idx" ON "WorkspaceBilling"("accountId");
+CREATE INDEX IF NOT EXISTS "WorkspaceBilling_accountId_idx" ON "WorkspaceBilling"("accountId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "StripeWebhookEvent_stripeEventId_key" ON "StripeWebhookEvent"("stripeEventId");
+CREATE UNIQUE INDEX IF NOT EXISTS "StripeWebhookEvent_stripeEventId_key" ON "StripeWebhookEvent"("stripeEventId");
 
 -- CreateIndex
-CREATE INDEX "CampaignEmailUsage_accountId_idx" ON "CampaignEmailUsage"("accountId");
+CREATE INDEX IF NOT EXISTS "CampaignEmailUsage_accountId_idx" ON "CampaignEmailUsage"("accountId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "CampaignEmailUsage_accountId_periodStart_key" ON "CampaignEmailUsage"("accountId", "periodStart");
+CREATE UNIQUE INDEX IF NOT EXISTS "CampaignEmailUsage_accountId_periodStart_key" ON "CampaignEmailUsage"("accountId", "periodStart");

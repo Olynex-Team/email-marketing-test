@@ -10,6 +10,7 @@ export async function createTemplate(data: {
   subject: string;
   previewText?: string | null;
   content: string;
+  textContent?: string | null;
   type?: "HTML" | "BUILDER";
 }) {
   try {
@@ -33,6 +34,7 @@ export async function updateTemplate(
     subject?: string;
     previewText?: string | null;
     content?: string;
+    textContent?: string | null;
     status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
   },
 ) {

@@ -32,6 +32,7 @@ import type {
 export async function createCampaign(data: {
   name: string;
   description?: string | null;
+  senderIdentityId?: string | null;
 }) {
   try {
     const result = await serverFetch<Campaign>("/campaigns", {
@@ -53,6 +54,7 @@ export async function updateCampaign(
     name?: string;
     description?: string | null;
     status?: CampaignStatus;
+    senderIdentityId?: string | null;
   },
 ) {
   try {
@@ -541,6 +543,30 @@ export async function prepareCampaignForDelivery(id: string) {
       error instanceof Error
         ? error.message
         : "Failed to prepare campaign for delivery";
+    return { success: false, error: message };
+  }
+}
+
+export async function resendUnopenedCampaign(id: string) {
+  try {
+    const result = await serverFetch<{
+      success?: boolean;
+      message?: string;
+      queuedCount?: number;
+      retriedCount?: number;
+      newCampaignId?: string;
+    }>(`/campaigns/${id}/resend-unopened`, {
+      method: "POST",
+      body: {},
+    });
+    revalidatePath("/campaigns");
+    revalidatePath(`/campaigns/${id}`);
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to resend campaign to unopened recipients";
     return { success: false, error: message };
   }
 }

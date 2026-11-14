@@ -60,5 +60,28 @@ export interface EmailProvider {
   /**
    * Optional: Fetches expected DNS records required for domain verification/authentication.
    */
-  getExpectedDnsRecords?(domain: string): Promise<DomainDnsRecord[]>;
+  getExpectedDnsRecords?(domain: string, mailFromSubdomain?: string): Promise<DomainDnsRecord[]>;
+
+  /**
+   * Optional: Configures a Custom MAIL FROM subdomain for aligned SPF/bounce handling.
+   */
+  configureMailFrom?(
+    domain: string,
+    mailFromSubdomain?: string,
+  ): Promise<{
+    success: boolean;
+    mailFromDomain?: string;
+    records?: DomainDnsRecord[];
+    error?: string;
+  }>;
+
+  /**
+   * Optional: Inspects provider-side domain verification and Custom MAIL FROM status.
+   */
+  getDomainStatus?(domain: string): Promise<{
+    verifiedForSending: boolean;
+    dkimStatus: string;
+    mailFromDomain?: string;
+    mailFromStatus?: string;
+  }>;
 }

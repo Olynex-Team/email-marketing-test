@@ -4,9 +4,14 @@ export interface SegmentCondition {
     | "firstName"
     | "lastName"
     | "company"
+    | "phone"
     | "status"
     | "list"
-    | "tag";
+    | "tag"
+    | "createdAt"
+    | "lastEngagedAt"
+    | "campaignActivity"
+    | "customField";
   operator:
     | "EQUALS"
     | "NOT_EQUALS"
@@ -19,8 +24,17 @@ export interface SegmentCondition {
     | "IN_LIST"
     | "NOT_IN_LIST"
     | "HAS_TAG"
-    | "DOES_NOT_HAVE_TAG";
+    | "DOES_NOT_HAVE_TAG"
+    | "BEFORE"
+    | "AFTER"
+    | "WITHIN_LAST_DAYS"
+    | "OPENED_ANY"
+    | "CLICKED_ANY"
+    | "OPENED_CAMPAIGN"
+    | "NOT_OPENED_CAMPAIGN"
+    | "CLICKED_CAMPAIGN";
   value?: string;
+  customFieldKey?: string;
 }
 
 export interface SegmentRules {

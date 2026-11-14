@@ -75,6 +75,12 @@ jest.mock('@repo/email', () => ({
   })),
   generateUnsubscribeToken: jest.fn().mockReturnValue("mock_token"),
   TrackingTokenGenerator: jest.fn(),
+  htmlToPlainText: jest.fn((html: string) => html.replace(/<[^>]+>/g, " ").trim()),
+  formatSenderAddress: jest.fn((email: string, name?: string | null) =>
+    name ? `"${name}" <${email}>` : email,
+  ),
+  injectPreheaderHtml: jest.fn((html: string) => html),
+  injectComplianceFooterHtml: jest.fn((html: string) => html),
 }));
 
 import { EmailProviderFactory } from '@repo/email';

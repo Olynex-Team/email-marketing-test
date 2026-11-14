@@ -120,7 +120,9 @@ export class PublicLandingPagesController {
     const builderData = publishedVersion.builder as any;
     const sections = builderData?.sections || [];
     const isFormEmbedded = sections.some(
-      (section: any) => section.type === 'form' && section.formId === formId,
+      (section: any) =>
+        section.type === 'form' &&
+        (section.formId === formId || section.config?.formId === formId),
     );
 
     if (!isFormEmbedded) {
@@ -130,9 +132,13 @@ export class PublicLandingPagesController {
     }
 
     // 3. Process the form submission using the existing FormsService
-    // First we get the form's publicId since formsService.submitPublicForm expects publicId.
+    // Look up by internal id or publicId so builders referencing either work seamlessly.
     const form = await prisma.form.findFirst({
-      where: { id: formId, accountId: landingPage.accountId, deletedAt: null },
+      where: {
+        accountId: landingPage.accountId,
+        deletedAt: null,
+        OR: [{ id: formId }, { publicId: formId }],
+      },
     });
 
     if (!form) {

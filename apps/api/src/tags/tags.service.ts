@@ -3,6 +3,8 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  Logger,
+  Optional,
 } from '@nestjs/common';
 import { prisma, Prisma } from '@repo/database';
 import type {
@@ -11,9 +13,13 @@ import type {
   QueryTagsDto,
   QueryTagContactsDto,
 } from './dto/tags.dto';
+import { TriggerResolver } from '../automation/engine/trigger-resolver';
 
 @Injectable()
 export class TagsService {
+  private readonly logger = new Logger(TagsService.name);
+
+  constructor(@Optional() private readonly triggerResolver?: TriggerResolver) {}
   async create(accountId: string, dto: CreateTagDto) {
     const existing = await prisma.tag.findFirst({
       where: {
@@ -289,6 +295,23 @@ export class TagsService {
       skipDuplicates: true,
     });
 
+    if (this.triggerResolver) {
+      for (const contact of validContacts) {
+        try {
+          await this.triggerResolver.handleContactEvent({
+            accountId,
+            contactId: contact.id,
+            type: 'TAG_ADDED',
+            tagId,
+          });
+        } catch (err) {
+          this.logger.warn(
+            `Non-blocking TAG_ADDED trigger error: ${(err as Error).message}`,
+          );
+        }
+      }
+    }
+
     return {
       success: true,
       count: validContacts.length,
@@ -298,12 +321,27 @@ export class TagsService {
   async removeContact(accountId: string, tagId: string, contactId: string) {
     await this.findOne(accountId, tagId);
 
-    await prisma.contactTag.deleteMany({
+    const removed = await prisma.contactTag.deleteMany({
       where: {
         tagId,
         contactId,
       },
     });
+
+    if (removed.count > 0 && this.triggerResolver) {
+      try {
+        await this.triggerResolver.handleContactEvent({
+          accountId,
+          contactId,
+          type: 'TAG_REMOVED',
+          tagId,
+        });
+      } catch (err) {
+        this.logger.warn(
+          `Non-blocking TAG_REMOVED trigger error: ${(err as Error).message}`,
+        );
+      }
+    }
 
     return { success: true };
   }

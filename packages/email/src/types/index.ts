@@ -68,6 +68,7 @@ export interface EmailSendOptions {
   to: string;
   subject: string;
   html: string;
+  text?: string;
   previewText?: string;
   from?: string;
   replyTo?: string;

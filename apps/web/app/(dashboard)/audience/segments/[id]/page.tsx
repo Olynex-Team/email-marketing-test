@@ -27,7 +27,7 @@ import type {
 } from "../../../../../types/segments";
 
 export const metadata = {
-  title: "SegmentT Details | Olynex",
+  title: "Segment Details | Olynex",
 };
 
 export default async function SegmentDetailsPage({
@@ -86,7 +86,7 @@ export default async function SegmentDetailsPage({
         </Button>
       </div>
 
-      {/* SegmentT Header Card */}
+      {/* Segment Header Card */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4">
           <div className="flex flex-col gap-1.5">

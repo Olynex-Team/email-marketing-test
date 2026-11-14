@@ -28,12 +28,30 @@ export default async function BuilderPage({
   const { id } = await params;
 
   let landingPageData: LandingPageBuilderApiResponse | null = null;
+  let availableForms: Array<{
+    id: string;
+    publicId?: string | null;
+    name: string;
+    status: string;
+  }> = [];
 
   try {
-    landingPageData = await serverFetch<LandingPageBuilderApiResponse>(
-      `/landing-pages/${id}/builder`,
-      { cache: "no-store" },
-    );
+    const [lpRes, formsRes] = await Promise.all([
+      serverFetch<LandingPageBuilderApiResponse>(
+        `/landing-pages/${id}/builder`,
+        { cache: "no-store" },
+      ),
+      serverFetch<{
+        data?: Array<{
+          id: string;
+          publicId?: string | null;
+          name: string;
+          status: string;
+        }>;
+      }>("/forms?limit=100", { cache: "no-store" }).catch(() => ({ data: [] })),
+    ]);
+    landingPageData = lpRes;
+    availableForms = Array.isArray(formsRes?.data) ? formsRes.data : [];
   } catch {
     notFound();
   }
@@ -55,6 +73,7 @@ export default async function BuilderPage({
         initialBuilderContent={activeVersion?.builder || null}
         initialSeo={activeVersion?.seo || null}
         initialBranding={activeVersion?.branding || null}
+        availableForms={availableForms}
       />
     </div>
   );

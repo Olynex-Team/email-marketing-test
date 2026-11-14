@@ -189,7 +189,7 @@ export class ReportsService {
     let pendingFromRecipients = 0;
 
     for (const group of recipientStatusGroups) {
-      if (group.deliveryStatus === 'SENT')
+      if (group.deliveryStatus === 'SENT' || group.deliveryStatus === 'DELIVERED')
         deliveredFromRecipients += group._count.id;
       if (group.deliveryStatus === 'FAILED')
         failedFromRecipients += group._count.id;
@@ -292,7 +292,7 @@ export class ReportsService {
         recentCampaignStats.set(stat.campaignId, { sent: 0, failed: 0 });
       }
       const item = recentCampaignStats.get(stat.campaignId)!;
-      if (stat.deliveryStatus === 'SENT') item.sent += stat._count.id;
+      if (stat.deliveryStatus === 'SENT' || stat.deliveryStatus === 'DELIVERED') item.sent += stat._count.id;
       if (stat.deliveryStatus === 'FAILED') item.failed += stat._count.id;
     }
 
@@ -436,7 +436,9 @@ export class ReportsService {
       const tCounts = trackingMap.get(c.id) || {};
 
       const totalRecipients = c._count.recipients;
-      const deliveredCount = tCounts['DELIVERED'] ?? (rCounts['SENT'] || 0);
+      const deliveredCount =
+        tCounts['DELIVERED'] ??
+        (rCounts['DELIVERED'] || 0) + (rCounts['SENT'] || 0);
       const failedCount = tCounts['FAILED'] ?? (rCounts['FAILED'] || 0);
       const pendingCount = rCounts['PENDING'] || 0;
       const queuedCount = rCounts['QUEUED'] || 0;
@@ -557,7 +559,9 @@ export class ReportsService {
     }
 
     const totalRecipients = campaign._count.recipients;
-    const deliveredCount = tCounts['DELIVERED'] ?? (rCounts['SENT'] || 0);
+    const deliveredCount =
+      tCounts['DELIVERED'] ??
+      (rCounts['DELIVERED'] || 0) + (rCounts['SENT'] || 0);
     const failedCount = tCounts['FAILED'] ?? (rCounts['FAILED'] || 0);
     const pendingCount = rCounts['PENDING'] || 0;
     const queuedCount = rCounts['QUEUED'] || 0;
@@ -828,7 +832,8 @@ export class ReportsService {
     let pendingCount = 0;
 
     for (const g of statusGroups) {
-      if (g.deliveryStatus === 'SENT') deliveredCount = g._count.id;
+      if (g.deliveryStatus === 'SENT' || g.deliveryStatus === 'DELIVERED')
+        deliveredCount += g._count.id;
       if (g.deliveryStatus === 'FAILED') failedCount = g._count.id;
       if (g.deliveryStatus === 'QUEUED') queuedCount = g._count.id;
       if (g.deliveryStatus === 'PENDING') pendingCount = g._count.id;

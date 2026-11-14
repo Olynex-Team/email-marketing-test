@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { EmptyState } from "../../ui/EmptyState";
 import { Users } from "lucide-react";
 import {
@@ -61,8 +62,8 @@ export function RecentContacts({ contacts }: { contacts: Contact[] }) {
                       {new Date(contact.dateAdded).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">
-                        View
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link href={`/audience/contacts/${contact.id}`}>View</Link>
                       </Button>
                     </TableCell>
                   </TableRow>

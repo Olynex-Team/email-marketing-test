@@ -26,9 +26,14 @@ const FIELD_OPTIONS: Array<{
   { label: "First Name", value: "firstName" },
   { label: "Last Name", value: "lastName" },
   { label: "Company", value: "company" },
+  { label: "Phone", value: "phone" },
   { label: "Status", value: "status" },
   { label: "List Membership", value: "list" },
   { label: "Tag", value: "tag" },
+  { label: "Created Date", value: "createdAt" },
+  { label: "Last Engaged Date", value: "lastEngagedAt" },
+  { label: "Campaign Activity", value: "campaignActivity" },
+  { label: "Custom Field", value: "customField" },
 ];
 
 const TEXT_OPERATORS: Array<{
@@ -75,6 +80,28 @@ const TAG_OPERATORS: Array<{
 }> = [
   { label: "has tag", value: "HAS_TAG" },
   { label: "does not have tag", value: "DOES_NOT_HAVE_TAG" },
+];
+
+const DATE_OPERATORS: Array<{
+  label: string;
+  value: SegmentCondition["operator"];
+}> = [
+  { label: "within last N days", value: "WITHIN_LAST_DAYS" },
+  { label: "before date", value: "BEFORE" },
+  { label: "after date", value: "AFTER" },
+  { label: "is empty", value: "IS_EMPTY" },
+  { label: "is not empty", value: "IS_NOT_EMPTY" },
+];
+
+const ACTIVITY_OPERATORS: Array<{
+  label: string;
+  value: SegmentCondition["operator"];
+}> = [
+  { label: "opened any email", value: "OPENED_ANY" },
+  { label: "clicked any link", value: "CLICKED_ANY" },
+  { label: "opened specific campaign", value: "OPENED_CAMPAIGN" },
+  { label: "did not open campaign", value: "NOT_OPENED_CAMPAIGN" },
+  { label: "clicked specific campaign", value: "CLICKED_CAMPAIGN" },
 ];
 
 export function RuleBuilder({
@@ -132,6 +159,19 @@ export function RuleBuilder({
       } else if (updated.field === "tag") {
         nextCondition.operator = "HAS_TAG";
         nextCondition.value = filterOptions.tags[0]?.id || "";
+      } else if (
+        updated.field === "createdAt" ||
+        updated.field === "lastEngagedAt"
+      ) {
+        nextCondition.operator = "WITHIN_LAST_DAYS";
+        nextCondition.value = "30";
+      } else if (updated.field === "campaignActivity") {
+        nextCondition.operator = "OPENED_ANY";
+        nextCondition.value = "";
+      } else if (updated.field === "customField") {
+        nextCondition.operator = "EQUALS";
+        nextCondition.customFieldKey = "";
+        nextCondition.value = "";
       } else {
         nextCondition.operator = "CONTAINS";
         nextCondition.value = "";
@@ -188,13 +228,22 @@ export function RuleBuilder({
             "firstName",
             "lastName",
             "company",
+            "phone",
+            "customField",
           ].includes(condition.field);
           const isStatusField = condition.field === "status";
           const isListField = condition.field === "list";
           const isTagField = condition.field === "tag";
+          const isDateField =
+            condition.field === "createdAt" ||
+            condition.field === "lastEngagedAt";
+          const isActivityField = condition.field === "campaignActivity";
+          const isCustomField = condition.field === "customField";
           const isNoValueOperator =
             condition.operator === "IS_EMPTY" ||
-            condition.operator === "IS_NOT_EMPTY";
+            condition.operator === "IS_NOT_EMPTY" ||
+            condition.operator === "OPENED_ANY" ||
+            condition.operator === "CLICKED_ANY";
 
           return (
             <div
@@ -267,6 +316,20 @@ export function RuleBuilder({
 
                     {isTagField &&
                       TAG_OPERATORS.map((op) => (
+                        <option key={op.value} value={op.value}>
+                          {op.label}
+                        </option>
+                      ))}
+
+                    {isDateField &&
+                      DATE_OPERATORS.map((op) => (
+                        <option key={op.value} value={op.value}>
+                          {op.label}
+                        </option>
+                      ))}
+
+                    {isActivityField &&
+                      ACTIVITY_OPERATORS.map((op) => (
                         <option key={op.value} value={op.value}>
                           {op.label}
                         </option>
@@ -386,12 +449,56 @@ export function RuleBuilder({
                   )
                 ) : readOnly ? (
                   <div className="text-sm font-medium px-2.5 py-1.5 bg-muted/40 rounded border truncate">
-                    &quot;{condition.value}&quot;
+                    {isCustomField && condition.customFieldKey
+                      ? `${condition.customFieldKey}: "${condition.value || ""}"`
+                      : `"${condition.value}"`}
                   </div>
+                ) : isCustomField ? (
+                  <div className="flex gap-2">
+                    <Input
+                      className="h-9 text-sm font-mono w-36 shrink-0"
+                      placeholder="Field key..."
+                      value={condition.customFieldKey || ""}
+                      onChange={(e) =>
+                        handleConditionChange(index, {
+                          customFieldKey: e.target.value,
+                        })
+                      }
+                    />
+                    <Input
+                      className="h-9 text-sm flex-1"
+                      placeholder="Value..."
+                      value={condition.value || ""}
+                      onChange={(e) =>
+                        handleConditionChange(index, { value: e.target.value })
+                      }
+                    />
+                  </div>
+                ) : isDateField && condition.operator !== "WITHIN_LAST_DAYS" ? (
+                  <Input
+                    type="date"
+                    className="h-9 text-sm"
+                    value={condition.value || ""}
+                    onChange={(e) =>
+                      handleConditionChange(index, { value: e.target.value })
+                    }
+                  />
                 ) : (
                   <Input
+                    type={
+                      isDateField && condition.operator === "WITHIN_LAST_DAYS"
+                        ? "number"
+                        : "text"
+                    }
+                    min={isDateField ? 1 : undefined}
                     className="h-9 text-sm"
-                    placeholder="Enter value..."
+                    placeholder={
+                      isActivityField
+                        ? "Campaign ID..."
+                        : isDateField
+                          ? "Days (e.g. 30)"
+                          : "Enter value..."
+                    }
                     value={condition.value || ""}
                     onChange={(e) =>
                       handleConditionChange(index, { value: e.target.value })

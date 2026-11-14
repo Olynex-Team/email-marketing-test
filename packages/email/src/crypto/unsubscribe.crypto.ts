@@ -41,8 +41,8 @@ export function generateUnsubscribeToken(
 ): string {
   const secret = resolveUnsubscribeSecret();
   
-  // Default expiration: 30 days
-  const expirationMs = 30 * 24 * 60 * 60 * 1000;
+  // Default expiration: 365 days so long-tail email readers can still unsubscribe cleanly
+  const expirationMs = 365 * 24 * 60 * 60 * 1000;
 
   const payload: UnsubscribeTokenPayload = {
     purpose: "MARKETING_UNSUBSCRIBE",

@@ -97,9 +97,13 @@ model AccountSettings {
   allowedIpRanges       String?
 
   // Delivery Defaults
-  defaultSenderIdentityId String?
-  defaultEmailProviderId  String?
-  defaultSendingDomain    String?
+  defaultSenderIdentityId     String?
+  defaultEmailProviderId      String?
+  defaultSendingDomain        String?
+  warmupEnabled               Boolean @default(false)
+  dailySendLimit              Int?
+  bounceRatePauseThreshold    Float   @default(5.0)
+  complaintRatePauseThreshold Float   @default(0.1)
 
   // Team & Workspace Defaults
   defaultDashboardView DashboardView @default(OVERVIEW)

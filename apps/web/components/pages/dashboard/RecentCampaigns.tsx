@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { EmptyState } from "../../ui/EmptyState";
 import { Megaphone } from "lucide-react";
 import {
@@ -53,7 +54,7 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
             title="No campaigns yet"
             description="Create your first email campaign to start reaching your audience."
             actionText="Create Campaign"
-            actionHref="/campaigns/new"
+            actionHref="/campaigns"
           />
         ) : (
           <div className="rounded-md border">
@@ -91,8 +92,8 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
                         : "N/A"}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">
-                        View
+                      <Button variant="ghost" size="sm" asChild>
+                        <Link href={`/campaigns/${campaign.id}`}>View</Link>
                       </Button>
                     </TableCell>
                   </TableRow>

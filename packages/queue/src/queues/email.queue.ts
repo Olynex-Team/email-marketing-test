@@ -7,6 +7,19 @@ export enum EmailJobActions {
   SEND_CAMPAIGN_CHUNK = "email-send-campaign-chunk",
   SEND_CAMPAIGN_EMAIL = "email-send-campaign-email",
   SEND_TEST_EMAIL = "email-send-test",
+  SEND_AUTOMATION_EMAIL = "email-send-automation",
+}
+
+/** Payload for 1:1 automation workflow email delivery */
+export interface SendAutomationEmailPayload {
+  executionId: string;
+  nodeId: string;
+  accountId: string;
+  contactId: string;
+  templateId?: string;
+  subject?: string;
+  html?: string;
+  senderIdentityId?: string;
 }
 
 /** Legacy payload — kept for backwards compatibility */

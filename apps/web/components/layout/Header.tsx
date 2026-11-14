@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
-import { usePathname } from "next/navigation";
-import { Bell, Search, Sun, Moon } from "lucide-react";
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Settings, Search, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { SidebarTrigger } from "@repo/ui/components/sidebar";
 import { Separator } from "@repo/ui/components/separator";
@@ -17,7 +18,16 @@ import {
 
 export function Header() {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, setTheme } = useTheme();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    router.push(`/audience/contacts?search=${encodeURIComponent(q)}`);
+  };
 
   const pathSegments = (pathname || "").split("/").filter(Boolean);
   const lastSegment = pathSegments[pathSegments.length - 1];
@@ -40,14 +50,16 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="hidden md:flex relative max-w-sm">
+        <form onSubmit={handleSearch} className="hidden md:flex relative max-w-sm">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search..."
+            placeholder="Search contacts..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-[200px] lg:w-[300px] pl-8 h-9 rounded-full bg-muted/50 border-transparent focus-visible:bg-background focus-visible:ring-1"
           />
-        </div>
+        </form>
 
         <div className="flex items-center gap-1">
           <Button
@@ -64,10 +76,12 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full h-9 w-9 relative"
+            className="rounded-full h-9 w-9"
+            asChild
           >
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+            <Link href="/settings" title="Workspace Settings">
+              <Settings className="h-5 w-5" />
+            </Link>
           </Button>
         </div>
       </div>

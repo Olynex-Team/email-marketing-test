@@ -15,6 +15,7 @@ export interface ListObject {
 
 export interface Form {
   id: string;
+  publicId?: string | null;
   accountId: string;
   name: string;
   description: string | null;
@@ -22,6 +23,11 @@ export interface Form {
   listId: string | null;
   tags: string[];
   status: "ACTIVE" | "ARCHIVED";
+  doubleOptIn?: boolean;
+  successSettings?: {
+    message?: string;
+    redirectUrl?: string;
+  } | null;
   submissions: number;
   createdAt: string;
   updatedAt: string;

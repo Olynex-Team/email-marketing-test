@@ -150,27 +150,34 @@ export class DnsVerificationService {
       spf.status = 'ERROR';
     }
 
-    // 2. Resolve DMARC
+    // 2. Resolve DMARC (with parent organizational domain fallback per RFC 7489)
     const dmarc = {
       status: 'NOT_DETECTED',
       record: null as string | null,
       policy: null as string | null,
     };
     try {
-      const dmarcTxtRecords = await this.dnsResolver.resolveTxt(
-        `_dmarc.${domain.domain}`,
-      );
-      for (const chunks of dmarcTxtRecords) {
-        const value = chunks.join('');
-        if (value.startsWith('v=DMARC1')) {
-          dmarc.status = 'DETECTED';
-          dmarc.record = value;
-          const pMatch = value.match(/p=([^;\s]+)/);
-          if (pMatch) {
-            dmarc.policy = pMatch[1] || null;
+      const labels = domain.domain.split('.').filter(Boolean);
+      const dmarcCandidates: string[] = [];
+      for (let i = 0; i <= Math.max(0, labels.length - 2); i++) {
+        dmarcCandidates.push(`_dmarc.${labels.slice(i).join('.')}`);
+      }
+
+      for (const dmarcHost of dmarcCandidates) {
+        const dmarcTxtRecords = await this.dnsResolver.resolveTxt(dmarcHost);
+        for (const chunks of dmarcTxtRecords) {
+          const value = this.normalizeTxtValue(chunks.join(''));
+          if (value.startsWith('v=DMARC1')) {
+            dmarc.status = 'DETECTED';
+            dmarc.record = value;
+            const pMatch = value.match(/p=([^;\s]+)/i);
+            if (pMatch) {
+              dmarc.policy = pMatch[1] || null;
+            }
+            break;
           }
-          break;
         }
+        if (dmarc.status === 'DETECTED') break;
       }
     } catch (err) {
       dmarc.status = 'ERROR';
@@ -189,7 +196,18 @@ export class DnsVerificationService {
           provider.getCapabilities().supportsDkimGeneration &&
           provider.getExpectedDnsRecords
         ) {
-          expectedRecords = await provider.getExpectedDnsRecords(domain.domain);
+          const suffix = `.${domain.domain.toLowerCase()}`;
+          const configuredMailFrom = domain.mailFromDomain?.toLowerCase();
+          const mailFromSubdomain =
+            configuredMailFrom && configuredMailFrom.endsWith(suffix)
+              ? configuredMailFrom.slice(0, -suffix.length)
+              : undefined;
+          expectedRecords = mailFromSubdomain
+            ? await provider.getExpectedDnsRecords(
+                domain.domain,
+                mailFromSubdomain,
+              )
+            : await provider.getExpectedDnsRecords(domain.domain);
         }
       } catch (error) {
         this.logger.error(
@@ -200,7 +218,7 @@ export class DnsVerificationService {
     }
 
     if (domain.purposes.includes('TRACKING')) {
-      const trackingCnameTarget = process.env.TRACKING_CNAME_TARGET;
+      const trackingCnameTarget = this.resolveTrackingCnameTarget();
       if (!trackingCnameTarget) {
         expectedRecords.push({
           type: 'CNAME',
@@ -223,6 +241,14 @@ export class DnsVerificationService {
     // 4. Verify expected records (live resolution)
     const verifiedExpectedRecords = await Promise.all(
       expectedRecords.map(async (record) => {
+        if (record._isPlatformError) {
+          return {
+            ...record,
+            status: 'ERROR',
+            lastCheckedAt: new Date().toISOString(),
+          };
+        }
+
         let isMatch = false;
         let isFound = false;
         let isError = false;
@@ -233,12 +259,20 @@ export class DnsVerificationService {
               record.hostname,
             );
             if (targets.length > 0) isFound = true;
-            isMatch = targets.includes(record.value);
+            const expectedTarget = this.normalizeDnsHost(
+              String(record.value || ''),
+            );
+            isMatch = targets.some(
+              (target) => this.normalizeDnsHost(target) === expectedTarget,
+            );
           } else if (record.type === 'TXT') {
             const txts = await this.dnsResolver.resolveTxt(record.hostname);
             if (txts.length > 0) isFound = true;
+            const expectedTxt = this.normalizeTxtValue(
+              String(record.value || ''),
+            );
             for (const chunks of txts) {
-              if (chunks.join('') === record.value) {
+              if (this.normalizeTxtValue(chunks.join('')) === expectedTxt) {
                 isMatch = true;
                 break;
               }
@@ -246,8 +280,13 @@ export class DnsVerificationService {
           } else if (record.type === 'MX') {
             const mxs = await this.dnsResolver.resolveMx(record.hostname);
             if (mxs.length > 0) isFound = true;
+            const expectedMx = this.parseExpectedMx(String(record.value || ''));
             for (const mx of mxs) {
-              if (mx.exchange === record.value) {
+              if (
+                this.normalizeDnsHost(mx.exchange) === expectedMx.exchange &&
+                (expectedMx.priority === null ||
+                  mx.priority === expectedMx.priority)
+              ) {
                 isMatch = true;
                 break;
               }
@@ -258,8 +297,7 @@ export class DnsVerificationService {
         }
 
         let status = 'MISSING';
-        if (record._isPlatformError) status = 'ERROR';
-        else if (isError) status = 'ERROR';
+        if (isError) status = 'ERROR';
         else if (isMatch) status = 'VERIFIED';
         else if (isFound) status = 'INVALID';
 
@@ -297,11 +335,22 @@ export class DnsVerificationService {
       else aggregateStatusByPurpose[purpose] = 'INVALID';
     }
 
-    // 5. Update domain model (do not alter verificationStatus)
+    // 5. Update domain model including persisted SPF/DMARC/MAIL_FROM statuses
+    const mailFromRecord = verifiedExpectedRecords.find(
+      (r) => r.purpose === 'MAIL_FROM',
+    );
+    const mailFromStatus = aggregateStatusByPurpose['MAIL_FROM'] || null;
+
     await prisma.domainVerification.update({
       where: { id: domain.id },
       data: {
         dnsRecords: verifiedExpectedRecords,
+        spfStatus: spf.status,
+        dmarcStatus: dmarc.status,
+        ...(mailFromRecord?.hostname
+          ? { mailFromDomain: mailFromRecord.hostname }
+          : {}),
+        ...(mailFromStatus ? { mailFromStatus } : {}),
         lastCheckedAt: new Date(),
       },
     });
@@ -326,6 +375,58 @@ export class DnsVerificationService {
       dmarc,
       dnsRecords: verifiedExpectedRecords,
       aggregateStatusByPurpose,
+    };
+  }
+
+  /**
+   * Resolve the CNAME target for click/open tracking domains from TRACKING_CNAME_TARGET,
+   * falling back to a public non-localhost API_URL hostname when available.
+   */
+  private resolveTrackingCnameTarget(): string | null {
+    const explicit = process.env.TRACKING_CNAME_TARGET?.trim();
+    if (explicit) {
+      return this.normalizeDnsHost(explicit);
+    }
+
+    const apiUrl = process.env.API_URL?.trim();
+    if (!apiUrl) return null;
+
+    try {
+      const host = new URL(apiUrl).hostname.toLowerCase();
+      const isLocalOrIp =
+        !host.includes('.') ||
+        host === 'localhost' ||
+        host === '0.0.0.0' ||
+        host.endsWith('.local') ||
+        /^\d+\.\d+\.\d+\.\d+$/.test(host);
+      return isLocalOrIp ? null : host;
+    } catch {
+      return null;
+    }
+  }
+
+  private normalizeDnsHost(value: string): string {
+    return value.trim().toLowerCase().replace(/\.$/, '');
+  }
+
+  private normalizeTxtValue(value: string): string {
+    return value.trim().replace(/^"+|"+$/g, '').trim();
+  }
+
+  private parseExpectedMx(value: string): {
+    priority: number | null;
+    exchange: string;
+  } {
+    const match = value.trim().match(/^(\d+)\s+(.+)$/);
+    if (match && match[1] && match[2]) {
+      return {
+        priority: Number(match[1]),
+        exchange: this.normalizeDnsHost(match[2]),
+      };
+    }
+    return {
+      priority: null,
+      exchange: this.normalizeDnsHost(value),
     };
   }
 }

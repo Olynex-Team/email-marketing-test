@@ -54,6 +54,7 @@ export interface CampaignContent {
   previewText?: string | null;
   builderContent?: BuilderContent | null;
   htmlContent?: string | null;
+  textContent?: string | null;
   editorMode: TemplateType;
   createdAt?: string;
   updatedAt?: string;
@@ -82,6 +83,7 @@ export interface Campaign {
   id: string;
   name: string;
   description?: string | null;
+  senderIdentityId?: string | null;
   subject?: string | null;
   previewText?: string | null;
   templateId?: string | null;

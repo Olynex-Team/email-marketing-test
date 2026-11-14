@@ -6,9 +6,14 @@ export const segmentConditionSchema = z.object({
     "firstName",
     "lastName",
     "company",
+    "phone",
     "status",
     "list",
     "tag",
+    "createdAt",
+    "lastEngagedAt",
+    "campaignActivity",
+    "customField",
   ]),
   operator: z.enum([
     "EQUALS",
@@ -23,8 +28,17 @@ export const segmentConditionSchema = z.object({
     "NOT_IN_LIST",
     "HAS_TAG",
     "DOES_NOT_HAVE_TAG",
+    "BEFORE",
+    "AFTER",
+    "WITHIN_LAST_DAYS",
+    "OPENED_ANY",
+    "CLICKED_ANY",
+    "OPENED_CAMPAIGN",
+    "NOT_OPENED_CAMPAIGN",
+    "CLICKED_CAMPAIGN",
   ]),
   value: z.string().optional().default(""),
+  customFieldKey: z.string().optional(),
 });
 
 export const segmentRulesSchema = z.object({

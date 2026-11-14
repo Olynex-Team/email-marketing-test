@@ -89,6 +89,15 @@ export class CampaignsController {
     return this.campaignsService.duplicate(accountId, id);
   }
 
+  @Post(':id/resend-unopened')
+  resendUnopened(
+    @CurrentWorkspaceId() accountId: string,
+    @Param('id') id: string,
+    @Body() body?: { subject?: string; name?: string },
+  ) {
+    return this.campaignsService.resendToUnopened(accountId, id, body);
+  }
+
   @Post(':id/archive')
   archive(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.campaignsService.archive(accountId, id);

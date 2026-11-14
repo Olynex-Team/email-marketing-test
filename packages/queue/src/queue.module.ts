@@ -64,6 +64,11 @@ export class QueueModule {
     const q = BullModule.registerQueue({
       name: EMAIL_QUEUE_NAME,
       defaultJobOptions: {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 5000,
+        },
         removeOnComplete: true, // Immediately free memory and lock, deduplication is handled by DB state (SENT)
         removeOnFail: {
           age: 24 * 3600, // Retain failed jobs for 24 hours for operational debugging and temporary deduplication
@@ -82,6 +87,11 @@ export class QueueModule {
     const q = BullModule.registerQueue({
       name: CAMPAIGN_EMAIL_QUEUE_NAME,
       defaultJobOptions: {
+        attempts: 3,
+        backoff: {
+          type: "exponential",
+          delay: 5000,
+        },
         removeOnComplete: true,
         removeOnFail: {
           age: 24 * 3600,

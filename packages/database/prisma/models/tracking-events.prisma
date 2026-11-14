@@ -1,4 +1,5 @@
 enum TrackingEventType {
+  SENT
   DELIVERED
   FAILED
   BOUNCED
@@ -34,6 +35,7 @@ model TrackingEvent {
   campaignId          String?
   campaignRecipientId String?
   contactId           String?
+  transactionalEmailId String?
   senderIdentityId    String?
   providerId          String?
   type                TrackingEventType
@@ -53,6 +55,7 @@ model TrackingEvent {
   @@index([campaignId])
   @@index([campaignRecipientId])
   @@index([contactId])
+  @@index([transactionalEmailId])
   @@index([senderIdentityId])
   @@index([providerId])
   @@index([type])

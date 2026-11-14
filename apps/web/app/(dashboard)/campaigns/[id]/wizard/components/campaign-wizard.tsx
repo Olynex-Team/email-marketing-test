@@ -26,6 +26,7 @@ import {
 import { toast } from "@repo/ui/hooks/use-toast";
 import { updateCampaign } from "../../../../../../lib/actions/campaigns";
 import type { Campaign } from "../../../types";
+import type { SenderIdentityT } from "../../../../../../types/sender-identities";
 import { AudienceStep } from "./audience-step";
 import { ContentStep } from "./content-step";
 import { ReviewStep } from "./review-step";
@@ -33,6 +34,7 @@ import { DeliveryStep } from "./delivery-step";
 
 interface CampaignWizardProps {
   campaign: Campaign;
+  senderIdentities?: SenderIdentityT[];
 }
 
 const WIZARD_STEPS = [
@@ -53,13 +55,38 @@ const WIZARD_STEPS = [
   { id: 5, label: "Delivery", description: "Schedule & Send", icon: Send },
 ];
 
-export function CampaignWizard({ campaign }: CampaignWizardProps) {
+export function CampaignWizard({
+  campaign,
+  senderIdentities = [],
+}: CampaignWizardProps) {
   const [currentCampaign, setCurrentCampaign] = useState<Campaign>(campaign);
   const [currentStep, setCurrentStep] = useState(1);
 
   // Step 1 Form state
   const [name, setName] = useState(campaign.name);
   const [description, setDescription] = useState(campaign.description || "");
+  const [senderIdentityId, setSenderIdentityId] = useState(
+    campaign.senderIdentityId || "",
+  );
+  const [isUpdatingSender, setIsUpdatingSender] = useState(false);
+
+  const handleSenderIdentityChange = async (nextId: string) => {
+    setSenderIdentityId(nextId);
+    setIsUpdatingSender(true);
+    try {
+      const res = await updateCampaign(currentCampaign.id, {
+        senderIdentityId: nextId || null,
+      });
+      if (res.success && res.data) {
+        setCurrentCampaign(res.data);
+        toast.success("Campaign sender identity updated.");
+      } else {
+        toast.error(res.error || "Failed to update sender identity.");
+      }
+    } finally {
+      setIsUpdatingSender(false);
+    }
+  };
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
@@ -294,6 +321,37 @@ export function CampaignWizard({ campaign }: CampaignWizardProps) {
                 )}
                 <p className="text-[11px] text-muted-foreground">
                   {description.length}/500 characters
+                </p>
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t">
+                <Label htmlFor="wiz-sender" className="text-sm font-medium">
+                  Sender Identity{" "}
+                  <span className="text-muted-foreground font-normal">
+                    (optional)
+                  </span>
+                </Label>
+                <select
+                  id="wiz-sender"
+                  value={senderIdentityId}
+                  onChange={(e) => handleSenderIdentityChange(e.target.value)}
+                  disabled={isSaving || isUpdatingSender}
+                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                >
+                  <option value="">
+                    Use Default Workspace Sender
+                  </option>
+                  {senderIdentities.map((sender) => (
+                    <option key={sender.id} value={sender.id}>
+                      {sender.name} &lt;{sender.email}&gt; (
+                      {sender.status})
+                      {sender.isDefault ? " - Default" : ""}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-[11px] text-muted-foreground">
+                  Choose a verified From address for this campaign, or leave on
+                  the workspace default sender.
                 </p>
               </div>
 

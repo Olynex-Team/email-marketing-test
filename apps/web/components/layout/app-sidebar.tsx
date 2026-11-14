@@ -30,6 +30,9 @@ import {
 import { NavGroup } from "./nav-group";
 import { NavUser } from "./nav-user";
 
+import { WorkspaceSwitcher } from "./workspace-switcher";
+import type { WorkspaceSummary } from "../../lib/actions/workspaces";
+
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   {
@@ -40,6 +43,7 @@ const navigation = [
       { name: "Lists", href: "/audience/lists" },
       { name: "Segments", href: "/audience/segments" },
       { name: "Tags", href: "/audience/tags" },
+      { name: "Suppressions", href: "/audience/suppressions" },
     ],
   },
   { name: "Web Forms", href: "/forms", icon: FormInput },
@@ -55,41 +59,36 @@ const navigation = [
   { name: "Templates", href: "/templates", icon: LayoutTemplate },
   { name: "Automation", href: "/automation", icon: Workflow },
   { name: "Reports", href: "/reports", icon: BarChart3 },
-  { name: "Settings", href: "/settings", icon: Settings },
+  {
+    name: "Settings",
+    icon: Settings,
+    children: [
+      { name: "Configuration", href: "/settings" },
+      { name: "Team & Members", href: "/settings/team" },
+      { name: "Billing & Plan", href: "/settings/billing" },
+    ],
+  },
 ];
 
 export function AppSidebar({
   user,
+  workspaces = [],
+  activeWorkspaceId,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   user: { name: string; email: string; avatar?: string } | null;
+  workspaces?: WorkspaceSummary[];
+  activeWorkspaceId?: string;
 }) {
   const { state } = useSidebar();
 
   return (
     <Sidebar variant="inset" collapsible="icon" {...props}>
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Mail className="size-4" />
-                </div>
-                {state === "expanded" && (
-                  <div className="grid flex-1 text-left text-base leading-tight">
-                    <span className="truncate font-semibold text-sidebar-foreground">
-                      Olynex
-                    </span>
-                    <span className="truncate text-sm text-muted-foreground">
-                      Email Marketing
-                    </span>
-                  </div>
-                )}
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <WorkspaceSwitcher
+          workspaces={workspaces}
+          activeWorkspaceId={activeWorkspaceId}
+        />
       </SidebarHeader>
       <SidebarContent>
         <NavGroup items={navigation} />

@@ -165,6 +165,10 @@ export function SettingsClient({
     defaultSenderIdentityId: settings.defaultSenderIdentityId || "",
     defaultEmailProviderId: settings.defaultEmailProviderId || "",
     defaultSendingDomain: settings.defaultSendingDomain || "",
+    warmupEnabled: settings.warmupEnabled ?? false,
+    dailySendLimit: settings.dailySendLimit ? String(settings.dailySendLimit) : "",
+    bounceRatePauseThreshold: settings.bounceRatePauseThreshold ?? 5,
+    complaintRatePauseThreshold: settings.complaintRatePauseThreshold ?? 0.5,
   });
 
   const [teamForm, setTeamForm] = useState({
@@ -277,6 +281,14 @@ export function SettingsClient({
         defaultSenderIdentityId: deliveryForm.defaultSenderIdentityId || null,
         defaultEmailProviderId: deliveryForm.defaultEmailProviderId || null,
         defaultSendingDomain: deliveryForm.defaultSendingDomain || null,
+        warmupEnabled: deliveryForm.warmupEnabled,
+        dailySendLimit: deliveryForm.dailySendLimit
+          ? Number(deliveryForm.dailySendLimit)
+          : null,
+        bounceRatePauseThreshold: Number(deliveryForm.bounceRatePauseThreshold),
+        complaintRatePauseThreshold: Number(
+          deliveryForm.complaintRatePauseThreshold,
+        ),
       });
       if (res.success && res.data) {
         setSettings(res.data);
@@ -824,6 +836,27 @@ export function SettingsClient({
                   placeholder="You are receiving this email because you subscribed to updates..."
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-foreground mb-1.5">
+                  Email Footer (HTML Compliance Snippet)
+                </label>
+                <textarea
+                  rows={4}
+                  value={brandingForm.emailFooterHtml}
+                  onChange={(e) =>
+                    setBrandingForm({
+                      ...brandingForm,
+                      emailFooterHtml: e.target.value,
+                    })
+                  }
+                  placeholder="<p>Sent by {{company_name}} • {{company_address}}</p><p><a href='{{unsubscribe_url}}'>Unsubscribe</a></p>"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Optional custom HTML footer injected before the closing body tag (variables: {"{{company_name}}"}, {"{{company_address}}"}, {"{{unsubscribe_url}}"}).
+                </p>
               </div>
 
               <div className="md:col-span-2 flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
@@ -1533,6 +1566,98 @@ export function SettingsClient({
                   </Link>
                 </div>
               </div>
+
+              <div className="pt-4 border-t border-border/60 space-y-4">
+                <div>
+                  <h3 className="text-base font-medium text-foreground">
+                    IP Warmup &amp; Reputation Guardrails
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Throttle daily outbound campaign volume and automatically pause campaigns that exceed bounce or complaint thresholds.
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
+                  <div>
+                    <h4 className="text-base font-medium text-foreground">
+                      Enable Daily Warmup Cap
+                    </h4>
+                    <p className="text-sm text-muted-foreground">
+                      Enforce a maximum number of campaign emails sent per UTC day across this workspace.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={deliveryForm.warmupEnabled}
+                    onChange={(e) =>
+                      setDeliveryForm({
+                        ...deliveryForm,
+                        warmupEnabled: e.target.checked,
+                      })
+                    }
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
+                      Daily Send Limit
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      placeholder="e.g. 5000"
+                      value={deliveryForm.dailySendLimit}
+                      onChange={(e) =>
+                        setDeliveryForm({
+                          ...deliveryForm,
+                          dailySendLimit: e.target.value,
+                        })
+                      }
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
+                      Auto-Pause Bounce Rate (%)
+                    </label>
+                    <input
+                      type="number"
+                      min={0.5}
+                      max={50}
+                      step={0.5}
+                      value={deliveryForm.bounceRatePauseThreshold}
+                      onChange={(e) =>
+                        setDeliveryForm({
+                          ...deliveryForm,
+                          bounceRatePauseThreshold: Number(e.target.value),
+                        })
+                      }
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
+                      Auto-Pause Complaint Rate (%)
+                    </label>
+                    <input
+                      type="number"
+                      min={0.05}
+                      max={10}
+                      step={0.05}
+                      value={deliveryForm.complaintRatePauseThreshold}
+                      onChange={(e) =>
+                        setDeliveryForm({
+                          ...deliveryForm,
+                          complaintRatePauseThreshold: Number(e.target.value),
+                        })
+                      }
+                      className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -1540,6 +1665,22 @@ export function SettingsClient({
         {/* 9. TEAM TAB */}
         {activeTab === "team" && (
           <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  Manage Workspace Team &amp; Invitations
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Invite teammates, assign Admin or Member roles, and revoke pending invitations.
+                </p>
+              </div>
+              <Link
+                href="/settings/team"
+                className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+              >
+                Manage Team Members &amp; Invites &rarr;
+              </Link>
+            </div>
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">

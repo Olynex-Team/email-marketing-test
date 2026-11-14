@@ -111,7 +111,7 @@ describe('CampaignWorker', () => {
       expect(prisma.campaignRecipient.updateMany).toHaveBeenCalledWith({
         where: { id: { in: ['rec_1', 'rec_3'] } },
         data: expect.objectContaining({
-          deliveryStatus: 'FAILED',
+          deliveryStatus: 'SUPPRESSED',
           failureReason: 'Suppressed before sending',
         }),
       });
@@ -165,7 +165,7 @@ describe('CampaignWorker', () => {
       expect(mockQueueService.addBulk).toHaveBeenCalledWith([{
         name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
         data: expect.any(Object),
-        opts: { jobId: 'rec_1' },
+        opts: expect.objectContaining({ jobId: 'rec_1' }),
       }]);
     });
 
@@ -181,7 +181,7 @@ describe('CampaignWorker', () => {
       expect(mockQueueService.addBulk).toHaveBeenCalledWith([{
         name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
         data: expect.any(Object),
-        opts: { jobId: 'rec_2' },
+        opts: expect.objectContaining({ jobId: 'rec_2' }),
       }]);
     });
 
@@ -226,7 +226,7 @@ describe('CampaignWorker', () => {
       await (worker as any).handleRetryFailed(payload);
 
       expect(mockQueueService.addBulk).toHaveBeenCalledWith([expect.objectContaining({
-        opts: { jobId: 'rec_deterministic' }
+        opts: expect.objectContaining({ jobId: 'rec_deterministic' })
       })]);
     });
   });

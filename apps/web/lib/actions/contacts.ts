@@ -10,6 +10,9 @@ export async function createContact(data: {
   phone?: string;
   company?: string;
   status?: string;
+  listIds?: string[];
+  tagIds?: string[];
+  customFields?: Record<string, unknown>;
 }) {
   try {
     const contact = await serverFetch("/contacts", {
@@ -37,6 +40,9 @@ export async function updateContact(
     phone?: string;
     company?: string;
     status?: string;
+    listIds?: string[];
+    tagIds?: string[];
+    customFields?: Record<string, unknown>;
   },
 ) {
   try {

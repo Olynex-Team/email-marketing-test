@@ -197,15 +197,92 @@ export class WebhookWorker extends WorkerHost {
           },
         });
 
-        // 4.5. Phase 8 Auto-Suppression for Hard Bounces and Complaints
-        if (["HARD_BOUNCE", "COMPLAINED", "SPAM"].includes(rawEvent.type)) {
+        // 4.5. Sync Contact, CampaignRecipient, LastEngaged & Auto-Suppression
+        const recipientStatusMap: Partial<Record<string, string>> = {
+          DELIVERED: "DELIVERED",
+          BOUNCED: "BOUNCED",
+          HARD_BOUNCE: "BOUNCED",
+          SOFT_BOUNCE: "SOFT_BOUNCED",
+          COMPLAINED: "COMPLAINED",
+          SPAM: "COMPLAINED",
+          UNSUBSCRIBED: "UNSUBSCRIBED",
+          FAILED: "FAILED",
+          DROPPED: "FAILED",
+        };
+        const nextRecipientStatus = recipientStatusMap[rawEvent.type];
+        if (campaignRecipientId && nextRecipientStatus) {
+          await prisma.campaignRecipient.updateMany({
+            where: { id: campaignRecipientId, accountId },
+            data: { deliveryStatus: nextRecipientStatus as any },
+          });
+        }
+
+        if (
+          contactId &&
+          ["OPENED", "CLICKED", "REPLIED"].includes(rawEvent.type)
+        ) {
+          await prisma.contact.updateMany({
+            where: { id: contactId, accountId },
+            data: {
+              lastEngagedAt: rawEvent.occurredAt
+                ? new Date(rawEvent.occurredAt)
+                : new Date(),
+            },
+          });
+        }
+
+        let suppressionReason:
+          | "HARD_BOUNCE"
+          | "COMPLAINT"
+          | "UNSUBSCRIBED"
+          | null = null;
+        let nextContactStatus:
+          | "BOUNCED"
+          | "COMPLAINED"
+          | "UNSUBSCRIBED"
+          | null = null;
+
+        if (["BOUNCED", "HARD_BOUNCE"].includes(rawEvent.type)) {
+          suppressionReason = "HARD_BOUNCE";
+          nextContactStatus = "BOUNCED";
+        } else if (["COMPLAINED", "SPAM"].includes(rawEvent.type)) {
+          suppressionReason = "COMPLAINT";
+          nextContactStatus = "COMPLAINED";
+        } else if (rawEvent.type === "UNSUBSCRIBED") {
+          suppressionReason = "UNSUBSCRIBED";
+          nextContactStatus = "UNSUBSCRIBED";
+        } else if (rawEvent.type === "SOFT_BOUNCE" && contactId) {
+          const thirtyDaysAgo = new Date(
+            Date.now() - 30 * 24 * 60 * 60 * 1000,
+          );
+          const recentSoftBounces = await prisma.trackingEvent.count({
+            where: {
+              accountId,
+              contactId,
+              type: TrackingEventType.SOFT_BOUNCE,
+              occurredAt: { gte: thirtyDaysAgo },
+            },
+          });
+          if (recentSoftBounces >= 3) {
+            suppressionReason = "HARD_BOUNCE";
+            nextContactStatus = "BOUNCED";
+          }
+        }
+
+        if (contactId && nextContactStatus) {
+          await prisma.contact.updateMany({
+            where: { id: contactId, accountId },
+            data: { status: nextContactStatus },
+          });
+        }
+
+        if (suppressionReason) {
           let suppressionEmail = rawEvent.recipientEmail;
 
-          // Prefer authoritative internal contact record if we resolved it
           if (contactId) {
             const contact = await prisma.contact.findUnique({
               where: { id: contactId, accountId },
-              select: { email: true }
+              select: { email: true },
             });
             if (contact) {
               suppressionEmail = contact.email;
@@ -213,15 +290,16 @@ export class WebhookWorker extends WorkerHost {
           }
 
           if (suppressionEmail) {
-            const reason = rawEvent.type === "HARD_BOUNCE" ? "HARD_BOUNCE" : "COMPLAINT";
             await this.suppressionEngine.addSuppression(
               accountId,
-              suppressionEmail,
-              reason,
+              suppressionEmail.toLowerCase().trim(),
+              suppressionReason,
               "WEBHOOK",
-              contactId || undefined
+              contactId || undefined,
             );
-            this.logger.log(`Created permanent suppression for ${suppressionEmail} in account ${accountId} due to ${reason}`);
+            this.logger.log(
+              `Created permanent suppression for ${suppressionEmail} in account ${accountId} due to ${suppressionReason}`,
+            );
           }
         }
 

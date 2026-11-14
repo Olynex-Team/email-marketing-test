@@ -138,7 +138,7 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success("SegmentT updated successfully");
+          toast.success("Segment updated successfully");
           onOpenChange(false);
           router.refresh();
         } else {
@@ -152,7 +152,7 @@ export function SegmentDialog({
         });
 
         if (res.success) {
-          toast.success("SegmentT created successfully");
+          toast.success("Segment created successfully");
           onOpenChange(false);
           router.refresh();
         } else {
@@ -172,7 +172,7 @@ export function SegmentDialog({
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
-              {isEditing ? "Edit SegmentT" : "Create New SegmentT"}
+              {isEditing ? "Edit Segment" : "Create New Segment"}
             </DialogTitle>
             <DialogDescription>
               {isEditing
@@ -182,10 +182,10 @@ export function SegmentDialog({
           </DialogHeader>
 
           <div className="flex flex-col gap-5 py-4">
-            {/* SegmentT Name */}
+            {/* Segment Name */}
             <div className="flex flex-col gap-2">
               <Label htmlFor="segment-name" className="text-base font-medium">
-                SegmentT Name <span className="text-destructive">*</span>
+                Segment Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="segment-name"
@@ -326,10 +326,10 @@ export function SegmentDialog({
               {isSubmitting
                 ? isEditing
                   ? "Saving Changes..."
-                  : "Creating SegmentT..."
+                  : "Creating Segment..."
                 : isEditing
                   ? "Save Changes"
-                  : "Create SegmentT"}
+                  : "Create Segment"}
             </Button>
           </DialogFooter>
         </form>

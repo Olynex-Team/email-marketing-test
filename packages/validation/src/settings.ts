@@ -144,6 +144,7 @@ export const updateTrackingSettingsSchema = z.object({
   trackUnsubscribes: z.boolean().optional(),
   trackingDomainId: z.string().optional().nullable(),
   customTrackingDomain: z.string().max(255).optional().nullable(),
+  reactivateSuppressedContactsOnOptIn: z.boolean().optional(),
 });
 export type UpdateTrackingSettingsDto = z.infer<
   typeof updateTrackingSettingsSchema
@@ -165,6 +166,10 @@ export const updateDeliverySettingsSchema = z.object({
   defaultSenderIdentityId: z.string().optional().nullable(),
   defaultEmailProviderId: z.string().optional().nullable(),
   defaultSendingDomain: z.string().max(255).optional().nullable(),
+  warmupEnabled: z.boolean().optional(),
+  dailySendLimit: z.number().int().min(1).max(10_000_000).optional().nullable(),
+  bounceRatePauseThreshold: z.number().min(0.5).max(50).optional(),
+  complaintRatePauseThreshold: z.number().min(0.01).max(10).optional(),
 });
 export type UpdateDeliverySettingsDto = z.infer<
   typeof updateDeliverySettingsSchema
@@ -247,6 +252,7 @@ export interface AccountSettingsResponse {
   trackUnsubscribes: boolean;
   trackingDomainId: string | null;
   customTrackingDomain: string | null;
+  reactivateSuppressedContactsOnOptIn: boolean;
 
   // Security
   twoFactorRequired: boolean;
@@ -258,6 +264,10 @@ export interface AccountSettingsResponse {
   defaultSenderIdentityId: string | null;
   defaultEmailProviderId: string | null;
   defaultSendingDomain: string | null;
+  warmupEnabled: boolean;
+  dailySendLimit: number | null;
+  bounceRatePauseThreshold: number;
+  complaintRatePauseThreshold: number;
   defaultSenderIdentity?: {
     id: string;
     name: string;

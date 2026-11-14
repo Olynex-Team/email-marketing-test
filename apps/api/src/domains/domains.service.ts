@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { prisma, DomainStatus, DomainVerificationStatus } from '@repo/database';
 import type { CreateDomainInput, UpdateDomainInput } from '@repo/validation';
@@ -161,13 +162,113 @@ export class DomainsService {
     return [platformRecord, ...records];
   }
 
+  /**
+   * Configure a Custom MAIL FROM subdomain (defaults to "bounce") on the domain's
+   * linked sending provider and merge its MAIL_FROM DNS records into the domain record list.
+   */
+  async configureMailFrom(
+    accountId: string,
+    id: string,
+    subdomain?: string,
+  ) {
+    const domain = await this.getDomainWithToken(accountId, id);
+
+    if (!domain.providerId) {
+      throw new BadRequestException(
+        'Link a sending email provider (such as AWS SES) before configuring a custom MAIL FROM domain.',
+      );
+    }
+
+    const rawInput = (subdomain || 'bounce').trim().toLowerCase();
+    const suffix = `.${domain.domain.toLowerCase()}`;
+    const labelPart = rawInput.endsWith(suffix)
+      ? rawInput.slice(0, -suffix.length)
+      : rawInput;
+    const cleanLabel = labelPart
+      .replace(/[^a-z0-9-]/g, '')
+      .replace(/^-+|-+$/g, '');
+
+    if (!cleanLabel) {
+      throw new BadRequestException(
+        'Invalid MAIL FROM subdomain. Provide a DNS label like "bounce" or "mail".',
+      );
+    }
+
+    const fallbackMailFromDomain = `${cleanLabel}.${domain.domain.toLowerCase()}`;
+    const provider = await this.emailProvidersService.getProviderInstance(
+      accountId,
+      domain.providerId,
+    );
+
+    if (typeof provider.configureMailFrom !== 'function') {
+      throw new BadRequestException(
+        'Connected email provider does not support automated custom MAIL FROM configuration.',
+      );
+    }
+
+    const providerResult = await provider.configureMailFrom(
+      domain.domain,
+      cleanLabel,
+    );
+
+    if (
+      providerResult &&
+      !Array.isArray(providerResult) &&
+      providerResult.success === false
+    ) {
+      throw new BadRequestException(
+        providerResult.error ||
+          'Failed to configure Custom MAIL FROM domain with email provider.',
+      );
+    }
+
+    const generatedRecords = Array.isArray(providerResult)
+      ? providerResult
+      : Array.isArray(providerResult?.records)
+        ? providerResult.records
+        : [];
+    const effectiveMailFromDomain =
+      (!Array.isArray(providerResult) && providerResult?.mailFromDomain) ||
+      fallbackMailFromDomain;
+
+    const existingRecords = Array.isArray(domain.dnsRecords)
+      ? (domain.dnsRecords as any[]).filter(
+          (r: any) => r?.purpose !== 'MAIL_FROM',
+        )
+      : [];
+
+    const mergedRecords = [...existingRecords, ...generatedRecords];
+
+    const updated = await prisma.domainVerification.update({
+      where: { id: domain.id },
+      data: {
+        mailFromDomain: effectiveMailFromDomain,
+        mailFromStatus: 'PENDING',
+        dnsRecords: mergedRecords as any,
+      },
+    });
+
+    const { verificationToken: _, ...safeDomain } = updated;
+    return {
+      ...safeDomain,
+      mailFromRecords: generatedRecords,
+    };
+  }
+
   async checkSendingEligibility(
     accountId: string,
     domain: string,
+    options?: { requireScannedSpfDmarc?: boolean },
   ): Promise<{
     isEligible: boolean;
     reason?: string;
     hasRecord: boolean;
+    authDetails?: {
+      spfStatus: string;
+      dmarcStatus: string;
+      mailFromDomain: string | null;
+      mailFromStatus: string | null;
+    };
   }> {
     const record = await prisma.domainVerification.findFirst({
       where: {
@@ -181,11 +282,19 @@ export class DomainsService {
       return { isEligible: false, hasRecord: false };
     }
 
+    const authDetails = {
+      spfStatus: (record as any).spfStatus || 'UNKNOWN',
+      dmarcStatus: (record as any).dmarcStatus || 'UNKNOWN',
+      mailFromDomain: (record as any).mailFromDomain || null,
+      mailFromStatus: (record as any).mailFromStatus || null,
+    };
+
     if (record.status === 'SUSPENDED' || record.status === 'ARCHIVED') {
       return {
         isEligible: false,
         hasRecord: true,
         reason: `Domain is ${record.status.toLowerCase()}`,
+        authDetails,
       };
     }
 
@@ -194,6 +303,7 @@ export class DomainsService {
         isEligible: false,
         hasRecord: true,
         reason: 'Domain ownership has not been verified',
+        authDetails,
       };
     }
 
@@ -203,7 +313,45 @@ export class DomainsService {
         isEligible: false,
         hasRecord: true,
         reason: 'Domain is not authorized for sending',
+        authDetails,
       };
+    }
+
+    if (authDetails.spfStatus === 'NOT_DETECTED') {
+      return {
+        isEligible: false,
+        hasRecord: true,
+        reason: 'SPF record was not detected in DNS scan',
+        authDetails,
+      };
+    }
+
+    if (authDetails.dmarcStatus === 'NOT_DETECTED') {
+      return {
+        isEligible: false,
+        hasRecord: true,
+        reason: 'DMARC record was not detected in DNS scan',
+        authDetails,
+      };
+    }
+
+    if (options?.requireScannedSpfDmarc) {
+      if (authDetails.spfStatus !== 'DETECTED') {
+        return {
+          isEligible: false,
+          hasRecord: true,
+          reason: 'SPF DNS check has not passed yet. Run Verify DNS on your domain.',
+          authDetails,
+        };
+      }
+      if (authDetails.dmarcStatus !== 'DETECTED') {
+        return {
+          isEligible: false,
+          hasRecord: true,
+          reason: 'DMARC DNS check has not passed yet. Add a DMARC TXT record and run Verify DNS.',
+          authDetails,
+        };
+      }
     }
 
     if (record.providerId) {
@@ -225,6 +373,7 @@ export class DomainsService {
             isEligible: false,
             hasRecord: true,
             reason: 'Required provider DNS records have not been verified',
+            authDetails,
           };
         }
 
@@ -237,6 +386,7 @@ export class DomainsService {
               isEligible: false,
               hasRecord: true,
               reason: 'DKIM verification is incomplete',
+              authDetails,
             };
           }
           const hasUnverifiedDkim = dkimRecords.some(
@@ -247,6 +397,7 @@ export class DomainsService {
               isEligible: false,
               hasRecord: true,
               reason: 'DKIM verification is incomplete',
+              authDetails,
             };
           }
         }
@@ -255,11 +406,12 @@ export class DomainsService {
           isEligible: false,
           hasRecord: true,
           reason: 'Failed to resolve email provider configuration',
+          authDetails,
         };
       }
     }
 
-    return { isEligible: true, hasRecord: true };
+    return { isEligible: true, hasRecord: true, authDetails };
   }
 
   async checkTrackingEligibility(

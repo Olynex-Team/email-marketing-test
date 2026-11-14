@@ -190,7 +190,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           className="gap-2 shrink-0 h-9 font-medium shadow-xs"
         >
           <Plus className="h-4 w-4" />
-          Create SegmentT
+          Create Segment
         </Button>
       </div>
 
@@ -216,7 +216,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[300px]">SegmentT Name</TableHead>
+                <TableHead className="w-[300px]">Segment Name</TableHead>
                 <TableHead>Rules Condition</TableHead>
                 <TableHead>Total Contacts</TableHead>
                 <TableHead>Status</TableHead>
@@ -335,12 +335,12 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                             {segment.status === "ACTIVE" ? (
                               <>
                                 <Archive className="h-3.5 w-3.5 mr-2 text-amber-500" />
-                                <span>Archive SegmentT</span>
+                                <span>Archive Segment</span>
                               </>
                             ) : (
                               <>
                                 <ArchiveRestore className="h-3.5 w-3.5 mr-2 text-emerald-500" />
-                                <span>Reactivate SegmentT</span>
+                                <span>Reactivate Segment</span>
                               </>
                             )}
                           </DropdownMenuItem>
@@ -350,7 +350,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                             className="text-sm text-destructive focus:text-destructive cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5 mr-2" />
-                            Delete SegmentT
+                            Delete Segment
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -421,7 +421,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete SegmentT</AlertDialogTitle>
+            <AlertDialogTitle>Delete Segment</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete the segment &ldquo;
               {deleteTarget?.name}&rdquo;? Contacts in your audience will not be
@@ -438,7 +438,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting..." : "Delete SegmentT"}
+              {isDeleting ? "Deleting..." : "Delete Segment"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

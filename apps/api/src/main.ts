@@ -9,8 +9,12 @@ async function bootstrap() {
     rawBody: true,
   });
 
-  // Security headers
-  app.use(helmet());
+  // Security headers (allow cross-origin embedding for open-tracking pixels & assets)
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
   // CORS — allow web app (CLIENT_URL, comma-separated) to call API with cookies
   const rawOrigins = process.env.CLIENT_URL || 'http://localhost:3000';
@@ -23,7 +27,13 @@ async function bootstrap() {
     origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-API-Key',
+      'X-Workspace-Id',
+      'Idempotency-Key',
+    ],
   });
 
   // Global API prefix (v1 controllers specify 'v1/...')

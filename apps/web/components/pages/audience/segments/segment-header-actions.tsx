@@ -118,7 +118,7 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete SegmentT</AlertDialogTitle>
+            <AlertDialogTitle>Delete Segment</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete the segment &ldquo;{segment.name}
               &rdquo;? All contacts in your audience will remain untouched.
@@ -134,7 +134,7 @@ export function SegmentHeaderActions({ segment }: { segment: SegmentT }) {
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting..." : "Delete SegmentT"}
+              {isDeleting ? "Deleting..." : "Delete Segment"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

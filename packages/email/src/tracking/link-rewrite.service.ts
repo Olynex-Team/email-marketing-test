@@ -4,7 +4,8 @@ import { PrismaClient } from "@repo/database";
 
 export interface RewriteContext {
   accountId: string;
-  contactId: string;
+  contactId?: string;
+  transactionalEmailId?: string;
   campaignId?: string;
   campaignRecipientId?: string;
   senderIdentityId?: string;
@@ -67,7 +68,8 @@ export class LinkRewriteService {
           accountId: context.accountId,
           campaignId: context.campaignId || null,
           campaignRecipientId: context.campaignRecipientId || null,
-          contactId: context.contactId,
+          contactId: context.contactId || null,
+          transactionalEmailId: context.transactionalEmailId || null,
           senderIdentityId: context.senderIdentityId || null,
           providerId: context.providerId || null,
           targetUrl: href,
@@ -93,7 +95,8 @@ export class LinkRewriteService {
         accountId: context.accountId,
         campaignId: context.campaignId || null,
         campaignRecipientId: context.campaignRecipientId || null,
-        contactId: context.contactId,
+        contactId: context.contactId || null,
+        transactionalEmailId: context.transactionalEmailId || null,
         senderIdentityId: context.senderIdentityId || null,
         providerId: context.providerId || null,
         targetUrl: null,
@@ -101,7 +104,8 @@ export class LinkRewriteService {
       });
 
       const pixelUrl = `${options.trackingBaseUrl}/track/o/${signedToken.token}`;
-      const pixelHtml = `<img src="${pixelUrl}" width="1" height="1" alt="" style="display:none;max-height:0px;max-width:0px;overflow:hidden;mso-hide:all;" />`;
+      // Use standard 1x1 dimensions instead of display:none to avoid spam/proxy filters.
+      const pixelHtml = `<img src="${pixelUrl}" width="1" height="1" border="0" alt="" style="width:1px;height:1px;border:0;margin:0;padding:0;opacity:0;" />`;
 
       // Inject pixel right before </body> if present, else append
       if ($("body").length > 0) {

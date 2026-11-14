@@ -40,6 +40,7 @@ export function PublicFormRenderer({
     lastName: string;
     phone: string;
     company: string;
+    website: string;
     [key: string]: string;
   }>({
     email: "",
@@ -47,10 +48,12 @@ export function PublicFormRenderer({
     lastName: "",
     phone: "",
     company: "",
+    website: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -124,6 +127,7 @@ export function PublicFormRenderer({
         lastName: formData.lastName?.trim() || null,
         phone: formData.phone?.trim() || null,
         company: formData.company?.trim() || null,
+        honeypot: formData.website || null,
       };
 
       let result;
@@ -142,6 +146,11 @@ export function PublicFormRenderer({
           result.error || "Failed to submit form. Please try again.",
         );
       } else {
+        if (result.redirectUrl && typeof window !== "undefined") {
+          window.location.href = result.redirectUrl;
+          return;
+        }
+        setSubmittedMessage(result.message || null);
         setIsSubmitted(true);
       }
     } catch {
@@ -158,9 +167,11 @@ export function PublicFormRenderer({
       lastName: "",
       phone: "",
       company: "",
+      website: "",
     });
     setErrors({});
     setServerError(null);
+    setSubmittedMessage(null);
     setIsSubmitted(false);
   };
 
@@ -190,7 +201,8 @@ export function PublicFormRenderer({
                 Thank you for subscribing!
               </h3>
               <p className="text-sm text-muted-foreground max-w-[280px]">
-                Your information has been successfully received.
+                {submittedMessage ||
+                  "Your information has been successfully received."}
               </p>
             </div>
             <Button
@@ -205,6 +217,27 @@ export function PublicFormRenderer({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "-9999px",
+                width: "1px",
+                height: "1px",
+                overflow: "hidden",
+              }}
+            >
+              <label htmlFor={`hp-${form.id}`}>Website</label>
+              <input
+                id={`hp-${form.id}`}
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website || ""}
+                onChange={(e) => handleChange("website", e.target.value)}
+              />
+            </div>
             {serverError && (
               <div className="flex items-start gap-2.5 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />

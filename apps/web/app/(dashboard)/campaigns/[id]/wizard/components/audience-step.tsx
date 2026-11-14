@@ -77,6 +77,10 @@ export function AudienceStep({
   const [selectedListIds, setSelectedListIds] = useState<string[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedSegmentIds, setSelectedSegmentIds] = useState<string[]>([]);
+  const [exclusionListIds, setExclusionListIds] = useState<string[]>([]);
+  const [exclusionTagIds, setExclusionTagIds] = useState<string[]>([]);
+  const [exclusionSegmentIds, setExclusionSegmentIds] = useState<string[]>([]);
+  const [showExclusions, setShowExclusions] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
   // Search filters within tabs
@@ -106,6 +110,15 @@ export function AudienceStep({
           setSelectedListIds(aud?.listIds || []);
           setSelectedTagIds(aud?.tagIds || []);
           setSelectedSegmentIds(aud?.segmentIds || []);
+          const excLists = aud?.exclusionListIds || [];
+          const excTags = aud?.exclusionTagIds || [];
+          const excSegments = aud?.exclusionSegmentIds || [];
+          setExclusionListIds(excLists);
+          setExclusionTagIds(excTags);
+          setExclusionSegmentIds(excSegments);
+          if (excLists.length + excTags.length + excSegments.length > 0) {
+            setShowExclusions(true);
+          }
         } else {
           toast.error(res.error || "Failed to load campaign audience data.");
         }
@@ -209,7 +222,7 @@ export function AudienceStep({
   const handleSaveAudience = async (proceedToNext = false) => {
     if (totalSourcesSelected === 0) {
       toast.error(
-        "Please select at least one audience source (List, Tag, or SegmentT).",
+        "Please select at least one audience source (List, Tag, or Segment).",
       );
       return false;
     }
@@ -220,6 +233,9 @@ export function AudienceStep({
         listIds: selectedListIds,
         tagIds: selectedTagIds,
         segmentIds: selectedSegmentIds,
+        exclusionListIds,
+        exclusionTagIds,
+        exclusionSegmentIds,
       };
 
       const res = await updateCampaignAudience(campaign.id, payload);
@@ -291,6 +307,9 @@ export function AudienceStep({
         listIds: selectedListIds,
         tagIds: selectedTagIds,
         segmentIds: selectedSegmentIds,
+        exclusionListIds,
+        exclusionTagIds,
+        exclusionSegmentIds,
         page,
         limit: 10,
         search: search.trim() || undefined,
@@ -306,6 +325,22 @@ export function AudienceStep({
     } finally {
       setIsPreviewLoading(false);
     }
+  };
+
+  const totalExclusionsSelected =
+    exclusionListIds.length +
+    exclusionTagIds.length +
+    exclusionSegmentIds.length;
+
+  const toggleExclusionId = (
+    id: string,
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+  ) => {
+    if (isLocked) return;
+    setter((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+    setHasChanges(true);
   };
 
   // Trigger preview modal
@@ -397,6 +432,15 @@ export function AudienceStep({
                       <span className="font-medium text-foreground">
                         {selectedSegmentIds.length} segments
                       </span>
+                      {totalExclusionsSelected > 0 && (
+                        <>
+                          {" "}
+                          <span className="text-destructive font-medium">
+                            (excluding {totalExclusionsSelected} source
+                            {totalExclusionsSelected === 1 ? "" : "s"})
+                          </span>
+                        </>
+                      )}
                       .
                     </>
                   ) : (
@@ -776,6 +820,108 @@ export function AudienceStep({
               )}
             </TabsContent>
           </Tabs>
+
+          {/* EXCLUSION RULES (SUPPRESSION LISTS / TAGS / SEGMENTS) */}
+          <div className="mt-6 pt-4 border-t">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-foreground">
+                    Exclusions (Suppression Groups)
+                  </span>
+                  {totalExclusionsSelected > 0 && (
+                    <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+                      {totalExclusionsSelected} excluded
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Contacts matching any excluded list, tag, or segment will be skipped even if matched above.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowExclusions((prev) => !prev)}
+                className="text-xs w-fit"
+              >
+                {showExclusions ? "Hide Exclusions" : "Configure Exclusions"}
+              </Button>
+            </div>
+
+            {showExclusions && (
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  {
+                    label: "Exclude Lists",
+                    items: data?.options.lists || [],
+                    selected: exclusionListIds,
+                    setter: setExclusionListIds,
+                  },
+                  {
+                    label: "Exclude Tags",
+                    items: data?.options.tags || [],
+                    selected: exclusionTagIds,
+                    setter: setExclusionTagIds,
+                  },
+                  {
+                    label: "Exclude Segments",
+                    items: data?.options.segments || [],
+                    selected: exclusionSegmentIds,
+                    setter: setExclusionSegmentIds,
+                  },
+                ].map((group) => (
+                  <div
+                    key={group.label}
+                    className="rounded-lg border p-3 bg-muted/20 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {group.label}
+                      </span>
+                      {group.selected.length > 0 && (
+                        <span className="text-[11px] font-medium text-destructive">
+                          {group.selected.length} active
+                        </span>
+                      )}
+                    </div>
+                    {group.items.length === 0 ? (
+                      <p className="text-xs text-muted-foreground py-2">
+                        None available.
+                      </p>
+                    ) : (
+                      <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                        {group.items.map((item) => {
+                          const isExcluded = group.selected.includes(item.id);
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              disabled={isLocked}
+                              onClick={() =>
+                                toggleExclusionId(item.id, group.setter)
+                              }
+                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border text-left text-xs transition-colors ${
+                                isExcluded
+                                  ? "border-destructive/50 bg-destructive/10 text-destructive font-medium"
+                                  : "border-border bg-background hover:bg-muted/50 text-foreground"
+                              } ${isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
+                            >
+                              <span className="truncate">{item.name}</span>
+                              <span className="text-[10px] shrink-0 opacity-75">
+                                {item.totalContacts}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* SUMMARY PILLS OF ALL SELECTED */}
           {totalSourcesSelected > 0 && (

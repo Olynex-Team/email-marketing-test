@@ -4,7 +4,7 @@ import { ContactT } from "@/types/contacts";
 import { ContactForm } from "@/components/pages/audience/contacts/contact-form";
 
 export const metadata = {
-  title: "Edit ContactT | Olynex",
+  title: "Edit Contact | Olynex",
 };
 
 export default async function EditContactPage({
@@ -26,7 +26,7 @@ export default async function EditContactPage({
   return (
     <div className="flex flex-col gap-6 w-full">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Edit ContactT</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Edit Contact</h1>
         <p className="text-muted-foreground">Update subscriber information.</p>
       </div>
 

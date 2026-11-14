@@ -99,6 +99,7 @@ export const createFormSchema = z.object({
     }, "Email field is required and must be enabled"),
   listId: z.string().optional().nullable(),
   tags: z.array(z.string()).default([]),
+  doubleOptIn: z.boolean().optional(),
   behavior: z.record(z.string(), z.any()).optional(),
   branding: z.record(z.string(), z.any()).optional(),
   successSettings: z.record(z.string(), z.any()).optional(),
@@ -129,6 +130,7 @@ export const updateFormSchema = z.object({
   listId: z.string().optional().nullable(),
   tags: z.array(z.string()).optional(),
   status: z.enum(["ACTIVE", "ARCHIVED"]).optional(),
+  doubleOptIn: z.boolean().optional(),
   behavior: z.record(z.string(), z.any()).optional(),
   branding: z.record(z.string(), z.any()).optional(),
   successSettings: z.record(z.string(), z.any()).optional(),
@@ -172,6 +174,8 @@ export const submitFormSchema = z.object({
     .max(100, "Company name must be less than 100 characters")
     .optional()
     .nullable(),
+  customFields: z.record(z.string(), z.any()).optional(),
+  honeypot: z.string().optional().nullable(),
 });
 
 export type FormFieldKey = z.infer<typeof formFieldKeySchema>;

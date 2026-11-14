@@ -2,7 +2,9 @@ import React, { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "../../components/layout/app-sidebar";
 import { Header } from "../../components/layout/Header";
+import { cookies } from "next/headers";
 import { serverFetch } from "../../lib/api/server";
+import type { WorkspaceSummary } from "../../lib/actions/workspaces";
 import { SidebarProvider, SidebarInset } from "@repo/ui/components/sidebar";
 
 interface AuthUser {
@@ -40,6 +42,12 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
     redirect("/login");
   }
 
+  const cookieStore = await cookies();
+  const activeWorkspaceId = cookieStore.get("active_workspace_id")?.value;
+  const workspaces = await serverFetch<WorkspaceSummary[]>("/workspaces", {
+    cache: "no-store",
+  }).catch(() => [] as WorkspaceSummary[]);
+
   return (
     <SidebarProvider>
       <AppSidebar
@@ -47,6 +55,8 @@ async function AuthGuard({ children }: { children: React.ReactNode }) {
           name: user.name || user.fullName || "User",
           email: user.email,
         }}
+        workspaces={Array.isArray(workspaces) ? workspaces : []}
+        activeWorkspaceId={activeWorkspaceId}
       />
       <SidebarInset>
         <Header />

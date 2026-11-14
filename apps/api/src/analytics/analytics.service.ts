@@ -57,6 +57,7 @@ export class AnalyticsService {
       SELECT type, COUNT(DISTINCT "providerMessageId") as count
       FROM "TrackingEvent"
       WHERE "accountId" = ${accountId}
+        AND "campaignId" IS NULL
         AND "occurredAt" >= ${startDate}
         AND "occurredAt" <= ${endDate}
         AND "providerMessageId" IS NOT NULL

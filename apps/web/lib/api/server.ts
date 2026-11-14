@@ -17,6 +17,7 @@ export async function serverFetch<T>(
 ): Promise<T> {
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get("email_marketing_session")?.value;
+  const activeWorkspaceId = cookieStore.get("active_workspace_id")?.value;
 
   const fetchOptions: RequestInit = {
     method: options.method || "GET",
@@ -26,6 +27,9 @@ export async function serverFetch<T>(
         : { "Content-Type": "application/json" }),
       ...(sessionToken && {
         Cookie: `email_marketing_session=${sessionToken}`,
+      }),
+      ...(activeWorkspaceId && {
+        "X-Workspace-Id": activeWorkspaceId,
       }),
     },
   };

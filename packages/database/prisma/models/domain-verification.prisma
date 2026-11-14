@@ -12,6 +12,10 @@ model DomainVerification {
   verifiedAt    DateTime?
   lastCheckedAt DateTime?
   failureReason String?
+  spfStatus     String?
+  dmarcStatus   String?
+  mailFromDomain String?
+  mailFromStatus String?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

@@ -72,6 +72,11 @@ export default async function SettingsPage() {
     allowMemberInvites: true,
     featureFlags: {},
     preferences: {},
+    reactivateSuppressedContactsOnOptIn: false,
+    warmupEnabled: false,
+    dailySendLimit: null,
+    bounceRatePauseThreshold: 5,
+    complaintRatePauseThreshold: 0.5,
     createdAt: new Date(),
     updatedAt: new Date(),
   };

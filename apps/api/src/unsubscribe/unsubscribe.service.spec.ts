@@ -5,13 +5,30 @@ import { prisma } from '@repo/database';
 import * as unsubscribeCrypto from '@repo/email';
 
 jest.mock('@repo/database', () => ({
+  ContactStatus: {
+    SUBSCRIBED: 'SUBSCRIBED',
+    UNSUBSCRIBED: 'UNSUBSCRIBED',
+    BOUNCED: 'BOUNCED',
+    COMPLAINED: 'COMPLAINED',
+    PENDING: 'PENDING',
+  },
+  TrackingEventType: {
+    UNSUBSCRIBED: 'UNSUBSCRIBED',
+  },
+  TrackingSource: {
+    SYSTEM: 'SYSTEM',
+  },
   prisma: {
     contact: {
       findUnique: jest.fn(),
+      update: jest.fn(),
     },
     suppressionRecord: {
       findFirst: jest.fn(),
       update: jest.fn(),
+      create: jest.fn(),
+    },
+    trackingEvent: {
       create: jest.fn(),
     },
   },

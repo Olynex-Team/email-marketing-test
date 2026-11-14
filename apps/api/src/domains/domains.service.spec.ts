@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DomainsService } from './domains.service';
 import { EmailProvidersService } from '../email-providers/email-providers.service';
 import { prisma } from '@repo/database';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 // Mock Prisma
 jest.mock('@repo/database', () => ({
@@ -233,6 +233,112 @@ describe('DomainsService - Phase 8 DNS Hardening', () => {
 
       const result = await service.checkSendingEligibility('a1', 'test.com');
       expect(result.isEligible).toBe(true);
+    });
+  });
+
+  describe('configureMailFrom', () => {
+    it('defaults to "bounce", unwraps provider object response, and preserves DKIM records', async () => {
+      const existingDkim = {
+        type: 'CNAME',
+        hostname: 'tok._domainkey.mail.mockuphive.com',
+        value: 'tok.dkim.amazonses.com',
+        purpose: 'DKIM',
+        status: 'VERIFIED',
+      };
+      const oldMailFrom = {
+        type: 'MX',
+        hostname: 'mail.mail.mockuphive.com',
+        value: '10 feedback-smtp.us-east-1.amazonses.com',
+        purpose: 'MAIL_FROM',
+      };
+      const newMailFromRecords = [
+        {
+          type: 'MX',
+          hostname: 'bounce.mail.mockuphive.com',
+          value: '10 feedback-smtp.us-east-1.amazonses.com',
+          purpose: 'MAIL_FROM',
+        },
+        {
+          type: 'TXT',
+          hostname: 'bounce.mail.mockuphive.com',
+          value: '"v=spf1 include:amazonses.com ~all"',
+          purpose: 'MAIL_FROM',
+        },
+      ];
+
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({
+        id: 'd1',
+        accountId: 'a1',
+        domain: 'mail.mockuphive.com',
+        providerId: 'prov1',
+        verificationToken: 'secret-tok',
+        dnsRecords: [existingDkim, oldMailFrom],
+      });
+
+      const mockProvider = {
+        configureMailFrom: jest.fn().mockResolvedValue({
+          success: true,
+          mailFromDomain: 'bounce.mail.mockuphive.com',
+          records: newMailFromRecords,
+        }),
+      };
+      emailProvidersService.getProviderInstance.mockResolvedValue(
+        mockProvider as any,
+      );
+
+      (prisma.domainVerification.update as jest.Mock).mockImplementation(
+        async ({ data }) => ({
+          id: 'd1',
+          domain: 'mail.mockuphive.com',
+          verificationToken: 'secret-tok',
+          ...data,
+        }),
+      );
+
+      const res = await service.configureMailFrom('a1', 'd1');
+
+      expect(mockProvider.configureMailFrom).toHaveBeenCalledWith(
+        'mail.mockuphive.com',
+        'bounce',
+      );
+      expect(prisma.domainVerification.update).toHaveBeenCalledWith({
+        where: { id: 'd1' },
+        data: {
+          mailFromDomain: 'bounce.mail.mockuphive.com',
+          mailFromStatus: 'PENDING',
+          dnsRecords: [existingDkim, ...newMailFromRecords],
+        },
+      });
+      expect(res.mailFromRecords).toHaveLength(2);
+      expect((res as any).verificationToken).toBeUndefined();
+    });
+
+    it('throws BadRequestException when provider MAIL FROM configuration fails', async () => {
+      (prisma.domainVerification.findFirst as jest.Mock).mockResolvedValue({
+        id: 'd1',
+        accountId: 'a1',
+        domain: 'mail.mockuphive.com',
+        providerId: 'prov1',
+        dnsRecords: [],
+      });
+
+      const mockProvider = {
+        configureMailFrom: jest.fn().mockResolvedValue({
+          success: false,
+          error: 'SES MAIL FROM rejected',
+        }),
+      };
+      emailProvidersService.getProviderInstance.mockResolvedValue(
+        mockProvider as any,
+      );
+
+      await expect(
+        service.configureMailFrom('a1', 'd1', 'bounce.mail.mockuphive.com'),
+      ).rejects.toThrow(BadRequestException);
+      expect(mockProvider.configureMailFrom).toHaveBeenCalledWith(
+        'mail.mockuphive.com',
+        'bounce',
+      );
     });
   });
 });

@@ -840,13 +840,15 @@ export function ContentStep({
                   </div>
 
                   {/* Rendered Email HTML Content */}
-                  <div
-                    className="w-full bg-white text-zinc-900 border rounded-b-xl overflow-hidden shadow-md"
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        activeContent?.htmlContent ||
-                        '<div style="padding: 30px; text-align: center; color: #999;">No email content designed yet.</div>',
-                    }}
+                  <iframe
+                    srcDoc={
+                      activeContent?.htmlContent ||
+                      '<div style="padding: 30px; text-align: center; color: #999; font-family: Arial, sans-serif;">No email content designed yet.</div>'
+                    }
+                    title="Campaign Email Preview"
+                    className="w-full bg-white border rounded-b-xl overflow-hidden shadow-md"
+                    style={{ minHeight: "520px" }}
+                    sandbox="allow-same-origin"
                   />
                 </div>
               ) : (

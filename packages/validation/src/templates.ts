@@ -24,6 +24,7 @@ export const createTemplateSchema = z.object({
     .string()
     .min(1, "Email content is required")
     .max(500_000, "Content must be less than 500,000 characters"),
+  textContent: z.string().max(250_000).optional().nullable(),
   type: templateTypeSchema.default("HTML"),
 });
 
@@ -51,6 +52,7 @@ export const updateTemplateSchema = z.object({
     .min(1, "Email content is required")
     .max(500_000, "Content must be less than 500,000 characters")
     .optional(),
+  textContent: z.string().max(250_000).optional().nullable(),
   status: templateStatusSchema.optional(),
 });
 
