@@ -12,10 +12,18 @@ async function bootstrap() {
   // Security headers
   app.use(helmet());
 
-  // CORS — allow web app on :3000 to call API on :4000
+  // CORS — allow web app (CLIENT_URL, comma-separated) to call API with cookies
+  const rawOrigins = process.env.CLIENT_URL || 'http://localhost:3000';
+  const allowedOrigins = rawOrigins
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.enableCors({
-    origin: process.env.CLIENT_URL || 'http://localhost:3000',
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
     credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-API-Key'],
   });
 
   // Global API prefix (v1 controllers specify 'v1/...')

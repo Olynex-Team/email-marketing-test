@@ -99,3 +99,17 @@ model CampaignEvent {
   @@index([campaignId, createdAt])
   @@index([campaignId, type])
 }
+
+model CampaignEmailUsage {
+  id              String   @id @default(cuid())
+  accountId       String
+  periodStart     DateTime
+  periodEnd       DateTime
+  emailsUsed      Int      @default(0)
+  emailLimit      Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([accountId, periodStart], name: "campaign_account_period_unique")
+  @@index([accountId])
+}

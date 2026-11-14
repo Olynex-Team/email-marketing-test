@@ -13,7 +13,7 @@ export class UsageController {
   @Get('quota')
   async getQuota(@CurrentAccountId() accountId: string) {
     const { periodStart, periodEnd } = this.usageService.getCurrentPeriod();
-    const defaultLimit = this.usageService.getDefaultQuota();
+    const defaultLimit = await this.usageService.getLimit(accountId);
 
     const record = await prisma.transactionalEmailUsage.findUnique({
       where: {

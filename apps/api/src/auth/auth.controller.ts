@@ -64,7 +64,7 @@ export class AuthController {
   async logout(@Req() req: any, @Res({ passthrough: true }) res: any) {
     const token = req.sessionToken;
     await this.authService.logout(token);
-    res.clearCookie('email_marketing_session');
+    res.clearCookie('email_marketing_session', getSessionCookieOptions());
     return { success: true };
   }
 
@@ -112,12 +112,21 @@ export class UsersController {
   }
 }
 
+function getSessionCookieOptions() {
+  const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
+  };
+}
+
 // Utility to set standard cookie outside the controller method if needed, but easiest here:
 function setSessionCookie(res: Response, token: string) {
   res.cookie('email_marketing_session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...getSessionCookieOptions(),
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   });
 }
