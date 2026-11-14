@@ -13,9 +13,18 @@ import {
   EmailProviderFactory,
   decryptCredentials,
   generateUnsubscribeToken,
+  htmlToPlainText,
+  formatSenderAddress,
+  injectPreheaderHtml,
+  injectComplianceFooterHtml,
   type EmailProvider,
   type EmailProviderType,
 } from "@repo/email";
+import {
+  buildComplianceFooterHtml,
+  resolveFallbackFromAddress,
+  resolveTrackingBaseUrl,
+} from "./email-rendering.helper";
 import { prisma, resolveTenantId } from "@repo/database";
 import { Logger } from "@nestjs/common";
 
@@ -140,7 +149,10 @@ export class CampaignEmailWorker extends WorkerHost {
 
       return {
         emailProvider,
-        from: `"${senderRecord.name}" <${senderRecord.email}>`,
+        from:
+          typeof formatSenderAddress === "function"
+            ? formatSenderAddress(senderRecord.name, senderRecord.email)
+            : `"${senderRecord.name}" <${senderRecord.email}>`,
         replyTo: senderRecord.replyTo || undefined,
         senderIdentityId: senderRecord.id,
         providerId: provider.id,
@@ -173,9 +185,14 @@ export class CampaignEmailWorker extends WorkerHost {
       credentials,
     );
 
+    const settings =
+      typeof (prisma as any).accountSettings?.findUnique === "function"
+        ? await prisma.accountSettings.findUnique({ where: { accountId } })
+        : null;
+
     return {
       emailProvider,
-      from: "noreply@example.com",
+      from: resolveFallbackFromAddress(accountId, settings),
       senderIdentityId: null,
       providerId: fallbackProvider.id,
     };
@@ -327,11 +344,39 @@ export class CampaignEmailWorker extends WorkerHost {
 
     const campaign = context.campaign;
 
-    // Final Suppression Check before dispatch using cached workspace suppressions
-    const suppressedEmails = context.suppressions;
+    // Check if campaign has been paused or cancelled since this job was queued
+    const freshCampaign = await prisma.campaign.findUnique({
+      where: { id: campaignId },
+      select: { status: true },
+    });
 
+    if (!freshCampaign || freshCampaign.status === 'PAUSED' || freshCampaign.status === 'CANCELLED') {
+      this.logger.log(
+        `Campaign ${campaignId} is ${freshCampaign?.status || 'not found'} — skipping recipient ${campaignRecipientId}.`,
+      );
+      return;
+    }
+
+    // Final fresh suppression + contact status check before dispatch
+    const suppressedEmails = context.suppressions;
     const normalizedEmail = recipient.contact.email.toLowerCase().trim();
-    if (suppressedEmails.has(normalizedEmail)) {
+    const liveSuppression =
+      typeof (prisma as any).suppressionRecord?.findFirst === "function"
+        ? await (prisma as any).suppressionRecord.findFirst({
+            where: { accountId, email: normalizedEmail, active: true },
+            select: { id: true },
+          })
+        : null;
+    const contactStatusBlocked = Boolean(
+      (recipient.contact as any).status &&
+      (recipient.contact as any).status !== "SUBSCRIBED",
+    );
+
+    if (
+      suppressedEmails.has(normalizedEmail) ||
+      Boolean(liveSuppression) ||
+      contactStatusBlocked
+    ) {
       this.logger.log(`Recipient ${campaignRecipientId} is suppressed. Skipping.`);
       const now = new Date();
       await prisma.campaignRecipient.update({
@@ -361,10 +406,97 @@ export class CampaignEmailWorker extends WorkerHost {
       return;
     }
 
+    // Daily warm-up / send cap + live bounce/complaint auto-pause guardhouses
+    const settings = context.settings;
+    if (
+      settings &&
+      (settings.warmupEnabled ||
+        (settings.dailySendLimit && settings.dailySendLimit > 0)) &&
+      typeof (prisma as any).trackingEvent?.count === "function"
+    ) {
+      const startOfDay = new Date();
+      startOfDay.setUTCHours(0, 0, 0, 0);
+      const sentToday = await (prisma as any).trackingEvent.count({
+        where: {
+          accountId,
+          type: { in: ["SENT", "DELIVERED"] },
+          occurredAt: { gte: startOfDay },
+        },
+      });
+      const limit = Number(settings.dailySendLimit || 0);
+      if (limit > 0 && sentToday >= limit) {
+        const msg = `Daily workspace send limit (${limit}) reached during warmup/throttling.`;
+        this.logger.warn(`${msg} Deferring/failing recipient ${recipient.id}.`);
+        await this.markRecipientFailed(recipient.id, msg);
+        return;
+      }
+    }
+
+    if (
+      settings &&
+      typeof (prisma as any).trackingEvent?.count === "function"
+    ) {
+      const [campaignSent, campaignBounces, campaignComplaints] =
+        await Promise.all([
+          (prisma as any).trackingEvent.count({
+            where: {
+              accountId,
+              campaignId,
+              type: { in: ["SENT", "DELIVERED"] },
+            },
+          }),
+          (prisma as any).trackingEvent.count({
+            where: {
+              accountId,
+              campaignId,
+              type: { in: ["BOUNCED", "HARD_BOUNCE"] },
+            },
+          }),
+          (prisma as any).trackingEvent.count({
+            where: {
+              accountId,
+              campaignId,
+              type: { in: ["COMPLAINED", "SPAM"] },
+            },
+          }),
+        ]);
+
+      if (campaignSent >= 20) {
+        const bounceRate = (campaignBounces / campaignSent) * 100;
+        const complaintRate = (campaignComplaints / campaignSent) * 100;
+        const maxBounce = Number(settings.bounceRatePauseThreshold ?? 5.0);
+        const maxComplaint = Number(settings.complaintRatePauseThreshold ?? 0.5);
+
+        if (bounceRate >= maxBounce || complaintRate >= maxComplaint) {
+          const reason =
+            complaintRate >= maxComplaint
+              ? `Auto-paused: complaint rate ${complaintRate.toFixed(2)}% >= ${maxComplaint}% threshold`
+              : `Auto-paused: bounce rate ${bounceRate.toFixed(2)}% >= ${maxBounce}% threshold`;
+          this.logger.error(`${reason} for campaign ${campaignId}`);
+          await prisma.campaign.update({
+            where: { id: campaignId },
+            data: { status: "PAUSED" },
+          });
+          if (typeof (prisma as any).campaignEvent?.create === "function") {
+            await (prisma as any).campaignEvent.create({
+              data: {
+                accountId,
+                campaignId,
+                type: "PAUSED",
+                actorType: "SYSTEM",
+                metadata: { reason, bounceRate, complaintRate },
+              },
+            });
+          }
+          return;
+        }
+      }
+    }
+
     // Resolve Provider from context cache
     const senderContext = context.senderContext;
 
-    // Compile template
+    // Compile & render template
     let htmlContent = "";
     try {
       const compiledTemplate = context.compiledTemplate;
@@ -376,26 +508,37 @@ export class CampaignEmailWorker extends WorkerHost {
         campaignId
       );
       const unsubscribe_url = `${appUrl}/unsubscribe?token=${unsubToken}`;
-      const baseTrackingUrl = process.env.API_URL || "http://localhost:4000";
-      const oneClickUrl = `${baseTrackingUrl}/unsubscribe/one-click?token=${unsubToken}`;
+      const normalizedTrackingBase = resolveTrackingBaseUrl(settings);
+      const oneClickUrl = `${normalizedTrackingBase}/api/unsubscribe/one-click?token=${unsubToken}`;
 
+      const customFields =
+        (recipient.contact as any).customFields &&
+        typeof (recipient.contact as any).customFields === "object" &&
+        !Array.isArray((recipient.contact as any).customFields)
+          ? ((recipient.contact as any).customFields as Record<string, unknown>)
+          : {};
       const templateData = {
         firstName: recipient.contact.firstName || "",
         lastName: recipient.contact.lastName || "",
         email: recipient.contact.email || "",
+        company: (recipient.contact as any).company || "",
+        customFields,
         unsubscribe_url,
+        unsubscribeUrl: unsubscribe_url,
       };
 
+      const compiledSubject = this.templateEngine.compile(
+        campaign.campaignContent.subject || "",
+      );
+      const renderedSubject = this.templateEngine.render(
+        compiledSubject,
+        templateData,
+      );
       htmlContent = this.templateEngine.render(compiledTemplate, templateData);
 
-      if (!htmlContent.includes(unsubscribe_url)) {
-        htmlContent += `<br><br><p style="font-size: 12px; color: #666; text-align: center;">If you no longer wish to receive these emails, you can <a href="${unsubscribe_url}">unsubscribe here</a>.</p>`;
-      }
-
-      const settings = context.settings;
       const trackOpens = settings?.trackOpens ?? true;
       const trackClicks = settings?.trackClicks ?? true;
-      const trackingDomain = settings?.customTrackingDomain || baseTrackingUrl;
+      const trackingDomain = normalizedTrackingBase;
 
       if (trackOpens || trackClicks) {
         htmlContent = await this.linkRewriter.processEmailContent(
@@ -423,15 +566,49 @@ export class CampaignEmailWorker extends WorkerHost {
       });
 
       const sendTime = new Date();
+      const renderedHtmlWithMeta = (() => {
+        let out = htmlContent;
+        if (
+          campaign.campaignContent?.previewText &&
+          typeof injectPreheaderHtml === "function"
+        ) {
+          out = injectPreheaderHtml(out, campaign.campaignContent.previewText);
+        }
+        if (typeof injectComplianceFooterHtml === "function") {
+          const footerHtml = buildComplianceFooterHtml(settings, unsubscribe_url);
+          out = injectComplianceFooterHtml(out, footerHtml);
+        } else if (!out.includes(unsubscribe_url)) {
+          out += `<br><br><p style="font-size: 12px; color: #666; text-align: center;">If you no longer wish to receive these emails, you can <a href="${unsubscribe_url}">unsubscribe here</a>.</p>`;
+        }
+        return out;
+      })();
+
+      const renderedText = (campaign.campaignContent as any)?.textContent
+        ? this.templateEngine.render(
+            this.templateEngine.compile(
+              (campaign.campaignContent as any).textContent,
+            ),
+            templateData,
+          )
+        : typeof htmlToPlainText === "function"
+          ? htmlToPlainText(renderedHtmlWithMeta)
+          : undefined;
+
+      const senderEmailOnly =
+        senderContext.from.match(/<([^>]+)>/)?.[1] || senderContext.from;
+      const senderDomain = senderEmailOnly.split("@")[1]?.trim() || "localhost";
+      const listUnsubscribeHeader = `<mailto:unsubscribe@${senderDomain}>, <${oneClickUrl}>`;
+
       const result = await senderContext.emailProvider.sendEmail({
         from: senderContext.from,
         replyTo: senderContext.replyTo,
         to: recipient.contact.email,
-        subject: campaign.campaignContent.subject,
-        html: htmlContent,
+        subject: renderedSubject,
+        html: renderedHtmlWithMeta,
+        text: renderedText,
         previewText: campaign.campaignContent.previewText || undefined,
         headers: {
-          "List-Unsubscribe": `<${oneClickUrl}>`,
+          "List-Unsubscribe": listUnsubscribeHeader,
           "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
         },
       });

@@ -133,6 +133,100 @@ export class SegmentsService {
           break;
         }
 
+        case 'phone': {
+          const phoneFilter = this.buildNullableTextCondition(
+            'phone',
+            operator,
+            value,
+          );
+          if (phoneFilter) {
+            conditionFilters.push(phoneFilter);
+          }
+          break;
+        }
+
+        case 'createdAt':
+        case 'lastEngagedAt': {
+          const targetCol = field === 'lastEngagedAt' ? 'lastEngagedAt' : 'createdAt';
+          if (operator === 'WITHIN_LAST_DAYS') {
+            const days = Math.max(1, parseInt(value || '30', 10) || 30);
+            const cutoff = new Date(Date.now() - days * 86400000);
+            conditionFilters.push({ [targetCol]: { gte: cutoff } });
+          } else if (operator === 'AFTER' && value) {
+            const dt = new Date(value);
+            if (!isNaN(dt.getTime())) {
+              conditionFilters.push({ [targetCol]: { gte: dt } });
+            }
+          } else if (operator === 'BEFORE' && value) {
+            const dt = new Date(value);
+            if (!isNaN(dt.getTime())) {
+              conditionFilters.push({ [targetCol]: { lte: dt } });
+            }
+          } else if (operator === 'IS_EMPTY') {
+            conditionFilters.push({ [targetCol]: null });
+          } else if (operator === 'IS_NOT_EMPTY') {
+            conditionFilters.push({ [targetCol]: { not: null } });
+          }
+          break;
+        }
+
+        case 'campaignActivity': {
+          if (operator === 'OPENED_ANY') {
+            conditionFilters.push({
+              trackingEvents: { some: { type: 'OPENED' } },
+            });
+          } else if (operator === 'CLICKED_ANY') {
+            conditionFilters.push({
+              trackingEvents: { some: { type: 'CLICKED' } },
+            });
+          } else if (operator === 'OPENED_CAMPAIGN' && value) {
+            conditionFilters.push({
+              trackingEvents: { some: { type: 'OPENED', campaignId: value } },
+            });
+          } else if (operator === 'NOT_OPENED_CAMPAIGN' && value) {
+            conditionFilters.push({
+              trackingEvents: { none: { type: 'OPENED', campaignId: value } },
+            });
+          } else if (operator === 'CLICKED_CAMPAIGN' && value) {
+            conditionFilters.push({
+              trackingEvents: { some: { type: 'CLICKED', campaignId: value } },
+            });
+          }
+          break;
+        }
+
+        case 'customField': {
+          const key = (condition as any).customFieldKey?.trim();
+          if (key) {
+            if (operator === 'IS_EMPTY') {
+              conditionFilters.push({
+                OR: [
+                  { customFields: { equals: Prisma.DbNull } },
+                  { customFields: { path: [key], equals: Prisma.JsonNull } },
+                ],
+              });
+            } else if (operator === 'IS_NOT_EMPTY') {
+              conditionFilters.push({
+                NOT: { customFields: { equals: Prisma.DbNull } },
+                customFields: { path: [key], not: Prisma.JsonNull },
+              });
+            } else if (operator === 'EQUALS' && value) {
+              conditionFilters.push({
+                customFields: { path: [key], equals: value },
+              });
+            } else if (operator === 'NOT_EQUALS' && value) {
+              conditionFilters.push({
+                NOT: { customFields: { path: [key], equals: value } },
+              });
+            } else if (operator === 'CONTAINS' && value) {
+              conditionFilters.push({
+                customFields: { path: [key], string_contains: value },
+              });
+            }
+          }
+          break;
+        }
+
         default:
           break;
       }
@@ -151,6 +245,33 @@ export class SegmentsService {
     return {
       AND: [baseWhere, ...conditionFilters],
     };
+  }
+
+  private buildNullableTextCondition(
+    field: 'phone',
+    operator: string,
+    value: string,
+  ): Prisma.ContactWhereInput | null {
+    switch (operator) {
+      case 'EQUALS':
+        return { [field]: { equals: value, mode: 'insensitive' } };
+      case 'NOT_EQUALS':
+        return { NOT: { [field]: { equals: value, mode: 'insensitive' } } };
+      case 'CONTAINS':
+        return { [field]: { contains: value, mode: 'insensitive' } };
+      case 'NOT_CONTAINS':
+        return { NOT: { [field]: { contains: value, mode: 'insensitive' } } };
+      case 'STARTS_WITH':
+        return { [field]: { startsWith: value, mode: 'insensitive' } };
+      case 'ENDS_WITH':
+        return { [field]: { endsWith: value, mode: 'insensitive' } };
+      case 'IS_EMPTY':
+        return { OR: [{ [field]: null }, { [field]: '' }] };
+      case 'IS_NOT_EMPTY':
+        return { AND: [{ [field]: { not: null } }, { [field]: { not: '' } }] };
+      default:
+        return null;
+    }
   }
 
   async create(accountId: string, dto: CreateSegmentDto) {

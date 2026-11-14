@@ -84,12 +84,16 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   // Form State
   const [subject, setSubject] = useState(template.subject);
   const [previewText, setPreviewText] = useState(template.previewText || "");
+  const [textContent, setTextContent] = useState(template.textContent || "");
   const [content, setContent] = useState(template.content);
 
   // Original tracking for dirty state
   const [initialSubject, setInitialSubject] = useState(template.subject);
   const [initialPreviewText, setInitialPreviewText] = useState(
     template.previewText || "",
+  );
+  const [initialTextContent, setInitialTextContent] = useState(
+    template.textContent || "",
   );
   const [initialContent, setInitialContent] = useState(template.content);
 
@@ -108,15 +112,18 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   const isDirty =
     subject !== initialSubject ||
     previewText !== initialPreviewText ||
+    textContent !== initialTextContent ||
     content !== initialContent;
 
   // Sync state if template prop changes
   useEffect(() => {
     setSubject(template.subject);
     setPreviewText(template.previewText || "");
+    setTextContent(template.textContent || "");
     setContent(template.content);
     setInitialSubject(template.subject);
     setInitialPreviewText(template.previewText || "");
+    setInitialTextContent(template.textContent || "");
     setInitialContent(template.content);
     setErrors({});
   }, [template]);
@@ -134,6 +141,11 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       newErrors.previewText = "Preview text must be less than 200 characters.";
     }
 
+    if (textContent.length > 250_000) {
+      newErrors.textContent =
+        "Plain text fallback exceeds maximum size (250,000 characters).";
+    }
+
     if (!content.trim()) {
       newErrors.content = "Email HTML content is required.";
     } else if (content.length > 500_000) {
@@ -143,7 +155,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [subject, previewText, content]);
+  }, [subject, previewText, textContent, content]);
 
   const handleSave = useCallback(async () => {
     if (isArchived) {
@@ -163,6 +175,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
       const res = await updateTemplate(template.id, {
         subject: subject.trim(),
         previewText: previewText.trim() || null,
+        textContent: textContent.trim() || null,
         content,
       });
 
@@ -170,6 +183,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         toast.success("Template saved successfully.");
         setInitialSubject(subject.trim());
         setInitialPreviewText(previewText.trim());
+        setInitialTextContent(textContent.trim());
         setInitialContent(content);
         router.refresh();
       } else {
@@ -185,6 +199,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     validate,
     subject,
     previewText,
+    textContent,
     content,
     template.id,
     router,
@@ -229,6 +244,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     if (!isDirty) return;
     setSubject(initialSubject);
     setPreviewText(initialPreviewText);
+    setTextContent(initialTextContent);
     setContent(initialContent);
     setErrors({});
     toast.success("Reverted changes to last saved version.");
@@ -406,6 +422,38 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <p className="text-[10px] text-muted-foreground">
                   Snippet displayed beside the subject line in supported email
                   clients.
+                </p>
+              )}
+            </div>
+            {/* Plain Text Fallback */}
+            <div className="space-y-1.5 md:col-span-2 pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="editor-text-content" className="text-sm font-medium">
+                  Plain-Text Alternative{" "}
+                  <span className="text-muted-foreground font-normal">
+                    (optional multipart fallback for spam filters &amp; non-HTML clients)
+                  </span>
+                </Label>
+                <span className="text-[10px] text-muted-foreground">
+                  {textContent.length.toLocaleString()}/250,000 chars
+                </span>
+              </div>
+              <textarea
+                id="editor-text-content"
+                rows={3}
+                value={textContent}
+                onChange={(e) => {
+                  setTextContent(e.target.value);
+                  if (errors.textContent)
+                    setErrors((prev) => ({ ...prev, textContent: "" }));
+                }}
+                placeholder="Leave blank to auto-generate plain text from HTML on send, or provide custom plain-text copy..."
+                disabled={isSaving || isArchived}
+                className={`w-full rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.textContent ? "border-destructive ring-destructive" : "border-input"}`}
+              />
+              {errors.textContent && (
+                <p className="text-[11px] font-medium text-destructive">
+                  {errors.textContent}
                 </p>
               )}
             </div>

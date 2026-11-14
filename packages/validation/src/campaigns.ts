@@ -28,6 +28,7 @@ export const createCampaignSchema = z.object({
     .max(500, "Description must be less than 500 characters")
     .optional()
     .nullable(),
+  senderIdentityId: z.string().optional().nullable(),
 });
 
 export const updateCampaignSchema = z.object({
@@ -44,6 +45,7 @@ export const updateCampaignSchema = z.object({
     .optional()
     .nullable(),
   status: campaignStatusSchema.optional(),
+  senderIdentityId: z.string().optional().nullable(),
 });
 
 export const queryCampaignsSchema = z.object({
@@ -81,6 +83,9 @@ export const audienceDefinitionSchema = z
     listIds: z.array(z.string()).default([]),
     tagIds: z.array(z.string()).default([]),
     segmentIds: z.array(z.string()).default([]),
+    exclusionListIds: z.array(z.string()).optional().default([]),
+    exclusionTagIds: z.array(z.string()).optional().default([]),
+    exclusionSegmentIds: z.array(z.string()).optional().default([]),
   })
   .refine(
     (data) =>
@@ -99,6 +104,9 @@ export const previewCampaignAudienceSchema = z.object({
   listIds: z.array(z.string()).optional().default([]),
   tagIds: z.array(z.string()).optional().default([]),
   segmentIds: z.array(z.string()).optional().default([]),
+  exclusionListIds: z.array(z.string()).optional().default([]),
+  exclusionTagIds: z.array(z.string()).optional().default([]),
+  exclusionSegmentIds: z.array(z.string()).optional().default([]),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),
   search: z.string().optional(),
@@ -120,6 +128,7 @@ export const updateCampaignContentSchema = z.object({
     .nullable(),
   builderContent: builderContentSchema.optional().nullable(),
   htmlContent: z.string().max(500_000).optional().nullable(),
+  textContent: z.string().max(250_000).optional().nullable(),
   editorMode: templateTypeSchema.optional(),
 });
 
@@ -130,10 +139,14 @@ export const selectCampaignTemplateSchema = z.object({
 
 export interface AudienceSnapshot {
   recipientCount: number;
+  excludedCount?: number;
   resolvedAt: string;
   selectedLists: string[];
   selectedTags: string[];
   selectedSegments: string[];
+  excludedLists?: string[];
+  excludedTags?: string[];
+  excludedSegments?: string[];
 }
 
 export const sendTestEmailSchema = z.object({

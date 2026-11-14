@@ -5,6 +5,7 @@ model Template {
   subject        String
   previewText    String?
   content        String
+  textContent    String?
   builderContent Json?
   type           TemplateType   @default(HTML)
   status         TemplateStatus @default(DRAFT)

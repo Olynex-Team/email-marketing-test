@@ -58,6 +58,13 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
   const [scheduleDate, setScheduleDate] = useState("");
   const [scheduleTime, setScheduleTime] = useState("");
+  const [scheduleTimezone, setScheduleTimezone] = useState<string>(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch {
+      return "UTC";
+    }
+  });
 
   // Progress State
   const [progress, setProgress] = useState<CampaignProgress | null>(null);
@@ -159,12 +166,48 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
       return;
     }
 
-    const scheduledAt = new Date(
-      `${scheduleDate}T${scheduleTime}`,
-    ).toISOString();
+    let scheduledAt: string;
+    try {
+      const [year = 1970, month = 1, day = 1] = scheduleDate
+        .split("-")
+        .map(Number);
+      const [hour = 0, minute = 0] = scheduleTime.split(":").map(Number);
+      const utcGuess = Date.UTC(year, month - 1, day, hour, minute, 0);
+      const getOffsetMs = (utcMs: number) => {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: scheduleTimezone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hourCycle: "h23",
+        }).formatToParts(new Date(utcMs));
+        const val = (t: string) =>
+          Number(parts.find((p) => p.type === t)?.value || 0);
+        const asUtc = Date.UTC(
+          val("year"),
+          val("month") - 1,
+          val("day"),
+          val("hour"),
+          val("minute"),
+          val("second"),
+        );
+        return asUtc - utcMs;
+      };
+      const offset1 = getOffsetMs(utcGuess);
+      const offset2 = getOffsetMs(utcGuess - offset1);
+      scheduledAt = new Date(utcGuess - offset2).toISOString();
+    } catch {
+      scheduledAt = new Date(`${scheduleDate}T${scheduleTime}`).toISOString();
+    }
 
     setIsScheduling(true);
-    const result = await scheduleCampaign(campaign.id, { scheduledAt });
+    const result = await scheduleCampaign(campaign.id, {
+      scheduledAt,
+      timezone: scheduleTimezone,
+    });
     setIsScheduling(false);
 
     if (result.success) {
@@ -491,6 +534,38 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
                   onChange={(e) => setScheduleTime(e.target.value)}
                   disabled={!isReadyForDelivery || isScheduling}
                 />
+              </div>
+              <div className="space-y-2 flex-1 w-full">
+                <Label htmlFor="timezone">Timezone</Label>
+                <select
+                  id="timezone"
+                  value={scheduleTimezone}
+                  onChange={(e) => setScheduleTimezone(e.target.value)}
+                  disabled={!isReadyForDelivery || isScheduling}
+                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                >
+                  {Array.from(
+                    new Set([
+                      scheduleTimezone,
+                      "UTC",
+                      "America/New_York",
+                      "America/Chicago",
+                      "America/Denver",
+                      "America/Los_Angeles",
+                      "Europe/London",
+                      "Europe/Berlin",
+                      "Asia/Dubai",
+                      "Asia/Dhaka",
+                      "Asia/Singapore",
+                      "Asia/Tokyo",
+                      "Australia/Sydney",
+                    ]),
+                  ).map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz}
+                    </option>
+                  ))}
+                </select>
               </div>
               <Button
                 variant="secondary"

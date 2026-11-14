@@ -7,6 +7,9 @@ model Form {
   fields          Json
   behavior        Json?
   successSettings Json?
+  branding        Json?
+  embedSettings   Json?
+  doubleOptIn     Boolean    @default(false)
   listId          String?
   tags            String[]   @default([])
   status          FormStatus @default(ACTIVE)

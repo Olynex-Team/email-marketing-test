@@ -242,6 +242,9 @@ export default function ImportContactsPage() {
                               {field.label}
                             </option>
                           ))}
+                          <option value={`customFields.${header.trim().replace(/\s+/g, "_")}`}>
+                            Custom Field ({header.trim().replace(/\s+/g, "_")})
+                          </option>
                         </select>
                       </TableCell>
                     </TableRow>

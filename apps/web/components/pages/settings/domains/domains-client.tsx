@@ -36,6 +36,7 @@ import {
   verifyDomain,
   getDnsRecords,
   checkDns,
+  configureMailFrom,
   type DomainItem,
   type DomainDnsRecord,
   type DomainPurpose,
@@ -67,6 +68,46 @@ export function DomainsClient({
   const [dnsRecords, setDnsRecords] = useState<DomainDnsRecord[]>([]);
   const [isLoadingRecords, setIsLoadingRecords] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isConfiguringMailFrom, setIsConfiguringMailFrom] = useState(false);
+
+  const handleConfigureMailFrom = async () => {
+    if (!selectedDomain) return;
+    setIsConfiguringMailFrom(true);
+    try {
+      const res = await configureMailFrom(selectedDomain.id);
+      const updated = (res.data?.domain ?? {
+        ...selectedDomain,
+        mailFromDomain:
+          res.data?.mailFromDomain ?? `mail.${selectedDomain.domain}`,
+        mailFromStatus: res.data?.mailFromStatus ?? "PENDING",
+      }) as DomainItem;
+      setDomains((prev) =>
+        prev.map((d) => (d.id === updated.id ? updated : d)),
+      );
+      setSelectedDomain(updated);
+      const dnsRes = await getDnsRecords(updated.id);
+      if (dnsRes.success && dnsRes.data) {
+        setDnsRecords(dnsRes.data);
+      }
+      toast({
+        title: "Custom MAIL FROM configured",
+        description:
+          "Add the generated MX and SPF TXT records at your DNS provider, then re-verify.",
+      });
+      router.refresh();
+    } catch (err: unknown) {
+      toast({
+        title: "Configuration failed",
+        description:
+          err instanceof Error
+            ? err.message
+            : "Unable to configure Custom MAIL FROM.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsConfiguringMailFrom(false);
+    }
+  };
   const [isCheckingDns, setIsCheckingDns] = useState(false);
 
   // Copy state
@@ -457,6 +498,13 @@ export function DomainsClient({
                           Tracking: {auth.tracking}
                         </span>
                       )}
+                      {domain.mailFromDomain && (
+                        <span
+                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${domain.mailFromStatus === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                        >
+                          MAIL FROM: {domain.mailFromStatus || "PENDING"}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -539,6 +587,15 @@ export function DomainsClient({
                   Tracking
                 </label>
               </div>
+              {selectedPurposes.includes("SENDING") &&
+                selectedPurposes.includes("TRACKING") && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    Tip: Tracking requires a CNAME on this exact hostname, which
+                    DNS providers reject if MX or TXT (Sending) records also
+                    live on it. Use a separate subdomain (e.g. track.domain.com)
+                    for Tracking.
+                  </p>
+                )}
             </div>
 
             <div className="space-y-2">
@@ -627,6 +684,33 @@ export function DomainsClient({
                   </p>
                 </div>
               )}
+
+              <div className="p-4 border rounded-lg bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground">
+                    Custom MAIL FROM (Bounce &amp; SPF Alignment)
+                  </h4>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {selectedDomain?.mailFromDomain
+                      ? `Bounce domain: ${selectedDomain.mailFromDomain} (${selectedDomain.mailFromStatus || "PENDING"})`
+                      : "Enable a dedicated bounce subdomain (e.g. bounce." + (selectedDomain?.domain || "domain.com") + ") for strict DMARC SPF alignment."}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={handleConfigureMailFrom}
+                  disabled={isConfiguringMailFrom || !selectedDomain}
+                >
+                  {isConfiguringMailFrom && (
+                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  )}
+                  {selectedDomain?.mailFromDomain
+                    ? "Re-sync MAIL FROM"
+                    : "Configure MAIL FROM"}
+                </Button>
+              </div>
 
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">

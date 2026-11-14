@@ -836,9 +836,12 @@ export function CampaignEmailBuilder({
                   )}
                 </div>
 
-                <div
-                  className="w-full bg-white text-zinc-900 border rounded-b-xl overflow-hidden shadow-md"
-                  dangerouslySetInnerHTML={{ __html: generatedHtml }}
+                <iframe
+                  srcDoc={generatedHtml}
+                  title="Live Responsive Email Preview"
+                  className="w-full bg-white border rounded-b-xl overflow-hidden shadow-md"
+                  style={{ minHeight: "620px" }}
+                  sandbox="allow-same-origin"
                 />
               </div>
             )}

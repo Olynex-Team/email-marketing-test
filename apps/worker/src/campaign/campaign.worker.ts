@@ -101,12 +101,12 @@ export class CampaignWorker extends WorkerHost {
       totalSuppressed += suppressedRecipientIds.length;
       totalValid += validRecipientIds.length;
 
-      // Mark suppressed recipients as FAILED (Suppressed)
+      // Mark suppressed recipients as SUPPRESSED
       if (suppressedRecipientIds.length > 0) {
         await prisma.campaignRecipient.updateMany({
           where: { id: { in: suppressedRecipientIds } },
           data: {
-            deliveryStatus: "FAILED",
+            deliveryStatus: "SUPPRESSED",
             failureReason: "Suppressed before sending",
             failedAt: now,
           },
@@ -159,7 +159,11 @@ export class CampaignWorker extends WorkerHost {
             return {
               name: EmailJobActions.SEND_CAMPAIGN_EMAIL,
               data: payload,
-              opts: { jobId: id }, // deterministic Job ID prevents duplicate dispatch
+              opts: {
+                jobId: id, // deterministic Job ID prevents duplicate dispatch
+                attempts: 3,
+                backoff: { type: "exponential", delay: 5000 },
+              },
             };
           });
 

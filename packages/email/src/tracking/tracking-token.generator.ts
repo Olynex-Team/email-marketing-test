@@ -10,11 +10,20 @@ export class TrackingTokenGenerator {
   private readonly secret: string;
 
   constructor(secret?: string) {
-    // In production, this should be provided via environment variables
-    this.secret =
-      secret ||
-      process.env.TRACKING_SIGNING_SECRET ||
-      "default_dev_secret_key_change_me";
+    const resolvedSecret =
+      secret || process.env.TRACKING_SIGNING_SECRET;
+
+    if (!resolvedSecret) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(
+          'TRACKING_SIGNING_SECRET environment variable is required in production',
+        );
+      }
+      // Allow a dev-only fallback for local development
+      this.secret = 'default_dev_secret_key_change_me';
+    } else {
+      this.secret = resolvedSecret;
+    }
   }
 
   /**

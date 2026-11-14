@@ -10,6 +10,7 @@ export interface Template {
   subject: string;
   previewText: string | null;
   content: string;
+  textContent?: string | null;
   builderContent?: BuilderContent | null;
   type: TemplateType;
   status: TemplateStatus;

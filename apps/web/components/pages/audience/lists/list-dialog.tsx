@@ -52,7 +52,7 @@ export function ListDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError("ListT name is required");
+      setError("List name is required");
       return;
     }
 
@@ -73,7 +73,7 @@ export function ListDialog({
           return;
         }
 
-        toast.success("ListT updated successfully");
+        toast.success("List updated successfully");
       } else {
         const res = await createList({
           name: name.trim(),
@@ -87,7 +87,7 @@ export function ListDialog({
           return;
         }
 
-        toast.success("ListT created successfully");
+        toast.success("List created successfully");
       }
 
       onSuccess();
@@ -106,7 +106,7 @@ export function ListDialog({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit ListT" : "Create ListT"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Edit List" : "Create List"}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Update list details and subscriber preferences."
@@ -186,7 +186,7 @@ export function ListDialog({
                   : "Creating..."
                 : isEditing
                   ? "Save Changes"
-                  : "Create ListT"}
+                  : "Create List"}
             </Button>
           </DialogFooter>
         </form>

@@ -7,9 +7,11 @@ import {
 import { prisma, Prisma } from '@repo/database';
 import {
   generateEmailHtml,
+  generatePlainTextFromBuilder,
   getDefaultStarterBuilderContent,
   type BuilderContent,
 } from '@repo/validation';
+import { htmlToPlainText } from '@repo/email';
 import type {
   CreateTemplateDto,
   UpdateTemplateDto,
@@ -34,6 +36,7 @@ export class TemplatesService {
       );
     }
 
+    const dtoAny = dto as CreateTemplateDto & { textContent?: string };
     return prisma.template.create({
       data: {
         accountId,
@@ -41,6 +44,8 @@ export class TemplatesService {
         subject: dto.subject,
         previewText: dto.previewText || null,
         content: dto.content,
+        textContent:
+          dtoAny.textContent ?? (dto.content ? htmlToPlainText(dto.content) : null),
         type: dto.type ?? 'HTML',
       },
     });
@@ -159,14 +164,18 @@ export class TemplatesService {
       );
     }
 
-    // Generate responsive HTML from builder JSON
-    const generatedHtml = generateEmailHtml(dto.builderContent);
+    // Generate responsive HTML & plain-text from builder JSON
+    const generatedHtml = generateEmailHtml(dto.builderContent, {
+      previewText: template.previewText ?? undefined,
+    });
+    const generatedText = generatePlainTextFromBuilder(dto.builderContent);
 
     const updated = await prisma.template.update({
       where: { id },
       data: {
         builderContent: dto.builderContent as unknown as Prisma.InputJsonValue,
         content: generatedHtml,
+        textContent: generatedText || null,
         type: 'BUILDER',
       },
     });
@@ -220,6 +229,14 @@ export class TemplatesService {
       }
     }
 
+    const dtoAny = dto as UpdateTemplateDto & { textContent?: string };
+    const generatedText =
+      dtoAny.textContent !== undefined
+        ? dtoAny.textContent
+        : dto.content !== undefined
+          ? htmlToPlainText(dto.content)
+          : undefined;
+
     return prisma.template.update({
       where: { id },
       data: {
@@ -229,6 +246,7 @@ export class TemplatesService {
           ? { previewText: dto.previewText }
           : {}),
         ...(dto.content !== undefined ? { content: dto.content } : {}),
+        ...(generatedText !== undefined ? { textContent: generatedText } : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
       },
     });
@@ -291,6 +309,8 @@ export class TemplatesService {
         subject: template.subject,
         previewText: template.previewText,
         content: template.content,
+        textContent: (template as any).textContent ?? null,
+        builderContent: template.builderContent ?? Prisma.DbNull,
         type: template.type,
         status: 'DRAFT',
       },

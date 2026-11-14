@@ -99,19 +99,65 @@ export class TrackingWorker extends WorkerHost {
           },
         });
 
-        // If contactId is present, evaluate suppression & automation triggers
+        // If contactId is present, evaluate engagement, status, suppression & automation triggers
         if (contactId && accountId) {
-          // Automatic suppression
-          if (
-            ["HARD_BOUNCE", "COMPLAINT", "UNSUBSCRIBED"].includes(rawEvent.type)
-          ) {
+          if (["OPENED", "CLICKED", "REPLIED"].includes(rawEvent.type)) {
+            await prisma.contact.updateMany({
+              where: { id: contactId, accountId },
+              data: {
+                lastEngagedAt: rawEvent.occurredAt
+                  ? new Date(rawEvent.occurredAt)
+                  : new Date(),
+              },
+            });
+          }
+
+          let suppressionReason: SuppressionReason | null = null;
+          let contactStatus: "BOUNCED" | "COMPLAINED" | "UNSUBSCRIBED" | null =
+            null;
+
+          if (["BOUNCED", "HARD_BOUNCE"].includes(rawEvent.type)) {
+            suppressionReason = SuppressionReason.HARD_BOUNCE;
+            contactStatus = "BOUNCED";
+          } else if (["COMPLAINED", "SPAM"].includes(rawEvent.type)) {
+            suppressionReason = SuppressionReason.COMPLAINT;
+            contactStatus = "COMPLAINED";
+          } else if (rawEvent.type === "UNSUBSCRIBED") {
+            suppressionReason = SuppressionReason.UNSUBSCRIBED;
+            contactStatus = "UNSUBSCRIBED";
+          } else if (rawEvent.type === "SOFT_BOUNCE") {
+            const thirtyDaysAgo = new Date(
+              Date.now() - 30 * 24 * 60 * 60 * 1000,
+            );
+            const recentSoftBounces = await prisma.trackingEvent.count({
+              where: {
+                accountId,
+                contactId,
+                type: "SOFT_BOUNCE",
+                occurredAt: { gte: thirtyDaysAgo },
+              },
+            });
+            if (recentSoftBounces >= 3) {
+              suppressionReason = SuppressionReason.HARD_BOUNCE;
+              contactStatus = "BOUNCED";
+            }
+          }
+
+          if (contactStatus) {
+            await prisma.contact.updateMany({
+              where: { id: contactId, accountId },
+              data: { status: contactStatus },
+            });
+          }
+
+          if (suppressionReason) {
             const email = await this.resolveContactEmail(contactId);
             if (email) {
               await this.upsertSuppression(
                 accountId,
                 email,
                 contactId,
-                rawEvent.type as SuppressionReason,
+                suppressionReason,
               );
             }
           }

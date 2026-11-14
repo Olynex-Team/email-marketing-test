@@ -23,6 +23,8 @@ export interface DomainItem {
   failureReason: string | null;
   spfStatus: string | null;
   dmarcStatus: string | null;
+  mailFromDomain?: string | null;
+  mailFromStatus?: string | null;
   dnsRecords?: DomainDnsRecord[];
   createdAt: string;
   updatedAt: string;
@@ -165,6 +167,26 @@ export async function checkDns(
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "Failed to check DNS";
+    throw new Error(message);
+  }
+}
+
+export async function configureMailFrom(
+  id: string,
+  subdomain?: string,
+): Promise<{ success: boolean; data: any }> {
+  try {
+    const result = await serverFetch<any>(`/domains/${id}/mail-from`, {
+      method: "POST",
+      body: { subdomain: subdomain || "bounce" },
+    });
+    revalidatePath("/settings/domains");
+    return { success: true, data: result };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to configure Custom MAIL FROM";
     throw new Error(message);
   }
 }

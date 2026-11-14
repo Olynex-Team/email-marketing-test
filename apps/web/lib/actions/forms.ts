@@ -14,6 +14,8 @@ export async function createForm(formData: {
   fields: FormField[];
   listId?: string | null;
   tags?: string[];
+  doubleOptIn?: boolean;
+  successSettings?: { message?: string; redirectUrl?: string };
 }) {
   try {
     const data = await serverFetch<Form>("/forms", {
@@ -42,6 +44,8 @@ export async function updateForm(
     listId?: string | null;
     tags?: string[];
     status?: "ACTIVE" | "ARCHIVED";
+    doubleOptIn?: boolean;
+    successSettings?: { message?: string; redirectUrl?: string };
   },
 ) {
   try {
@@ -100,10 +104,16 @@ export async function getFormOptions() {
 
 export interface PublicForm {
   id: string;
+  publicId?: string | null;
   name: string;
   description: string | null;
   fields: FormField[];
   status: "ACTIVE" | "ARCHIVED";
+  doubleOptIn?: boolean;
+  successSettings?: {
+    message?: string;
+    redirectUrl?: string;
+  } | null;
 }
 
 export async function getPublicForm(formId: string) {
@@ -131,20 +141,25 @@ export async function submitPublicFormAction(
     lastName?: string | null;
     phone?: string | null;
     company?: string | null;
+    honeypot?: string | null;
   },
 ) {
   try {
-    const data = await serverFetch<{ success: boolean; message: string }>(
-      `/public/forms/${formId}/submit`,
-      {
-        method: "POST",
-        body: payload,
-      },
-    );
+    const data = await serverFetch<{
+      success: boolean;
+      message: string;
+      doubleOptInPending?: boolean;
+      redirectUrl?: string | null;
+    }>(`/public/forms/${formId}/submit`, {
+      method: "POST",
+      body: payload,
+    });
 
     return {
       success: true,
       message: data.message || "Thank you for subscribing!",
+      doubleOptInPending: data.doubleOptInPending,
+      redirectUrl: data.redirectUrl ?? null,
     };
   } catch (error: unknown) {
     const message =

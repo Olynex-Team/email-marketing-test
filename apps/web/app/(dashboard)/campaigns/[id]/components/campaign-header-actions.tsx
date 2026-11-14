@@ -44,6 +44,7 @@ import {
   cancelCampaign,
   retryCampaign,
 } from "../../../../../lib/actions/campaigns";
+import { resendUnopenedCampaign } from "../../../../../lib/actions/campaigns";
 import { CampaignDialog } from "../../../../../components/pages/campaigns/campaign-dialog";
 import type { Campaign } from "../../types";
 
@@ -66,6 +67,38 @@ export function CampaignHeaderActions({
   const canResume = campaign.status === "PAUSED";
   const canCancel =
     campaign.status === "SCHEDULED" || campaign.status === "QUEUED";
+  const [isResendUnopenedOpen, setIsResendUnopenedOpen] = useState(false);
+
+  const canResendUnopened = campaign.status === "COMPLETED";
+
+  const handleResendUnopenedConfirm = async () => {
+    setIsLoading(true);
+    try {
+      const res = await resendUnopenedCampaign(campaign.id);
+      if (res.success) {
+        const count = res.data?.queuedCount ?? res.data?.retriedCount;
+        toast.success(
+          res.data?.message ||
+            (typeof count === "number"
+              ? `Queued follow-up resend to ${count} unopened recipient(s).`
+              : "Follow-up resend to unopened recipients initiated."),
+        );
+        setIsResendUnopenedOpen(false);
+        if (res.data?.newCampaignId) {
+          router.push(`/campaigns/${res.data.newCampaignId}`);
+        } else {
+          router.refresh();
+        }
+      } else {
+        toast.error(
+          res.error || "Failed to resend campaign to unopened recipients.",
+        );
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const canRetry =
     campaign.status === "COMPLETED" ||
     campaign.status === "FAILED" ||
@@ -279,7 +312,16 @@ export function CampaignHeaderActions({
             <span className="sr-only">Campaign Actions</span>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-48">
+          {canResendUnopened && (
+            <DropdownMenuItem
+              onClick={() => setIsResendUnopenedOpen(true)}
+              className="cursor-pointer"
+            >
+              <RefreshCcw className="h-3.5 w-3.5 mr-2" />
+              Resend to Unopened
+            </DropdownMenuItem>
+          )}
           {canRetry && (
             <DropdownMenuItem
               onClick={() => setIsRetryOpen(true)}
@@ -351,6 +393,38 @@ export function CampaignHeaderActions({
                 </>
               ) : (
                 "Cancel Campaign"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Resend to Unopened Confirmation Alert Dialog */}
+      <AlertDialog
+        open={isResendUnopenedOpen}
+        onOpenChange={setIsResendUnopenedOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Resend to Unopened Recipients</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will create a follow-up send targeting recipients from &quot;
+              {campaign.name}&quot; who received the email but have not opened it yet.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isLoading}>Back</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleResendUnopenedConfirm}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Resending...
+                </>
+              ) : (
+                "Resend to Unopened"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

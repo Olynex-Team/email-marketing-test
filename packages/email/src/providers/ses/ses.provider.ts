@@ -4,8 +4,10 @@ import {
   GetAccountCommand,
   CreateEmailIdentityCommand,
   GetEmailIdentityCommand,
+  PutEmailIdentityMailFromAttributesCommand,
 } from "@aws-sdk/client-sesv2";
 import type {
+  DomainDnsRecord,
   EmailProvider,
   EmailSendOptions,
   EmailSendResult,
@@ -13,6 +15,7 @@ import type {
   VerifySenderIdentityResult,
 } from "../email-provider.interface";
 import type { AwsSesCredentials } from "../../types";
+import { htmlToPlainText } from "../../utils/email-content.utils";
 
 export class AwsSesProvider implements EmailProvider {
   private readonly client: SESv2Client;
@@ -49,14 +52,39 @@ export class AwsSesProvider implements EmailProvider {
     };
   }
 
-  async getExpectedDnsRecords(domain: string) {
+  async getExpectedDnsRecords(
+    domain: string,
+    mailFromSubdomain = "bounce",
+  ): Promise<DomainDnsRecord[]> {
+    const buildMailFromRecords = (sub: string): DomainDnsRecord[] => {
+      const fqdn = `${sub}.${domain}`;
+      return [
+        {
+          type: "MX",
+          hostname: fqdn,
+          value: `10 feedback-smtp.${this.credentials.region}.amazonses.com`,
+          purpose: "MAIL_FROM",
+          required: false,
+          status: "PENDING",
+        },
+        {
+          type: "TXT",
+          hostname: fqdn,
+          value: '"v=spf1 include:amazonses.com ~all"',
+          purpose: "MAIL_FROM",
+          required: false,
+          status: "PENDING",
+        },
+      ];
+    };
+
     try {
       const getCommand = new GetEmailIdentityCommand({
         EmailIdentity: domain,
       });
       const identity = await this.client.send(getCommand);
 
-      const records = [];
+      const records: DomainDnsRecord[] = [];
 
       if (identity.DkimAttributes?.Tokens) {
         for (const token of identity.DkimAttributes.Tokens) {
@@ -71,19 +99,25 @@ export class AwsSesProvider implements EmailProvider {
         }
       }
 
+      const activeMailFrom = identity.MailFromAttributes?.MailFromDomain;
+      const effectiveSubdomain =
+        activeMailFrom && activeMailFrom.endsWith(`.${domain}`)
+          ? activeMailFrom.slice(0, activeMailFrom.length - domain.length - 1)
+          : mailFromSubdomain;
+      records.push(...buildMailFromRecords(effectiveSubdomain));
+
       return records;
     } catch (getErr: any) {
       if (
         getErr.name === "NotFoundException" ||
         getErr.$metadata?.httpStatusCode === 404
       ) {
-        // If it doesn't exist, try to create it so we can get DKIM tokens
         const createCommand = new CreateEmailIdentityCommand({
           EmailIdentity: domain,
         });
         const created = await this.client.send(createCommand);
 
-        const records = [];
+        const records: DomainDnsRecord[] = [];
         if (created.DkimAttributes?.Tokens) {
           for (const token of created.DkimAttributes.Tokens) {
             records.push({
@@ -96,14 +130,71 @@ export class AwsSesProvider implements EmailProvider {
             });
           }
         }
+        records.push(...buildMailFromRecords(mailFromSubdomain));
         return records;
       }
       throw getErr;
     }
   }
 
+  /**
+   * Configures an AWS SES Custom MAIL FROM subdomain for strict SPF alignment.
+   */
+  /**
+   * Configure a Custom MAIL FROM subdomain for the SES domain identity.
+   * Accepts either a bare DNS label (e.g. "bounce") or a full subdomain FQDN.
+   */
+  async configureMailFrom(domain: string, mailFromSubdomain = "bounce") {
+    const normalizedDomain = domain.trim().toLowerCase().replace(/\.$/, "");
+    const normalizedInput = (mailFromSubdomain || "bounce").trim().toLowerCase().replace(/\.$/, "");
+    const domainSuffix = `.${normalizedDomain}`;
+    const rawSub = normalizedInput.endsWith(domainSuffix)
+      ? normalizedInput.slice(0, -domainSuffix.length)
+      : normalizedInput;
+    const cleanSub =
+      rawSub.replace(/[^a-z0-9-]/g, "").replace(/^-+|-+$/g, "") || "bounce";
+    const mailFromDomain = `${cleanSub}.${normalizedDomain}`;
+    try {
+      await this.client.send(
+        new PutEmailIdentityMailFromAttributesCommand({
+          EmailIdentity: normalizedDomain,
+          MailFromDomain: mailFromDomain,
+          BehaviorOnMxFailure: "USE_DEFAULT_VALUE",
+        }),
+      );
+      const records = await this.getExpectedDnsRecords(normalizedDomain, cleanSub);
+      return {
+        success: true,
+        mailFromDomain,
+        records: records.filter((r) => r.purpose === "MAIL_FROM"),
+      };
+    } catch (error) {
+      return {
+        success: false,
+        mailFromDomain,
+        error: error instanceof Error ? error.message : "Failed to configure Custom MAIL FROM",
+      };
+    }
+  }
+
+  /**
+   * Fetches live SES verification, DKIM, and MAIL FROM attributes for a domain.
+   */
+  async getDomainStatus(domain: string) {
+    const identity = await this.client.send(
+      new GetEmailIdentityCommand({ EmailIdentity: domain }),
+    );
+    return {
+      verifiedForSending: Boolean(identity.VerifiedForSendingStatus),
+      dkimStatus: identity.DkimAttributes?.Status || "PENDING",
+      mailFromDomain: identity.MailFromAttributes?.MailFromDomain,
+      mailFromStatus: identity.MailFromAttributes?.MailFromDomainStatus,
+    };
+  }
+
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
+      const plainText = options.text?.trim() || htmlToPlainText(options.html);
       const command = new SendEmailCommand({
         FromEmailAddress: options.from || "noreply@example.com",
         Destination: {
@@ -121,6 +212,14 @@ export class AwsSesProvider implements EmailProvider {
                 Data: options.html,
                 Charset: "UTF-8",
               },
+              ...(plainText
+                ? {
+                    Text: {
+                      Data: plainText,
+                      Charset: "UTF-8",
+                    },
+                  }
+                : {}),
             },
             Headers: options.headers
               ? Object.entries(options.headers).map(([Name, Value]) => ({
@@ -176,6 +275,34 @@ export class AwsSesProvider implements EmailProvider {
     email: string,
   ): Promise<VerifySenderIdentityResult> {
     try {
+      // 0. If the parent domain is already verified for sending in AWS SES,
+      // all addresses under that domain are authorized without a confirmation link.
+      const domain = email.includes("@")
+        ? email.substring(email.lastIndexOf("@") + 1).trim().toLowerCase()
+        : "";
+      if (domain) {
+        try {
+          const domainIdentity = await this.client.send(
+            new GetEmailIdentityCommand({
+              EmailIdentity: domain,
+            }),
+          );
+          if (
+            domainIdentity.VerifiedForSendingStatus === true ||
+            domainIdentity.VerificationStatus === "SUCCESS"
+          ) {
+            return {
+              success: true,
+              status: "VERIFIED",
+              message:
+                "Email identity is verified via domain verification in AWS SES.",
+            };
+          }
+        } catch {
+          // Domain not verified or not found; fall back to individual email identity
+        }
+      }
+
       // 1. Check if the identity already exists and check its status
       try {
         const getCommand = new GetEmailIdentityCommand({

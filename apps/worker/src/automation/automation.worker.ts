@@ -9,12 +9,15 @@ import {
 import {
   AUTOMATION_QUEUE_NAME,
   CAMPAIGN_QUEUE_NAME,
+  EMAIL_QUEUE_NAME,
   CampaignJobActions,
   AutomationJobActions,
+  EmailJobActions,
   type EnrollContactJobPayload,
   type ExecuteStepJobPayload,
   type ResumeDelayedStepJobPayload,
   type InitiateCampaignSendPayload,
+  type SendAutomationEmailPayload,
 } from "@repo/queue";
 
 const MAX_EXECUTION_STEPS = 50;
@@ -26,6 +29,7 @@ export class AutomationWorker extends WorkerHost {
   constructor(
     @InjectQueue(AUTOMATION_QUEUE_NAME) private readonly automationQueue: Queue,
     @InjectQueue(CAMPAIGN_QUEUE_NAME) private readonly campaignQueue: Queue,
+    @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
   ) {
     super();
   }
@@ -287,6 +291,34 @@ export class AutomationWorker extends WorkerHost {
   /**
    * Process Condition Node
    */
+  private async resolveTagId(
+    accountId: string,
+    config: Record<string, any>,
+  ): Promise<string | null> {
+    if (config.tagId) return String(config.tagId);
+    const name = config.tagName || config.value;
+    if (!name) return null;
+    const tag = await prisma.tag.findFirst({
+      where: { accountId, name: String(name).trim() },
+      select: { id: true },
+    });
+    return tag?.id || null;
+  }
+
+  private async resolveListId(
+    accountId: string,
+    config: Record<string, any>,
+  ): Promise<string | null> {
+    if (config.listId) return String(config.listId);
+    const name = config.listName || config.value;
+    if (!name) return null;
+    const list = await prisma.list.findFirst({
+      where: { accountId, name: String(name).trim(), deletedAt: null },
+      select: { id: true },
+    });
+    return list?.id || null;
+  }
+
   private async processConditionNode(
     execution: any,
     node: any,
@@ -298,24 +330,55 @@ export class AutomationWorker extends WorkerHost {
 
     try {
       if (subType === "HAS_TAG") {
-        const tagId = config.tagId;
-        branchResult = contact.tags.some((t: any) => t.tagId === tagId);
+        const tagId = await this.resolveTagId(execution.accountId, config);
+        branchResult = Boolean(
+          tagId && contact.tags.some((t: any) => t.tagId === tagId),
+        );
       } else if (subType === "IN_LIST") {
-        const listId = config.listId;
-        branchResult = contact.lists.some((l: any) => l.listId === listId);
+        const listId = await this.resolveListId(execution.accountId, config);
+        branchResult = Boolean(
+          listId && contact.lists.some((l: any) => l.listId === listId),
+        );
+      } else if (subType === "EMAIL_OPENED" || subType === "EMAIL_CLICKED") {
+        const eventType = subType === "EMAIL_CLICKED" ? "CLICKED" : "OPENED";
+        const lookbackHours = Number(config.withinHours || 0);
+        const event = await prisma.trackingEvent.findFirst({
+          where: {
+            accountId: execution.accountId,
+            contactId: contact.id,
+            type: eventType,
+            ...(config.campaignId ? { campaignId: String(config.campaignId) } : {}),
+            ...(lookbackHours > 0
+              ? {
+                  occurredAt: {
+                    gte: new Date(Date.now() - lookbackHours * 60 * 60 * 1000),
+                  },
+                }
+              : {}),
+          },
+          select: { id: true },
+        });
+        branchResult = Boolean(event);
       } else if (subType === "CONTACT_FIELD") {
         const { field, operator, value } = config;
-        const fieldValue = contact[field] || "";
+        const customFields =
+          contact.customFields &&
+          typeof contact.customFields === "object" &&
+          !Array.isArray(contact.customFields)
+            ? (contact.customFields as Record<string, unknown>)
+            : {};
+        const fieldValue =
+          (field ? contact[field] ?? customFields[field] : undefined) ?? "";
         if (operator === "equals")
           branchResult =
-            String(fieldValue).toLowerCase() === String(value).toLowerCase();
+            String(fieldValue).toLowerCase() === String(value ?? "").toLowerCase();
         else if (operator === "not_equals")
           branchResult =
-            String(fieldValue).toLowerCase() !== String(value).toLowerCase();
+            String(fieldValue).toLowerCase() !== String(value ?? "").toLowerCase();
         else if (operator === "contains")
           branchResult = String(fieldValue)
             .toLowerCase()
-            .includes(String(value).toLowerCase());
+            .includes(String(value ?? "").toLowerCase());
         else if (operator === "is_empty") branchResult = !fieldValue;
         else if (operator === "is_not_empty") branchResult = !!fieldValue;
       } else if (subType === "CAMPAIGN_STATUS") {
@@ -327,7 +390,7 @@ export class AutomationWorker extends WorkerHost {
           recipient?.deliveryStatus === (config.expectedStatus || "SENT");
       }
 
-      const branch = branchResult ? "true" : "false";
+      const branch = branchResult ? "yes" : "no";
 
       // Record step audit
       await prisma.workflowExecutionStep.create({
@@ -365,56 +428,86 @@ export class AutomationWorker extends WorkerHost {
     const structuredOutput: Record<string, any> = {};
 
     try {
-      if (subType === "ADD_TAG" && config.tagId) {
-        await prisma.contactTag.upsert({
-          where: {
-            contactId_tagId: {
-              contactId: contact.id,
-              tagId: config.tagId,
+      if (subType === "ADD_TAG") {
+        const tagId = await this.resolveTagId(accountId, config);
+        if (tagId) {
+          await prisma.contactTag.upsert({
+            where: {
+              contactId_tagId: {
+                contactId: contact.id,
+                tagId,
+              },
             },
-          },
-          update: {},
-          create: {
-            contactId: contact.id,
-            tagId: config.tagId,
-          },
-        });
-        structuredOutput.tagId = config.tagId;
-        structuredOutput.action = "TAG_ADDED";
-      } else if (subType === "REMOVE_TAG" && config.tagId) {
-        await prisma.contactTag.deleteMany({
-          where: {
-            contactId: contact.id,
-            tagId: config.tagId,
-          },
-        });
-        structuredOutput.tagId = config.tagId;
-        structuredOutput.action = "TAG_REMOVED";
-      } else if (subType === "ADD_TO_LIST" && config.listId) {
-        await prisma.contactList.upsert({
-          where: {
-            contactId_listId: {
+            update: {},
+            create: {
               contactId: contact.id,
-              listId: config.listId,
+              tagId,
             },
-          },
-          update: {},
-          create: {
-            contactId: contact.id,
-            listId: config.listId,
-          },
-        });
-        structuredOutput.listId = config.listId;
-        structuredOutput.action = "LIST_JOINED";
-      } else if (subType === "REMOVE_FROM_LIST" && config.listId) {
-        await prisma.contactList.deleteMany({
-          where: {
-            contactId: contact.id,
-            listId: config.listId,
-          },
-        });
-        structuredOutput.listId = config.listId;
-        structuredOutput.action = "LIST_LEFT";
+          });
+          structuredOutput.tagId = tagId;
+          structuredOutput.action = "TAG_ADDED";
+        }
+      } else if (subType === "REMOVE_TAG") {
+        const tagId = await this.resolveTagId(accountId, config);
+        if (tagId) {
+          await prisma.contactTag.deleteMany({
+            where: {
+              contactId: contact.id,
+              tagId,
+            },
+          });
+          structuredOutput.tagId = tagId;
+          structuredOutput.action = "TAG_REMOVED";
+        }
+      } else if (subType === "ADD_TO_LIST") {
+        const listId = await this.resolveListId(accountId, config);
+        if (listId) {
+          await prisma.contactList.upsert({
+            where: {
+              contactId_listId: {
+                contactId: contact.id,
+                listId,
+              },
+            },
+            update: {},
+            create: {
+              contactId: contact.id,
+              listId,
+            },
+          });
+          structuredOutput.listId = listId;
+          structuredOutput.action = "LIST_JOINED";
+        }
+      } else if (subType === "REMOVE_FROM_LIST") {
+        const listId = await this.resolveListId(accountId, config);
+        if (listId) {
+          await prisma.contactList.deleteMany({
+            where: {
+              contactId: contact.id,
+              listId,
+            },
+          });
+          structuredOutput.listId = listId;
+          structuredOutput.action = "LIST_LEFT";
+        }
+      } else if (subType === "SEND_EMAIL") {
+        const emailPayload: SendAutomationEmailPayload = {
+          executionId: execution.id,
+          nodeId: node.nodeId,
+          accountId,
+          contactId: contact.id,
+          templateId: config.templateId || undefined,
+          subject: config.subject || undefined,
+          html: config.html || config.body || undefined,
+          senderIdentityId: config.senderIdentityId || undefined,
+        };
+        await this.emailQueue.add(
+          EmailJobActions.SEND_AUTOMATION_EMAIL,
+          emailPayload,
+          { removeOnComplete: true, attempts: 3, backoff: { type: "exponential", delay: 5000 } },
+        );
+        structuredOutput.templateId = config.templateId || null;
+        structuredOutput.action = "AUTOMATION_EMAIL_QUEUED";
       } else if (subType === "SEND_CAMPAIGN" && config.campaignId) {
         // Enqueue campaign send through existing campaign orchestration
         await this.campaignQueue.add(
@@ -466,13 +559,16 @@ export class AutomationWorker extends WorkerHost {
       const targetTime = new Date(config.waitUntil).getTime();
       delayMs = Math.max(0, targetTime - now);
     } else {
-      // Relative Delay
-      const unit = config.delayUnit || "minutes";
-      const val = Number(config.delayValue) || 1;
+      // Relative Delay — supports both (delayValue/delayUnit) and (duration/unit)
+      const unit = String(config.delayUnit || config.unit || "minutes")
+        .toLowerCase()
+        .trim();
+      const val = Math.max(0, Number(config.delayValue ?? config.duration ?? 1));
 
-      if (unit === "minutes") delayMs = val * 60 * 1000;
-      else if (unit === "hours") delayMs = val * 60 * 60 * 1000;
-      else if (unit === "days") delayMs = val * 24 * 60 * 60 * 1000;
+      if (unit === "seconds" || unit === "second") delayMs = val * 1000;
+      else if (unit === "minutes" || unit === "minute") delayMs = val * 60 * 1000;
+      else if (unit === "hours" || unit === "hour") delayMs = val * 60 * 60 * 1000;
+      else if (unit === "days" || unit === "day") delayMs = val * 24 * 60 * 60 * 1000;
       else delayMs = val * 60 * 1000;
     }
 
@@ -589,12 +685,22 @@ export class AutomationWorker extends WorkerHost {
     currentNode: any,
     handle: string,
   ) {
-    const edges = execution.workflowVersion.edges.filter(
-      (e: any) =>
-        (e.sourceNodeId === currentNode.id ||
-          e.sourceNodeId === currentNode.nodeId) &&
-        (!e.sourceHandle || e.sourceHandle === handle || handle === "default"),
-    );
+    const normalizedHandle = handle.toLowerCase();
+    const matchingHandles =
+      normalizedHandle === "true" || normalizedHandle === "yes"
+        ? new Set(["true", "yes"])
+        : normalizedHandle === "false" || normalizedHandle === "no"
+          ? new Set(["false", "no"])
+          : new Set([normalizedHandle]);
+
+    const edges = execution.workflowVersion.edges.filter((e: any) => {
+      const isSourceMatch =
+        e.sourceNodeId === currentNode.id ||
+        e.sourceNodeId === currentNode.nodeId;
+      if (!isSourceMatch) return false;
+      if (!e.sourceHandle || normalizedHandle === "default") return true;
+      return matchingHandles.has(String(e.sourceHandle).toLowerCase());
+    });
 
     if (edges.length === 0) {
       // No further steps -> mark execution COMPLETED

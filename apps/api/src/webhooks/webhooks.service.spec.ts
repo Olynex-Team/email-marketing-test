@@ -92,6 +92,149 @@ describe('WebhooksModule Unit Tests', () => {
   });
 
   describe('1. AwsSesWebhookHandler', () => {
+    const buildSelfSignedCertPem = (
+      privateKey: crypto.KeyObject,
+      publicKey: crypto.KeyObject,
+    ): string => {
+      const lenBytes = (len: number): Buffer => {
+        if (len < 128) return Buffer.from([len]);
+        if (len < 256) return Buffer.from([0x81, len]);
+        return Buffer.from([0x82, (len >> 8) & 0xff, len & 0xff]);
+      };
+      const tlv = (tag: number, content: Buffer): Buffer =>
+        Buffer.concat([Buffer.from([tag]), lenBytes(content.length), content]);
+
+      const oidSha256Rsa = Buffer.from(
+        '300d06092a864886f70d01010b0500',
+        'hex',
+      );
+      const nameCn = Buffer.from(
+        '30133111300f06035504030c08736e732d74657374',
+        'hex',
+      );
+      const validity = Buffer.concat([
+        tlv(0x17, Buffer.from('250101000000Z', 'ascii')),
+        tlv(0x17, Buffer.from('491231235959Z', 'ascii')),
+      ]);
+      const spki = publicKey.export({ type: 'spki', format: 'der' }) as Buffer;
+      const tbs = tlv(
+        0x30,
+        Buffer.concat([
+          tlv(0xa0, tlv(0x02, Buffer.from([2]))), // v3
+          tlv(0x02, Buffer.from([1])), // serial
+          oidSha256Rsa,
+          nameCn,
+          tlv(0x30, validity),
+          nameCn,
+          spki,
+        ]),
+      );
+      const sig = crypto.sign('sha256', tbs, privateKey);
+      const bitString = tlv(
+        0x03,
+        Buffer.concat([Buffer.from([0x00]), sig]),
+      );
+      const der = tlv(0x30, Buffer.concat([tbs, oidSha256Rsa, bitString]));
+      const b64 = der.toString('base64').match(/.{1,64}/g)!.join('\n');
+      return `-----BEGIN CERTIFICATE-----\n${b64}\n-----END CERTIFICATE-----`;
+    };
+
+    it('verifies valid RSA-SHA256 signed SNS Notification and rejects tampered payload in production mode', async () => {
+      const prevEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      try {
+        const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', {
+          modulusLength: 2048,
+        });
+        const certPem = buildSelfSignedCertPem(privateKey, publicKey);
+
+        const notif = {
+          Type: 'Notification',
+          MessageId: 'msg-sns-1',
+          TopicArn: 'arn:aws:sns:us-east-1:123456789012:ses-events',
+          Message: '{"notificationType":"Delivery"}',
+          Timestamp: '2026-11-14T00:00:00.000Z',
+          SignatureVersion: '2',
+          SigningCertURL:
+            'https://sns.us-east-1.amazonaws.com/SimpleNotificationService-123.pem',
+        };
+        const canonical =
+          [
+            'Message',
+            notif.Message,
+            'MessageId',
+            notif.MessageId,
+            'Timestamp',
+            notif.Timestamp,
+            'TopicArn',
+            notif.TopicArn,
+            'Type',
+            notif.Type,
+          ].join('\n') + '\n';
+
+        const signer = crypto.createSign('RSA-SHA256');
+        signer.update(canonical, 'utf8');
+        const signature = signer.sign(privateKey, 'base64');
+
+        globalThis.fetch = jest.fn().mockResolvedValue({
+          ok: true,
+          text: async () => certPem,
+        });
+
+        const validResult = await awsHandler.verify({
+          headers: {},
+          body: { ...notif, Signature: signature },
+        });
+        expect(validResult.isValid).toBe(true);
+
+        const tamperedResult = await awsHandler.verify({
+          headers: {},
+          body: {
+            ...notif,
+            Message: '{"notificationType":"Bounce"}',
+            Signature: signature,
+          },
+        });
+        expect(tamperedResult.isValid).toBe(false);
+
+        const unsignedProd = await awsHandler.verify({
+          headers: {},
+          body: notif,
+        });
+        expect(unsignedProd.isValid).toBe(false);
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+      }
+    });
+
+    it('accepts x-webhook-secret relay in production and rejects invalid SigningCertURL', async () => {
+      const prevEnv = process.env.NODE_ENV;
+      const prevSecret = process.env.AWS_SES_WEBHOOK_SECRET;
+      process.env.NODE_ENV = 'production';
+      process.env.AWS_SES_WEBHOOK_SECRET = 'relay-secret-123';
+      try {
+        const relayOk = await awsHandler.verify({
+          headers: { 'x-webhook-secret': 'relay-secret-123' },
+          body: { Type: 'Notification', Message: '{}' },
+        });
+        expect(relayOk.isValid).toBe(true);
+
+        const badCert = await awsHandler.verify({
+          headers: {},
+          body: {
+            Type: 'Notification',
+            SigningCertURL: 'https://evil.example.com/cert.pem',
+            Signature: 'abc',
+          },
+        });
+        expect(badCert.isValid).toBe(false);
+      } finally {
+        process.env.NODE_ENV = prevEnv;
+        if (prevSecret === undefined) delete process.env.AWS_SES_WEBHOOK_SECRET;
+        else process.env.AWS_SES_WEBHOOK_SECRET = prevSecret;
+      }
+    });
+
     it('handles SubscriptionConfirmation with valid Amazon URL', async () => {
       const result = await awsHandler.verify({
         headers: {},

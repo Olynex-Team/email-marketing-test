@@ -104,8 +104,8 @@ describe('Unsubscribe Crypto', () => {
       jest.useFakeTimers();
       const token = generateUnsubscribeToken('acc_1', 'con_1');
 
-      // Advance by 31 days (default expiration is 30 days)
-      jest.advanceTimersByTime(31 * 24 * 60 * 60 * 1000);
+      // Advance by 366 days (default expiration is 365 days)
+      jest.advanceTimersByTime(366 * 24 * 60 * 60 * 1000);
 
       expect(() => {
         verifyUnsubscribeToken(token);

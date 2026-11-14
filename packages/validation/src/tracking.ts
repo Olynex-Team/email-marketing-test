@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const trackingEventTypeSchema = z.enum([
+  "SENT",
   "DELIVERED",
   "FAILED",
   "BOUNCED",

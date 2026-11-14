@@ -41,6 +41,15 @@ export class PostmarkWebhookHandler implements ProviderWebhookHandler {
       ) {
         return { isValid: false, reason: 'Invalid Postmark webhook secret.' };
       }
+    } else if (process.env.NODE_ENV === 'production') {
+      // Fail-closed: reject webhooks when no secret is configured in production
+      this.logger.error(
+        'POSTMARK_WEBHOOK_SECRET not configured — rejecting webhook in production.',
+      );
+      return {
+        isValid: false,
+        reason: 'Webhook secret not configured for production.',
+      };
     }
 
     return { isValid: true };

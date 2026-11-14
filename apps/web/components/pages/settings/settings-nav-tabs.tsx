@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@repo/ui/lib/utils";
-import { Settings, Server, UserCheck, Key, Globe, Webhook } from "lucide-react";
+import {
+  Settings,
+  Server,
+  UserCheck,
+  Key,
+  Globe,
+  Webhook,
+  Users,
+  CreditCard,
+} from "lucide-react";
 
 export function SettingsNavTabs() {
   const pathname = usePathname();
@@ -45,11 +54,23 @@ export function SettingsNavTabs() {
       icon: Webhook,
       active: pathname.startsWith("/settings/webhooks"),
     },
+    {
+      name: "Team & Members",
+      href: "/settings/team",
+      icon: Users,
+      active: pathname.startsWith("/settings/team"),
+    },
+    {
+      name: "Billing & Plan",
+      href: "/settings/billing",
+      icon: CreditCard,
+      active: pathname.startsWith("/settings/billing"),
+    },
   ];
 
   return (
     <div className="flex border-b border-border mb-6">
-      <div className="flex space-x-2">
+      <div className="flex flex-wrap gap-x-2 gap-y-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (

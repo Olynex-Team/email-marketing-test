@@ -67,6 +67,24 @@ export function encryptCredentials(
 }
 
 /**
+ * Decrypts raw AES-256-GCM ciphertext buffers using a resolved 32-byte key.
+ */
+function decryptPayloadWithKey(
+  iv: Buffer,
+  authTag: Buffer,
+  encrypted: Buffer,
+  keyBuffer: Buffer,
+): string {
+  const decipher = crypto.createDecipheriv(ALGORITHM, keyBuffer, iv);
+  decipher.setAuthTag(authTag);
+
+  return Buffer.concat([
+    decipher.update(encrypted),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+/**
  * Decrypts an AES-256-GCM encrypted payload and parses JSON.
  */
 export function decryptCredentials<T = Record<string, unknown>>(
@@ -97,15 +115,45 @@ export function decryptCredentials<T = Record<string, unknown>>(
   const iv = Buffer.from(ivHex, "hex");
   const authTag = Buffer.from(authTagHex, "hex");
   const encrypted = Buffer.from(encryptedHex, "hex");
-  const keyBuffer = resolveKeyBuffer(customKey);
 
-  const decipher = crypto.createDecipheriv(ALGORITHM, keyBuffer, iv);
-  decipher.setAuthTag(authTag);
+  let decrypted: string;
+  try {
+    decrypted = decryptPayloadWithKey(
+      iv,
+      authTag,
+      encrypted,
+      resolveKeyBuffer(customKey),
+    );
+  } catch (primaryError) {
+    if (customKey) {
+      throw primaryError;
+    }
 
-  const decrypted = Buffer.concat([
-    decipher.update(encrypted),
-    decipher.final(),
-  ]).toString("utf8");
+    const fallbackKeys = [
+      process.env.PREVIOUS_ENCRYPTION_KEY,
+      process.env.NODE_ENV !== "production" ? DEFAULT_DEV_KEY : undefined,
+    ].filter((k): k is string => Boolean(k));
+
+    let fallbackDecrypted: string | null = null;
+    for (const candidate of fallbackKeys) {
+      try {
+        fallbackDecrypted = decryptPayloadWithKey(
+          iv,
+          authTag,
+          encrypted,
+          resolveKeyBuffer(candidate),
+        );
+        break;
+      } catch {
+        // Try next fallback key
+      }
+    }
+
+    if (fallbackDecrypted === null) {
+      throw primaryError;
+    }
+    decrypted = fallbackDecrypted;
+  }
 
   try {
     return JSON.parse(decrypted) as T;

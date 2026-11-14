@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { prisma } from '@repo/database';
 import { Prisma } from '@repo/database';
+import { getPlanLimits } from '../billing/billing.config';
 
 @Injectable()
 export class UsageService {
@@ -14,8 +15,13 @@ export class UsageService {
     return { periodStart, periodEnd };
   }
 
-  public getDefaultQuota(): number {
-    return parseInt(process.env.DEFAULT_TRANSACTIONAL_EMAIL_QUOTA || '10000', 10);
+  public async getLimit(accountId: string): Promise<number> {
+    const billing = await prisma.workspaceBilling.findUnique({
+      where: { accountId },
+    });
+    const plan = billing?.plan || 'FREE';
+    const limits = getPlanLimits(plan);
+    return limits.transactionalEmails;
   }
 
   /**
@@ -24,7 +30,7 @@ export class UsageService {
    */
   public async prepareQuotaReservation(accountId: string) {
     const { periodStart, periodEnd } = this.getCurrentPeriod();
-    const defaultLimit = this.getDefaultQuota();
+    const limit = await this.getLimit(accountId);
 
     // 1. Ensure the monthly record exists BEFORE running the reservation SQL inside the transaction
     await prisma.transactionalEmailUsage.upsert({
@@ -36,7 +42,7 @@ export class UsageService {
         accountId,
         periodStart,
         periodEnd,
-        emailLimit: defaultLimit,
+        emailLimit: limit,
       },
     });
 

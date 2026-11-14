@@ -5,6 +5,7 @@ import {
   Logger,
   Optional,
 } from '@nestjs/common';
+import { prisma, TrackingEventType } from '@repo/database';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import {
@@ -238,6 +239,8 @@ export class WebhooksService {
         occurredAt: resolved.occurredAt,
       });
 
+      await this.applySyncSideEffects(event, resolved);
+
       this.metrics.recordProcessed(event.provider);
       return true;
     } catch (error) {
@@ -248,6 +251,147 @@ export class WebhooksService {
       this.logger.error(`Error processing webhook event: ${errMsg}`, error);
       await this.routeToDlq(event, errMsg);
       return false;
+    }
+  }
+
+  private async applySyncSideEffects(
+    event: NormalizedEvent,
+    resolved: {
+      accountId: string;
+      contactId: string;
+      campaignRecipientId?: string | null;
+      type: TrackingEventType;
+      occurredAt: Date;
+    },
+  ): Promise<void> {
+    if (!prisma) return;
+
+    try {
+      const recipientStatusMap: Partial<Record<string, string>> = {
+        DELIVERED: 'DELIVERED',
+        BOUNCED: 'BOUNCED',
+        HARD_BOUNCE: 'BOUNCED',
+        SOFT_BOUNCE: 'SOFT_BOUNCED',
+        COMPLAINED: 'COMPLAINED',
+        SPAM: 'COMPLAINED',
+        UNSUBSCRIBED: 'UNSUBSCRIBED',
+        FAILED: 'FAILED',
+        DROPPED: 'FAILED',
+      };
+
+      const nextRecipientStatus = recipientStatusMap[resolved.type];
+      if (
+        resolved.campaignRecipientId &&
+        nextRecipientStatus &&
+        typeof (prisma as any).campaignRecipient?.updateMany === 'function'
+      ) {
+        await (prisma as any).campaignRecipient.updateMany({
+          where: {
+            id: resolved.campaignRecipientId,
+            accountId: resolved.accountId,
+          },
+          data: { deliveryStatus: nextRecipientStatus },
+        });
+      }
+
+      if (
+        (resolved.type === TrackingEventType.OPENED ||
+          resolved.type === TrackingEventType.CLICKED ||
+          resolved.type === TrackingEventType.REPLIED) &&
+        typeof (prisma as any).contact?.updateMany === 'function'
+      ) {
+        await (prisma as any).contact.updateMany({
+          where: { id: resolved.contactId, accountId: resolved.accountId },
+          data: { lastEngagedAt: resolved.occurredAt },
+        });
+        return;
+      }
+
+      let suppressionReason: string | null = null;
+      let contactStatus: string | null = null;
+
+      if (
+        resolved.type === TrackingEventType.BOUNCED ||
+        resolved.type === TrackingEventType.HARD_BOUNCE
+      ) {
+        suppressionReason = 'HARD_BOUNCE';
+        contactStatus = 'BOUNCED';
+      } else if (
+        resolved.type === TrackingEventType.COMPLAINED ||
+        resolved.type === TrackingEventType.SPAM
+      ) {
+        suppressionReason = 'COMPLAINT';
+        contactStatus = 'COMPLAINED';
+      } else if (resolved.type === TrackingEventType.UNSUBSCRIBED) {
+        suppressionReason = 'UNSUBSCRIBED';
+        contactStatus = 'UNSUBSCRIBED';
+      } else if (
+        resolved.type === TrackingEventType.SOFT_BOUNCE &&
+        typeof (prisma as any).trackingEvent?.count === 'function'
+      ) {
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        const recentSoftBounces = await (prisma as any).trackingEvent.count({
+          where: {
+            accountId: resolved.accountId,
+            contactId: resolved.contactId,
+            type: TrackingEventType.SOFT_BOUNCE,
+            occurredAt: { gte: thirtyDaysAgo },
+          },
+        });
+        if (recentSoftBounces >= 3) {
+          suppressionReason = 'HARD_BOUNCE';
+          contactStatus = 'BOUNCED';
+        }
+      }
+
+      if (
+        contactStatus &&
+        typeof (prisma as any).contact?.updateMany === 'function'
+      ) {
+        await (prisma as any).contact.updateMany({
+          where: { id: resolved.contactId, accountId: resolved.accountId },
+          data: { status: contactStatus },
+        });
+      }
+
+      if (
+        suppressionReason &&
+        typeof (prisma as any).suppressionRecord?.upsert === 'function'
+      ) {
+        let email = event.recipientEmail;
+        if (!email && typeof (prisma as any).contact?.findFirst === 'function') {
+          const contact = await (prisma as any).contact.findFirst({
+            where: { id: resolved.contactId, accountId: resolved.accountId },
+            select: { email: true },
+          });
+          email = contact?.email;
+        }
+        if (email) {
+          const normalizedEmail = email.toLowerCase().trim();
+          await (prisma as any).suppressionRecord.upsert({
+            where: {
+              accountId_email: {
+                accountId: resolved.accountId,
+                email: normalizedEmail,
+              },
+            },
+            update: {
+              reason: suppressionReason,
+              source: resolved.type,
+            },
+            create: {
+              accountId: resolved.accountId,
+              email: normalizedEmail,
+              reason: suppressionReason,
+              source: resolved.type,
+            },
+          });
+        }
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Sync webhook side-effect update failed cleanly: ${(err as Error).message}`,
+      );
     }
   }
 

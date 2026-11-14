@@ -1,0 +1,36 @@
+FROM node:20-alpine AS base
+RUN apk add --no-cache libc6-compat openssl
+RUN corepack enable pnpm
+
+WORKDIR /app
+
+# Copy monorepo files (.dockerignore excludes node_modules, dist, .next)
+COPY . .
+
+# Install dependencies with frozen lockfile
+RUN pnpm install --frozen-lockfile
+
+# Build shared packages
+RUN pnpm --filter @repo/database build
+RUN pnpm --filter @repo/email build
+RUN pnpm --filter @repo/queue build
+RUN pnpm --filter @repo/utils build
+RUN pnpm --filter @repo/validation build
+
+# Build API
+RUN pnpm --filter api build
+
+FROM node:20-alpine AS runner
+RUN apk add --no-cache openssl
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=4000
+
+COPY --from=base /app ./
+
+RUN mkdir -p /app/apps/api/uploads
+
+EXPOSE 4000
+
+CMD ["node", "apps/api/dist/main.js"]

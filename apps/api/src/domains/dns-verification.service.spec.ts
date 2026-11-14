@@ -258,5 +258,141 @@ describe('DnsVerificationService', () => {
       // Test INVALID aggregation (CUSTOM has only INVALID)
       expect(result.aggregateStatusByPurpose['CUSTOM']).toBe('INVALID');
     });
+
+    it('matches SES priority-prefixed MX, quoted TXT, and parent-domain DMARC on subdomains', async () => {
+      const mockSubdomain = {
+        id: 'domain_sub',
+        accountId: 'account_123',
+        domain: 'mail.mockuphive.com',
+        providerId: 'prov_ses',
+        purposes: ['SENDING'],
+        mailFromDomain: 'bounce.mail.mockuphive.com',
+      };
+
+      jest
+        .spyOn(domainsService, 'getDomainWithToken')
+        .mockResolvedValue(mockSubdomain as any);
+
+      const mockProvider = {
+        getCapabilities: () => ({ supportsDkimGeneration: true }),
+        getExpectedDnsRecords: jest.fn().mockResolvedValue([
+          {
+            type: 'CNAME',
+            hostname: 'tok._domainkey.mail.mockuphive.com',
+            value: 'tok.dkim.amazonses.com',
+            purpose: 'DKIM',
+          },
+          {
+            type: 'MX',
+            hostname: 'bounce.mail.mockuphive.com',
+            value: '10 feedback-smtp.us-east-1.amazonses.com',
+            purpose: 'MAIL_FROM',
+          },
+          {
+            type: 'TXT',
+            hostname: 'bounce.mail.mockuphive.com',
+            value: '"v=spf1 include:amazonses.com ~all"',
+            purpose: 'MAIL_FROM',
+          },
+        ]),
+      };
+
+      jest
+        .spyOn(emailProvidersService, 'getProviderInstance')
+        .mockResolvedValue(mockProvider as any);
+
+      jest
+        .spyOn(dnsResolver, 'resolveTxt')
+        .mockImplementation(async (hostname) => {
+          if (hostname === 'mail.mockuphive.com') {
+            return [['v=spf1 include:amazonses.com ~all']];
+          }
+          if (hostname === '_dmarc.mail.mockuphive.com') return [];
+          if (hostname === '_dmarc.mockuphive.com') {
+            return [['v=DMARC1; p=none;']];
+          }
+          if (hostname === 'bounce.mail.mockuphive.com') {
+            return [['v=spf1 include:amazonses.com ~all']];
+          }
+          return [];
+        });
+
+      jest
+        .spyOn(dnsResolver, 'resolveCname')
+        .mockResolvedValue(['TOK.dkim.amazonses.com.']);
+
+      jest
+        .spyOn(dnsResolver, 'resolveMx')
+        .mockResolvedValue([
+          { exchange: 'feedback-smtp.us-east-1.amazonses.com', priority: 10 },
+        ]);
+
+      if (!(mockPrisma as any).domainVerification) {
+        (mockPrisma as any).domainVerification = { update: jest.fn() };
+      }
+      jest
+        .spyOn((mockPrisma as any).domainVerification, 'update')
+        .mockResolvedValue(mockSubdomain as any);
+
+      const result = await service.scanDns('account_123', 'domain_sub');
+
+      expect(mockProvider.getExpectedDnsRecords).toHaveBeenCalledWith(
+        'mail.mockuphive.com',
+        'bounce',
+      );
+      expect(result.spf.status).toBe('DETECTED');
+      expect(result.dmarc.status).toBe('DETECTED');
+      expect(result.dmarc.policy).toBe('none');
+      expect(result.aggregateStatusByPurpose['DKIM']).toBe('VERIFIED');
+      expect(result.aggregateStatusByPurpose['MAIL_FROM']).toBe('VERIFIED');
+    });
+
+    it('uses public API_URL hostname as fallback when TRACKING_CNAME_TARGET is unset and rejects localhost', async () => {
+      const prevTarget = process.env.TRACKING_CNAME_TARGET;
+      const prevApiUrl = process.env.API_URL;
+      delete process.env.TRACKING_CNAME_TARGET;
+
+      try {
+        jest.spyOn(domainsService, 'getDomainWithToken').mockResolvedValue({
+          id: 'domain_track',
+          accountId: 'account_123',
+          domain: 'track.mockuphive.com',
+          providerId: null,
+          purposes: ['TRACKING'],
+        } as any);
+        jest.spyOn(dnsResolver, 'resolveTxt').mockResolvedValue([]);
+        jest
+          .spyOn(dnsResolver, 'resolveCname')
+          .mockResolvedValue(['api-marketing.olynex.space']);
+        if (!(mockPrisma as any).domainVerification) {
+          (mockPrisma as any).domainVerification = { update: jest.fn() };
+        }
+        jest
+          .spyOn((mockPrisma as any).domainVerification, 'update')
+          .mockResolvedValue({} as any);
+
+        process.env.API_URL = 'https://api-marketing.olynex.space';
+        const publicRes = await service.scanDns('account_123', 'domain_track');
+        expect(publicRes.dnsRecords[0]).toMatchObject({
+          type: 'CNAME',
+          hostname: 'track.mockuphive.com',
+          value: 'api-marketing.olynex.space',
+          status: 'VERIFIED',
+        });
+
+        process.env.API_URL = 'http://localhost:4000';
+        const localRes = await service.scanDns('account_123', 'domain_track');
+        expect(localRes.dnsRecords[0]).toMatchObject({
+          value: 'MISSING_TRACKING_CNAME_TARGET',
+          status: 'ERROR',
+          _isPlatformError: true,
+        });
+      } finally {
+        if (prevTarget !== undefined) process.env.TRACKING_CNAME_TARGET = prevTarget;
+        else delete process.env.TRACKING_CNAME_TARGET;
+        if (prevApiUrl !== undefined) process.env.API_URL = prevApiUrl;
+        else delete process.env.API_URL;
+      }
+    });
   });
 });

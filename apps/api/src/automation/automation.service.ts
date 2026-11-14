@@ -539,42 +539,73 @@ export class AutomationService {
     const latestVersion = source.versions[0];
     const newName = `${source.name} (Copy ${Date.now().toString().slice(-4)})`;
 
-    const duplicated = await prisma.workflow.create({
-      data: {
-        accountId,
-        name: newName,
-        description: source.description,
-        status: 'DRAFT',
-        currentVersion: 1,
-        versions: {
-          create: {
-            version: 1,
-            status: 'DRAFT',
-            definition: latestVersion?.definition
-              ? (latestVersion.definition as any)
-              : undefined,
-            nodes: {
-              create: (latestVersion?.nodes || []).map((n) => ({
-                nodeId: n.nodeId,
-                type: n.type,
-                subType: n.subType,
-                name: n.name,
-                config: n.config as any,
-                positionX: n.positionX,
-                positionY: n.positionY,
-              })),
+    const duplicated = await prisma.$transaction(async (tx) => {
+      const wf = await tx.workflow.create({
+        data: {
+          accountId,
+          name: newName,
+          description: source.description,
+          status: 'DRAFT',
+          currentVersion: 1,
+        },
+      });
+
+      const ver = await tx.workflowVersion.create({
+        data: {
+          workflowId: wf.id,
+          version: 1,
+          status: 'DRAFT',
+          definition: latestVersion?.definition
+            ? (latestVersion.definition as any)
+            : undefined,
+        },
+      });
+
+      const nodeIdMap = new Map<string, string>();
+      for (const n of latestVersion?.nodes || []) {
+        const createdNode = await tx.workflowNode.create({
+          data: {
+            workflowVersionId: ver.id,
+            nodeId: n.nodeId,
+            type: n.type,
+            subType: n.subType,
+            name: n.name,
+            config: n.config as any,
+            positionX: n.positionX,
+            positionY: n.positionY,
+          },
+        });
+        nodeIdMap.set(n.id, createdNode.id);
+        nodeIdMap.set(n.nodeId, createdNode.id);
+      }
+
+      for (const e of latestVersion?.edges || []) {
+        const mappedSrc = nodeIdMap.get(e.sourceNodeId);
+        const mappedTgt = nodeIdMap.get(e.targetNodeId);
+        if (mappedSrc && mappedTgt) {
+          await tx.workflowEdge.create({
+            data: {
+              workflowVersionId: ver.id,
+              edgeId: e.edgeId,
+              sourceNodeId: mappedSrc,
+              targetNodeId: mappedTgt,
+              sourceHandle: e.sourceHandle,
+            },
+          });
+        }
+      }
+
+      return tx.workflow.findUnique({
+        where: { id: wf.id },
+        include: {
+          versions: {
+            include: {
+              nodes: true,
+              edges: true,
             },
           },
         },
-      },
-      include: {
-        versions: {
-          include: {
-            nodes: true,
-            edges: true,
-          },
-        },
-      },
+      });
     });
 
     return duplicated;

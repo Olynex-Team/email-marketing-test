@@ -26,6 +26,7 @@ import {
   Maximize2,
   ShieldCheck,
   MousePointer,
+  X,
 } from "lucide-react";
 import type {
   WorkflowDetailResponse,
@@ -35,8 +36,19 @@ import type {
 } from "@repo/validation";
 import { saveWorkflowGraph, publishWorkflow } from "@/lib/actions/automation";
 
+export interface WorkflowResourceOption {
+  id: string;
+  name: string;
+  extra?: string;
+}
+
 interface WorkflowBuilderProps {
   workflow: WorkflowDetailResponse;
+  tags?: WorkflowResourceOption[];
+  lists?: WorkflowResourceOption[];
+  campaigns?: WorkflowResourceOption[];
+  templates?: WorkflowResourceOption[];
+  senderIdentities?: WorkflowResourceOption[];
 }
 
 const PALETTE_ITEMS: {
@@ -84,10 +96,18 @@ const PALETTE_ITEMS: {
   // Actions
   {
     type: "ACTION",
+    subType: "SEND_EMAIL",
+    name: "Send 1:1 Email",
+    category: "ACTION",
+    description: "Send a personalized template or custom email directly",
+    defaultConfig: { templateId: "", subject: "", html: "", senderIdentityId: "" },
+  },
+  {
+    type: "ACTION",
     subType: "SEND_CAMPAIGN",
     name: "Send Email Campaign",
     category: "ACTION",
-    description: "Dispatches an email template or campaign to contact",
+    description: "Dispatches an existing email campaign to contact",
     defaultConfig: { campaignId: "", templateId: "" },
   },
   {
@@ -119,7 +139,7 @@ const PALETTE_ITEMS: {
   {
     type: "CONDITION",
     subType: "HAS_TAG",
-    name: "Has TagT?",
+    name: "Has Tag?",
     category: "CONDITION",
     description: "Check if contact possesses a specific tag",
     defaultConfig: { tagId: "" },
@@ -148,11 +168,18 @@ const PALETTE_ITEMS: {
     name: "Wait Duration",
     category: "DELAY",
     description: "Pause progression for minutes, hours, or days",
-    defaultConfig: { duration: 2, unit: "DAYS" },
+    defaultConfig: { delayValue: 2, delayUnit: "days", duration: 2, unit: "DAYS" },
   },
 ];
 
-export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
+export function WorkflowBuilder({
+  workflow,
+  tags = [],
+  lists = [],
+  campaigns = [],
+  templates = [],
+  senderIdentities = [],
+}: WorkflowBuilderProps) {
   const router = useRouter();
   const [nodes, setNodes] = useState<WorkflowNodeDto[]>(
     workflow.version.nodes || [],
@@ -653,6 +680,33 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
             </button>
           </div>
 
+          {/* Active Connecting Helper Banner */}
+          {connectingSourceId && (
+            <div className="sticky top-2 z-20 mb-2 flex items-center gap-3 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300 text-xs font-medium shadow-sm backdrop-blur-sm">
+              <span>
+                Connecting{" "}
+                <strong>
+                  {nodes.find((n) => n.nodeId === connectingSourceId)?.name ||
+                    "step"}
+                </strong>
+                {connectingHandle
+                  ? ` (${connectingHandle.toUpperCase()} branch)`
+                  : ""}{" "}
+                — click target step below or add a new step from the left panel.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConnectingSourceId(null);
+                  setConnectingHandle(undefined);
+                }}
+                className="px-2 py-0.5 rounded-full bg-background/80 hover:bg-background text-foreground font-semibold"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
           {/* Node Flow Representation */}
           <div
             className="relative min-w-[500px] flex flex-col items-center space-y-8 py-8 transition-transform origin-top"
@@ -729,20 +783,90 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       <div className="mt-1 text-sm text-muted-foreground">
                         {node.type === "DELAY" && (
                           <span>
-                            Wait {node.config.duration || 1}{" "}
-                            {node.config.unit || "DAYS"}
+                            Wait{" "}
+                            {node.config.delayValue ?? node.config.duration ?? 1}{" "}
+                            {String(
+                              node.config.delayUnit || node.config.unit || "DAYS",
+                            ).toUpperCase()}
                           </span>
                         )}
                         {node.type === "TRIGGER" && (
-                          <span>When event fires: {node.subType}</span>
+                          <span>
+                            {node.subType.replace(/_/g, " ")}
+                            {node.config.tagId &&
+                              ` (${tags.find((t) => t.id === node.config.tagId)?.name || node.config.tagId})`}
+                            {node.config.listId &&
+                              ` (${lists.find((l) => l.id === node.config.listId)?.name || node.config.listId})`}
+                            {node.config.campaignId &&
+                              ` (${campaigns.find((c) => c.id === node.config.campaignId)?.name || node.config.campaignId})`}
+                          </span>
                         )}
                         {node.type === "ACTION" && (
-                          <span>{node.subType.replace("_", " ")}</span>
+                          <span>
+                            {node.subType.replace(/_/g, " ")}
+                            {node.config.templateId &&
+                              ` • ${templates.find((t) => t.id === node.config.templateId)?.name || node.config.templateId}`}
+                            {node.config.campaignId &&
+                              ` • ${campaigns.find((c) => c.id === node.config.campaignId)?.name || node.config.campaignId}`}
+                            {(node.config.tagId || node.config.tagName) &&
+                              ` • ${tags.find((t) => t.id === node.config.tagId)?.name || node.config.tagName || node.config.tagId}`}
+                            {node.config.listId &&
+                              ` • ${lists.find((l) => l.id === node.config.listId)?.name || node.config.listId}`}
+                          </span>
                         )}
                         {node.type === "CONDITION" && (
-                          <span>Check: {node.subType.replace("_", " ")}</span>
+                          <span>
+                            Check: {node.subType.replace(/_/g, " ")}
+                            {node.config.tagId &&
+                              ` • ${tags.find((t) => t.id === node.config.tagId)?.name || node.config.tagId}`}
+                            {node.config.listId &&
+                              ` • ${lists.find((l) => l.id === node.config.listId)?.name || node.config.listId}`}
+                          </span>
                         )}
                       </div>
+
+                      {/* Outgoing Branch Connections */}
+                      {edges.some((e) => e.sourceNodeId === node.nodeId) && (
+                        <div className="mt-2 pt-2 border-t border-border/40 flex flex-wrap gap-1.5">
+                          {edges
+                            .filter((e) => e.sourceNodeId === node.nodeId)
+                            .map((edge) => {
+                              const targetNode = nodes.find(
+                                (n) => n.nodeId === edge.targetNodeId,
+                              );
+                              const branchBadge =
+                                edge.sourceHandle === "yes"
+                                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                  : edge.sourceHandle === "no"
+                                    ? "bg-destructive/15 text-destructive"
+                                    : "bg-muted text-muted-foreground";
+                              return (
+                                <span
+                                  key={edge.edgeId}
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${branchBadge}`}
+                                >
+                                  <span>
+                                    {edge.sourceHandle
+                                      ? `${edge.sourceHandle.toUpperCase()} → `
+                                      : "Next → "}
+                                    {targetNode?.name || "Deleted step"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={(ev) => {
+                                      ev.stopPropagation();
+                                      handleDeleteEdge(edge.edgeId);
+                                    }}
+                                    className="hover:opacity-70"
+                                    title="Remove connection"
+                                  >
+                                    <X className="w-2.5 h-2.5" />
+                                  </button>
+                                </span>
+                              );
+                            })}
+                        </div>
+                      )}
 
                       {/* Connection Handles */}
                       {node.type === "CONDITION" ? (
@@ -834,6 +958,85 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
               </div>
 
               {/* Dynamic Property Form */}
+              {selectedNode.type === "TRIGGER" && (
+                <div className="space-y-3">
+                  {(selectedNode.subType === "TAG_ADDED" ||
+                    selectedNode.subType === "TAG_REMOVED") && (
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Trigger Tag
+                      </label>
+                      <select
+                        value={selectedNode.config.tagId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("tagId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Any tag (or select one)</option>
+                        {tags.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {(selectedNode.subType === "LIST_JOINED" ||
+                    selectedNode.subType === "LIST_LEFT") && (
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Trigger List
+                      </label>
+                      <select
+                        value={selectedNode.config.listId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("listId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Any list (or select one)</option>
+                        {lists.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {selectedNode.subType === "CAMPAIGN_COMPLETED" && (
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Trigger Campaign
+                      </label>
+                      <select
+                        value={selectedNode.config.campaignId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("campaignId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Any campaign (or select one)</option>
+                        {campaigns.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {selectedNode.subType === "CONTACT_ADDED" && (
+                    <p className="text-xs text-muted-foreground">
+                      Automatically enrolls every newly created contact in this
+                      workspace.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {selectedNode.type === "DELAY" && (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
@@ -843,10 +1046,28 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                     <input
                       type="number"
                       min={1}
-                      value={selectedNode.config.duration || 1}
-                      onChange={(e) =>
-                        handleUpdateConfig("duration", Number(e.target.value))
+                      value={
+                        selectedNode.config.delayValue ??
+                        selectedNode.config.duration ??
+                        1
                       }
+                      onChange={(e) => {
+                        const val = Math.max(1, Number(e.target.value) || 1);
+                        setNodes((prev) =>
+                          prev.map((n) =>
+                            n.nodeId === selectedNode.nodeId
+                              ? {
+                                  ...n,
+                                  config: {
+                                    ...n.config,
+                                    delayValue: val,
+                                    duration: val,
+                                  },
+                                }
+                              : n,
+                          ),
+                        );
+                      }}
                       className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
@@ -855,10 +1076,29 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                       Time Unit
                     </label>
                     <select
-                      value={selectedNode.config.unit || "DAYS"}
-                      onChange={(e) =>
-                        handleUpdateConfig("unit", e.target.value)
-                      }
+                      value={String(
+                        selectedNode.config.delayUnit ||
+                          selectedNode.config.unit ||
+                          "DAYS",
+                      ).toUpperCase()}
+                      onChange={(e) => {
+                        const upper = e.target.value.toUpperCase();
+                        const lower = e.target.value.toLowerCase();
+                        setNodes((prev) =>
+                          prev.map((n) =>
+                            n.nodeId === selectedNode.nodeId
+                              ? {
+                                  ...n,
+                                  config: {
+                                    ...n.config,
+                                    delayUnit: lower,
+                                    unit: upper,
+                                  },
+                                }
+                              : n,
+                          ),
+                        );
+                      }}
                       className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                       <option value="MINUTES">Minutes</option>
@@ -870,24 +1110,178 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
               )}
 
               {selectedNode.type === "ACTION" &&
-                selectedNode.subType === "ADD_TAG" && (
+                (selectedNode.subType === "ADD_TAG" ||
+                  selectedNode.subType === "REMOVE_TAG") && (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Select Tag
+                      </label>
+                      <select
+                        value={selectedNode.config.tagId || ""}
+                        onChange={(e) => {
+                          const picked = tags.find(
+                            (t) => t.id === e.target.value,
+                          );
+                          setNodes((prev) =>
+                            prev.map((n) =>
+                              n.nodeId === selectedNode.nodeId
+                                ? {
+                                    ...n,
+                                    config: {
+                                      ...n.config,
+                                      tagId: e.target.value,
+                                      tagName: picked?.name || n.config.tagName || "",
+                                    },
+                                  }
+                                : n,
+                            ),
+                          );
+                        }}
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Choose a tag...</option>
+                        {tags.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {selectedNode.subType === "ADD_TAG" && (
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Or Tag Name (auto-create if new)
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. VIP Customer"
+                          value={selectedNode.config.tagName || ""}
+                          onChange={(e) =>
+                            handleUpdateConfig("tagName", e.target.value)
+                          }
+                          className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              {selectedNode.type === "ACTION" &&
+                (selectedNode.subType === "ADD_TO_LIST" ||
+                  selectedNode.subType === "REMOVE_FROM_LIST") && (
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-foreground">
-                      Tag Name or ID
+                      Target List
                     </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. VIP Customer"
-                      value={
-                        selectedNode.config.tagName ||
-                        selectedNode.config.tagId ||
-                        ""
-                      }
+                    <select
+                      value={selectedNode.config.listId || ""}
                       onChange={(e) =>
-                        handleUpdateConfig("tagName", e.target.value)
+                        handleUpdateConfig("listId", e.target.value)
                       }
                       className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
+                    >
+                      <option value="">Choose a list...</option>
+                      {lists.map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+              {selectedNode.type === "ACTION" &&
+                selectedNode.subType === "SEND_EMAIL" && (
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Email Template
+                      </label>
+                      <select
+                        value={selectedNode.config.templateId || ""}
+                        onChange={(e) => {
+                          const tpl = templates.find(
+                            (t) => t.id === e.target.value,
+                          );
+                          setNodes((prev) =>
+                            prev.map((n) =>
+                              n.nodeId === selectedNode.nodeId
+                                ? {
+                                    ...n,
+                                    config: {
+                                      ...n.config,
+                                      templateId: e.target.value,
+                                      subject:
+                                        n.config.subject || tpl?.extra || "",
+                                    },
+                                  }
+                                : n,
+                            ),
+                          );
+                        }}
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Custom HTML (no template)</option>
+                        {templates.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Sender Identity (optional)
+                      </label>
+                      <select
+                        value={selectedNode.config.senderIdentityId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("senderIdentityId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Workspace Default Sender</option>
+                        {senderIdentities.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Subject Line
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Welcome to Olynex, {{firstName}}!"
+                        value={selectedNode.config.subject || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("subject", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+
+                    {!selectedNode.config.templateId && (
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-foreground">
+                          Custom Email HTML
+                        </label>
+                        <textarea
+                          rows={4}
+                          placeholder="<p>Hi {{firstName}}, thanks for signing up!</p>"
+                          value={selectedNode.config.html || ""}
+                          onChange={(e) =>
+                            handleUpdateConfig("html", e.target.value)
+                          }
+                          className="w-full px-3 py-1.5 text-sm font-mono bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -895,38 +1289,166 @@ export function WorkflowBuilder({ workflow }: WorkflowBuilderProps) {
                 selectedNode.subType === "SEND_CAMPAIGN" && (
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-foreground">
-                      Campaign / Template ID
+                      Target Campaign
                     </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. cmp_welcome_01"
+                    <select
                       value={selectedNode.config.campaignId || ""}
                       onChange={(e) =>
                         handleUpdateConfig("campaignId", e.target.value)
                       }
                       className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
+                    >
+                      <option value="">Select campaign...</option>
+                      {campaigns.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                          {c.extra ? ` (${c.extra})` : ""}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 )}
 
               {selectedNode.type === "CONDITION" && (
-                <div className="space-y-1.5">
-                  <label className="text-sm font-semibold text-foreground">
-                    Target Condition ID / Key
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. tagId or listId"
-                    value={
-                      selectedNode.config.tagId ||
-                      selectedNode.config.listId ||
-                      ""
-                    }
-                    onChange={(e) =>
-                      handleUpdateConfig("tagId", e.target.value)
-                    }
-                    className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
+                <div className="space-y-3">
+                  {selectedNode.subType === "HAS_TAG" && (
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Contact Has Tag
+                      </label>
+                      <select
+                        value={selectedNode.config.tagId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("tagId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Choose a tag...</option>
+                        {tags.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {selectedNode.subType === "IN_LIST" && (
+                    <div className="space-y-1.5">
+                      <label className="text-sm font-semibold text-foreground">
+                        Contact Is In List
+                      </label>
+                      <select
+                        value={selectedNode.config.listId || ""}
+                        onChange={(e) =>
+                          handleUpdateConfig("listId", e.target.value)
+                        }
+                        className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="">Choose a list...</option>
+                        {lists.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {(selectedNode.subType === "EMAIL_OPENED" ||
+                    selectedNode.subType === "EMAIL_CLICKED") && (
+                    <>
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-foreground">
+                          Campaign (optional)
+                        </label>
+                        <select
+                          value={selectedNode.config.campaignId || ""}
+                          onChange={(e) =>
+                            handleUpdateConfig("campaignId", e.target.value)
+                          }
+                          className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        >
+                          <option value="">Any recent email</option>
+                          {campaigns.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Within Hours (0 = all time)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={selectedNode.config.withinHours ?? 24}
+                          onChange={(e) =>
+                            handleUpdateConfig(
+                              "withinHours",
+                              Math.max(0, Number(e.target.value) || 0),
+                            )
+                          }
+                          className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {selectedNode.subType === "CONTACT_FIELD" && (
+                    <>
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-foreground">
+                          Contact Field
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. company, firstName, country"
+                          value={selectedNode.config.field || ""}
+                          onChange={(e) =>
+                            handleUpdateConfig("field", e.target.value)
+                          }
+                          className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-sm font-semibold text-foreground">
+                          Operator
+                        </label>
+                        <select
+                          value={selectedNode.config.operator || "equals"}
+                          onChange={(e) =>
+                            handleUpdateConfig("operator", e.target.value)
+                          }
+                          className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                        >
+                          <option value="equals">Equals</option>
+                          <option value="not_equals">Not Equals</option>
+                          <option value="contains">Contains</option>
+                          <option value="is_empty">Is Empty</option>
+                          <option value="is_not_empty">Is Not Empty</option>
+                        </select>
+                      </div>
+                      {selectedNode.config.operator !== "is_empty" &&
+                        selectedNode.config.operator !== "is_not_empty" && (
+                          <div className="space-y-1.5">
+                            <label className="text-sm font-semibold text-foreground">
+                              Expected Value
+                            </label>
+                            <input
+                              type="text"
+                              value={selectedNode.config.value || ""}
+                              onChange={(e) =>
+                                handleUpdateConfig("value", e.target.value)
+                              }
+                              className="w-full px-3 py-1.5 text-sm bg-muted/40 border border-border rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                            />
+                          </div>
+                        )}
+                    </>
+                  )}
                 </div>
               )}
 

@@ -471,6 +471,10 @@ export class SettingsService {
         ...(computedCustomTrackingDomain !== undefined && {
           customTrackingDomain: computedCustomTrackingDomain,
         }),
+        ...(dto.reactivateSuppressedContactsOnOptIn !== undefined && {
+          reactivateSuppressedContactsOnOptIn:
+            dto.reactivateSuppressedContactsOnOptIn,
+        }),
       },
       include: {
         defaultSenderIdentity: {
@@ -648,6 +652,18 @@ export class SettingsService {
         }),
         ...(dto.defaultSendingDomain !== undefined && {
           defaultSendingDomain: finalDefaultSendingDomain,
+        }),
+        ...(dto.warmupEnabled !== undefined && {
+          warmupEnabled: dto.warmupEnabled,
+        }),
+        ...(dto.dailySendLimit !== undefined && {
+          dailySendLimit: dto.dailySendLimit,
+        }),
+        ...(dto.bounceRatePauseThreshold !== undefined && {
+          bounceRatePauseThreshold: dto.bounceRatePauseThreshold,
+        }),
+        ...(dto.complaintRatePauseThreshold !== undefined && {
+          complaintRatePauseThreshold: dto.complaintRatePauseThreshold,
         }),
       },
       include: {

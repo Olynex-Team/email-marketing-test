@@ -76,6 +76,7 @@ import {
   type BuilderSettings,
   type SectionType,
   createDefaultSection,
+  sanitizeHtml,
 } from "@repo/validation";
 import {
   updateLandingPageBuilder,
@@ -86,6 +87,13 @@ import {
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
+
+interface LandingPageFormOption {
+  id: string;
+  publicId?: string | null;
+  name: string;
+  status: string;
+}
 
 interface LandingPageBuilderProps {
   landingPage: {
@@ -98,6 +106,7 @@ interface LandingPageBuilderProps {
   initialBuilderContent: any;
   initialSeo: any;
   initialBranding: any;
+  availableForms?: LandingPageFormOption[];
 }
 
 type CategoryType =
@@ -227,6 +236,8 @@ const CATEGORIES: Array<{ id: CategoryType; label: string }> = [
 export function LandingPageBuilder({
   landingPage,
   initialBuilderContent,
+  initialSeo,
+  availableForms = [],
 }: LandingPageBuilderProps) {
   const router = useRouter();
   const isArchived = landingPage.status === "ARCHIVED";
@@ -262,6 +273,15 @@ export function LandingPageBuilder({
       fontFamily: "sans-serif",
     },
   );
+  const [seo, setSeo] = useState<{
+    title: string;
+    description: string;
+    ogImage: string;
+  }>({
+    title: initialSeo?.title || landingPage.name || "",
+    description: initialSeo?.description || "",
+    ogImage: initialSeo?.ogImage || "",
+  });
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
     initialContent.sections[0]?.id || null,
   );
@@ -274,6 +294,11 @@ export function LandingPageBuilder({
     JSON.stringify({
       sections: initialContent.sections,
       settings: initialContent.settings,
+      seo: {
+        title: initialSeo?.title || landingPage.name || "",
+        description: initialSeo?.description || "",
+        ogImage: initialSeo?.ogImage || "",
+      },
     }),
   );
 
@@ -281,7 +306,7 @@ export function LandingPageBuilder({
   const [viewMode, setViewMode] = useState<"builder" | "preview">("builder");
   const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
   const [activeInspectorTab, setActiveInspectorTab] = useState<
-    "section" | "canvas"
+    "section" | "canvas" | "seo"
   >("section");
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -304,7 +329,7 @@ export function LandingPageBuilder({
   );
 
   // Derived state
-  const currentBaselineJson = JSON.stringify({ sections, settings });
+  const currentBaselineJson = JSON.stringify({ sections, settings, seo });
   const isDirty = currentBaselineJson !== savedBaselineJson;
 
   const selectedSection = useMemo(
@@ -425,9 +450,11 @@ export function LandingPageBuilder({
     const parsed = JSON.parse(savedBaselineJson) as {
       sections: BuilderSection[];
       settings: BuilderSettings;
+      seo?: { title: string; description: string; ogImage: string };
     };
     setSections(parsed.sections);
     setSettings(parsed.settings);
+    if (parsed.seo) setSeo(parsed.seo);
     setSelectedSectionId(parsed.sections[0]?.id || null);
     toast.success("Reverted to last saved version.");
   };
@@ -443,10 +470,13 @@ export function LandingPageBuilder({
     }
     setIsSaving(true);
     try {
-      const payload = { builderContent: { version: 1, sections, settings } };
+      const payload = {
+        builderContent: { version: 1, sections, settings },
+        seo,
+      };
       const res = await updateLandingPageBuilder(landingPage.id, payload);
       if (res.success) {
-        setSavedBaselineJson(JSON.stringify({ sections, settings }));
+        setSavedBaselineJson(JSON.stringify({ sections, settings, seo }));
         toast.success("Draft saved successfully.");
         router.refresh();
       } else {
@@ -457,7 +487,7 @@ export function LandingPageBuilder({
     } finally {
       setIsSaving(false);
     }
-  }, [isArchived, sections, settings, landingPage.id, router]);
+  }, [isArchived, sections, settings, seo, landingPage.id, router]);
 
   const handlePublish = useCallback(async () => {
     if (isArchived) return;
@@ -467,6 +497,7 @@ export function LandingPageBuilder({
       // Ensure latest draft is saved
       const savePayload = {
         builderContent: { version: 1, sections, settings },
+        seo,
       };
       const saveRes = await updateLandingPageBuilder(
         landingPage.id,
@@ -899,12 +930,69 @@ export function LandingPageBuilder({
                     className="flex-1 h-7 text-sm gap-1.5"
                   >
                     <Palette className="h-3 w-3" />
-                    Page Style
+                    Style
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={
+                      activeInspectorTab === "seo" ? "secondary" : "ghost"
+                    }
+                    onClick={() => setActiveInspectorTab("seo")}
+                    className="flex-1 h-7 text-sm gap-1.5"
+                  >
+                    <Globe className="h-3 w-3" />
+                    SEO
                   </Button>
                 </div>
 
                 <div className="p-4 flex-1 overflow-y-auto">
-                  {activeInspectorTab === "canvas" ? (
+                  {activeInspectorTab === "seo" ? (
+                    <div className="space-y-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-sm font-medium">SEO Title</Label>
+                        <Input
+                          value={seo.title}
+                          onChange={(e) =>
+                            setSeo({ ...seo, title: e.target.value })
+                          }
+                          disabled={isArchived}
+                          placeholder={landingPage.name}
+                          className="h-8 text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-sm font-medium">
+                          Meta Description
+                        </Label>
+                        <textarea
+                          rows={3}
+                          value={seo.description}
+                          onChange={(e) =>
+                            setSeo({ ...seo, description: e.target.value })
+                          }
+                          disabled={isArchived}
+                          placeholder="Brief summary for search engines and social previews..."
+                          className="w-full p-2 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-sm font-medium">
+                          Open Graph Image URL
+                        </Label>
+                        <Input
+                          type="url"
+                          value={seo.ogImage}
+                          onChange={(e) =>
+                            setSeo({ ...seo, ogImage: e.target.value })
+                          }
+                          disabled={isArchived}
+                          placeholder="https://..."
+                          className="h-8 text-sm"
+                        />
+                      </div>
+                    </div>
+                  ) : activeInspectorTab === "canvas" ? (
                     <CanvasSettingsEditor
                       settings={settings}
                       onChange={setSettings}
@@ -915,6 +1003,7 @@ export function LandingPageBuilder({
                       section={selectedSection}
                       onChange={handleUpdateSection}
                       disabled={isArchived}
+                      availableForms={availableForms}
                     />
                   ) : (
                     <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
@@ -1636,10 +1725,12 @@ function SectionPropertyEditor({
   section,
   onChange,
   disabled,
+  availableForms = [],
 }: {
   section: BuilderSection;
   onChange: (updated: BuilderSection) => void;
   disabled?: boolean;
+  availableForms?: LandingPageFormOption[];
 }) {
   switch (section.type) {
     case "hero":
@@ -2267,20 +2358,39 @@ function SectionPropertyEditor({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-sm font-medium">Form ID</Label>
+            <Label className="text-sm font-medium">Select Web Form</Label>
+            {availableForms.length > 0 && (
+              <select
+                value={section.formId || ""}
+                onChange={(e) =>
+                  onChange({ ...section, formId: e.target.value || null })
+                }
+                disabled={disabled}
+                className="flex h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="">-- Choose a Form --</option>
+                {availableForms.map((f) => {
+                  const valueId = f.publicId || f.id;
+                  return (
+                    <option key={f.id} value={valueId}>
+                      {f.name} ({f.status})
+                    </option>
+                  );
+                })}
+              </select>
+            )}
+            <Label className="text-xs text-muted-foreground block pt-1">
+              Form Public ID / ID
+            </Label>
             <Input
               value={section.formId || ""}
               onChange={(e) =>
                 onChange({ ...section, formId: e.target.value || null })
               }
               disabled={disabled}
-              placeholder="Paste the Web Form ID"
+              placeholder="Select above or paste Web Form ID"
               className="h-8 text-sm font-mono"
             />
-            <p className="text-[10px] text-muted-foreground">
-              Enter the ID of an existing Web Form to embed it in this landing
-              page.
-            </p>
           </div>
           <ColorField
             label="Background"
@@ -2616,7 +2726,7 @@ function generateLandingPageHtml(
           </div>`;
 
         case "html":
-          return section.content || "";
+          return sanitizeHtml(section.content || "");
 
         case "footer":
           return `<div style="padding:24px;text-align:center;background:${section.backgroundColor};color:${section.textColor};">

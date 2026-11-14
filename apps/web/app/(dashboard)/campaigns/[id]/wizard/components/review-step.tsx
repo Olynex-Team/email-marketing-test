@@ -904,14 +904,16 @@ export function ReviewStep({
             </div>
           </DialogHeader>
           <div className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-900 p-6 flex justify-center items-start">
-            <div className="w-full max-w-2xl bg-white text-slate-900 rounded-lg shadow-md overflow-hidden border">
-              <div
-                className="p-6 prose max-w-none text-base"
-                dangerouslySetInnerHTML={{
-                  __html:
-                    campaignContent?.htmlContent ||
-                    "<p>No content rendered</p>",
-                }}
+            <div className="w-full max-w-2xl bg-white rounded-lg shadow-md overflow-hidden border">
+              <iframe
+                srcDoc={
+                  campaignContent?.htmlContent ||
+                  '<p style="padding:24px;font-family:Arial,sans-serif;color:#666;">No content rendered</p>'
+                }
+                title="Campaign Email Review Preview"
+                className="w-full border-0 bg-white"
+                style={{ minHeight: "520px" }}
+                sandbox="allow-same-origin"
               />
             </div>
           </div>

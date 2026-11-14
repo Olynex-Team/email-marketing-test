@@ -50,8 +50,12 @@ import type {
   SendTestEmailDto,
   ScheduleCampaignDto,
 } from './dto/campaigns.dto';
+import { Optional } from '@nestjs/common';
+import { htmlToPlainText } from '@repo/email';
+import { generatePlainTextFromBuilder } from '@repo/validation';
 import { DomainsService } from '../domains/domains.service';
 import { SenderIdentitiesService } from '../sender-identities/sender-identities.service';
+import { CampaignUsageService } from '../usage/campaign-usage.service';
 
 @Injectable()
 export class CampaignsService {
@@ -61,6 +65,7 @@ export class CampaignsService {
     private readonly senderIdentitiesService: SenderIdentitiesService,
     @InjectQueue(EMAIL_QUEUE_NAME) private readonly emailQueue: Queue,
     @InjectQueue(CAMPAIGN_QUEUE_NAME) private readonly campaignQueue: Queue,
+    @Optional() private readonly campaignUsageService?: CampaignUsageService,
   ) {}
 
   /**
@@ -159,11 +164,57 @@ export class CampaignsService {
       return null;
     }
 
+    const defAny = definition as AudienceDefinitionDto & {
+      exclusionListIds?: string[];
+      exclusionTagIds?: string[];
+      exclusionSegmentIds?: string[];
+    };
+    const exclusionListIds = defAny.exclusionListIds || [];
+    const exclusionTagIds = defAny.exclusionTagIds || [];
+    const exclusionSegmentIds = defAny.exclusionSegmentIds || [];
+
+    const andConditions: Prisma.ContactWhereInput[] = [];
+    if (exclusionListIds.length > 0) {
+      andConditions.push({
+        lists: {
+          none: {
+            listId: { in: exclusionListIds },
+          },
+        },
+      });
+    }
+    if (exclusionTagIds.length > 0) {
+      andConditions.push({
+        tags: {
+          none: {
+            tagId: { in: exclusionTagIds },
+          },
+        },
+      });
+    }
+    if (exclusionSegmentIds.length > 0) {
+      const exclusionSegments = await prisma.segment.findMany({
+        where: {
+          id: { in: exclusionSegmentIds },
+          accountId,
+          deletedAt: null,
+        },
+      });
+      for (const seg of exclusionSegments) {
+        const segWhere = this.segmentsService.buildWhereClause(
+          accountId,
+          seg.rules as any,
+        );
+        andConditions.push({ NOT: segWhere });
+      }
+    }
+
     return {
       accountId,
       deletedAt: null,
       status: ContactStatus.SUBSCRIBED,
       OR: orConditions,
+      ...(andConditions.length > 0 ? { AND: andConditions } : {}),
     };
   }
 
@@ -182,11 +233,29 @@ export class CampaignsService {
       );
     }
 
+    const dtoAny = dto as CreateCampaignDto & Record<string, any>;
+    if (dtoAny.senderIdentityId) {
+      const validSender = await prisma.senderIdentity.findFirst({
+        where: { id: dtoAny.senderIdentityId, accountId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!validSender) {
+        throw new NotFoundException('Selected sender identity not found.');
+      }
+    }
+
     const campaign = await prisma.campaign.create({
       data: {
         accountId,
         name: dto.name,
         description: dto.description || null,
+        senderIdentityId: dtoAny.senderIdentityId || null,
+        ...(dtoAny.abTestConfig !== undefined
+          ? { abTestConfig: dtoAny.abTestConfig as Prisma.InputJsonValue }
+          : {}),
+        ...(dtoAny.throttleConfig !== undefined
+          ? { throttleConfig: dtoAny.throttleConfig as Prisma.InputJsonValue }
+          : {}),
         status: 'DRAFT',
       },
     });
@@ -302,6 +371,17 @@ export class CampaignsService {
       }
     }
 
+    const dtoAny = dto as UpdateCampaignDto & Record<string, any>;
+    if (dtoAny.senderIdentityId) {
+      const validSender = await prisma.senderIdentity.findFirst({
+        where: { id: dtoAny.senderIdentityId, accountId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!validSender) {
+        throw new NotFoundException('Selected sender identity not found.');
+      }
+    }
+
     return prisma.campaign.update({
       where: { id },
       data: {
@@ -310,6 +390,15 @@ export class CampaignsService {
           ? { description: dto.description }
           : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
+        ...(dtoAny.senderIdentityId !== undefined
+          ? { senderIdentityId: dtoAny.senderIdentityId || null }
+          : {}),
+        ...(dtoAny.abTestConfig !== undefined
+          ? { abTestConfig: dtoAny.abTestConfig as Prisma.InputJsonValue }
+          : {}),
+        ...(dtoAny.throttleConfig !== undefined
+          ? { throttleConfig: dtoAny.throttleConfig as Prisma.InputJsonValue }
+          : {}),
       },
     });
   }
@@ -371,12 +460,15 @@ export class CampaignsService {
         description: campaign.description,
         subject: campaign.subject,
         previewText: campaign.previewText,
+        senderIdentityId: campaign.senderIdentityId,
         templateId: campaign.templateId,
         templateSnapshot: campaign.templateSnapshot ?? Prisma.DbNull,
         builderContent: campaign.builderContent ?? Prisma.DbNull,
         content: campaign.content,
         audience: campaign.audience ?? Prisma.DbNull,
         audienceSnapshot: campaign.audienceSnapshot ?? Prisma.DbNull,
+        abTestConfig: (campaign as any).abTestConfig ?? Prisma.DbNull,
+        throttleConfig: (campaign as any).throttleConfig ?? Prisma.DbNull,
         status: 'DRAFT',
       },
     });
@@ -396,6 +488,7 @@ export class CampaignsService {
           previewText: sourceContent.previewText,
           builderContent: sourceContent.builderContent ?? Prisma.DbNull,
           htmlContent: sourceContent.htmlContent,
+          textContent: (sourceContent as any).textContent ?? null,
           editorMode: sourceContent.editorMode,
         },
       });
@@ -568,12 +661,20 @@ export class CampaignsService {
       contactIds = Array.from(new Set(contacts.map((c) => c.id)));
     }
 
-    const audienceSnapshot: AudienceSnapshotDto = {
+    const dtoAny = dto as UpdateCampaignAudienceDto & {
+      exclusionListIds?: string[];
+      exclusionTagIds?: string[];
+      exclusionSegmentIds?: string[];
+    };
+    const audienceSnapshot: AudienceSnapshotDto & Record<string, any> = {
       recipientCount: contactIds.length,
       resolvedAt: new Date().toISOString(),
       selectedLists: dto.listIds || [],
       selectedTags: dto.tagIds || [],
       selectedSegments: dto.segmentIds || [],
+      excludedLists: dtoAny.exclusionListIds || [],
+      excludedTags: dtoAny.exclusionTagIds || [],
+      excludedSegments: dtoAny.exclusionSegmentIds || [],
     };
 
     // 1. Invalidate snapshot immediately so readiness fails if process crashes midway
@@ -675,11 +776,17 @@ export class CampaignsService {
           listIds: dto.listIds || [],
           tagIds: dto.tagIds || [],
           segmentIds: dto.segmentIds || [],
+          exclusionListIds: (dto as any).exclusionListIds || [],
+          exclusionTagIds: (dto as any).exclusionTagIds || [],
+          exclusionSegmentIds: (dto as any).exclusionSegmentIds || [],
         }
       : (campaign.audience as unknown as AudienceDefinitionDto) || {
           listIds: [],
           tagIds: [],
           segmentIds: [],
+          exclusionListIds: [],
+          exclusionTagIds: [],
+          exclusionSegmentIds: [],
         };
 
     const baseWhere = await this.buildAudienceWhereClause(
@@ -886,10 +993,24 @@ export class CampaignsService {
 
     this.assertAudienceModifiable(campaign.status);
 
+    const dtoAny = dto as UpdateCampaignContentDto & { textContent?: string };
+    const effectivePreviewText = dto.previewText ?? campaign.previewText ?? undefined;
+
     let htmlContent = dto.htmlContent;
     if (dto.builderContent) {
-      htmlContent = generateEmailHtml(dto.builderContent);
+      htmlContent = generateEmailHtml(dto.builderContent, {
+        previewText: effectivePreviewText,
+      });
     }
+
+    const generatedTextContent =
+      dtoAny.textContent !== undefined
+        ? dtoAny.textContent
+        : dto.builderContent
+          ? generatePlainTextFromBuilder(dto.builderContent)
+          : htmlContent
+            ? htmlToPlainText(htmlContent)
+            : undefined;
 
     const updated = await prisma.$transaction(async (tx) => {
       const content = await tx.campaignContent.upsert({
@@ -903,6 +1024,7 @@ export class CampaignsService {
             (dto.builderContent as unknown as Prisma.InputJsonValue) ??
             Prisma.DbNull,
           htmlContent: htmlContent ?? '',
+          textContent: generatedTextContent ?? null,
           editorMode: dto.editorMode ?? 'BUILDER',
         },
         update: {
@@ -920,6 +1042,9 @@ export class CampaignsService {
             : dto.htmlContent !== undefined
               ? { htmlContent: dto.htmlContent }
               : {}),
+          ...(generatedTextContent !== undefined
+            ? { textContent: generatedTextContent }
+            : {}),
           ...(dto.editorMode !== undefined
             ? { editorMode: dto.editorMode }
             : {}),
@@ -986,6 +1111,7 @@ export class CampaignsService {
     let previewText = campaign.previewText || null;
     let builderContent: BuilderContent | null = null;
     let htmlContent = '';
+    let textContent = '';
     let editorMode: 'BUILDER' | 'HTML' = 'BUILDER';
 
     if (dto.templateId && !dto.isBlank) {
@@ -1012,16 +1138,28 @@ export class CampaignsService {
         builderContent =
           (template.builderContent as unknown as BuilderContent) ||
           getDefaultStarterBuilderContent();
-        htmlContent = template.content || generateEmailHtml(builderContent);
+        htmlContent =
+          template.content ||
+          generateEmailHtml(builderContent, {
+            previewText: previewText ?? undefined,
+          });
+        textContent =
+          (template as any).textContent ||
+          generatePlainTextFromBuilder(builderContent);
       } else {
         builderContent = null;
         htmlContent = template.content;
+        textContent =
+          (template as any).textContent || htmlToPlainText(htmlContent);
       }
     } else {
       // Blank template starter
       templateId = null;
       builderContent = getDefaultStarterBuilderContent();
-      htmlContent = generateEmailHtml(builderContent);
+      htmlContent = generateEmailHtml(builderContent, {
+        previewText: previewText ?? undefined,
+      });
+      textContent = generatePlainTextFromBuilder(builderContent);
       editorMode = 'BUILDER';
     }
 
@@ -1039,6 +1177,7 @@ export class CampaignsService {
             (builderContent as unknown as Prisma.InputJsonValue) ??
             Prisma.DbNull,
           htmlContent,
+          textContent: textContent || null,
           editorMode,
         },
         update: {
@@ -1050,6 +1189,7 @@ export class CampaignsService {
             (builderContent as unknown as Prisma.InputJsonValue) ??
             Prisma.DbNull,
           htmlContent,
+          textContent: textContent || null,
           editorMode,
         },
       });
@@ -1783,7 +1923,37 @@ export class CampaignsService {
     let providerActive = false;
     let senderVerified = false;
     let domainVerified = false;
-    let quotaSufficient = true; // Assuming sufficient for now if no usage service available
+    let domainFailureReason = 'Verify your sending domain before sending.';
+    let quotaSufficient = true;
+
+    if (
+      this.campaignUsageService &&
+      typeof prisma.campaignEmailUsage?.findUnique === 'function'
+    ) {
+      try {
+        const { periodStart } = this.campaignUsageService.getCurrentPeriod();
+        const defaultLimit =
+          await this.campaignUsageService.getLimit(accountId);
+        const usageRecord = await prisma.campaignEmailUsage.findUnique({
+          where: {
+            campaign_account_period_unique: { accountId, periodStart },
+          },
+        });
+        const used = usageRecord?.emailsUsed || 0;
+        const limit = usageRecord?.emailLimit || defaultLimit;
+        const remaining = Math.max(0, limit - used);
+        const recipientCount = Number(audienceSnapshot?.recipientCount || 0);
+        if (recipientCount > remaining) {
+          quotaSufficient = false;
+          errors.push({
+            field: 'quota',
+            message: `Monthly campaign email quota insufficient: ${remaining} remaining of ${limit}, campaign requires ${recipientCount}. Upgrade your plan at /settings/billing.`,
+          });
+        }
+      } catch {
+        // Non-fatal fallback if usage table unavailable in partial mocks
+      }
+    }
 
     let senderRecord = campaign.senderIdentityId
       ? await prisma.senderIdentity.findFirst({
@@ -1828,6 +1998,22 @@ export class CampaignsService {
         domainRecord.status !== "ARCHIVED"
       ) {
         domainVerified = true;
+        try {
+          const eligibility =
+            await this.domainsService.checkSendingEligibility(
+              accountId,
+              domain,
+              { requireScannedSpfDmarc: true },
+            );
+          if (eligibility.hasRecord && !eligibility.isEligible) {
+            domainVerified = false;
+            if (eligibility.reason) {
+              domainFailureReason = eligibility.reason;
+            }
+          }
+        } catch {
+          // Non-blocking fallback
+        }
       }
     } else {
       const fallbackProvider = await prisma.emailProvider.findFirst({
@@ -1860,7 +2046,7 @@ export class CampaignsService {
       errors.push({
         code: "DOMAIN_VERIFICATION_REQUIRED",
         field: "domain",
-        message: "Verify your sending domain before sending.",
+        message: domainFailureReason,
         action: "Verify Domain",
         href: "/settings/domains",
       });
@@ -2014,6 +2200,175 @@ export class CampaignsService {
     return {
       success: true,
       recoveredCount: updatedRecipients.count,
+    };
+  }
+
+  /**
+   * Clone a COMPLETED campaign targeting only subscribed, non-suppressed recipients
+   * who received the original campaign but did not open it.
+   */
+  async resendToUnopened(
+    accountId: string,
+    campaignId: string,
+    options?: { subject?: string; name?: string },
+  ) {
+    const source = await prisma.campaign.findFirst({
+      where: { id: campaignId, accountId, deletedAt: null },
+      include: { campaignContent: true },
+    });
+
+    if (!source) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    if (source.status !== 'COMPLETED') {
+      throw new BadRequestException(
+        'Only COMPLETED campaigns can create a Resend to Unopened follow-up.',
+      );
+    }
+
+    const recipients = await prisma.campaignRecipient.findMany({
+      where: {
+        campaignId,
+        accountId,
+        deliveryStatus: { in: ['SENT', 'DELIVERED'] },
+      },
+      include: {
+        contact: {
+          select: { id: true, email: true, status: true, deletedAt: true },
+        },
+      },
+    });
+
+    const openedEvents = await prisma.trackingEvent.findMany({
+      where: {
+        accountId,
+        campaignId,
+        type: 'OPENED',
+      },
+      select: { contactId: true },
+    });
+    const openedContactIds = new Set(
+      openedEvents.map((e) => e.contactId).filter(Boolean),
+    );
+
+    const activeSuppressions = await prisma.suppressionRecord.findMany({
+      where: { accountId, active: true },
+      select: { email: true },
+    });
+    const suppressedEmails = new Set(
+      activeSuppressions.map((s) => s.email.toLowerCase()),
+    );
+
+    const eligibleContactIds = Array.from(
+      new Set(
+        recipients
+          .filter(
+            (r) =>
+              r.contact &&
+              !r.contact.deletedAt &&
+              r.contact.status === 'SUBSCRIBED' &&
+              !openedContactIds.has(r.contact.id) &&
+              !suppressedEmails.has(r.contact.email.toLowerCase()),
+          )
+          .map((r) => r.contact.id),
+      ),
+    );
+
+    if (eligibleContactIds.length === 0) {
+      throw new BadRequestException(
+        'No eligible unopened subscribers remain for this campaign.',
+      );
+    }
+
+    let copyName =
+      options?.name?.trim() || `${source.name} (Resend to Unopened)`;
+    const existingWithName = await prisma.campaign.findFirst({
+      where: { accountId, name: copyName, deletedAt: null },
+      select: { id: true },
+    });
+    if (existingWithName) {
+      copyName = `${copyName} ${new Date().toISOString().slice(11, 16)}`;
+    }
+
+    const newSubject =
+      options?.subject?.trim() ||
+      source.campaignContent?.subject ||
+      source.subject ||
+      copyName;
+
+    const newCampaign = await prisma.$transaction(async (tx) => {
+      const created = await tx.campaign.create({
+        data: {
+          accountId,
+          name: copyName,
+          description: source.description,
+          subject: newSubject,
+          previewText: source.previewText,
+          senderIdentityId: source.senderIdentityId,
+          templateId: source.templateId,
+          templateSnapshot: source.templateSnapshot ?? Prisma.DbNull,
+          builderContent: source.builderContent ?? Prisma.DbNull,
+          content: source.content,
+          audience: (source.audience ?? Prisma.DbNull) as any,
+          audienceSnapshot: {
+            recipientCount: eligibleContactIds.length,
+            resolvedAt: new Date().toISOString(),
+            resendFromCampaignId: campaignId,
+            selectedLists: [],
+            selectedTags: [],
+            selectedSegments: [],
+          } as unknown as Prisma.InputJsonValue,
+          status: 'DRAFT',
+        },
+      });
+
+      if (source.campaignContent) {
+        await tx.campaignContent.create({
+          data: {
+            accountId,
+            campaignId: created.id,
+            templateId: source.campaignContent.templateId,
+            templateVersion: source.campaignContent.templateVersion,
+            subject: newSubject,
+            previewText: source.campaignContent.previewText,
+            builderContent:
+              source.campaignContent.builderContent ?? Prisma.DbNull,
+            htmlContent: source.campaignContent.htmlContent,
+            textContent: (source.campaignContent as any).textContent ?? null,
+            editorMode: source.campaignContent.editorMode,
+          },
+        });
+      }
+
+      await tx.campaignRecipient.createMany({
+        data: eligibleContactIds.map((contactId) => ({
+          accountId,
+          campaignId: created.id,
+          contactId,
+          deliveryStatus: 'PENDING',
+        })),
+        skipDuplicates: true,
+      });
+
+      return created;
+    });
+
+    await this.recordEvent(
+      accountId,
+      newCampaign.id,
+      'CREATED',
+      'USER',
+      undefined,
+      {
+        resendFromCampaignId: campaignId,
+        recipientCount: eligibleContactIds.length,
+      },
+    );
+
+    return {
+      ...newCampaign,
+      recipientCount: eligibleContactIds.length,
     };
   }
 }

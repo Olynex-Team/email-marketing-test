@@ -51,6 +51,9 @@ export function FormDialog({
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [status, setStatus] = useState<"ACTIVE" | "ARCHIVED">("ACTIVE");
+  const [doubleOptIn, setDoubleOptIn] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [redirectUrl, setRedirectUrl] = useState("");
 
   const [availableLists, setAvailableLists] = useState<ListObject[]>([]);
   const [availableTags, setAvailableTags] = useState<TagObject[]>([]);
@@ -81,6 +84,9 @@ export function FormDialog({
       setSelectedListId(form.listId || null);
       setSelectedTagIds(form.tags || []);
       setStatus(form.status || "ACTIVE");
+      setDoubleOptIn(Boolean(form.doubleOptIn));
+      setSuccessMessage(form.successSettings?.message || "");
+      setRedirectUrl(form.successSettings?.redirectUrl || "");
     } else if (!form && open) {
       setName("");
       setDescription("");
@@ -88,6 +94,9 @@ export function FormDialog({
       setSelectedListId(null);
       setSelectedTagIds([]);
       setStatus("ACTIVE");
+      setDoubleOptIn(false);
+      setSuccessMessage("");
+      setRedirectUrl("");
       setActiveTab("builder");
     }
   }, [form, open]);
@@ -109,6 +118,18 @@ export function FormDialog({
     setIsSubmitting(true);
 
     try {
+      const successSettings =
+        successMessage.trim() || redirectUrl.trim()
+          ? {
+              ...(successMessage.trim()
+                ? { message: successMessage.trim() }
+                : {}),
+              ...(redirectUrl.trim()
+                ? { redirectUrl: redirectUrl.trim() }
+                : {}),
+            }
+          : undefined;
+
       if (isEditing && form) {
         const res = await updateForm(form.id, {
           name: name.trim(),
@@ -117,6 +138,8 @@ export function FormDialog({
           listId: selectedListId,
           tags: selectedTagIds,
           status,
+          doubleOptIn,
+          ...(successSettings ? { successSettings } : {}),
         });
 
         if (res.success) {
@@ -133,6 +156,8 @@ export function FormDialog({
           fields,
           listId: selectedListId,
           tags: selectedTagIds,
+          doubleOptIn,
+          ...(successSettings ? { successSettings } : {}),
         });
 
         if (res.success) {
@@ -208,6 +233,50 @@ export function FormDialog({
                 rows={2}
                 className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
               />
+            </div>
+
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg border bg-muted/20 p-3.5">
+              <div className="md:col-span-2 flex items-center justify-between gap-4">
+                <div>
+                  <Label className="text-sm font-semibold">
+                    Require Double Opt-In Confirmation
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Send a confirmation link email before marking subscribers as active.
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={doubleOptIn}
+                  onChange={(e) => setDoubleOptIn(e.target.checked)}
+                  className="h-4 w-4 rounded border-input cursor-pointer"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">
+                  Confirmation / Success Message
+                </Label>
+                <Input
+                  value={successMessage}
+                  onChange={(e) => setSuccessMessage(e.target.value)}
+                  placeholder="Thanks! Please check your inbox..."
+                  className="h-8 text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">
+                  Success Redirect URL (Optional)
+                </Label>
+                <Input
+                  type="url"
+                  value={redirectUrl}
+                  onChange={(e) => setRedirectUrl(e.target.value)}
+                  placeholder="https://yoursite.com/thank-you"
+                  className="h-8 text-sm"
+                />
+              </div>
             </div>
           </div>
 

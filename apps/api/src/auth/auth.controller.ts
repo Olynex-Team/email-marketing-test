@@ -14,6 +14,7 @@ import { AuthService } from './auth.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { AuthGuard } from './guards/auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import {
   loginSchema,
   registerSchema,
@@ -36,6 +37,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UsePipes(new ZodValidationPipe(registerSchema))
   async register(
     @Body() dto: RegisterInput,
@@ -47,6 +50,8 @@ export class AuthController {
   }
 
   @Post('login')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @UsePipes(new ZodValidationPipe(loginSchema))
   async login(@Body() dto: LoginInput, @Res({ passthrough: true }) res: any) {
     const { user, sessionToken } = await this.authService.login(dto);
@@ -59,17 +64,21 @@ export class AuthController {
   async logout(@Req() req: any, @Res({ passthrough: true }) res: any) {
     const token = req.sessionToken;
     await this.authService.logout(token);
-    res.clearCookie('email_marketing_session');
+    res.clearCookie('email_marketing_session', getSessionCookieOptions());
     return { success: true };
   }
 
   @Post('forgot-password')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UsePipes(new ZodValidationPipe(forgotPasswordSchema))
   async forgotPassword(@Body() dto: ForgotPasswordInput) {
     return this.authService.forgotPassword(dto.email);
   }
 
   @Post('reset-password')
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UsePipes(new ZodValidationPipe(resetPasswordSchema))
   async resetPassword(@Body() dto: ResetPasswordInput) {
     return this.authService.resetPassword(dto);
@@ -103,12 +112,21 @@ export class UsersController {
   }
 }
 
+function getSessionCookieOptions() {
+  const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
+  };
+}
+
 // Utility to set standard cookie outside the controller method if needed, but easiest here:
 function setSessionCookie(res: Response, token: string) {
   res.cookie('email_marketing_session', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...getSessionCookieOptions(),
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
   });
 }

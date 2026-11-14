@@ -7,6 +7,7 @@ import type {
   VerifySenderIdentityResult,
 } from "../email-provider.interface";
 import type { SmtpCredentials } from "../../types";
+import { htmlToPlainText } from "../../utils/email-content.utils";
 
 export class SmtpProvider implements EmailProvider {
   private readonly transporter: Transporter;
@@ -48,11 +49,13 @@ export class SmtpProvider implements EmailProvider {
 
   async sendEmail(options: EmailSendOptions): Promise<EmailSendResult> {
     try {
+      const plainText = options.text?.trim() || htmlToPlainText(options.html);
       const info = await this.transporter.sendMail({
         from: options.from || "noreply@example.com",
         to: options.to,
         subject: options.subject,
         html: options.html,
+        text: plainText || undefined,
         replyTo: options.replyTo,
         headers: options.headers,
       });

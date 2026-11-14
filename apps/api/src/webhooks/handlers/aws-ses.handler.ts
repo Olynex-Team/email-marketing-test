@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { TrackingEventType } from '@repo/database';
 import {
   ProviderWebhookHandler,
@@ -11,6 +12,8 @@ import { NormalizedEvent } from '../dto/normalized-event.dto';
 export class AwsSesWebhookHandler implements ProviderWebhookHandler {
   readonly providerName = 'AWS_SES';
   private readonly logger = new Logger(AwsSesWebhookHandler.name);
+  private readonly certCache = new Map<string, { pem: string; cachedAt: number }>();
+  private static readonly CERT_CACHE_TTL_MS = 60 * 60 * 1000;
 
   /**
    * Verify AWS SNS message signature and certificate URL
@@ -22,7 +25,59 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
       return { isValid: false, reason: 'Payload is empty or not an object.' };
     }
 
-    const { Type, SubscribeURL, SigningCertURL } = payload;
+    const { Type, SubscribeURL, SigningCertURL, Signature, TopicArn } = payload;
+
+    const allowedTopicArns = (process.env.AWS_SNS_TOPIC_ARNS || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (
+      allowedTopicArns.length > 0 &&
+      (!TopicArn || !allowedTopicArns.includes(String(TopicArn)))
+    ) {
+      return {
+        isValid: false,
+        reason: 'SNS TopicArn is not in the configured allowlist.',
+      };
+    }
+
+    if (SigningCertURL && !this.isValidSigningCertUrl(String(SigningCertURL))) {
+      return {
+        isValid: false,
+        reason: 'SigningCertURL host is not a valid Amazon SNS domain.',
+      };
+    }
+
+    const headerSecret = this.getHeaderValue(context.headers, 'x-webhook-secret');
+    const configuredSecret = process.env.AWS_SES_WEBHOOK_SECRET;
+    const hasValidRelaySecret = Boolean(
+      configuredSecret &&
+        headerSecret &&
+        headerSecret.length === configuredSecret.length &&
+        crypto.timingSafeEqual(
+          Buffer.from(headerSecret, 'utf8'),
+          Buffer.from(configuredSecret, 'utf8'),
+        ),
+    );
+
+    if (Signature && SigningCertURL) {
+      const signatureResult = await this.verifySnsX509Signature(payload);
+      if (!signatureResult.isValid) {
+        return signatureResult;
+      }
+    } else if (!hasValidRelaySecret && process.env.NODE_ENV === 'production') {
+      this.logger.error(
+        'Rejecting unsigned AWS SNS webhook in production (missing Signature/SigningCertURL and valid x-webhook-secret).',
+      );
+      return {
+        isValid: false,
+        reason: 'Unsigned SNS payload rejected in production.',
+      };
+    } else if (!hasValidRelaySecret) {
+      this.logger.warn(
+        'AWS SNS signature verification skipped (unsigned payload in non-production environment)',
+      );
+    }
 
     // 1. Handle SNS Subscription Confirmation
     if (Type === 'SubscriptionConfirmation') {
@@ -33,7 +88,6 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
         };
       }
 
-      // Ensure SubscribeURL is from amazonaws.com
       if (!this.isValidAmazonUrl(SubscribeURL)) {
         return {
           isValid: false,
@@ -68,18 +122,141 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
       };
     }
 
-    // 2. Validate SigningCertURL pattern if signature provided
-    if (SigningCertURL) {
-      if (!this.isValidAmazonUrl(SigningCertURL)) {
-        return {
-          isValid: false,
-          reason: 'SigningCertURL host is not a valid Amazon domain.',
-        };
-      }
+    return { isValid: true };
+  }
+
+  private async verifySnsX509Signature(
+    payload: Record<string, any>,
+  ): Promise<VerificationResult> {
+    const certUrl = String(payload.SigningCertURL || '');
+    const signature = String(payload.Signature || '');
+
+    if (!this.isValidSigningCertUrl(certUrl)) {
+      return {
+        isValid: false,
+        reason: 'SigningCertURL is not a valid AWS SNS certificate URL.',
+      };
     }
 
-    // In local dev/test or when SNS signing verification is simulated
-    return { isValid: true };
+    const canonical = this.buildSnsCanonicalString(payload);
+    if (!canonical) {
+      return {
+        isValid: false,
+        reason: `Unsupported SNS message Type for signature verification: ${payload.Type}`,
+      };
+    }
+
+    try {
+      const pem = await this.fetchSigningCertificate(certUrl);
+      const x509 = new crypto.X509Certificate(pem);
+      const now = Date.now();
+      if (
+        Number.isNaN(Date.parse(x509.validTo)) ||
+        now > Date.parse(x509.validTo) ||
+        now < Date.parse(x509.validFrom)
+      ) {
+        return {
+          isValid: false,
+          reason: 'AWS SNS signing certificate is expired or not yet valid.',
+        };
+      }
+
+      const algorithm =
+        String(payload.SignatureVersion) === '2' ? 'RSA-SHA256' : 'RSA-SHA1';
+      const verifier = crypto.createVerify(algorithm);
+      verifier.update(canonical, 'utf8');
+      const verified = verifier.verify(pem, signature, 'base64');
+
+      if (!verified) {
+        return {
+          isValid: false,
+          reason: 'AWS SNS cryptographic signature verification failed.',
+        };
+      }
+
+      return { isValid: true };
+    } catch (error) {
+      return {
+        isValid: false,
+        reason: `AWS SNS certificate verification error: ${(error as Error).message}`,
+      };
+    }
+  }
+
+  private buildSnsCanonicalString(payload: Record<string, any>): string | null {
+    const type = payload.Type;
+    let fields: string[];
+
+    if (type === 'Notification') {
+      fields = ['Message', 'MessageId'];
+      if (typeof payload.Subject === 'string') {
+        fields.push('Subject');
+      }
+      fields.push('Timestamp', 'TopicArn', 'Type');
+    } else if (
+      type === 'SubscriptionConfirmation' ||
+      type === 'UnsubscribeConfirmation'
+    ) {
+      fields = [
+        'Message',
+        'MessageId',
+        'SubscribeURL',
+        'Timestamp',
+        'Token',
+        'TopicArn',
+        'Type',
+      ];
+    } else {
+      return null;
+    }
+
+    let canonical = '';
+    for (const field of fields) {
+      if (payload[field] === undefined || payload[field] === null) {
+        return null;
+      }
+      canonical += `${field}\n${String(payload[field])}\n`;
+    }
+    return canonical;
+  }
+
+  private async fetchSigningCertificate(certUrl: string): Promise<string> {
+    const cached = this.certCache.get(certUrl);
+    if (
+      cached &&
+      Date.now() - cached.cachedAt < AwsSesWebhookHandler.CERT_CACHE_TTL_MS
+    ) {
+      return cached.pem;
+    }
+
+    const response = await globalThis.fetch(certUrl);
+    if (!response || (response.ok === false)) {
+      throw new Error(`Failed to fetch SNS signing certificate (${response?.status})`);
+    }
+    const pem = await response.text();
+    if (!pem || !pem.includes('BEGIN CERTIFICATE')) {
+      throw new Error('Fetched SNS signing certificate is invalid PEM data');
+    }
+
+    if (this.certCache.size >= 32) {
+      const oldestKey = this.certCache.keys().next().value;
+      if (oldestKey) this.certCache.delete(oldestKey);
+    }
+    this.certCache.set(certUrl, { pem, cachedAt: Date.now() });
+    return pem;
+  }
+
+  private getHeaderValue(
+    headers: Record<string, string | string[] | undefined>,
+    name: string,
+  ): string | undefined {
+    const target = name.toLowerCase();
+    for (const [k, v] of Object.entries(headers || {})) {
+      if (k.toLowerCase() === target) {
+        return Array.isArray(v) ? v[0] : v;
+      }
+    }
+    return undefined;
   }
 
   /**
@@ -314,6 +491,19 @@ export class AwsSesWebhookHandler implements ProviderWebhookHandler {
       }
     }
     return body;
+  }
+
+  private isValidSigningCertUrl(urlString: string): boolean {
+    try {
+      const parsed = new URL(urlString);
+      return (
+        parsed.protocol === 'https:' &&
+        /^sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?$/i.test(parsed.hostname) &&
+        parsed.pathname.endsWith('.pem')
+      );
+    } catch {
+      return false;
+    }
   }
 
   private isValidAmazonUrl(urlString: string): boolean {

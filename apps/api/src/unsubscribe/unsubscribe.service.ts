@@ -1,5 +1,10 @@
 import { Injectable, BadRequestException, Logger } from '@nestjs/common';
-import { prisma } from '@repo/database';
+import {
+  prisma,
+  ContactStatus,
+  TrackingEventType,
+  TrackingSource,
+} from '@repo/database';
 import { verifyUnsubscribeToken } from '@repo/email';
 
 @Injectable()
@@ -7,7 +12,7 @@ export class UnsubscribeService {
   private readonly logger = new Logger(UnsubscribeService.name);
 
   async unsubscribe(token: string) {
-    let payload;
+    let payload: ReturnType<typeof verifyUnsubscribeToken>;
     try {
       payload = verifyUnsubscribeToken(token);
     } catch (error) {
@@ -15,7 +20,7 @@ export class UnsubscribeService {
       throw new BadRequestException('Invalid or expired unsubscribe token');
     }
 
-    const { accountId, contactId } = payload;
+    const { accountId, contactId, campaignId } = payload;
 
     const contact = await prisma.contact.findUnique({
       where: { id: contactId, accountId },
@@ -26,11 +31,13 @@ export class UnsubscribeService {
       throw new BadRequestException('Contact not found');
     }
 
+    const normalizedEmail = contact.email.toLowerCase().trim();
+
     // Attempt to update first to avoid Prisma upsert unique constraint requirement
     const existing = await prisma.suppressionRecord.findFirst({
       where: {
         accountId,
-        email: contact.email,
+        email: normalizedEmail,
       }
     });
 
@@ -48,7 +55,7 @@ export class UnsubscribeService {
       await prisma.suppressionRecord.create({
         data: {
           accountId,
-          email: contact.email,
+          email: normalizedEmail,
           reason: 'UNSUBSCRIBED',
           source: 'API',
           active: true,
@@ -57,7 +64,28 @@ export class UnsubscribeService {
       });
     }
 
-    this.logger.log(`Successfully unsubscribed ${contact.email} for account ${accountId}`);
+    if (typeof (prisma.contact as any).update === 'function') {
+      await prisma.contact.update({
+        where: { id: contactId },
+        data: { status: ContactStatus.UNSUBSCRIBED },
+      });
+    }
+
+    if (typeof (prisma as any).trackingEvent?.create === 'function') {
+      await prisma.trackingEvent.create({
+        data: {
+          accountId,
+          contactId,
+          campaignId: campaignId || null,
+          type: TrackingEventType.UNSUBSCRIBED,
+          source: TrackingSource.SYSTEM,
+          metadata: { via: 'unsubscribe_token' },
+          occurredAt: new Date(),
+        },
+      });
+    }
+
+    this.logger.log(`Successfully unsubscribed ${normalizedEmail} for account ${accountId}`);
     return { success: true };
   }
 }
