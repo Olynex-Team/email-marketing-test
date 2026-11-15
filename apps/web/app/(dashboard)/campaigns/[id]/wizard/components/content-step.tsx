@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
 import {
   LayoutTemplate,
   Sparkles,
@@ -22,20 +22,20 @@ import {
   Mail,
   Save,
   Wand2,
-} from "lucide-react";
-import type { CompiledTemplatePreset } from "@repo/validation";
-import { TemplateGalleryDialog } from "../../../../../../components/templates";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
-import { Badge } from "@repo/ui/components/badge";
+} from 'lucide-react';
+import type { CompiledTemplatePreset } from '@repo/validation';
+import { TemplateGalleryDialog } from '../../../../../../components/templates';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { Label } from '@repo/ui/components/label';
+import { Badge } from '@repo/ui/components/badge';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@repo/ui/components/card";
+} from '@repo/ui/components/card';
 import {
   Dialog,
   DialogContent,
@@ -43,16 +43,16 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-} from "@repo/ui/components/dialog";
-import { Skeleton } from "@repo/ui/components/skeleton";
-import { toast } from "@repo/ui/hooks/use-toast";
+} from '@repo/ui/components/dialog';
+import { Skeleton } from '@repo/ui/components/skeleton';
+import { toast } from '@repo/ui/hooks/use-toast';
 import {
   getCampaignContent,
   updateCampaignContent,
   selectCampaignTemplate,
   resetCampaignContent,
-} from "../../../../../../lib/actions/campaigns";
-import type { Campaign, CampaignContentData } from "../../../types";
+} from '../../../../../../lib/actions/campaigns';
+import type { Campaign, CampaignContentData } from '../../../types';
 
 interface ContentStepProps {
   campaign: Campaign;
@@ -74,10 +74,10 @@ export function ContentStep({
   // Template picking state
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [showPresetGallery, setShowPresetGallery] = useState(false);
-  const [templateSearchQuery, setTemplateSearchQuery] = useState("");
+  const [templateSearchQuery, setTemplateSearchQuery] = useState('');
   const [selectedTemplateFilter, setSelectedTemplateFilter] = useState<
-    "all" | "BUILDER" | "HTML"
-  >("all");
+    'all' | 'BUILDER' | 'HTML'
+  >('all');
   const [templateToConfirm, setTemplateToConfirm] = useState<{
     id?: string | null;
     name: string;
@@ -86,23 +86,23 @@ export function ContentStep({
   } | null>(null);
 
   // Content form state
-  const [subject, setSubject] = useState("");
-  const [previewText, setPreviewText] = useState("");
+  const [subject, setSubject] = useState('');
+  const [previewText, setPreviewText] = useState('');
   const [hasSubjectChanges, setHasSubjectChanges] = useState(false);
 
   // Preview tab & device state
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">(
-    "desktop",
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>(
+    'desktop',
   );
-  const [previewViewMode, setPreviewViewMode] = useState<"visual" | "html">(
-    "visual",
+  const [previewViewMode, setPreviewViewMode] = useState<'visual' | 'html'>(
+    'visual',
   );
   const [hasCopiedHtml, setHasCopiedHtml] = useState(false);
 
   // Confirmation dialogs
   const [showResetDialog, setShowResetDialog] = useState(false);
 
-  const isLocked = campaign.status !== "DRAFT" && campaign.status !== "READY";
+  const isLocked = campaign.status !== 'DRAFT' && campaign.status !== 'READY';
 
   // Fetch campaign content on mount
   const fetchContent = useCallback(async () => {
@@ -113,16 +113,16 @@ export function ContentStep({
         setData(res.data);
         if (res.data.content) {
           setSubject(res.data.content.subject || campaign.name);
-          setPreviewText(res.data.content.previewText || "");
+          setPreviewText(res.data.content.previewText || '');
         } else {
           // If no content is configured yet, open template picker by default
           setShowTemplatePicker(true);
         }
       } else {
-        toast.error(res.error || "Failed to load campaign content.");
+        toast.error(res.error || 'Failed to load campaign content.');
       }
     } catch {
-      toast.error("An unexpected error occurred while loading content.");
+      toast.error('An unexpected error occurred while loading content.');
     } finally {
       setIsLoading(false);
     }
@@ -147,17 +147,17 @@ export function ContentStep({
       if (res.success && res.data) {
         toast.success(
           isBlank
-            ? "Started with blank email template."
-            : "Template snapshot applied to campaign.",
+            ? 'Started with blank email template.'
+            : 'Template snapshot applied to campaign.',
         );
         setShowTemplatePicker(false);
         setTemplateToConfirm(null);
         await fetchContent();
       } else {
-        toast.error(res.error || "Failed to apply template.");
+        toast.error(res.error || 'Failed to apply template.');
       }
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsSelectingTemplate(false);
     }
@@ -170,7 +170,7 @@ export function ContentStep({
         subject: preset.subject,
         previewText: preset.previewText,
         builderContent: preset.builderContent,
-        editorMode: "BUILDER",
+        editorMode: 'BUILDER',
       });
       if (res.success && res.data) {
         toast.success(`Applied "${preset.name}" to campaign.`);
@@ -179,10 +179,10 @@ export function ContentStep({
         setTemplateToConfirm(null);
         await fetchContent();
       } else {
-        toast.error(res.error || "Failed to apply design preset.");
+        toast.error(res.error || 'Failed to apply design preset.');
       }
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsSelectingTemplate(false);
     }
@@ -194,14 +194,14 @@ export function ContentStep({
     try {
       const res = await resetCampaignContent(campaign.id);
       if (res.success && res.data) {
-        toast.success("Reset campaign content to original template defaults.");
+        toast.success('Reset campaign content to original template defaults.');
         setShowResetDialog(false);
         await fetchContent();
       } else {
-        toast.error(res.error || "Failed to reset content.");
+        toast.error(res.error || 'Failed to reset content.');
       }
     } catch {
-      toast.error("An unexpected error occurred while resetting content.");
+      toast.error('An unexpected error occurred while resetting content.');
     } finally {
       setIsResetting(false);
     }
@@ -210,7 +210,7 @@ export function ContentStep({
   // Save Subject & Preview Text
   const handleSaveEnvelope = async () => {
     if (!subject.trim()) {
-      toast.error("Subject line is required.");
+      toast.error('Subject line is required.');
       return;
     }
 
@@ -223,13 +223,13 @@ export function ContentStep({
 
       if (res.success) {
         setHasSubjectChanges(false);
-        toast.success("Email subject and preview text updated.");
+        toast.success('Email subject and preview text updated.');
         await fetchContent();
       } else {
-        toast.error(res.error || "Failed to update subject line.");
+        toast.error(res.error || 'Failed to update subject line.');
       }
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsSaving(false);
     }
@@ -241,23 +241,23 @@ export function ContentStep({
     try {
       await navigator.clipboard.writeText(data.content.htmlContent);
       setHasCopiedHtml(true);
-      toast.success("HTML email code copied to clipboard.");
+      toast.success('HTML email code copied to clipboard.');
       setTimeout(() => setHasCopiedHtml(false), 2000);
     } catch {
-      toast.error("Failed to copy HTML.");
+      toast.error('Failed to copy HTML.');
     }
   };
 
   // Filtered template library list
   const filteredTemplates = useMemo(() => {
     if (!data?.templates) return [];
-    return data.templates.filter((tpl) => {
+    return data.templates.filter(tpl => {
       const matchesSearch =
-        templateSearchQuery.trim() === "" ||
+        templateSearchQuery.trim() === '' ||
         tpl.name.toLowerCase().includes(templateSearchQuery.toLowerCase()) ||
         tpl.subject.toLowerCase().includes(templateSearchQuery.toLowerCase());
       const matchesType =
-        selectedTemplateFilter === "all" || tpl.type === selectedTemplateFilter;
+        selectedTemplateFilter === 'all' || tpl.type === selectedTemplateFilter;
       return matchesSearch && matchesType;
     });
   }, [data?.templates, templateSearchQuery, selectedTemplateFilter]);
@@ -273,14 +273,14 @@ export function ContentStep({
   const handleProceedNext = async () => {
     if (!activeContent) {
       toast.error(
-        "Please select a template or start from blank before proceeding.",
+        'Please select a template or start from blank before proceeding.',
       );
       setShowTemplatePicker(true);
       return;
     }
 
     if (!subject.trim()) {
-      toast.error("Please provide a subject line for your campaign.");
+      toast.error('Please provide a subject line for your campaign.');
       return;
     }
 
@@ -349,7 +349,7 @@ export function ContentStep({
                 onClick={() => {
                   if (activeContent) {
                     setTemplateToConfirm({
-                      name: "Blank Template",
+                      name: 'Blank Template',
                       isBlank: true,
                     });
                   } else {
@@ -386,7 +386,7 @@ export function ContentStep({
 
               <div
                 onClick={() => setShowPresetGallery(true)}
-                className="group border rounded-xl p-5 bg-gradient-to-br from-primary/5 via-card to-card hover:border-primary/60 hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between"
+                className="group border rounded-xl p-5 bg-linear-to-br from-primary/5 via-card to-card hover:border-primary/60 hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between"
               >
                 <div className="space-y-2">
                   <div className="p-2.5 rounded-lg bg-primary/10 text-primary w-fit group-hover:scale-105 transition-transform">
@@ -435,37 +435,37 @@ export function ContentStep({
                       <Input
                         placeholder="Search templates by name or subject..."
                         value={templateSearchQuery}
-                        onChange={(e) => setTemplateSearchQuery(e.target.value)}
+                        onChange={e => setTemplateSearchQuery(e.target.value)}
                         className="h-8 pl-8 text-sm"
                       />
                     </div>
                     <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border shrink-0">
                       <button
-                        onClick={() => setSelectedTemplateFilter("all")}
+                        onClick={() => setSelectedTemplateFilter('all')}
                         className={`px-2.5 py-1 text-sm rounded-md font-medium transition-colors ${
-                          selectedTemplateFilter === "all"
-                            ? "bg-background shadow-xs text-foreground font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
+                          selectedTemplateFilter === 'all'
+                            ? 'bg-background shadow-xs text-foreground font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         All
                       </button>
                       <button
-                        onClick={() => setSelectedTemplateFilter("BUILDER")}
+                        onClick={() => setSelectedTemplateFilter('BUILDER')}
                         className={`px-2.5 py-1 text-sm rounded-md font-medium transition-colors ${
-                          selectedTemplateFilter === "BUILDER"
-                            ? "bg-background shadow-xs text-foreground font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
+                          selectedTemplateFilter === 'BUILDER'
+                            ? 'bg-background shadow-xs text-foreground font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         Visual
                       </button>
                       <button
-                        onClick={() => setSelectedTemplateFilter("HTML")}
+                        onClick={() => setSelectedTemplateFilter('HTML')}
                         className={`px-2.5 py-1 text-sm rounded-md font-medium transition-colors ${
-                          selectedTemplateFilter === "HTML"
-                            ? "bg-background shadow-xs text-foreground font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
+                          selectedTemplateFilter === 'HTML'
+                            ? 'bg-background shadow-xs text-foreground font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         HTML
@@ -477,7 +477,7 @@ export function ContentStep({
                 <p className="text-[11px] text-muted-foreground mt-3">
                   <span className="font-semibold text-foreground">
                     Independent Snapshot:
-                  </span>{" "}
+                  </span>{' '}
                   Selecting a template copies its content into this campaign.
                   Modifying this campaign will never change the original
                   template.
@@ -504,7 +504,7 @@ export function ContentStep({
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {filteredTemplates.map((template) => (
+                  {filteredTemplates.map(template => (
                     <div
                       key={template.id}
                       className="border rounded-xl p-4 bg-card hover:border-primary/60 hover:shadow-xs transition-all flex flex-col justify-between gap-3 group"
@@ -518,13 +518,13 @@ export function ContentStep({
                             variant="outline"
                             className="text-[10px] uppercase font-semibold shrink-0"
                           >
-                            {template.type === "BUILDER" ? "Visual" : "HTML"}
+                            {template.type === 'BUILDER' ? 'Visual' : 'HTML'}
                           </Badge>
                         </div>
 
                         <div className="space-y-1">
                           <p className="text-sm text-foreground/80 font-medium truncate">
-                            {template.subject || "No subject set"}
+                            {template.subject || 'No subject set'}
                           </p>
                           {template.previewText && (
                             <p className="text-[11px] text-muted-foreground line-clamp-2">
@@ -536,7 +536,7 @@ export function ContentStep({
 
                       <div className="pt-2 border-t flex items-center justify-between gap-2">
                         <span className="text-[10px] text-muted-foreground">
-                          Updated{" "}
+                          Updated{' '}
                           {new Date(template.updatedAt).toLocaleDateString()}
                         </span>
                         <Button
@@ -595,7 +595,7 @@ export function ContentStep({
         /* ========================================================================= */
         <div className="space-y-6">
           {/* Top Hero Banner: Design Status & Primary Builder CTA */}
-          <Card className="border shadow-xs bg-gradient-to-br from-card via-card to-primary/5">
+          <Card className="border shadow-xs bg-linear-to-br from-card via-card to-primary/5">
             <CardContent className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="space-y-2 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -606,10 +606,10 @@ export function ContentStep({
                     {activeContent?.templateId
                       ? `Template: ${
                           data?.templates.find(
-                            (t) => t.id === activeContent.templateId,
-                          )?.name || "Applied Template"
+                            t => t.id === activeContent.templateId,
+                          )?.name || 'Applied Template'
                         }`
-                      : "Custom Visual Email Design"}
+                      : 'Custom Visual Email Design'}
                   </h3>
                   <Badge
                     variant="outline"
@@ -621,9 +621,9 @@ export function ContentStep({
                     variant="secondary"
                     className="text-[10px] uppercase font-semibold text-primary"
                   >
-                    {activeContent?.editorMode === "BUILDER"
-                      ? "Visual Builder"
-                      : "Raw HTML"}
+                    {activeContent?.editorMode === 'BUILDER'
+                      ? 'Visual Builder'
+                      : 'Raw HTML'}
                   </Badge>
                 </div>
 
@@ -635,21 +635,21 @@ export function ContentStep({
                 <div className="flex items-center gap-4 text-sm text-muted-foreground pt-1">
                   <span>
                     <strong>{sectionCount}</strong> content section
-                    {sectionCount === 1 ? "" : "s"}
+                    {sectionCount === 1 ? '' : 's'}
                   </span>
                   <span>&bull;</span>
                   <span>
-                    Last updated{" "}
+                    Last updated{' '}
                     <strong>
                       {activeContent?.updatedAt
                         ? new Date(activeContent.updatedAt).toLocaleTimeString(
                             [],
                             {
-                              hour: "2-digit",
-                              minute: "2-digit",
+                              hour: '2-digit',
+                              minute: '2-digit',
                             },
                           )
-                        : "recently"}
+                        : 'recently'}
                     </strong>
                   </span>
                 </div>
@@ -740,7 +740,7 @@ export function ContentStep({
                 <Input
                   id="camp-subject"
                   value={subject}
-                  onChange={(e) => {
+                  onChange={e => {
                     setSubject(e.target.value);
                     setHasSubjectChanges(true);
                   }}
@@ -759,7 +759,7 @@ export function ContentStep({
                     htmlFor="camp-preheader"
                     className="text-sm font-medium"
                   >
-                    Preview Text (Preheader){" "}
+                    Preview Text (Preheader){' '}
                     <span className="text-muted-foreground font-normal">
                       (optional)
                     </span>
@@ -771,7 +771,7 @@ export function ContentStep({
                 <Input
                   id="camp-preheader"
                   value={previewText}
-                  onChange={(e) => {
+                  onChange={e => {
                     setPreviewText(e.target.value);
                     setHasSubjectChanges(true);
                   }}
@@ -806,46 +806,46 @@ export function ContentStep({
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border">
                     <button
-                      onClick={() => setPreviewViewMode("visual")}
+                      onClick={() => setPreviewViewMode('visual')}
                       className={`px-2.5 py-1 text-sm rounded-md font-medium transition-colors ${
-                        previewViewMode === "visual"
-                          ? "bg-background shadow-xs text-foreground font-semibold"
-                          : "text-muted-foreground hover:text-foreground"
+                        previewViewMode === 'visual'
+                          ? 'bg-background shadow-xs text-foreground font-semibold'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       Visual
                     </button>
                     <button
-                      onClick={() => setPreviewViewMode("html")}
+                      onClick={() => setPreviewViewMode('html')}
                       className={`px-2.5 py-1 text-sm rounded-md font-medium transition-colors ${
-                        previewViewMode === "html"
-                          ? "bg-background shadow-xs text-foreground font-semibold"
-                          : "text-muted-foreground hover:text-foreground"
+                        previewViewMode === 'html'
+                          ? 'bg-background shadow-xs text-foreground font-semibold'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       HTML Code
                     </button>
                   </div>
 
-                  {previewViewMode === "visual" && (
+                  {previewViewMode === 'visual' && (
                     <div className="flex items-center gap-1 bg-muted/60 p-0.5 rounded-lg border">
                       <button
-                        onClick={() => setPreviewDevice("desktop")}
+                        onClick={() => setPreviewDevice('desktop')}
                         className={`p-1 rounded-md transition-colors ${
-                          previewDevice === "desktop"
-                            ? "bg-background shadow-xs text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
+                          previewDevice === 'desktop'
+                            ? 'bg-background shadow-xs text-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                         title="Desktop (600px)"
                       >
                         <Monitor className="h-3.5 w-3.5" />
                       </button>
                       <button
-                        onClick={() => setPreviewDevice("mobile")}
+                        onClick={() => setPreviewDevice('mobile')}
                         className={`p-1 rounded-md transition-colors ${
-                          previewDevice === "mobile"
-                            ? "bg-background shadow-xs text-foreground"
-                            : "text-muted-foreground hover:text-foreground"
+                          previewDevice === 'mobile'
+                            ? 'bg-background shadow-xs text-foreground'
+                            : 'text-muted-foreground hover:text-foreground'
                         }`}
                         title="Mobile (375px)"
                       >
@@ -854,7 +854,7 @@ export function ContentStep({
                     </div>
                   )}
 
-                  {previewViewMode === "html" && (
+                  {previewViewMode === 'html' && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -866,7 +866,7 @@ export function ContentStep({
                       ) : (
                         <Copy className="h-3 w-3 mr-1" />
                       )}
-                      {hasCopiedHtml ? "Copied" : "Copy HTML"}
+                      {hasCopiedHtml ? 'Copied' : 'Copy HTML'}
                     </Button>
                   )}
                 </div>
@@ -874,11 +874,11 @@ export function ContentStep({
             </CardHeader>
 
             <CardContent className="p-4 sm:p-6 bg-muted/20 flex flex-col items-center">
-              {previewViewMode === "visual" ? (
+              {previewViewMode === 'visual' ? (
                 <div
                   className="w-full flex flex-col items-center transition-all duration-200"
                   style={{
-                    maxWidth: previewDevice === "mobile" ? "375px" : "620px",
+                    maxWidth: previewDevice === 'mobile' ? '375px' : '620px',
                   }}
                 >
                   {/* Email Client Wrapper Simulation */}
@@ -886,7 +886,7 @@ export function ContentStep({
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-2 rounded-full bg-emerald-500" />
                       <span className="text-sm font-bold text-foreground truncate">
-                        {subject || "Untitled Subject"}
+                        {subject || 'Untitled Subject'}
                       </span>
                     </div>
                     {previewText && (
@@ -904,15 +904,15 @@ export function ContentStep({
                     }
                     title="Campaign Email Preview"
                     className="w-full bg-white border rounded-b-xl overflow-hidden shadow-md"
-                    style={{ minHeight: "520px" }}
+                    style={{ minHeight: '520px' }}
                     sandbox="allow-same-origin"
                   />
                 </div>
               ) : (
                 <div className="w-full max-w-3xl rounded-xl border bg-card overflow-hidden shadow-xs">
-                  <pre className="p-4 text-sm font-mono bg-zinc-950 text-zinc-100 overflow-auto max-h-[500px] whitespace-pre-wrap select-all">
+                  <pre className="p-4 text-sm font-mono bg-zinc-950 text-zinc-100 overflow-auto max-h-125 whitespace-pre-wrap select-all">
                     {activeContent?.htmlContent ||
-                      "<!-- No HTML content available -->"}
+                      '<!-- No HTML content available -->'}
                   </pre>
                 </div>
               )}
@@ -949,7 +949,7 @@ export function ContentStep({
       {/* Confirm Template Switch Dialog */}
       <Dialog
         open={!!templateToConfirm}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setTemplateToConfirm(null);
         }}
       >
@@ -1006,7 +1006,7 @@ export function ContentStep({
         selectButtonLabel="Use in Campaign"
         title="Pre-Built Modern Campaign Designs"
         description="Apply any enterprise design directly into this campaign snapshot and customize it visually in the studio."
-        onSelectPreset={async (preset) => {
+        onSelectPreset={async preset => {
           if (activeContent) {
             setTemplateToConfirm({
               name: preset.name,
