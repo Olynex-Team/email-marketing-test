@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Monitor, Smartphone, Code2, Eye } from "lucide-react";
+import { Monitor, Smartphone, Code2, Eye, Moon, Sun } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
@@ -10,10 +10,10 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Badge } from "@repo/ui/components/badge";
-import type { Template } from "../types";
+import type { Template, TemplateSummary } from "../types";
 
 interface TemplatePreviewDialogProps {
-  template: Template;
+  template: Template | TemplateSummary;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -25,6 +25,7 @@ export function TemplatePreviewDialog({
 }: TemplatePreviewDialogProps) {
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
   const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
+  const [darkMode, setDarkMode] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -68,30 +69,47 @@ export function TemplatePreviewDialog({
                 </Button>
               </div>
 
-              {/* Device Mode (only in preview) */}
+              {/* Device & Dark Mode (only in preview) */}
               {viewMode === "preview" && (
-                <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
+                <>
+                  <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
+                    <Button
+                      type="button"
+                      variant={deviceMode === "desktop" ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-7 px-2.5 text-sm gap-1.5"
+                      onClick={() => setDeviceMode("desktop")}
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                      Desktop
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={deviceMode === "mobile" ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-7 px-2.5 text-sm gap-1.5"
+                      onClick={() => setDeviceMode("mobile")}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                      Mobile
+                    </Button>
+                  </div>
+
                   <Button
                     type="button"
-                    variant={deviceMode === "desktop" ? "secondary" : "ghost"}
+                    variant={darkMode ? "secondary" : "outline"}
                     size="sm"
-                    className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode("desktop")}
+                    className="h-8 px-2.5 text-xs gap-1"
+                    onClick={() => setDarkMode((prev) => !prev)}
+                    title="Simulate dark mode email client"
                   >
-                    <Monitor className="h-3.5 w-3.5" />
-                    Desktop
+                    {darkMode ? (
+                      <Sun className="h-3.5 w-3.5" />
+                    ) : (
+                      <Moon className="h-3.5 w-3.5" />
+                    )}
                   </Button>
-                  <Button
-                    type="button"
-                    variant={deviceMode === "mobile" ? "secondary" : "ghost"}
-                    size="sm"
-                    className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode("mobile")}
-                  >
-                    <Smartphone className="h-3.5 w-3.5" />
-                    Mobile
-                  </Button>
-                </div>
+                </>
               )}
 
               <Badge
@@ -134,8 +152,14 @@ export function TemplatePreviewDialog({
                     srcDoc={template.content}
                     title={`Preview: ${template.name}`}
                     className="w-full border-0"
-                    style={{ minHeight: "600px", height: "100%" }}
-                    sandbox="allow-same-origin"
+                    style={{
+                      minHeight: "600px",
+                      height: "100%",
+                      filter: darkMode
+                        ? "invert(0.92) hue-rotate(180deg)"
+                        : undefined,
+                    }}
+                    sandbox=""
                   />
                 ) : (
                   <div className="flex items-center justify-center h-64 text-base text-slate-400">

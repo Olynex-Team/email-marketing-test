@@ -1,5 +1,6 @@
 import React from "react";
 import { serverFetch } from "../../../lib/api/server";
+import { FeaturedPresetsStrip } from "../../../components/templates";
 import { TemplatesTable } from "./components/templates-table";
 import type { TemplatesResponse } from "./types";
 
@@ -28,6 +29,7 @@ export default async function TemplatesPage({
     const query = new URLSearchParams();
     query.set("page", String(page));
     query.set("limit", "10");
+    query.set("includeContent", "true");
     if (search) query.set("search", search);
     if (status) query.set("status", status);
     if (type) query.set("type", type);
@@ -49,6 +51,8 @@ export default async function TemplatesPage({
           campaigns.
         </p>
       </div>
+
+      <FeaturedPresetsStrip />
 
       <TemplatesTable
         initialData={templatesRes}

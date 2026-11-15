@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,6 +25,10 @@ import {
   Mail,
   Sparkles,
   Info,
+  Moon,
+  Sun,
+  Wand2,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
@@ -30,8 +40,27 @@ import {
   CardContent,
 } from "@repo/ui/components/card";
 import { toast } from "@repo/ui/hooks/use-toast";
+import { analyzeEmailQuality } from "@repo/validation";
+import { MERGE_TAGS } from "../../../../../components/email-builder";
 import { updateTemplate } from "../../../../../lib/actions/templates";
 import type { Template } from "../../types";
+
+function extractPlainTextFromHtml(html: string): string {
+  if (!html) return "";
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<\/(p|div|h[1-6]|li|tr)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 interface TemplateEditorProps {
   template: Template;
@@ -102,11 +131,53 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     "split",
   );
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
+  const [darkMode, setDarkMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const htmlTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isArchived = template.status === "ARCHIVED";
+
+  const qualityReport = useMemo(
+    () =>
+      analyzeEmailQuality({
+        subject,
+        previewText,
+        htmlContent: content,
+        textContent,
+        builderContent: template.builderContent ?? null,
+      }),
+    [subject, previewText, content, textContent, template.builderContent],
+  );
+
+  const handleInsertMergeTag = (tag: string) => {
+    if (isArchived) return;
+    const el = htmlTextareaRef.current;
+    if (!el) {
+      setContent((prev) => `${prev}${tag}`);
+      return;
+    }
+    const start = el.selectionStart ?? content.length;
+    const end = el.selectionEnd ?? content.length;
+    const updated = content.slice(0, start) + tag + content.slice(end);
+    setContent(updated);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + tag.length, start + tag.length);
+    });
+  };
+
+  const handleAutoExtractPlainText = () => {
+    if (isArchived) return;
+    const extracted = extractPlainTextFromHtml(content);
+    if (!extracted) {
+      toast.error("No text content could be extracted from current HTML.");
+      return;
+    }
+    setTextContent(extracted);
+    toast.success("Generated plain-text version from HTML.");
+  };
 
   // Check for unsaved changes
   const isDirty =
@@ -301,9 +372,22 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
         <CardHeader className="pb-3 pt-4 px-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <CardTitle className="text-base font-semibold flex items-center gap-2">
+              <CardTitle className="text-base font-semibold flex items-center gap-2 flex-wrap">
                 <Mail className="h-4 w-4 text-primary" />
                 Email Envelope & Metadata
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                    qualityReport.grade === "A"
+                      ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                      : qualityReport.grade === "B"
+                        ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
+                        : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                  }`}
+                >
+                  <ShieldCheck className="h-3 w-3" />
+                  Readiness {qualityReport.score}/100 · {qualityReport.htmlSizeKb}KB
+                  {qualityReport.gmailClipSafe ? "" : " (Clip Risk)"}
+                </span>
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-0.5">
                 Configure the subject line and inbox preview snippet for this
@@ -427,16 +511,30 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             </div>
             {/* Plain Text Fallback */}
             <div className="space-y-1.5 md:col-span-2 pt-2 border-t">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <Label htmlFor="editor-text-content" className="text-sm font-medium">
                   Plain-Text Alternative{" "}
                   <span className="text-muted-foreground font-normal">
                     (optional multipart fallback for spam filters &amp; non-HTML clients)
                   </span>
                 </Label>
-                <span className="text-[10px] text-muted-foreground">
-                  {textContent.length.toLocaleString()}/250,000 chars
-                </span>
+                <div className="flex items-center gap-2">
+                  {!isArchived && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleAutoExtractPlainText}
+                      className="h-6 px-2 text-[11px] gap-1 text-primary hover:text-primary"
+                    >
+                      <Wand2 className="h-3 w-3" />
+                      Auto-Extract from HTML
+                    </Button>
+                  )}
+                  <span className="text-[10px] text-muted-foreground">
+                    {textContent.length.toLocaleString()}/250,000 chars
+                  </span>
+                </div>
               </div>
               <textarea
                 id="editor-text-content"
@@ -524,6 +622,20 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <Smartphone className="h-3.5 w-3.5" />
                 Mobile
               </Button>
+              <Button
+                type="button"
+                variant={darkMode ? "secondary" : "ghost"}
+                size="sm"
+                className="h-7 px-2 text-sm"
+                onClick={() => setDarkMode((d) => !d)}
+                title="Simulate Dark Mode Inbox"
+              >
+                {darkMode ? (
+                  <Sun className="h-3.5 w-3.5" />
+                ) : (
+                  <Moon className="h-3.5 w-3.5" />
+                )}
+              </Button>
             </div>
           )}
 
@@ -597,7 +709,26 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               </span>
             </CardHeader>
             <CardContent className="p-0 flex-1 flex flex-col bg-background">
+              {!isArchived && (
+                <div className="px-3 py-1.5 border-b bg-muted/30 flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-1">
+                    Insert Variable:
+                  </span>
+                  {MERGE_TAGS.map((item) => (
+                    <button
+                      key={item.tag}
+                      type="button"
+                      onClick={() => handleInsertMergeTag(item.tag)}
+                      className="px-2 py-0.5 rounded bg-background hover:bg-primary/10 hover:text-primary border text-[11px] font-mono transition-colors"
+                      title={`${item.label} — ${item.hint}`}
+                    >
+                      {item.tag}
+                    </button>
+                  ))}
+                </div>
+              )}
               <textarea
+                ref={htmlTextareaRef}
                 value={content}
                 onChange={(e) => {
                   setContent(e.target.value);
@@ -680,8 +811,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       srcDoc={content}
                       title={`Preview: ${template.name}`}
                       className="w-full border-0"
-                      style={{ minHeight: "520px", height: "100%" }}
-                      sandbox="allow-same-origin"
+                      style={{
+                        minHeight: "520px",
+                        height: "100%",
+                        filter: darkMode
+                          ? "invert(0.92) hue-rotate(180deg)"
+                          : undefined,
+                      }}
+                      sandbox=""
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">

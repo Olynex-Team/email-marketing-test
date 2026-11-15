@@ -12,6 +12,7 @@ import {
   FileEdit,
   MoreHorizontal,
   Sparkles,
+  Send,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -32,10 +33,12 @@ import {
   AlertDialogAction,
 } from "@repo/ui/components/alert-dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
+import { TestEmailDialog } from "../../../../../components/email-builder";
 import { TemplateDialog } from "../../components/template-dialog";
 import {
   deleteTemplate,
   duplicateTemplate,
+  sendTemplateTestEmail,
   updateTemplate,
 } from "../../../../../lib/actions/templates";
 import type { Template } from "../../types";
@@ -49,6 +52,7 @@ export function TemplateHeaderActions({
 }: TemplateHeaderActionsProps) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
+  const [testOpen, setTestOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -137,8 +141,18 @@ export function TemplateHeaderActions({
         >
           <Link href={`/templates/${template.id}/builder`}>
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Email Builder</span>
+            <span>Open Studio</span>
           </Link>
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 text-sm"
+          onClick={() => setTestOpen(true)}
+        >
+          <Send className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Send Test</span>
         </Button>
 
         <Button
@@ -223,6 +237,22 @@ export function TemplateHeaderActions({
         onOpenChange={setEditOpen}
         template={template}
         onSuccess={() => router.refresh()}
+      />
+
+      <TestEmailDialog
+        open={testOpen}
+        onOpenChange={setTestOpen}
+        title={`Send Test: ${template.name}`}
+        onSendTest={async (email) => {
+          const res = await sendTemplateTestEmail(template.id, { email });
+          if (res.success && res.data) {
+            return {
+              success: true,
+              message: `Sent to ${res.data.recipient} from ${res.data.sender}.`,
+            };
+          }
+          return { success: false, error: res.error };
+        }}
       />
 
       {/* Archive Confirmation Dialog */}

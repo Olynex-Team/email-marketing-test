@@ -30,6 +30,7 @@ interface TemplateDialogProps {
   onOpenChange: (open: boolean) => void;
   template?: TemplateSummary | Template | null;
   onSuccess?: () => void;
+  onBrowseGallery?: () => void;
 }
 
 const STARTER_HTML = `<!DOCTYPE html>
@@ -71,6 +72,7 @@ export function TemplateDialog({
   onOpenChange,
   template = null,
   onSuccess,
+  onBrowseGallery,
 }: TemplateDialogProps) {
   const router = useRouter();
   const isEditing = !!template;
@@ -91,7 +93,7 @@ export function TemplateDialog({
         setName(template.name);
         setSubject(template.subject);
         setPreviewText(template.previewText || "");
-        setContent("content" in template ? template.content : "");
+        setContent("content" in template ? template.content || "" : "");
         setTemplateType(template.type);
       } else {
         setName("");
@@ -114,7 +116,9 @@ export function TemplateDialog({
     else if (subject.trim().length > 998)
       newErrors.subject = "Subject must be less than 998 characters.";
 
-    if (!content.trim()) newErrors.content = "Email content is required.";
+    if (templateType === "HTML" && !content.trim()) {
+      newErrors.content = "Email HTML content is required.";
+    }
 
     if (previewText.trim().length > 200)
       newErrors.previewText = "Preview text must be less than 200 characters.";
@@ -130,17 +134,20 @@ export function TemplateDialog({
     setIsSubmitting(true);
 
     try {
-      const payload = {
-        name: name.trim(),
-        subject: subject.trim(),
-        previewText: previewText.trim() || null,
-        content: content,
-        type: templateType,
-      };
-
       const res = isEditing
-        ? await updateTemplate(template.id, payload)
-        : await createTemplate(payload);
+        ? await updateTemplate(template.id, {
+            name: name.trim(),
+            subject: subject.trim(),
+            previewText: previewText.trim() || null,
+            ...(templateType === "HTML" ? { content } : {}),
+          })
+        : await createTemplate({
+            name: name.trim(),
+            subject: subject.trim(),
+            previewText: previewText.trim() || null,
+            content,
+            type: templateType,
+          });
 
       if (!res.success) {
         toast.error(
@@ -206,8 +213,35 @@ export function TemplateDialog({
             {/* Template Type Choice (Create Mode Only) */}
             {!isEditing && (
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Editor Mode</Label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Label className="text-sm font-medium">Creation Mode</Label>
+                <div
+                  className={`grid grid-cols-1 gap-3 ${
+                    onBrowseGallery ? "sm:grid-cols-3" : "sm:grid-cols-2"
+                  }`}
+                >
+                  {onBrowseGallery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onBrowseGallery();
+                      }}
+                      className="p-3.5 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-left flex items-start gap-3 transition-all"
+                    >
+                      <div className="p-2 rounded-md bg-primary text-primary-foreground">
+                        <LayoutTemplate className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                          <span>Pre-Built Gallery</span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          Pick from 8 curated enterprise starter templates.
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {

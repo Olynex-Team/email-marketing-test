@@ -21,7 +21,10 @@ import {
   Eye,
   Mail,
   Save,
+  Wand2,
 } from "lucide-react";
+import type { CompiledTemplatePreset } from "@repo/validation";
+import { TemplateGalleryDialog } from "../../../../../../components/templates";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
@@ -70,6 +73,7 @@ export function ContentStep({
 
   // Template picking state
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const [showPresetGallery, setShowPresetGallery] = useState(false);
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
   const [selectedTemplateFilter, setSelectedTemplateFilter] = useState<
     "all" | "BUILDER" | "HTML"
@@ -78,6 +82,7 @@ export function ContentStep({
     id?: string | null;
     name: string;
     isBlank?: boolean;
+    preset?: CompiledTemplatePreset;
   } | null>(null);
 
   // Content form state
@@ -150,6 +155,31 @@ export function ContentStep({
         await fetchContent();
       } else {
         toast.error(res.error || "Failed to apply template.");
+      }
+    } catch {
+      toast.error("An unexpected error occurred.");
+    } finally {
+      setIsSelectingTemplate(false);
+    }
+  };
+
+  const handleApplyPreset = async (preset: CompiledTemplatePreset) => {
+    setIsSelectingTemplate(true);
+    try {
+      const res = await updateCampaignContent(campaign.id, {
+        subject: preset.subject,
+        previewText: preset.previewText,
+        builderContent: preset.builderContent,
+        editorMode: "BUILDER",
+      });
+      if (res.success && res.data) {
+        toast.success(`Applied "${preset.name}" to campaign.`);
+        setShowPresetGallery(false);
+        setShowTemplatePicker(false);
+        setTemplateToConfirm(null);
+        await fetchContent();
+      } else {
+        toast.error(res.error || "Failed to apply design preset.");
       }
     } catch {
       toast.error("An unexpected error occurred.");
@@ -313,8 +343,8 @@ export function ContentStep({
           </CardHeader>
 
           <CardContent className="space-y-6 pt-2">
-            {/* Blank Template Option Card */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Blank & Pre-Built Options */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div
                 onClick={() => {
                   if (activeContent) {
@@ -354,8 +384,35 @@ export function ContentStep({
                 </Button>
               </div>
 
+              <div
+                onClick={() => setShowPresetGallery(true)}
+                className="group border rounded-xl p-5 bg-gradient-to-br from-primary/5 via-card to-card hover:border-primary/60 hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary w-fit group-hover:scale-105 transition-transform">
+                    <Wand2 className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-foreground">
+                    Pre-Built Designs
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Choose from 8 curated modern templates (launches, promos,
+                    digests, events) and customize visually.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  className="mt-4 text-sm font-semibold w-full"
+                >
+                  <Wand2 className="h-3.5 w-3.5 mr-1.5" />
+                  Browse 8 Presets
+                </Button>
+              </div>
+
               {/* Template Library Search & Summary info */}
-              <div className="md:col-span-2 flex flex-col justify-between border rounded-xl p-5 bg-card/60">
+              <div className="lg:col-span-2 flex flex-col justify-between border rounded-xl p-5 bg-card/60">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
@@ -921,10 +978,14 @@ export function ContentStep({
               size="sm"
               onClick={() => {
                 if (templateToConfirm) {
-                  handleApplyTemplate(
-                    templateToConfirm.id || null,
-                    templateToConfirm.isBlank,
-                  );
+                  if (templateToConfirm.preset) {
+                    void handleApplyPreset(templateToConfirm.preset);
+                  } else {
+                    handleApplyTemplate(
+                      templateToConfirm.id || null,
+                      templateToConfirm.isBlank,
+                    );
+                  }
                 }
               }}
               disabled={isSelectingTemplate}
@@ -938,6 +999,24 @@ export function ContentStep({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <TemplateGalleryDialog
+        open={showPresetGallery}
+        onOpenChange={setShowPresetGallery}
+        selectButtonLabel="Use in Campaign"
+        title="Pre-Built Modern Campaign Designs"
+        description="Apply any enterprise design directly into this campaign snapshot and customize it visually in the studio."
+        onSelectPreset={async (preset) => {
+          if (activeContent) {
+            setTemplateToConfirm({
+              name: preset.name,
+              preset,
+            });
+          } else {
+            await handleApplyPreset(preset);
+          }
+        }}
+      />
 
       {/* Confirm Reset to Template Defaults Dialog */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>

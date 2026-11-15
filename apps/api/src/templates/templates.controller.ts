@@ -9,18 +9,23 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import type { TemplatePresetCategory } from '@repo/validation';
 import { TemplatesService } from './templates.service';
 import type {
   CreateTemplateDto,
   UpdateTemplateDto,
   QueryTemplatesDto,
   UpdateTemplateBuilderDto,
+  CreateTemplateFromPresetDto,
+  SendTemplateTestEmailDto,
 } from './dto/templates.dto';
 import {
   createTemplateSchema,
   updateTemplateSchema,
   queryTemplatesSchema,
   updateTemplateBuilderSchema,
+  createTemplateFromPresetSchema,
+  sendTemplateTestEmailSchema,
 } from './dto/templates.dto';
 import { WorkspaceGuard } from '../auth/guards/workspace.guard';
 import { AuthGuard } from '../auth/guards/auth.guard';
@@ -39,6 +44,26 @@ export class TemplatesController {
     createTemplateDto: CreateTemplateDto,
   ) {
     return this.templatesService.create(accountId, createTemplateDto);
+  }
+
+  @Get('presets')
+  getPresets(
+    @Query('category') category?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.templatesService.getPresets({
+      category: category as TemplatePresetCategory | 'all' | undefined,
+      search,
+    });
+  }
+
+  @Post('from-preset')
+  createFromPreset(
+    @CurrentWorkspaceId() accountId: string,
+    @Body(new ZodValidationPipe(createTemplateFromPresetSchema))
+    dto: CreateTemplateFromPresetDto,
+  ) {
+    return this.templatesService.createFromPreset(accountId, dto);
   }
 
   @Get()
@@ -93,5 +118,15 @@ export class TemplatesController {
   @Post(':id/duplicate')
   duplicate(@CurrentWorkspaceId() accountId: string, @Param('id') id: string) {
     return this.templatesService.duplicate(accountId, id);
+  }
+
+  @Post(':id/test-send')
+  sendTestEmail(
+    @CurrentWorkspaceId() accountId: string,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(sendTemplateTestEmailSchema))
+    dto: SendTemplateTestEmailDto,
+  ) {
+    return this.templatesService.sendTestEmail(accountId, id, dto);
   }
 }

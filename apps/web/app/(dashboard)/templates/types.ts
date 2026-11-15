@@ -24,6 +24,7 @@ export interface TemplateSummary {
   name: string;
   subject: string;
   previewText: string | null;
+  content?: string | null;
   type: TemplateType;
   status: TemplateStatus;
   createdAt: string;

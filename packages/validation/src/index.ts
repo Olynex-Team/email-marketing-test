@@ -5,6 +5,8 @@ export * from "./tags";
 export * from "./segments";
 export * from "./forms";
 export * from "./templates";
+export * from "./template-presets";
+export * from "./template-quality";
 export * from "./builder";
 export * from "./campaigns";
 export * from "./email-providers";

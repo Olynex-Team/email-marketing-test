@@ -2534,6 +2534,9 @@ function SectionPropertyEditor({
           </div>
         </div>
       );
+
+    default:
+      return null;
   }
 }
 
