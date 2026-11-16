@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import React, { useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import {
   Search,
   Plus,
@@ -18,23 +18,23 @@ import {
   Clock,
   ArrowRight,
   Users,
-} from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
+} from 'lucide-react';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@repo/ui/components/select";
+} from '@repo/ui/components/select';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@repo/ui/components/dropdown-menu";
+} from '@repo/ui/components/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,20 +44,20 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@repo/ui/components/alert-dialog";
-import { toast } from "@repo/ui/hooks/use-toast";
+} from '@repo/ui/components/alert-dialog';
+import { toast } from '@repo/ui/hooks/use-toast';
 import {
   deleteCampaign,
   duplicateCampaign,
   archiveCampaign,
-} from "../../../lib/actions/campaigns";
-import { CampaignDialog } from "./campaign-dialog";
-import { StatusBadge } from "../../ui/StatusBadge";
-import { CAMPAIGN_STATUS_LABELS } from "../../../app/(dashboard)/campaigns/utils";
+} from '../../../lib/actions/campaigns';
+import { CampaignDialog } from './campaign-dialog';
+import { StatusBadge } from '../../ui/StatusBadge';
+import { CAMPAIGN_STATUS_LABELS } from '../../../app/(dashboard)/campaigns/utils';
 import type {
   Campaign,
   CampaignsResponse,
-} from "../../../app/(dashboard)/campaigns/types";
+} from '../../../app/(dashboard)/campaigns/types';
 
 interface CampaignsTableProps {
   initialData: CampaignsResponse;
@@ -66,23 +66,23 @@ interface CampaignsTableProps {
 }
 
 const STATUS_FILTER_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "", label: "All Statuses" },
-  { value: "DRAFT", label: "Draft" },
-  { value: "READY", label: "Ready" },
-  { value: "SCHEDULED", label: "Scheduled" },
-  { value: "QUEUED", label: "Queued" },
-  { value: "SENDING", label: "Sending" },
-  { value: "SENT", label: "Sent" },
-  { value: "COMPLETED", label: "Completed" },
-  { value: "FAILED", label: "Failed" },
-  { value: "CANCELLED", label: "Cancelled" },
-  { value: "ARCHIVED", label: "Archived" },
+  { value: '', label: 'All Statuses' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'READY', label: 'Ready' },
+  { value: 'SCHEDULED', label: 'Scheduled' },
+  { value: 'QUEUED', label: 'Queued' },
+  { value: 'SENDING', label: 'Sending' },
+  { value: 'SENT', label: 'Sent' },
+  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'FAILED', label: 'Failed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+  { value: 'ARCHIVED', label: 'Archived' },
 ];
 
 export function CampaignsTable({
   initialData,
-  initialSearch = "",
-  initialStatus = "",
+  initialSearch = '',
+  initialStatus = '',
 }: CampaignsTableProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -93,8 +93,8 @@ export function CampaignsTable({
   const [status, setStatus] = useState(initialStatus);
 
   // Dialog & Action states
-  const actionParam = searchParams.get("action");
-  const [isCreateOpen, setIsCreateOpen] = useState(actionParam === "new");
+  const actionParam = searchParams.get('action');
+  const [isCreateOpen, setIsCreateOpen] = useState(actionParam === 'new');
   const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
   const [deletingCampaign, setDeletingCampaign] = useState<Campaign | null>(
     null,
@@ -102,7 +102,7 @@ export function CampaignsTable({
   const [isActionLoading, setIsActionLoading] = useState(false);
 
   useEffect(() => {
-    if (actionParam === "new") {
+    if (actionParam === 'new') {
       setIsCreateOpen(true);
     }
   }, [actionParam]);
@@ -111,14 +111,14 @@ export function CampaignsTable({
 
   const updateFilters = (newSearch: string, newStatus: string, newPage = 1) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (newSearch) params.set("search", newSearch);
-    else params.delete("search");
+    if (newSearch) params.set('search', newSearch);
+    else params.delete('search');
 
-    if (newStatus) params.set("status", newStatus);
-    else params.delete("status");
+    if (newStatus) params.set('status', newStatus);
+    else params.delete('status');
 
-    if (newPage > 1) params.set("page", String(newPage));
-    else params.delete("page");
+    if (newPage > 1) params.set('page', String(newPage));
+    else params.delete('page');
 
     startTransition(() => {
       router.push(`${pathname}?${params.toString()}`);
@@ -131,8 +131,8 @@ export function CampaignsTable({
   };
 
   const handleResetFilters = () => {
-    setSearch("");
-    setStatus("");
+    setSearch('');
+    setStatus('');
     startTransition(() => {
       router.push(pathname);
     });
@@ -143,13 +143,13 @@ export function CampaignsTable({
     try {
       const res = await duplicateCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || "Failed to duplicate campaign.");
+        toast.error(res.error || 'Failed to duplicate campaign.');
         return;
       }
       toast.success(`Campaign "${campaign.name}" duplicated as draft.`);
       router.refresh();
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsActionLoading(false);
     }
@@ -160,13 +160,13 @@ export function CampaignsTable({
     try {
       const res = await archiveCampaign(campaign.id);
       if (!res.success) {
-        toast.error(res.error || "Failed to archive campaign.");
+        toast.error(res.error || 'Failed to archive campaign.');
         return;
       }
       toast.success(`Campaign "${campaign.name}" archived.`);
       router.refresh();
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsActionLoading(false);
     }
@@ -179,14 +179,14 @@ export function CampaignsTable({
     try {
       const res = await deleteCampaign(deletingCampaign.id);
       if (!res.success) {
-        toast.error(res.error || "Failed to delete campaign.");
+        toast.error(res.error || 'Failed to delete campaign.');
         return;
       }
       toast.success(`Campaign "${deletingCampaign.name}" deleted.`);
       setDeletingCampaign(null);
       router.refresh();
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsActionLoading(false);
     }
@@ -202,36 +202,33 @@ export function CampaignsTable({
         <div className="flex flex-1 items-center gap-2.5 flex-wrap">
           <form
             onSubmit={handleSearchSubmit}
-            className="relative flex-1 min-w-[220px] max-w-sm"
+            className="relative flex-1 min-w-55 max-w-sm"
           >
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Search campaigns..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={e => setSearch(e.target.value)}
               className="pl-9 h-9 text-sm"
             />
           </form>
 
           {/* Status Filter */}
           <Select
-            value={status || "ALL"}
-            onValueChange={(val) => {
-              const next = val === "ALL" ? "" : val;
+            value={status || 'ALL'}
+            onValueChange={val => {
+              const next = val === 'ALL' ? '' : val;
               setStatus(next);
               updateFilters(search, next, 1);
             }}
           >
-            <SelectTrigger className="w-[165px]">
+            <SelectTrigger className="w-41.25">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {STATUS_FILTER_OPTIONS.map((opt) => (
-                <SelectItem
-                  key={opt.value || "ALL"}
-                  value={opt.value || "ALL"}
-                >
+              {STATUS_FILTER_OPTIONS.map(opt => (
+                <SelectItem key={opt.value || 'ALL'} value={opt.value || 'ALL'}>
                   {opt.label}
                 </SelectItem>
               ))}
@@ -274,12 +271,12 @@ export function CampaignsTable({
               <Megaphone className="h-8 w-8" />
             </div>
             <h3 className="text-base font-semibold text-foreground">
-              {hasActiveFilters ? "No matching campaigns" : "No campaigns yet"}
+              {hasActiveFilters ? 'No matching campaigns' : 'No campaigns yet'}
             </h3>
             <p className="text-sm text-muted-foreground max-w-sm mt-1 mb-5">
               {hasActiveFilters
-                ? "Try adjusting your search criteria or clear active filters to see all campaigns."
-                : "Create your first email campaign to engage with your subscribers."}
+                ? 'Try adjusting your search criteria or clear active filters to see all campaigns.'
+                : 'Create your first email campaign to engage with your subscribers.'}
             </p>
             {hasActiveFilters ? (
               <Button variant="outline" size="sm" onClick={handleResetFilters}>
@@ -318,7 +315,7 @@ export function CampaignsTable({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {campaigns.map((camp) => (
+                {campaigns.map(camp => (
                   <tr
                     key={camp.id}
                     className="hover:bg-muted/30 transition-colors group"
@@ -349,7 +346,9 @@ export function CampaignsTable({
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <StatusBadge
                         status={camp.status}
-                        label={CAMPAIGN_STATUS_LABELS[camp.status] || camp.status}
+                        label={
+                          CAMPAIGN_STATUS_LABELS[camp.status] || camp.status
+                        }
                       />
                     </td>
 
@@ -367,12 +366,12 @@ export function CampaignsTable({
                         <div className="flex items-center gap-1.5 text-success-text font-medium">
                           <Clock className="h-3.5 w-3.5" />
                           <span>
-                            Sent on{" "}
+                            Sent on{' '}
                             {new Date(camp.sentAt).toLocaleDateString(
                               undefined,
                               {
-                                month: "short",
-                                day: "numeric",
+                                month: 'short',
+                                day: 'numeric',
                               },
                             )}
                           </span>
@@ -384,10 +383,10 @@ export function CampaignsTable({
                             {new Date(camp.scheduledAt).toLocaleDateString(
                               undefined,
                               {
-                                month: "short",
-                                day: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
                               },
                             )}
                           </span>
@@ -400,9 +399,9 @@ export function CampaignsTable({
                     {/* Created Date */}
                     <td className="px-4 py-3.5 whitespace-nowrap text-sm text-muted-foreground">
                       {new Date(camp.createdAt).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
                       })}
                     </td>
 
@@ -457,7 +456,7 @@ export function CampaignsTable({
                               <Copy className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
                               Duplicate
                             </DropdownMenuItem>
-                            {camp.status !== "ARCHIVED" && (
+                            {camp.status !== 'ARCHIVED' && (
                               <DropdownMenuItem
                                 onClick={() => handleArchive(camp)}
                                 className="cursor-pointer"
@@ -489,7 +488,7 @@ export function CampaignsTable({
         {meta.totalPages > 1 && (
           <div className="flex items-center justify-between px-5 py-3 border-t bg-muted/20 text-sm text-muted-foreground">
             <span>
-              Showing {campaigns.length} of {meta.total} campaigns (Page{" "}
+              Showing {campaigns.length} of {meta.total} campaigns (Page{' '}
               {meta.page} of {meta.totalPages})
             </span>
             <div className="flex items-center gap-1.5">
@@ -519,7 +518,7 @@ export function CampaignsTable({
       {/* Create / Edit Campaign Dialog */}
       <CampaignDialog
         open={isCreateOpen || !!editingCampaign}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) {
             setIsCreateOpen(false);
             setEditingCampaign(null);
@@ -536,7 +535,7 @@ export function CampaignsTable({
       {/* Delete Confirmation Alert Dialog */}
       <AlertDialog
         open={!!deletingCampaign}
-        onOpenChange={(open) => {
+        onOpenChange={open => {
           if (!open) setDeletingCampaign(null);
         }}
       >
@@ -563,7 +562,7 @@ export function CampaignsTable({
                   Deleting...
                 </>
               ) : (
-                "Delete Campaign"
+                'Delete Campaign'
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

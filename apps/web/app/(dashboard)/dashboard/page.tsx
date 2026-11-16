@@ -6,8 +6,10 @@ import { TransactionalSummary } from "../../../components/pages/dashboard/Transa
 import { QuickActions } from "../../../components/pages/dashboard/QuickActions";
 import { RecentCampaigns } from "../../../components/pages/dashboard/RecentCampaigns";
 import { RecentContacts } from "../../../components/pages/dashboard/RecentContacts";
+import { DashboardCharts } from "../../../components/pages/dashboard/DashboardCharts";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { serverFetch } from "../../../lib/api/server";
+import type { DashboardOverviewResponse } from "@repo/validation";
 
 interface DashboardSummary {
   totalContacts: number;
@@ -36,10 +38,11 @@ export default async function DashboardPage() {
   let contacts: DashboardContact[] = [];
   let transactionalMetrics: any = null;
   let quota: any = null;
+  let reportsOverview: DashboardOverviewResponse | null = null;
   let error: string | null = null;
 
   try {
-    [summary, campaigns, contacts, transactionalMetrics, quota] =
+    [summary, campaigns, contacts, transactionalMetrics, quota, reportsOverview] =
       await Promise.all([
         serverFetch<DashboardSummary>("/dashboard/summary", {
           revalidate: 60,
@@ -61,6 +64,13 @@ export default async function DashboardPage() {
           revalidate: 60,
           tags: ["dashboard-quota"],
         }),
+        serverFetch<DashboardOverviewResponse>(
+          "/reports/dashboard?dateRange=30d",
+          {
+            revalidate: 60,
+            tags: ["dashboard-reports-overview"],
+          },
+        ).catch(() => null),
       ]);
 
     if (!Array.isArray(campaigns)) campaigns = [];
@@ -102,6 +112,8 @@ export default async function DashboardPage() {
 
       {summary && <SummaryCards data={summary} />}
       <TransactionalSummary metrics={transactionalMetrics} quota={quota} />
+
+      <DashboardCharts initialOverview={reportsOverview} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="flex min-w-0 flex-col gap-6">

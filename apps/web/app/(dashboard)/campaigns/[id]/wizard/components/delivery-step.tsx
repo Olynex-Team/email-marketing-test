@@ -395,9 +395,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (campaign.status === "QUEUED" || campaign.status === "SENDING") {
       return (
-        <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-500/5 dark:border-blue-500/20 shadow-xs">
+        <Card className="border-info/25 bg-info-subtle/60 shadow-xs">
           <CardHeader>
-            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-500">
+            <div className="flex items-center gap-2 text-info-text">
               <Loader2 className="w-5 h-5 animate-spin" />
               <CardTitle className="text-md">Sending Campaign</CardTitle>
             </div>

@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/dialog";
-import { Badge } from "@repo/ui/components/badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { Template, TemplateSummary } from "../types";
 
 interface TemplatePreviewDialogProps {
@@ -30,7 +30,7 @@ export function TemplatePreviewDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl w-full h-[90vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-5 py-4 border-b shrink-0">
+        <DialogHeader className="px-5 py-4 pr-12 border-b shrink-0">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex-1 min-w-0">
               <DialogTitle className="text-base font-semibold truncate">
@@ -112,18 +112,7 @@ export function TemplatePreviewDialog({
                 </>
               )}
 
-              <Badge
-                variant={
-                  template.status === "ACTIVE"
-                    ? "default"
-                    : template.status === "DRAFT"
-                      ? "outline"
-                      : "secondary"
-                }
-                className="text-sm font-medium"
-              >
-                {template.status}
-              </Badge>
+              <StatusBadge status={template.status} />
             </div>
           </div>
         </DialogHeader>

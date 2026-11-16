@@ -1,7 +1,5 @@
 import React from "react";
-import { PageHeader } from "../../../components/ui/PageHeader";
 import { serverFetch } from "../../../lib/api/server";
-import { FeaturedPresetsStrip } from "../../../components/templates";
 import { TemplatesTable } from "./components/templates-table";
 import type { TemplatesResponse } from "./types";
 
@@ -23,13 +21,13 @@ export default async function TemplatesPage({
 
   let templatesRes: TemplatesResponse = {
     data: [],
-    meta: { total: 0, page: 1, limit: 10, totalPages: 1 },
+    meta: { total: 0, page: 1, limit: 12, totalPages: 1 },
   };
 
   try {
     const query = new URLSearchParams();
     query.set("page", String(page));
-    query.set("limit", "10");
+    query.set("limit", "12");
     query.set("includeContent", "true");
     if (search) query.set("search", search);
     if (status) query.set("status", status);
@@ -45,13 +43,6 @@ export default async function TemplatesPage({
 
   return (
     <div className="flex flex-col gap-6 w-full pb-10">
-      <PageHeader
-        title="Templates"
-        description="Design and store reusable email templates to use across your campaigns."
-      />
-
-      <FeaturedPresetsStrip />
-
       <TemplatesTable
         initialData={templatesRes}
         initialSearch={search}

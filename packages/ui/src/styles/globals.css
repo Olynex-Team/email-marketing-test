@@ -73,129 +73,131 @@
 :root {
   --radius: 0.625rem;
 
-  /* Porcelain surface canvas vs pure crisp card elevation */
-  --background: oklch(0.985 0.002 250);
-  --foreground: oklch(0.175 0.015 260);
+  /* Crisp airy white canvas paired with soft pure white elevated cards */
+  --background: oklch(0.995 0.002 150);
+  --foreground: oklch(0.195 0.012 158);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.175 0.015 260);
+  --card-foreground: oklch(0.195 0.012 158);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.175 0.015 260);
+  --popover-foreground: oklch(0.195 0.012 158);
 
-  /* Authoritative Cobalt-Indigo brand primary */
-  --primary: oklch(0.495 0.195 258);
-  --primary-foreground: oklch(0.99 0.003 250);
+  /* Brevo-inspired calm Botanical Emerald brand primary (WCAG AA >= 4.9:1 with white ink) */
+  --primary: oklch(0.495 0.142 157);
+  --primary-foreground: oklch(0.995 0.002 150);
 
-  /* Restraint neutral hierarchy */
-  --secondary: oklch(0.955 0.004 252);
-  --secondary-foreground: oklch(0.22 0.015 260);
-  --muted: oklch(0.962 0.004 252);
-  --muted-foreground: oklch(0.455 0.015 258);
-  --accent: oklch(0.952 0.007 256);
-  --accent-foreground: oklch(0.2 0.016 260);
+  /* Gentle sage-tinted neutral hierarchy */
+  --secondary: oklch(0.955 0.009 150);
+  --secondary-foreground: oklch(0.22 0.015 155);
+  --muted: oklch(0.964 0.007 150);
+  --muted-foreground: oklch(0.465 0.014 156);
+  --accent: oklch(0.954 0.02 148);
+  --accent-foreground: oklch(0.19 0.032 154);
 
   /* Accessible Semantic Palette */
-  --destructive: oklch(0.555 0.215 25);
+  --destructive: oklch(0.555 0.205 24);
   --destructive-foreground: oklch(0.99 0.004 20);
-  --destructive-subtle: oklch(0.96 0.025 22);
-  --destructive-text: oklch(0.47 0.2 25);
+  --destructive-subtle: oklch(0.962 0.026 22);
+  --destructive-text: oklch(0.46 0.19 24);
 
-  --success: oklch(0.49 0.16 152);
-  --success-foreground: oklch(0.99 0.004 150);
-  --success-subtle: oklch(0.955 0.028 152);
-  --success-text: oklch(0.42 0.15 152);
+  --success: oklch(0.5 0.145 157);
+  --success-foreground: oklch(0.995 0.003 150);
+  --success-subtle: oklch(0.955 0.035 148);
+  --success-text: oklch(0.39 0.135 156);
 
-  --warning: oklch(0.54 0.15 68);
-  --warning-foreground: oklch(0.99 0.004 70);
-  --warning-subtle: oklch(0.962 0.036 82);
-  --warning-text: oklch(0.45 0.145 65);
+  --warning: oklch(0.58 0.155 78);
+  --warning-foreground: oklch(0.99 0.004 80);
+  --warning-subtle: oklch(0.968 0.042 86);
+  --warning-text: oklch(0.45 0.145 72);
 
-  --info: oklch(0.5 0.165 245);
-  --info-foreground: oklch(0.99 0.004 245);
-  --info-subtle: oklch(0.955 0.028 245);
-  --info-text: oklch(0.45 0.16 245);
+  /* Iris-Indigo secondary accent harmonizing links, dates & informational states */
+  --info: oklch(0.535 0.18 272);
+  --info-foreground: oklch(0.99 0.003 270);
+  --info-subtle: oklch(0.956 0.024 272);
+  --info-text: oklch(0.45 0.175 272);
 
   /* Hairlines & focus controls */
-  --border: oklch(0.905 0.006 255);
-  --input: oklch(0.875 0.008 255);
-  --ring: oklch(0.52 0.18 258 / 55%);
+  --border: oklch(0.91 0.008 152);
+  --input: oklch(0.88 0.01 152);
+  --ring: oklch(0.51 0.142 157 / 45%);
 
   /* Harmonious analytical chart spectrum */
-  --chart-1: oklch(0.54 0.19 256);
-  --chart-2: oklch(0.6 0.16 155);
-  --chart-3: oklch(0.62 0.135 205);
-  --chart-4: oklch(0.7 0.15 72);
-  --chart-5: oklch(0.59 0.195 22);
+  --chart-1: oklch(0.55 0.18 272);
+  --chart-2: oklch(0.56 0.15 156);
+  --chart-3: oklch(0.64 0.125 182);
+  --chart-4: oklch(0.74 0.15 82);
+  --chart-5: oklch(0.6 0.19 24);
 
-  /* Rail Navigation */
-  --sidebar: oklch(0.992 0.002 250);
-  --sidebar-foreground: oklch(0.2 0.015 260);
-  --sidebar-primary: oklch(0.495 0.195 258);
-  --sidebar-primary-foreground: oklch(0.99 0.003 250);
-  --sidebar-accent: oklch(0.952 0.008 256);
-  --sidebar-accent-foreground: oklch(0.175 0.015 260);
-  --sidebar-border: oklch(0.915 0.005 255);
-  --sidebar-ring: oklch(0.52 0.18 258 / 55%);
+  /* Whisper-Mint Rail Navigation & Signature Pastel Mint Active Pill */
+  --sidebar: oklch(0.976 0.015 147);
+  --sidebar-foreground: oklch(0.22 0.016 155);
+  --sidebar-primary: oklch(0.938 0.078 145);
+  --sidebar-primary-foreground: oklch(0.21 0.052 153);
+  --sidebar-accent: oklch(0.946 0.026 146);
+  --sidebar-accent-foreground: oklch(0.18 0.025 152);
+  --sidebar-border: oklch(0.916 0.018 148);
+  --sidebar-ring: oklch(0.51 0.142 157 / 45%);
 }
 
 .dark {
-  /* Obsidian slate surfaces */
-  --background: oklch(0.135 0.012 260);
-  --foreground: oklch(0.96 0.005 255);
-  --card: oklch(0.178 0.013 260);
-  --card-foreground: oklch(0.96 0.005 255);
-  --popover: oklch(0.205 0.014 260);
-  --popover-foreground: oklch(0.96 0.005 255);
+  /* Calm Pine-Slate dark surfaces */
+  --background: oklch(0.14 0.01 160);
+  --foreground: oklch(0.96 0.005 155);
+  --card: oklch(0.182 0.011 160);
+  --card-foreground: oklch(0.96 0.005 155);
+  --popover: oklch(0.208 0.012 160);
+  --popover-foreground: oklch(0.96 0.005 155);
 
-  /* Crisp Cobalt-Indigo readable with white ink */
-  --primary: oklch(0.56 0.2 258);
-  --primary-foreground: oklch(0.99 0.003 250);
+  /* Luminous Fresh Mint-Emerald with deep pine ink (> 9:1 contrast on controls & text) */
+  --primary: oklch(0.74 0.145 154);
+  --primary-foreground: oklch(0.15 0.03 156);
 
-  --secondary: oklch(0.232 0.014 260);
-  --secondary-foreground: oklch(0.945 0.005 255);
-  --muted: oklch(0.222 0.012 260);
-  --muted-foreground: oklch(0.735 0.014 258);
-  --accent: oklch(0.248 0.016 258);
-  --accent-foreground: oklch(0.965 0.005 255);
+  --secondary: oklch(0.232 0.014 158);
+  --secondary-foreground: oklch(0.945 0.005 155);
+  --muted: oklch(0.222 0.012 158);
+  --muted-foreground: oklch(0.74 0.014 155);
+  --accent: oklch(0.245 0.022 154);
+  --accent-foreground: oklch(0.965 0.006 152);
 
   /* Accessible Semantic Palette (Dark Mode) */
-  --destructive: oklch(0.585 0.21 25);
+  --destructive: oklch(0.61 0.2 24);
   --destructive-foreground: oklch(0.99 0.004 20);
   --destructive-subtle: oklch(0.275 0.068 24);
-  --destructive-text: oklch(0.79 0.155 24);
+  --destructive-text: oklch(0.8 0.15 24);
 
-  --success: oklch(0.55 0.155 152);
-  --success-foreground: oklch(0.99 0.004 150);
-  --success-subtle: oklch(0.26 0.055 152);
-  --success-text: oklch(0.785 0.14 152);
+  --success: oklch(0.68 0.145 154);
+  --success-foreground: oklch(0.15 0.03 156);
+  --success-subtle: oklch(0.265 0.06 154);
+  --success-text: oklch(0.81 0.135 150);
 
-  --warning: oklch(0.64 0.155 72);
+  --warning: oklch(0.68 0.15 76);
   --warning-foreground: oklch(0.16 0.02 70);
   --warning-subtle: oklch(0.275 0.058 72);
-  --warning-text: oklch(0.82 0.14 78);
+  --warning-text: oklch(0.83 0.135 80);
 
-  --info: oklch(0.565 0.165 245);
-  --info-foreground: oklch(0.99 0.004 245);
-  --info-subtle: oklch(0.265 0.058 245);
-  --info-text: oklch(0.785 0.14 242);
+  --info: oklch(0.68 0.16 272);
+  --info-foreground: oklch(0.15 0.03 272);
+  --info-subtle: oklch(0.27 0.06 272);
+  --info-text: oklch(0.81 0.13 272);
 
-  --border: oklch(0.98 0.005 255 / 11%);
-  --input: oklch(0.98 0.005 255 / 17%);
-  --ring: oklch(0.62 0.185 258 / 60%);
+  --border: oklch(0.97 0.006 155 / 11%);
+  --input: oklch(0.97 0.006 155 / 17%);
+  --ring: oklch(0.74 0.145 154 / 55%);
 
-  --chart-1: oklch(0.66 0.18 256);
-  --chart-2: oklch(0.7 0.155 155);
-  --chart-3: oklch(0.72 0.13 205);
-  --chart-4: oklch(0.77 0.145 76);
-  --chart-5: oklch(0.68 0.185 22);
+  --chart-1: oklch(0.7 0.16 272);
+  --chart-2: oklch(0.73 0.145 154);
+  --chart-3: oklch(0.74 0.12 182);
+  --chart-4: oklch(0.78 0.14 82);
+  --chart-5: oklch(0.69 0.18 24);
 
-  --sidebar: oklch(0.155 0.012 260);
-  --sidebar-foreground: oklch(0.945 0.006 255);
-  --sidebar-primary: oklch(0.56 0.2 258);
-  --sidebar-primary-foreground: oklch(0.99 0.003 250);
-  --sidebar-accent: oklch(0.235 0.016 258);
-  --sidebar-accent-foreground: oklch(0.97 0.005 255);
-  --sidebar-border: oklch(0.98 0.005 255 / 10%);
-  --sidebar-ring: oklch(0.62 0.185 258 / 60%);
+  /* Forest-Slate Sidebar & Muted Mint Active Pill */
+  --sidebar: oklch(0.158 0.014 156);
+  --sidebar-foreground: oklch(0.945 0.006 152);
+  --sidebar-primary: oklch(0.31 0.068 152);
+  --sidebar-primary-foreground: oklch(0.945 0.042 146);
+  --sidebar-accent: oklch(0.235 0.022 154);
+  --sidebar-accent-foreground: oklch(0.965 0.006 152);
+  --sidebar-border: oklch(0.95 0.01 155 / 10%);
+  --sidebar-ring: oklch(0.74 0.145 154 / 55%);
 }
 
 @layer base {

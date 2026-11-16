@@ -32,6 +32,12 @@ export default function DashboardLoading() {
         </div>
       </div>
 
+      {/* Analytics Charts skeleton */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Skeleton className="h-[360px] rounded-xl lg:col-span-8" />
+        <Skeleton className="h-[360px] rounded-xl lg:col-span-4" />
+      </div>
+
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="flex flex-col gap-6">

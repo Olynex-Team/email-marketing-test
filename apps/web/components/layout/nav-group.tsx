@@ -19,6 +19,7 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@repo/ui/components/sidebar";
 
 export interface NavItem {
@@ -58,21 +59,23 @@ function CollapsibleNavItem({
   item: NavItem;
   pathname: string | null;
 }) {
+  const { state } = useSidebar();
   const isChildActive = Boolean(
     item.children?.some((child) =>
       isRouteActive(pathname, child.href, child.exactMatch),
     ),
   );
+  const isSelfActive = isRouteActive(pathname, item.href, item.exactMatch);
   const isActive =
-    isRouteActive(pathname, item.href, item.exactMatch) || isChildActive;
+    isSelfActive || (isChildActive && state === "collapsed");
 
-  const [open, setOpen] = React.useState(isActive);
+  const [open, setOpen] = React.useState(isChildActive || isSelfActive);
 
   React.useEffect(() => {
-    if (isActive) {
+    if (isChildActive || isSelfActive) {
       setOpen(true);
     }
-  }, [isActive]);
+  }, [isChildActive, isSelfActive]);
 
   return (
     <Collapsible
@@ -83,7 +86,11 @@ function CollapsibleNavItem({
     >
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
-          <SidebarMenuButton tooltip={item.name} isActive={isActive}>
+          <SidebarMenuButton
+            tooltip={item.name}
+            isActive={isActive}
+            className={isChildActive && !isActive ? "font-medium" : undefined}
+          >
             {item.icon && <item.icon />}
             <span>{item.name}</span>
             <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />

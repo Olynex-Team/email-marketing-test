@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  Sparkles,
+  LayoutGrid,
   Monitor,
   Smartphone,
   Moon,
@@ -15,7 +15,6 @@ import {
   Layers,
   Loader2,
   Eye,
-  Wand2,
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
@@ -65,8 +64,8 @@ export function TemplateGalleryDialog({
   initialPresetId = null,
   onSelectPreset,
   selectButtonLabel = "Use This Design",
-  title = "Pre-Built Modern Template Library",
-  description = "Production-tested, mobile-responsive designs ready to customize in the visual studio.",
+  title = "Template Gallery",
+  description = "Responsive, email-client-tested designs ready to customize.",
 }: TemplateGalleryDialogProps) {
   const router = useRouter();
   const presets = useMemo(() => getTemplatePresets(), []);
@@ -254,10 +253,7 @@ export function TemplateGalleryDialog({
                       Preparing...
                     </>
                   ) : (
-                    <>
-                      <Wand2 className="h-3.5 w-3.5" />
-                      {selectButtonLabel}
-                    </>
+                    selectButtonLabel
                   )}
                 </Button>
               </div>
@@ -409,7 +405,7 @@ export function TemplateGalleryDialog({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <DialogTitle className="flex items-center gap-2 text-lg">
-                    <Sparkles className="h-4 w-4 text-primary" />
+                    <LayoutGrid className="h-4 w-4 text-primary" />
                     {title}
                   </DialogTitle>
                   <DialogDescription className="text-xs mt-0.5">
@@ -483,7 +479,7 @@ export function TemplateGalleryDialog({
                     return (
                       <div
                         key={preset.id}
-                        className="group rounded-xl border bg-card shadow-xs hover:shadow-md hover:border-primary/40 transition-all overflow-hidden flex flex-col"
+                        className="group rounded-xl border border-border bg-card shadow-xs hover:shadow-md hover:border-primary/35 transition-all overflow-hidden flex flex-col"
                       >
                         <div
                           className="relative cursor-pointer"
@@ -492,25 +488,12 @@ export function TemplateGalleryDialog({
                           <EmailThumbnailFrame
                             html={preset.htmlContent}
                             title={preset.name}
-                            heightClassName="h-[210px]"
+                            heightClassName="h-[260px]"
                           />
-                          <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                            <span
-                              className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/95 text-slate-900 shadow-xs border"
-                              style={{ borderColor: `${preset.accentColor}40` }}
-                            >
-                              {CATEGORY_LABELS[preset.category]}
-                            </span>
-                          </div>
-                          <div className="absolute top-2.5 right-2.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-xs tabular-nums">
-                              Grade {quality.grade} · {quality.htmlSizeKb}KB
-                            </span>
-                          </div>
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-slate-900 text-xs font-semibold shadow-lg">
-                              <Eye className="h-3.5 w-3.5" />
-                              Inspect Design
+                          <div className="pointer-events-none absolute right-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card/95 text-foreground border border-border text-xs font-medium shadow-xs">
+                              <Eye className="h-3 w-3" />
+                              Preview
                             </span>
                           </div>
                         </div>
@@ -521,6 +504,9 @@ export function TemplateGalleryDialog({
                               <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-1">
                                 {preset.name}
                               </h3>
+                              <Badge variant="neutral" className="shrink-0">
+                                {CATEGORY_LABELS[preset.category]}
+                              </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                               {preset.description}
@@ -528,14 +514,19 @@ export function TemplateGalleryDialog({
                           </div>
 
                           <div className="space-y-3 pt-1">
-                            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
-                              <span className="inline-flex items-center gap-1">
-                                <Layers className="h-3 w-3" />
-                                {preset.builderContent.sections.length} blocks
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                {preset.estimatedReadTime}
+                            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums border-t border-border/60 pt-2.5">
+                              <div className="flex items-center gap-3">
+                                <span className="inline-flex items-center gap-1">
+                                  <Layers className="h-3 w-3" />
+                                  {preset.builderContent.sections.length} blocks
+                                </span>
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  {preset.estimatedReadTime}
+                                </span>
+                              </div>
+                              <span className="font-medium text-success-text">
+                                Grade {quality.grade} · {quality.htmlSizeKb}KB
                               </span>
                             </div>
 
@@ -563,10 +554,7 @@ export function TemplateGalleryDialog({
                                     Creating...
                                   </>
                                 ) : (
-                                  <>
-                                    <Wand2 className="h-3.5 w-3.5" />
-                                    {selectButtonLabel}
-                                  </>
+                                  selectButtonLabel
                                 )}
                               </Button>
                             </div>

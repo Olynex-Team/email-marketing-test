@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, FileText, LayoutTemplate, Sparkles } from 'lucide-react';
+import { Loader2, FileText, LayoutTemplate, Pencil } from 'lucide-react';
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
@@ -42,10 +42,10 @@ const STARTER_HTML = `<!DOCTYPE html>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f5; }
     .wrapper { max-width: 600px; margin: 0 auto; background: #ffffff; }
-    .header { background: #1d4ed8; color: #ffffff; padding: 32px 24px; text-align: center; }
+    .header { background: #0B7D54; color: #ffffff; padding: 32px 24px; text-align: center; }
     .body { padding: 32px 24px; color: #374151; line-height: 1.6; }
     .footer { padding: 24px; text-align: center; color: #9ca3af; font-size: 12px; }
-    .btn { display: inline-block; padding: 12px 24px; background: #1d4ed8; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+    .btn { display: inline-block; padding: 12px 24px; background: #0B7D54; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -185,7 +185,7 @@ export function TemplateDialog({
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-primary/10 text-primary">
               {templateType === 'BUILDER' ? (
-                <Sparkles className="h-5 w-5" />
+                <Pencil className="h-5 w-5" />
               ) : isEditing ? (
                 <FileText className="h-5 w-5" />
               ) : (
@@ -263,7 +263,7 @@ export function TemplateDialog({
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" />
                     </div>
                     <div>
                       <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">

@@ -84,7 +84,7 @@ export function InlineEditableText({
   };
 
   if (isEditing && !disabled) {
-    const sharedEditorClass = `w-full bg-transparent outline-none ring-2 ring-blue-500/80 rounded-[3px] px-1 -mx-1 py-0.5 -my-0.5 resize-none selection:bg-blue-500/20 ${className}`;
+    const sharedEditorClass = `w-full bg-transparent outline-none ring-2 ring-primary/80 rounded-[3px] px-1 -mx-1 py-0.5 -my-0.5 resize-none selection:bg-primary/20 ${className}`;
 
     if (multiline) {
       return (
@@ -151,10 +151,10 @@ export function InlineEditableText({
       style={style}
       className={`transition-shadow duration-100 rounded-[3px] ${
         !disabled
-          ? 'cursor-text hover:outline hover:outline-dashed hover:outline-blue-400/70'
+          ? 'cursor-text hover:outline hover:outline-dashed hover:outline-primary/65'
           : ''
       } ${
-        isFocused ? 'outline outline-blue-500/75 bg-blue-500/4' : ''
+        isFocused ? 'outline outline-primary/75 bg-primary/5' : ''
       } ${multiline ? 'whitespace-pre-wrap' : ''} ${className}`}
     >
       {value || (

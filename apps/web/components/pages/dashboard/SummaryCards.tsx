@@ -44,7 +44,7 @@ export function SummaryCards({ data }: { data: SummaryData }) {
                 <span className="text-xs font-medium text-muted-foreground">
                   {item.label}
                 </span>
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary">
                   <Icon className="h-3.5 w-3.5" />
                 </div>
               </div>
