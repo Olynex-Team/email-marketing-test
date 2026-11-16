@@ -10,8 +10,16 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { updateSenderIdentity } from "../../../../lib/actions/sender-identities";
 import { getEmailProviders } from "../../../../lib/actions/email-providers";
 import type { SenderIdentityT } from "../../../../types/sender-identities";
@@ -158,33 +166,38 @@ export function EditSenderDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="edit-provider">Email Provider Transport</Label>
-            <select
-              id="edit-provider"
-              className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
-              value={providerId}
-              onChange={(e) => setProviderId(e.target.value)}
+            <Select
+              value={providerId || undefined}
+              onValueChange={setProviderId}
               required
             >
-              {providers.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
-                  {p.isDefault ? " - Default" : ""})
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="edit-provider">
+                <SelectValue placeholder="Select an email provider" />
+              </SelectTrigger>
+              <SelectContent>
+                {providers.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
+                    {p.isDefault ? " - Default" : ""})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           {sender.status === "VERIFIED" && (
-            <div className="pt-2 border-t">
-              <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
-                  className="rounded border-input text-primary focus:ring-primary"
-                />
-                <span>Set as default sender identity for this account</span>
-              </label>
+            <div className="pt-3 border-t border-border flex items-center gap-2">
+              <Checkbox
+                id="edit-sender-default"
+                checked={isDefault}
+                onCheckedChange={(checked) => setIsDefault(checked === true)}
+              />
+              <Label
+                htmlFor="edit-sender-default"
+                className="text-sm font-medium cursor-pointer"
+              >
+                Set as default sender identity for this account
+              </Label>
             </div>
           )}
 

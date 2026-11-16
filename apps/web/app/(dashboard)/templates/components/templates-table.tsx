@@ -22,6 +22,14 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import {
   Table,
   TableHeader,
   TableRow,
@@ -63,7 +71,6 @@ import {
   updateTemplate,
 } from '../../../../lib/actions/templates';
 import type { TemplateSummary, TemplatesResponse } from '../types';
-import { TEMPLATE_STATUS_COLORS } from '../utils';
 
 interface TemplatesTableProps {
   initialData: TemplatesResponse;
@@ -207,34 +214,48 @@ export function TemplatesTable({
               placeholder="Search templates by name or subject..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-9 text-base"
+              className="pl-8 h-9 text-sm"
             />
           </form>
 
-          <select
-            value={initialStatus}
-            onChange={e =>
-              updateFilters({ status: e.target.value || undefined, page: '1' })
+          <Select
+            value={initialStatus || 'ALL'}
+            onValueChange={val =>
+              updateFilters({
+                status: val === 'ALL' ? undefined : val,
+                page: '1',
+              })
             }
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="">All Status</option>
-            <option value="DRAFT">Draft</option>
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
+            <SelectTrigger className="w-[140px] h-9">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Status</SelectItem>
+              <SelectItem value="DRAFT">Draft</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="ARCHIVED">Archived</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <select
-            value={initialType}
-            onChange={e =>
-              updateFilters({ type: e.target.value || undefined, page: '1' })
+          <Select
+            value={initialType || 'ALL'}
+            onValueChange={val =>
+              updateFilters({
+                type: val === 'ALL' ? undefined : val,
+                page: '1',
+              })
             }
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="">All Types</option>
-            <option value="HTML">HTML</option>
-            <option value="BUILDER">Builder</option>
-          </select>
+            <SelectTrigger className="w-[130px] h-9">
+              <SelectValue placeholder="All Types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Types</SelectItem>
+              <SelectItem value="HTML">HTML</SelectItem>
+              <SelectItem value="BUILDER">Builder</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -354,19 +375,17 @@ export function TemplatesTable({
                       heightClassName="h-[190px]"
                     />
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 border shadow-xs ${TEMPLATE_STATUS_COLORS[tpl.status]}`}
-                      >
-                        {tpl.status}
+                      <span className="inline-flex rounded-full bg-background/95 shadow-xs">
+                        <StatusBadge status={tpl.status} />
                       </span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/95 text-slate-700 border shadow-xs">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/95 text-slate-800 border border-border shadow-xs">
                         {tpl.type}
                       </span>
                     </div>
                     {quality && (
                       <div className="absolute top-2.5 right-2.5">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold shadow-xs ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-xs tabular-nums ${
                             quality.grade === 'A'
                               ? 'bg-emerald-600 text-white'
                               : quality.grade === 'B'
@@ -465,7 +484,7 @@ export function TemplatesTable({
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               onClick={() => setDeleteTarget(tpl)}
-                              className="flex items-center gap-2 text-destructive focus:text-destructive cursor-pointer"
+                              className="flex items-center gap-2 text-destructive-text focus:text-destructive-text cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Delete</span>
@@ -477,7 +496,7 @@ export function TemplatesTable({
                       <p className="text-xs text-muted-foreground truncate">
                         Subject: {tpl.subject}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground tabular-nums">
                         Updated{' '}
                         {new Date(tpl.updatedAt).toLocaleDateString(undefined, {
                           month: 'short',
@@ -609,18 +628,14 @@ export function TemplatesTable({
                     </TableCell>
 
                     <TableCell>
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${TEMPLATE_STATUS_COLORS[tpl.status]}`}
-                      >
-                        {tpl.status}
-                      </span>
+                      <StatusBadge status={tpl.status} />
                     </TableCell>
 
                     <TableCell className="text-sm text-muted-foreground max-w-50">
                       <span className="truncate block">{tpl.subject}</span>
                     </TableCell>
 
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(tpl.updatedAt).toLocaleDateString(undefined, {
                         year: 'numeric',
                         month: 'short',
@@ -628,7 +643,7 @@ export function TemplatesTable({
                       })}
                     </TableCell>
 
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(tpl.createdAt).toLocaleDateString(undefined, {
                         year: 'numeric',
                         month: 'short',

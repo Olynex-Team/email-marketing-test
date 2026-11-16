@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export function SettingsHeader() {
   const pathname = usePathname();
@@ -28,14 +29,15 @@ export function SettingsHeader() {
     title = "Webhooks";
     description =
       "Configure outbound webhooks to receive real-time event notifications.";
+  } else if (pathname.startsWith("/settings/team")) {
+    title = "Team & Members";
+    description =
+      "Manage your workspace team members, roles, and invitations.";
+  } else if (pathname.startsWith("/settings/billing")) {
+    title = "Billing & Plan";
+    description =
+      "Manage your current plan, view usage quotas, and update payment methods.";
   }
 
-  return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">
-        {title}
-      </h1>
-      <p className="text-muted-foreground mt-1 text-base">{description}</p>
-    </div>
-  );
+  return <PageHeader title={title} description={description} />;
 }

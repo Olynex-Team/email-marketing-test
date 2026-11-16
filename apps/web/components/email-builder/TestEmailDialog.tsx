@@ -110,8 +110,8 @@ export function TestEmailDialog({
             <div
               className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${
                 feedback.type === "success"
-                  ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
-                  : "bg-destructive/10 border-destructive/20 text-destructive"
+                  ? "bg-success-subtle border-success/25 text-success-text"
+                  : "bg-destructive-subtle border-destructive/25 text-destructive-text"
               }`}
             >
               {feedback.type === "success" ? (

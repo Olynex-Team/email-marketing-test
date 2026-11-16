@@ -283,7 +283,7 @@ export function PublicFormRenderer({
                       }`}
                     />
                     {fieldError && (
-                      <p className="text-[11px] font-medium text-destructive mt-0.5">
+                      <p className="text-xs font-medium text-destructive mt-0.5">
                         {fieldError}
                       </p>
                     )}

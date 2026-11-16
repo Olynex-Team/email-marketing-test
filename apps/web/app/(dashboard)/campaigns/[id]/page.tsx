@@ -38,7 +38,8 @@ import { CampaignHeaderActions } from "./components/campaign-header-actions";
 import { CampaignProgressCard } from "./components/campaign-progress-card";
 import { CampaignRecipientsList } from "./components/campaign-recipients-list";
 import { CampaignEventsTimeline } from "./components/campaign-events-timeline";
-import { CAMPAIGN_STATUS_COLORS, CAMPAIGN_STATUS_LABELS } from "../utils";
+import { StatusBadge } from "../../../../components/ui/StatusBadge";
+import { CAMPAIGN_STATUS_LABELS } from "../utils";
 import type {
   CampaignOverviewData,
   CampaignEventsResponse,
@@ -124,15 +125,14 @@ export default async function CampaignDetailPage({
                   <CardTitle className="text-xl font-bold tracking-tight">
                     {overview.name}
                   </CardTitle>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${CAMPAIGN_STATUS_COLORS[overview.status] || ""}`}
-                  >
-                    {CAMPAIGN_STATUS_LABELS[overview.status] || overview.status}
-                  </span>
+                  <StatusBadge
+                    status={overview.status}
+                    label={CAMPAIGN_STATUS_LABELS[overview.status] || overview.status}
+                  />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   ID:{" "}
-                  <span className="font-mono text-[11px]">{overview.id}</span>
+                  <span className="font-mono text-xs">{overview.id}</span>
                 </p>
               </div>
             </div>
@@ -140,11 +140,11 @@ export default async function CampaignDetailPage({
             {/* Timestamps */}
             <div className="flex items-center gap-4 text-sm text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
               <div className="flex flex-col gap-0.5">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
                   Created
                 </span>
-                <span className="text-foreground font-medium text-[11px]">
+                <span className="text-foreground font-medium text-xs tabular-nums">
                   {new Date(overview.createdAt).toLocaleDateString(undefined, {
                     year: "numeric",
                     month: "short",
@@ -153,11 +153,11 @@ export default async function CampaignDetailPage({
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   Updated
                 </span>
-                <span className="text-foreground font-medium text-[11px]">
+                <span className="text-foreground font-medium text-xs tabular-nums">
                   {new Date(overview.updatedAt).toLocaleDateString(undefined, {
                     year: "numeric",
                     month: "short",
@@ -248,7 +248,7 @@ export default async function CampaignDetailPage({
                       </span>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <span className="text-muted-foreground block text-[11px]">
+                          <span className="text-muted-foreground block text-xs">
                             Subject Line
                           </span>
                           <span className="font-medium text-foreground">
@@ -256,7 +256,7 @@ export default async function CampaignDetailPage({
                           </span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground block text-[11px]">
+                          <span className="text-muted-foreground block text-xs">
                             Editor Mode
                           </span>
                           <span className="font-medium text-foreground">
@@ -338,7 +338,7 @@ export default async function CampaignDetailPage({
                         <span className="text-sm font-semibold block text-foreground">
                           1. Details &amp; Name
                         </span>
-                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs text-success-text">
                           Configured
                         </span>
                       </div>
@@ -349,7 +349,7 @@ export default async function CampaignDetailPage({
                       <div
                         className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
                           overview.audienceSnapshot
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-white"
                             : "bg-muted border text-muted-foreground"
                         }`}
                       >
@@ -370,10 +370,10 @@ export default async function CampaignDetailPage({
                           2. Audience Selection
                         </span>
                         <span
-                          className={`text-[11px] ${
+                          className={`text-xs ${
                             overview.audienceSnapshot
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-muted-foreground/70"
+                              ? "text-success-text"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {overview.audienceSnapshot
@@ -388,7 +388,7 @@ export default async function CampaignDetailPage({
                       <div
                         className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
                           overview.content
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-white"
                             : "bg-muted border text-muted-foreground"
                         }`}
                       >
@@ -409,10 +409,10 @@ export default async function CampaignDetailPage({
                           3. Template &amp; Design
                         </span>
                         <span
-                          className={`text-[11px] ${
+                          className={`text-xs ${
                             overview.content
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-muted-foreground/70"
+                              ? "text-success-text"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {overview.content
@@ -427,7 +427,7 @@ export default async function CampaignDetailPage({
                       <div
                         className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
                           overview.status !== "DRAFT"
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-white"
                             : "bg-muted border text-muted-foreground"
                         }`}
                       >
@@ -441,7 +441,7 @@ export default async function CampaignDetailPage({
                         <span className="text-sm font-medium block text-foreground">
                           4. Pre-Flight Review
                         </span>
-                        <span className="text-[11px] text-muted-foreground/70">
+                        <span className="text-xs text-muted-foreground">
                           {overview.status !== "DRAFT" ? "Reviewed" : "Pending"}
                         </span>
                       </div>
@@ -453,10 +453,10 @@ export default async function CampaignDetailPage({
                         className={`absolute -left-6 top-0.5 rounded-full p-0.5 ${
                           overview.status === "COMPLETED" ||
                           overview.status === "SENT"
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-white"
                             : overview.status === "SENDING" ||
                                 overview.status === "QUEUED"
-                              ? "bg-sky-500 text-white"
+                              ? "bg-info text-white"
                               : "bg-muted border text-muted-foreground"
                         }`}
                       >
@@ -471,7 +471,7 @@ export default async function CampaignDetailPage({
                         <span className="text-sm font-medium block text-foreground">
                           5. Delivery &amp; Scheduling
                         </span>
-                        <span className="text-[11px] text-muted-foreground/70">
+                        <span className="text-xs text-muted-foreground">
                           {CAMPAIGN_STATUS_LABELS[overview.status]}
                         </span>
                       </div>
@@ -479,7 +479,7 @@ export default async function CampaignDetailPage({
                   </div>
 
                   <div className="pt-3 border-t">
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Info className="h-3.5 w-3.5 text-primary" />
                       <span>Audience snapshotting active.</span>
                     </div>

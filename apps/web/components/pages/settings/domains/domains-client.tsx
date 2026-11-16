@@ -18,8 +18,17 @@ import {
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Badge } from "@repo/ui/components/badge";
 import { Card } from "@repo/ui/components/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +37,17 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@repo/ui/components/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@repo/ui/components/alert-dialog";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@repo/ui/hooks/use-toast";
 import { createDomainSchema } from "@repo/validation";
 import {
@@ -314,59 +334,32 @@ export function DomainsClient({
   };
 
   const renderStatusBadge = (status: string | null) => {
-    if (status === "VERIFIED")
+    const key = (status || "PENDING").toUpperCase();
+    if (key === "DETECTED") {
       return (
-        <Badge className="bg-green-500/10 text-green-500 hover:bg-green-500/20">
-          <CheckCircle2 className="w-3 h-3 mr-1" /> Verified
-        </Badge>
+        <StatusBadge status={key} label="Detected" variantOverride="success" />
       );
-    if (status === "FAILED")
+    }
+    if (key === "VERIFYING") {
       return (
-        <Badge variant="destructive">
-          <XCircle className="w-3 h-3 mr-1" /> Failed
-        </Badge>
+        <StatusBadge status={key} label="Verifying" variantOverride="info" />
       );
-    if (status === "VERIFYING")
+    }
+    if (key === "NOT_DETECTED") {
       return (
-        <Badge variant="secondary" className="animate-pulse">
-          <Loader2 className="w-3 h-3 mr-1 animate-spin" /> Verifying
-        </Badge>
+        <StatusBadge
+          status={key}
+          label="Not Detected"
+          variantOverride="neutral"
+        />
       );
-    if (status === "DETECTED")
+    }
+    if (key === "PARTIAL") {
       return (
-        <Badge className="bg-blue-500/10 text-blue-500 hover:bg-blue-500/20">
-          <CheckCircle2 className="w-3 h-3 mr-1" /> Detected
-        </Badge>
+        <StatusBadge status={key} label="Partial" variantOverride="warning" />
       );
-    if (status === "NOT_DETECTED")
-      return (
-        <Badge variant="secondary">
-          <HelpCircle className="w-3 h-3 mr-1" /> Not Detected
-        </Badge>
-      );
-    if (status === "MISSING")
-      return (
-        <Badge variant="destructive">
-          <XCircle className="w-3 h-3 mr-1" /> Missing
-        </Badge>
-      );
-    if (status === "PARTIAL")
-      return (
-        <Badge className="bg-yellow-500/10 text-yellow-600 hover:bg-yellow-500/20">
-          <AlertTriangle className="w-3 h-3 mr-1" /> Partial
-        </Badge>
-      );
-    if (status === "ERROR")
-      return (
-        <Badge variant="destructive">
-          <AlertTriangle className="w-3 h-3 mr-1" /> Error
-        </Badge>
-      );
-    return (
-      <Badge variant="secondary">
-        <HelpCircle className="w-3 h-3 mr-1" /> Pending
-      </Badge>
-    );
+    }
+    return <StatusBadge status={key} />;
   };
 
   const formatFailureReason = (reason: string | null) => {
@@ -415,20 +408,18 @@ export function DomainsClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card border border-border rounded-xl p-6 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <Globe className="h-6 w-6 text-primary" />
-            <h2 className="text-xl font-semibold text-foreground">Domains</h2>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Verify ownership of your domains to authorize them for sending
-            campaigns and link tracking.
+          <h2 className="font-heading text-lg font-semibold text-foreground tabular-nums">
+            Verified Domains ({domains.length})
+          </h2>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Authorize domains for sending campaigns and branded link tracking.
           </p>
         </div>
         <Button
           onClick={() => setIsCreateOpen(true)}
-          className="flex items-center gap-2"
+          className="flex items-center gap-2 shrink-0"
         >
           <Plus className="h-4 w-4" />
           Add Domain
@@ -436,9 +427,9 @@ export function DomainsClient({
       </div>
 
       {domains.length === 0 ? (
-        <Card className="p-12 text-center">
-          <Globe className="h-12 w-12 text-muted-foreground/50 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-foreground">
+        <Card className="p-12 text-center border-dashed">
+          <Globe className="h-10 w-10 text-muted-foreground/60 mx-auto mb-3" />
+          <h3 className="text-base font-semibold text-foreground">
             No domains added
           </h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
@@ -451,17 +442,17 @@ export function DomainsClient({
           </Button>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {domains.map((domain) => {
             const auth = getAuthStatus(domain);
             return (
               <Card
                 key={domain.id}
-                className="overflow-hidden border border-border/80 hover:border-primary/40 transition-colors"
+                className="overflow-hidden border border-border hover:border-primary/40 transition-colors"
               >
                 <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-3">
+                  <div className="space-y-2 flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <h3 className="text-base font-semibold text-foreground">
                         {domain.domain}
                       </h3>
@@ -476,31 +467,31 @@ export function DomainsClient({
                     <div className="flex flex-wrap gap-2 mt-1">
                       {auth.dkim && (
                         <span
-                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dkim === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                          className={`text-xs uppercase font-medium px-2 py-0.5 rounded border ${auth.dkim === "VERIFIED" ? "bg-success-subtle text-success-text border-success/20" : "bg-muted text-muted-foreground border-border"}`}
                         >
                           DKIM: {auth.dkim}
                         </span>
                       )}
                       <span
-                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.spf === "DETECTED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                        className={`text-xs uppercase font-medium px-2 py-0.5 rounded border ${auth.spf === "DETECTED" ? "bg-success-subtle text-success-text border-success/20" : "bg-muted text-muted-foreground border-border"}`}
                       >
                         SPF: {auth.spf || "NOT SCANNED"}
                       </span>
                       <span
-                        className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.dmarc === "DETECTED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                        className={`text-xs uppercase font-medium px-2 py-0.5 rounded border ${auth.dmarc === "DETECTED" ? "bg-success-subtle text-success-text border-success/20" : "bg-muted text-muted-foreground border-border"}`}
                       >
                         DMARC: {auth.dmarc || "NOT SCANNED"}
                       </span>
                       {auth.tracking && (
                         <span
-                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${auth.tracking === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                          className={`text-xs uppercase font-medium px-2 py-0.5 rounded border ${auth.tracking === "VERIFIED" ? "bg-success-subtle text-success-text border-success/20" : "bg-muted text-muted-foreground border-border"}`}
                         >
                           Tracking: {auth.tracking}
                         </span>
                       )}
                       {domain.mailFromDomain && (
                         <span
-                          className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded border ${domain.mailFromStatus === "VERIFIED" ? "bg-green-500/10 text-green-600 border-green-200" : "bg-muted text-muted-foreground border-border"}`}
+                          className={`text-xs uppercase font-medium px-2 py-0.5 rounded border ${domain.mailFromStatus === "VERIFIED" ? "bg-success-subtle text-success-text border-success/20" : "bg-muted text-muted-foreground border-border"}`}
                         >
                           MAIL FROM: {domain.mailFromStatus || "PENDING"}
                         </span>
@@ -508,12 +499,12 @@ export function DomainsClient({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 self-end md:self-center">
+                  <div className="flex items-center gap-2 self-end md:self-center shrink-0">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => openVerification(domain)}
-                      className="flex items-center gap-1.5 text-xs"
+                      className="flex items-center gap-1.5"
                     >
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Verification Details
@@ -522,7 +513,8 @@ export function DomainsClient({
                       variant="outline"
                       size="sm"
                       onClick={() => setDomainToDelete(domain)}
-                      className="flex items-center gap-1.5 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="text-destructive-text hover:text-destructive-text hover:bg-destructive-subtle"
+                      aria-label={`Delete ${domain.domain}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -546,50 +538,55 @@ export function DomainsClient({
 
           <form onSubmit={handleCreateDomain} className="space-y-5 pt-2">
             {errorMsg && (
-              <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-center gap-2">
+              <div className="p-3 bg-destructive-subtle border border-destructive/20 rounded-lg text-sm text-destructive-text flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
-                Domain Name
-              </label>
+              <Label htmlFor="new-domain-input">Domain Name</Label>
               <Input
+                id="new-domain-input"
                 placeholder="e.g. example.com"
                 value={newDomain}
                 onChange={(e) => setNewDomain(e.target.value)}
               />
             </div>
 
-            <div className="space-y-3">
-              <label className="text-sm font-medium text-foreground">
-                Purposes
-              </label>
-              <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+            <div className="space-y-2.5">
+              <Label>Purposes</Label>
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <Checkbox
+                    id="purpose-sending"
                     checked={selectedPurposes.includes("SENDING")}
-                    onChange={() => togglePurpose("SENDING")}
+                    onCheckedChange={() => togglePurpose("SENDING")}
                   />
-                  Sending
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                  <Label
+                    htmlFor="purpose-sending"
+                    className="font-normal cursor-pointer"
+                  >
+                    Sending
+                  </Label>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Checkbox
+                    id="purpose-tracking"
                     checked={selectedPurposes.includes("TRACKING")}
-                    onChange={() => togglePurpose("TRACKING")}
+                    onCheckedChange={() => togglePurpose("TRACKING")}
                   />
-                  Tracking
-                </label>
+                  <Label
+                    htmlFor="purpose-tracking"
+                    className="font-normal cursor-pointer"
+                  >
+                    Tracking
+                  </Label>
+                </div>
               </div>
               {selectedPurposes.includes("SENDING") &&
                 selectedPurposes.includes("TRACKING") && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                  <p className="text-xs text-warning-text">
                     Tip: Tracking requires a CNAME on this exact hostname, which
                     DNS providers reject if MX or TXT (Sending) records also
                     live on it. Use a separate subdomain (e.g. track.domain.com)
@@ -599,21 +596,29 @@ export function DomainsClient({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">
+              <Label htmlFor="domain-provider-select">
                 Email Provider (Optional)
-              </label>
-              <select
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={selectedProvider}
-                onChange={(e) => setSelectedProvider(e.target.value)}
+              </Label>
+              <Select
+                value={selectedProvider || "__none__"}
+                onValueChange={(val) =>
+                  setSelectedProvider(val === "__none__" ? "" : val)
+                }
               >
-                <option value="">No provider selected</option>
-                {providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="domain-provider-select" className="w-full">
+                  <SelectValue placeholder="No provider selected" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No provider selected</SelectItem>
+                  {providers
+                    .filter((p) => Boolean(p.id))
+                    .map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
               <p className="text-xs text-muted-foreground">
                 Selecting a provider helps us automatically generate expected
                 DKIM and MX configurations for you.
@@ -666,7 +671,7 @@ export function DomainsClient({
 
               {selectedDomain?.verificationStatus === "FAILED" &&
                 selectedDomain.failureReason && (
-                  <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-center gap-2">
+                  <div className="p-3 bg-destructive-subtle border border-destructive/25 rounded-lg text-sm text-destructive-text flex items-center gap-2">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>
                       {formatFailureReason(selectedDomain.failureReason)}
@@ -675,9 +680,11 @@ export function DomainsClient({
                 )}
 
               {selectedDomain?.verificationStatus === "VERIFIED" && (
-                <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-lg text-sm text-green-600 flex flex-col items-center justify-center gap-2 text-center">
-                  <CheckCircle2 className="h-8 w-8 mb-2" />
-                  <p className="font-semibold text-base">Ownership Verified</p>
+                <div className="p-4 bg-success-subtle border border-success/25 rounded-lg text-sm text-success-text flex flex-col items-center justify-center gap-2 text-center">
+                  <CheckCircle2 className="h-8 w-8 mb-1" />
+                  <p className="font-semibold text-base text-foreground">
+                    Ownership Verified
+                  </p>
                   <p>
                     This domain has been successfully verified for platform
                     ownership.
@@ -751,10 +758,11 @@ export function DomainsClient({
                       <Button
                         variant="outline"
                         size="icon"
+                        aria-label="Copy DNS host"
                         onClick={() => copyText(record.hostname, "host")}
                       >
                         {copiedHost ? (
-                          <Check className="w-4 h-4 text-green-500" />
+                          <Check className="w-4 h-4 text-success-text" />
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
@@ -762,7 +770,7 @@ export function DomainsClient({
                     </div>
 
                     {record.value === "MISSING_TRACKING_CNAME_TARGET" ? (
-                      <div className="col-span-3 p-3 mt-2 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-start gap-2">
+                      <div className="col-span-3 p-3 mt-2 bg-destructive-subtle border border-destructive/25 rounded-lg text-sm text-destructive-text flex items-start gap-2">
                         <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                         <span>
                           Platform configuration error: The tracking CNAME
@@ -783,10 +791,11 @@ export function DomainsClient({
                         <Button
                           variant="outline"
                           size="icon"
+                          aria-label="Copy DNS value"
                           onClick={() => copyText(record.value, "value")}
                         >
                           {copiedValue ? (
-                            <Check className="w-4 h-4 text-green-500" />
+                            <Check className="w-4 h-4 text-success-text" />
                           ) : (
                             <Copy className="w-4 h-4" />
                           )}
@@ -871,38 +880,44 @@ export function DomainsClient({
       </Dialog>
 
       {/* Delete Confirmation Modal */}
-      <Dialog
+      <AlertDialog
         open={!!domainToDelete}
-        onOpenChange={() => setDomainToDelete(null)}
+        onOpenChange={(open) => !open && setDomainToDelete(null)}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete Domain</DialogTitle>
-            <DialogDescription>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Domain</AlertDialogTitle>
+            <AlertDialogDescription>
               Are you sure you want to delete{" "}
-              <strong>{domainToDelete?.domain}</strong>?
-            </DialogDescription>
-          </DialogHeader>
+              <strong className="text-foreground">
+                {domainToDelete?.domain}
+              </strong>
+              ? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
 
-          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-xs text-destructive flex items-start gap-2">
+          <div className="p-3 bg-destructive-subtle border border-destructive/25 rounded-lg text-xs text-destructive-text flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>This action cannot be undone.</span>
+            <span>
+              Sending and tracking via this domain will stop immediately.
+            </span>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDomainToDelete(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
               disabled={isSubmitting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isSubmitting ? "Deleting..." : "Delete Domain"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

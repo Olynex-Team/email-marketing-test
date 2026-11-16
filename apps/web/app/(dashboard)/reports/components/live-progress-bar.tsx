@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@repo/ui/components/card";
 import { Badge } from "@repo/ui/components/badge";
+import { Progress } from "@repo/ui/components/progress";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { getLiveCampaignProgress } from "../../../../lib/actions/reports";
 import type { LiveCampaignProgressResponse } from "@repo/validation";
@@ -21,7 +22,6 @@ export function LiveProgressBar({
   const [progress, setProgress] = useState<LiveCampaignProgressResponse | null>(
     initialData || null,
   );
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     let intervalId: NodeJS.Timeout | null = null;
@@ -40,7 +40,6 @@ export function LiveProgressBar({
       }
     };
 
-    // If campaign is sending/queued, poll every 3 seconds
     if (
       !progress ||
       progress.status === "SENDING" ||
@@ -63,65 +62,53 @@ export function LiveProgressBar({
     progress.status === "SENDING" || progress.status === "QUEUED";
 
   return (
-    <Card className="border border-primary/20 bg-primary/5 backdrop-blur-sm">
-      <CardContent className="p-4 sm:p-5">
+    <Card size="sm" className="border-primary/25 bg-card">
+      <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             {isSending ? (
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
             ) : progress.status === "COMPLETED" ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle2 className="h-4 w-4 text-success" />
             ) : (
-              <AlertCircle className="h-4 w-4 text-amber-500" />
+              <AlertCircle className="h-4 w-4 text-warning" />
             )}
             <div>
-              <span className="text-base font-semibold text-foreground">
+              <span className="text-sm font-semibold text-foreground">
                 {isSending
-                  ? "Sending in Progress..."
+                  ? "Dispatching Campaign..."
                   : `Campaign ${progress.status}`}
               </span>
-              <p className="text-sm text-muted-foreground">
-                {progress.processedCount} of {progress.totalRecipients}{" "}
-                recipients processed
+              <p className="text-xs text-muted-foreground tabular-nums">
+                {progress.processedCount.toLocaleString()} of{" "}
+                {progress.totalRecipients.toLocaleString()} recipients processed
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Badge
-              variant="outline"
-              className="bg-background/80 font-mono text-sm font-semibold"
-            >
-              {progress.progressPercentage}% Complete
-            </Badge>
-          </div>
+          <Badge variant="info" className="font-mono tabular-nums">
+            {progress.progressPercentage}% Complete
+          </Badge>
         </div>
 
-        {/* Progress bar */}
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted/70">
-          <div
-            className="h-full bg-primary transition-all duration-500 ease-out"
-            style={{ width: `${progress.progressPercentage}%` }}
-          />
-        </div>
+        <Progress value={progress.progressPercentage} />
 
-        {/* Breakdown chips */}
-        <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            {progress.deliveredCount} Delivered
+        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-chart-2" />
+            {progress.deliveredCount.toLocaleString()} Delivered
           </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-rose-500" />
-            {progress.failedCount} Failed
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-chart-5" />
+            {progress.failedCount.toLocaleString()} Failed
           </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            {progress.queuedCount} Queued
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-chart-4" />
+            {progress.queuedCount.toLocaleString()} Queued
           </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-slate-400" />
-            {progress.pendingCount} Pending
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/50" />
+            {progress.pendingCount.toLocaleString()} Pending
           </span>
         </div>
       </CardContent>

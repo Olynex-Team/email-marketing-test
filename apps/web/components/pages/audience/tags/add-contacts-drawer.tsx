@@ -11,9 +11,9 @@ import {
 } from "@repo/ui/components/sheet";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Badge } from "@repo/ui/components/badge";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { Search, UserPlus, Check, Loader2 } from "lucide-react";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import {
   getAvailableContactsForTag,
   addContactsToTag,
@@ -227,23 +227,18 @@ export function AddContactsDrawer({
                   }`}
                 >
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-base font-medium text-foreground truncate">
+                    <span className="text-sm font-medium text-foreground truncate">
                       {contact.email}
                     </span>
                     {fullName && (
-                      <span className="text-sm text-muted-foreground truncate">
+                      <span className="text-xs text-muted-foreground truncate">
                         {fullName}
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] uppercase tracking-wider font-normal"
-                    >
-                      {contact.status}
-                    </Badge>
+                    <StatusBadge status={contact.status} />
                     <div
                       className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors ${
                         isSelected

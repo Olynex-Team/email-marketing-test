@@ -277,7 +277,7 @@ export function SegmentDialog({
 
                 {showPreviewList && previewContacts.length > 0 && (
                   <div className="mt-1 flex flex-col gap-1.5">
-                    <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Sample Matching Contacts:
                     </span>
                     <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
@@ -290,7 +290,7 @@ export function SegmentDialog({
                             {c.email}
                           </span>
                           {(c.firstName || c.lastName) && (
-                            <span className="text-muted-foreground text-[11px]">
+                            <span className="text-muted-foreground text-xs">
                               (
                               {[c.firstName, c.lastName]
                                 .filter(Boolean)

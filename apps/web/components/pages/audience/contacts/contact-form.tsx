@@ -8,6 +8,14 @@ import { createContactSchema, type CreateContactInput } from "@repo/validation";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import { Checkbox } from "@repo/ui/components/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { Plus, Trash2 } from "lucide-react";
 import { createContact, updateContact } from "../../../../lib/actions/contacts";
 import { getFormOptions } from "../../../../lib/actions/forms";
@@ -61,6 +69,8 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
     resolver: zodResolver(createContactSchema),
@@ -132,7 +142,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl">
       {submitError && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/20 bg-destructive-subtle px-4 py-2.5 text-sm text-destructive-text">
           {submitError}
         </div>
       )}
@@ -142,7 +152,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           <Label htmlFor="firstName">First Name</Label>
           <Input id="firstName" placeholder="John" {...register("firstName")} />
           {errors.firstName && (
-            <p className="text-base text-destructive">
+            <p className="text-xs text-destructive-text">
               {errors.firstName.message}
             </p>
           )}
@@ -151,7 +161,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           <Label htmlFor="lastName">Last Name</Label>
           <Input id="lastName" placeholder="Doe" {...register("lastName")} />
           {errors.lastName && (
-            <p className="text-base text-destructive">
+            <p className="text-xs text-destructive-text">
               {errors.lastName.message}
             </p>
           )}
@@ -169,7 +179,9 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           {...register("email")}
         />
         {errors.email && (
-          <p className="text-base text-destructive">{errors.email.message}</p>
+          <p className="text-xs text-destructive-text">
+            {errors.email.message}
+          </p>
         )}
       </div>
 
@@ -183,7 +195,9 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             {...register("phone")}
           />
           {errors.phone && (
-            <p className="text-base text-destructive">{errors.phone.message}</p>
+            <p className="text-xs text-destructive-text">
+              {errors.phone.message}
+            </p>
           )}
         </div>
         <div className="space-y-2">
@@ -194,51 +208,59 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             {...register("company")}
           />
           {errors.company && (
-            <p className="text-base text-destructive">
+            <p className="text-xs text-destructive-text">
               {errors.company.message}
             </p>
           )}
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="status">Status</Label>
-        <select
-          id="status"
-          {...register("status")}
-          className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        <Select
+          value={watch("status") || "SUBSCRIBED"}
+          onValueChange={(val) =>
+            setValue("status", val as ContactFormData["status"], {
+              shouldDirty: true,
+            })
+          }
         >
-          <option value="SUBSCRIBED">Subscribed</option>
-          <option value="UNSUBSCRIBED">Unsubscribed</option>
-          <option value="BOUNCED">Bounced</option>
-          <option value="COMPLAINED">Complained</option>
-          <option value="PENDING">Pending</option>
-        </select>
+          <SelectTrigger id="status" className="w-full">
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="SUBSCRIBED">Subscribed</SelectItem>
+            <SelectItem value="UNSUBSCRIBED">Unsubscribed</SelectItem>
+            <SelectItem value="BOUNCED">Bounced</SelectItem>
+            <SelectItem value="COMPLAINED">Complained</SelectItem>
+            <SelectItem value="PENDING">Pending</SelectItem>
+          </SelectContent>
+        </Select>
         {errors.status && (
-          <p className="text-base text-destructive">{errors.status.message}</p>
+          <p className="text-xs text-destructive-text">
+            {errors.status.message}
+          </p>
         )}
       </div>
 
       {(availableLists.length > 0 || availableTags.length > 0) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t">
+        <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Lists</Label>
-            <div className="max-h-36 overflow-y-auto rounded-md border p-2.5 space-y-1.5 bg-muted/20">
+            <div className="max-h-36 space-y-2 overflow-y-auto rounded-lg border border-border bg-muted/25 p-3">
               {availableLists.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No lists found.</p>
               ) : (
                 availableLists.map((list) => (
                   <label
                     key={list.id}
-                    className="flex items-center gap-2 text-sm cursor-pointer"
+                    className="flex cursor-pointer items-center gap-2.5 text-sm"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={selectedListIds.includes(list.id)}
-                      onChange={() =>
+                      onCheckedChange={() =>
                         toggleId(list.id, selectedListIds, setSelectedListIds)
                       }
-                      className="rounded border-input"
                     />
                     <span>{list.name}</span>
                   </label>
@@ -249,22 +271,20 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
 
           <div className="space-y-2">
             <Label>Tags</Label>
-            <div className="max-h-36 overflow-y-auto rounded-md border p-2.5 space-y-1.5 bg-muted/20">
+            <div className="max-h-36 space-y-2 overflow-y-auto rounded-lg border border-border bg-muted/25 p-3">
               {availableTags.length === 0 ? (
                 <p className="text-xs text-muted-foreground">No tags found.</p>
               ) : (
                 availableTags.map((tag) => (
                   <label
                     key={tag.id}
-                    className="flex items-center gap-2 text-sm cursor-pointer"
+                    className="flex cursor-pointer items-center gap-2.5 text-sm"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={selectedTagIds.includes(tag.id)}
-                      onChange={() =>
+                      onCheckedChange={() =>
                         toggleId(tag.id, selectedTagIds, setSelectedTagIds)
                       }
-                      className="rounded border-input"
                     />
                     <span>{tag.name}</span>
                   </label>

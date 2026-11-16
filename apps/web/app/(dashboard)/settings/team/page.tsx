@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import { SettingsNavTabs } from "../../../../components/pages/settings/settings-nav-tabs";
 import { TeamClient } from "../../../../components/pages/settings/team/team-client";
 import {
   getWorkspaceMembers,
@@ -22,15 +21,6 @@ export default async function TeamSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your workspace team members, roles, and invitations.
-        </p>
-      </div>
-
-      <SettingsNavTabs />
-
       {activeWorkspace && membersRes.success && membersRes.data ? (
         <TeamClient
           workspaceId={activeWorkspace.id}
@@ -40,7 +30,7 @@ export default async function TeamSettingsPage() {
           invites={membersRes.data.invites}
         />
       ) : (
-        <div className="rounded-lg border p-6 text-sm text-muted-foreground">
+        <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
           {membersRes.error || "Unable to load workspace team information."}
         </div>
       )}

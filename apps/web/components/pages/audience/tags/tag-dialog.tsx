@@ -13,9 +13,35 @@ import {
   DialogFooter,
 } from "@repo/ui/components/dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { Check } from "lucide-react";
 import { createTag, updateTag } from "../../../../lib/actions/tags";
 import type { TagT } from "../../../../types/tags";
+
+/** Compute whether a 3- or 6-digit hex color is perceptually light for icon contrast. */
+function isLightHexColor(hex: string): boolean {
+  const normalized = hex.replace("#", "");
+  const full =
+    normalized.length === 3
+      ? normalized
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : normalized;
+  if (full.length !== 6) return false;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  if ([r, g, b].some(Number.isNaN)) return false;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.55;
+}
 
 interface TagDialogProps {
   isOpen: boolean;
@@ -130,7 +156,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
         </DialogHeader>
 
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-base text-destructive">
+          <div className="rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
             {error}
           </div>
         )}
@@ -138,7 +164,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {/* Tag Name */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-name" className="text-base font-medium">
+            <Label htmlFor="tag-name" className="text-sm font-medium">
               Name <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -154,7 +180,7 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
 
           {/* Color Picker & Preset Swatches */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-color" className="text-base font-medium">
+            <Label htmlFor="tag-color" className="text-sm font-medium">
               Tag Color
             </Label>
 
@@ -163,11 +189,13 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
               {PRESET_COLORS.map((preset) => {
                 const isSelected =
                   color.toLowerCase() === preset.hex.toLowerCase();
+                const lightSwatch = isLightHexColor(preset.hex);
                 return (
                   <button
                     key={preset.hex}
                     type="button"
                     title={preset.name}
+                    aria-label={`Select ${preset.name} color`}
                     onClick={() => setColor(preset.hex)}
                     className={`h-7 w-7 rounded-full flex items-center justify-center transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
                       isSelected
@@ -177,7 +205,11 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
                     style={{ backgroundColor: preset.hex }}
                   >
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 text-white stroke-[3]" />
+                      <Check
+                        className={`h-3.5 w-3.5 stroke-[3] ${
+                          lightSwatch ? "text-slate-950" : "text-white"
+                        }`}
+                      />
                     )}
                   </button>
                 );
@@ -203,21 +235,24 @@ export function TagDialog({ isOpen, onClose, onSuccess, tag }: TagDialogProps) {
 
           {/* Status */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tag-status" className="text-base font-medium">
+            <Label htmlFor="tag-status" className="text-sm font-medium">
               Status
             </Label>
-            <select
-              id="tag-status"
+            <Select
               value={status}
-              onChange={(e) =>
-                setStatus(e.target.value as "ACTIVE" | "ARCHIVED")
+              onValueChange={(value) =>
+                setStatus(value as "ACTIVE" | "ARCHIVED")
               }
               disabled={loading}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="ACTIVE">Active</option>
-              <option value="ARCHIVED">Archived</option>
-            </select>
+              <SelectTrigger id="tag-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">Active</SelectItem>
+                <SelectItem value="ARCHIVED">Archived</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <DialogFooter className="mt-2">

@@ -136,17 +136,14 @@ export default async function ListDetailsPage({
           <TabsTrigger value="contacts" className="flex items-center gap-1.5">
             <Users className="h-4 w-4" />
             <span>Contacts</span>
-            <span className="ml-1 rounded-full bg-muted-foreground/15 px-1.5 py-0.2 text-[11px] font-semibold">
+            <span className="ml-1 rounded-full bg-muted-foreground/15 px-1.5 py-0.5 text-xs font-semibold tabular-nums">
               {contactsRes.meta.total}
             </span>
           </TabsTrigger>
           <TabsTrigger value="activity" className="flex items-center gap-1.5">
             <Activity className="h-4 w-4" />
             <span>Activity</span>
-            <Badge
-              variant="outline"
-              className="ml-0.5 text-[9px] uppercase px-1 py-0 font-normal"
-            >
+            <Badge variant="neutral" className="ml-0.5 uppercase font-normal">
               Future
             </Badge>
           </TabsTrigger>

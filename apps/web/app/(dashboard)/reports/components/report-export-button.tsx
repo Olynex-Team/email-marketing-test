@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Button } from "@repo/ui/components/button";
+import { useToast } from "@repo/ui/hooks/use-toast";
 import { Download, Loader2 } from "lucide-react";
 
 interface ReportExportButtonProps {
@@ -16,6 +17,7 @@ export function ReportExportButton({
   status,
 }: ReportExportButtonProps) {
   const [downloading, setDownloading] = useState(false);
+  const { toast } = useToast();
 
   const handleExport = async () => {
     try {
@@ -38,9 +40,18 @@ export function ReportExportButton({
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      toast({
+        title: "Report downloaded",
+        description: "Campaign CSV report has been saved to your device.",
+        variant: "success",
+      });
     } catch (err) {
       console.error("Failed to export campaign report", err);
-      alert("Failed to download report. Please try again.");
+      toast({
+        title: "Export failed",
+        description: "Could not download the campaign report. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setDownloading(false);
     }
@@ -50,7 +61,6 @@ export function ReportExportButton({
     <Button
       variant="outline"
       size="sm"
-      className="gap-1.5 h-9 text-sm font-medium"
       disabled={downloading}
       onClick={handleExport}
     >

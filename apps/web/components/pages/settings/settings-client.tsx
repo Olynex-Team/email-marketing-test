@@ -47,6 +47,22 @@ import {
   getSettingsAuditLogs,
 } from "../../../lib/actions/settings";
 import Link from "next/link";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import { Switch } from "@repo/ui/components/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@repo/ui/components/table";
 
 interface SenderOption {
   id: string;
@@ -395,10 +411,10 @@ export function SettingsClient({
       {/* Toast Notification */}
       {toastMessage && (
         <div
-          className={`flex items-center gap-2 p-3 rounded-lg text-base font-medium transition-all ${
+          className={`flex items-center gap-2 p-3 rounded-lg text-sm font-medium transition-all ${
             toastMessage.type === "success"
-              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
-              : "bg-red-500/10 text-red-500 border border-red-500/20"
+              ? "bg-success-subtle text-success-text border border-success/25"
+              : "bg-destructive-subtle text-destructive-text border border-destructive/25"
           }`}
         >
           {toastMessage.type === "success" ? (
@@ -482,7 +498,7 @@ export function SettingsClient({
                     title="Copy Account ID"
                   >
                     {copiedId ? (
-                      <Check className="h-4 w-4 text-emerald-500" />
+                      <Check className="h-4 w-4 text-success-text" />
                     ) : (
                       <Copy className="h-4 w-4" />
                     )}
@@ -861,23 +877,25 @@ export function SettingsClient({
 
               <div className="md:col-span-2 flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
                 <div>
-                  <h4 className="text-base font-medium text-foreground">
+                  <label
+                    htmlFor="setting-show-powered-by"
+                    className="text-base font-medium text-foreground cursor-pointer"
+                  >
                     Show Powered by Branding
-                  </h4>
+                  </label>
                   <p className="text-sm text-muted-foreground">
                     Display badge in email footers and public forms.
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Switch
+                  id="setting-show-powered-by"
                   checked={brandingForm.showPoweredBy}
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     setBrandingForm({
                       ...brandingForm,
-                      showPoweredBy: e.target.checked,
+                      showPoweredBy: checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
             </div>
@@ -913,41 +931,55 @@ export function SettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-timezone"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Primary Timezone
                 </label>
-                <select
+                <Select
                   value={locForm.timezone}
-                  onChange={(e) =>
-                    setLocForm({ ...locForm, timezone: e.target.value })
+                  onValueChange={(value) =>
+                    setLocForm({ ...locForm, timezone: value })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  {TIMEZONES.map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="setting-timezone">
+                    <SelectValue placeholder="Select timezone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIMEZONES.map((tz) => (
+                      <SelectItem key={tz} value={tz}>
+                        {tz}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-language"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Language
                 </label>
-                <select
+                <Select
                   value={locForm.language}
-                  onChange={(e) =>
-                    setLocForm({ ...locForm, language: e.target.value })
+                  onValueChange={(value) =>
+                    setLocForm({ ...locForm, language: value })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="en">English (US)</option>
-                  <option value="en-GB">English (UK)</option>
-                  <option value="es">Español</option>
-                  <option value="fr">Français</option>
-                  <option value="de">Deutsch</option>
-                </select>
+                  <SelectTrigger id="setting-language">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="en">English (US)</SelectItem>
+                    <SelectItem value="en-GB">English (UK)</SelectItem>
+                    <SelectItem value="es">Español</SelectItem>
+                    <SelectItem value="fr">Français</SelectItem>
+                    <SelectItem value="de">Deutsch</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
@@ -1051,22 +1083,29 @@ export function SettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-notification-channel"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Notification Delivery Channel
                 </label>
-                <select
+                <Select
                   value={settings.notificationChannel}
-                  onChange={(e) =>
+                  onValueChange={(value) =>
                     handleNotificationChannelChange(
-                      e.target.value as NotificationChannelType,
+                      value as NotificationChannelType,
                     )
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="EMAIL">Email Only</option>
-                  <option value="IN_APP">In-App Only</option>
-                  <option value="BOTH">Both Email & In-App</option>
-                </select>
+                  <SelectTrigger id="setting-notification-channel">
+                    <SelectValue placeholder="Select notification channel" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="EMAIL">Email Only</SelectItem>
+                    <SelectItem value="IN_APP">In-App Only</SelectItem>
+                    <SelectItem value="BOTH">Both Email &amp; In-App</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
@@ -1144,23 +1183,25 @@ export function SettingsClient({
                     className="flex items-center justify-between p-3.5 bg-muted/20 border border-border rounded-lg"
                   >
                     <div>
-                      <div className="text-base font-medium text-foreground">
+                      <label
+                        htmlFor={`setting-notif-${item.key}`}
+                        className="text-base font-medium text-foreground cursor-pointer"
+                      >
                         {item.label}
-                      </div>
+                      </label>
                       <div className="text-sm text-muted-foreground">
                         {item.desc}
                       </div>
                     </div>
-                    <input
-                      type="checkbox"
+                    <Switch
+                      id={`setting-notif-${item.key}`}
                       checked={isChecked}
-                      onChange={(e) =>
+                      onCheckedChange={(checked) =>
                         handleToggleNotification(
                           item.key as keyof AccountSettingsResponse,
-                          e.target.checked,
+                          checked,
                         )
                       }
-                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
                 );
@@ -1223,23 +1264,25 @@ export function SettingsClient({
                     className="flex items-center justify-between p-3.5 bg-muted/20 border border-border rounded-lg"
                   >
                     <div>
-                      <div className="text-base font-medium text-foreground">
+                      <label
+                        htmlFor={`setting-track-${item.key}`}
+                        className="text-base font-medium text-foreground cursor-pointer"
+                      >
                         {item.label}
-                      </div>
+                      </label>
                       <div className="text-sm text-muted-foreground">
                         {item.desc}
                       </div>
                     </div>
-                    <input
-                      type="checkbox"
+                    <Switch
+                      id={`setting-track-${item.key}`}
                       checked={isChecked}
-                      onChange={(e) =>
+                      onCheckedChange={(checked) =>
                         handleToggleTracking(
                           item.key as keyof AccountSettingsResponse,
-                          e.target.checked,
+                          checked,
                         )
                       }
-                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
                 );
@@ -1253,10 +1296,10 @@ export function SettingsClient({
 
               <div className="flex flex-col md:flex-row gap-4">
                 <div className="w-full md:w-1/2">
-                  <select
-                    value={settings.trackingDomainId || ""}
-                    onChange={(e) => {
-                      const newId = e.target.value || null;
+                  <Select
+                    value={settings.trackingDomainId || "__none__"}
+                    onValueChange={(value) => {
+                      const newId = value === "__none__" ? null : value;
                       const updated = { ...settings, trackingDomainId: newId };
                       setSettings(updated);
                       startTransition(async () => {
@@ -1275,15 +1318,21 @@ export function SettingsClient({
                         }
                       });
                     }}
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                   >
-                    <option value="">-- No Tracking Domain --</option>
-                    {verifiedTrackingDomains.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.domain}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger id="setting-tracking-domain">
+                      <SelectValue placeholder="-- No Tracking Domain --" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">
+                        -- No Tracking Domain --
+                      </SelectItem>
+                      {verifiedTrackingDomains.map((d) => (
+                        <SelectItem key={d.id} value={d.id}>
+                          {d.domain}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <p className="text-sm text-muted-foreground mt-1">
                     Select a verified domain with TRACKING purpose to improve
                     deliverability and trust.
@@ -1340,24 +1389,26 @@ export function SettingsClient({
             <div className="space-y-6">
               <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
                 <div>
-                  <h4 className="text-base font-medium text-foreground">
+                  <label
+                    htmlFor="setting-2fa-required"
+                    className="text-base font-medium text-foreground cursor-pointer"
+                  >
                     Require Two-Factor Authentication (2FA)
-                  </h4>
+                  </label>
                   <p className="text-sm text-muted-foreground">
                     Enforce TOTP authenticator app verification for all team
                     members.
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Switch
+                  id="setting-2fa-required"
                   checked={secForm.twoFactorRequired}
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     setSecForm({
                       ...secForm,
-                      twoFactorRequired: e.target.checked,
+                      twoFactorRequired: checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
 
@@ -1377,7 +1428,7 @@ export function SettingsClient({
                         sessionTimeoutMinutes: Number(e.target.value),
                       })
                     }
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   <p className="text-sm text-muted-foreground mt-1">
                     Default 1440 min (24 hours). Minimum 15 min.
@@ -1385,30 +1436,37 @@ export function SettingsClient({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
+                  <label
+                    htmlFor="setting-password-policy"
+                    className="block text-sm font-medium text-foreground mb-1.5"
+                  >
                     Password Complexity Policy
                   </label>
-                  <select
+                  <Select
                     value={secForm.passwordPolicy}
-                    onChange={(e) =>
+                    onValueChange={(value) =>
                       setSecForm({
                         ...secForm,
-                        passwordPolicy: e.target.value as PasswordPolicyType,
+                        passwordPolicy: value as PasswordPolicyType,
                       })
                     }
-                    className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                   >
-                    <option value="STANDARD">
-                      Standard (Min 8 chars, 1 number)
-                    </option>
-                    <option value="STRONG">
-                      Strong (Min 10 chars, uppercase, lowercase, numbers)
-                    </option>
-                    <option value="STRICT">
-                      Strict (Min 12 chars, uppercase, lowercase, numbers,
-                      symbols)
-                    </option>
-                  </select>
+                    <SelectTrigger id="setting-password-policy">
+                      <SelectValue placeholder="Select password policy" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="STANDARD">
+                        Standard (Min 8 chars, 1 number)
+                      </SelectItem>
+                      <SelectItem value="STRONG">
+                        Strong (Min 10 chars, uppercase, lowercase, numbers)
+                      </SelectItem>
+                      <SelectItem value="STRICT">
+                        Strict (Min 12 chars, uppercase, lowercase, numbers,
+                        symbols)
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="md:col-span-2">
@@ -1466,26 +1524,36 @@ export function SettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-default-sender"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Sender Identity
                 </label>
-                <select
-                  value={deliveryForm.defaultSenderIdentityId}
-                  onChange={(e) =>
+                <Select
+                  value={deliveryForm.defaultSenderIdentityId || "__none__"}
+                  onValueChange={(value) =>
                     setDeliveryForm({
                       ...deliveryForm,
-                      defaultSenderIdentityId: e.target.value,
+                      defaultSenderIdentityId:
+                        value === "__none__" ? "" : value,
                     })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="">-- No Default Sender Identity --</option>
-                  {verifiedSenders.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.email}) — [{s.status}]
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="setting-default-sender">
+                    <SelectValue placeholder="-- No Default Sender Identity --" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">
+                      -- No Default Sender Identity --
+                    </SelectItem>
+                    {verifiedSenders.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.name} ({s.email}) — [{s.status}]
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <div className="flex items-center justify-between mt-1.5">
                   <span className="text-sm text-muted-foreground">
                     Only verified sender identities are listed.
@@ -1500,26 +1568,35 @@ export function SettingsClient({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-default-provider"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Email Provider
                 </label>
-                <select
-                  value={deliveryForm.defaultEmailProviderId}
-                  onChange={(e) =>
+                <Select
+                  value={deliveryForm.defaultEmailProviderId || "__none__"}
+                  onValueChange={(value) =>
                     setDeliveryForm({
                       ...deliveryForm,
-                      defaultEmailProviderId: e.target.value,
+                      defaultEmailProviderId: value === "__none__" ? "" : value,
                     })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="">-- No Default Email Provider --</option>
-                  {activeProviders.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} ({p.type}) — [{p.status}]
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="setting-default-provider">
+                    <SelectValue placeholder="-- No Default Email Provider --" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">
+                      -- No Default Email Provider --
+                    </SelectItem>
+                    {activeProviders.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name} ({p.type}) — [{p.status}]
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <div className="flex items-center justify-between mt-1.5">
                   <span className="text-sm text-muted-foreground">
                     Only active delivery providers are listed.
@@ -1534,26 +1611,37 @@ export function SettingsClient({
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-default-domain"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Sending Domain
                 </label>
-                <select
-                  value={deliveryForm.defaultSendingDomain || ""}
-                  onChange={(e) =>
-                    setDeliveryForm({
-                      ...deliveryForm,
-                      defaultSendingDomain: e.target.value,
-                    })
-                  }
-                  className="w-full md:w-1/2 px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="">-- No Default Sending Domain --</option>
-                  {verifiedSendingDomains.map((d) => (
-                    <option key={d.id} value={d.domain}>
-                      {d.domain}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full md:w-1/2">
+                  <Select
+                    value={deliveryForm.defaultSendingDomain || "__none__"}
+                    onValueChange={(value) =>
+                      setDeliveryForm({
+                        ...deliveryForm,
+                        defaultSendingDomain: value === "__none__" ? "" : value,
+                      })
+                    }
+                  >
+                    <SelectTrigger id="setting-default-domain">
+                      <SelectValue placeholder="-- No Default Sending Domain --" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__none__">
+                        -- No Default Sending Domain --
+                      </SelectItem>
+                      {verifiedSendingDomains.map((d) => (
+                        <SelectItem key={d.id} value={d.domain}>
+                          {d.domain}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="flex items-center justify-between w-full md:w-1/2 mt-1.5">
                   <span className="text-sm text-muted-foreground">
                     Verified sending domain used for DKIM signature alignment.
@@ -1579,23 +1667,25 @@ export function SettingsClient({
 
                 <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg">
                   <div>
-                    <h4 className="text-base font-medium text-foreground">
+                    <label
+                      htmlFor="setting-warmup-enabled"
+                      className="text-base font-medium text-foreground cursor-pointer"
+                    >
                       Enable Daily Warmup Cap
-                    </h4>
+                    </label>
                     <p className="text-sm text-muted-foreground">
                       Enforce a maximum number of campaign emails sent per UTC day across this workspace.
                     </p>
                   </div>
-                  <input
-                    type="checkbox"
+                  <Switch
+                    id="setting-warmup-enabled"
                     checked={deliveryForm.warmupEnabled}
-                    onChange={(e) =>
+                    onCheckedChange={(checked) =>
                       setDeliveryForm({
                         ...deliveryForm,
-                        warmupEnabled: e.target.checked,
+                        warmupEnabled: checked,
                       })
                     }
-                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                   />
                 </div>
 
@@ -1707,86 +1797,113 @@ export function SettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-dashboard-view"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Dashboard View
                 </label>
-                <select
+                <Select
                   value={teamForm.defaultDashboardView}
-                  onChange={(e) =>
+                  onValueChange={(value) =>
                     setTeamForm({
                       ...teamForm,
-                      defaultDashboardView: e.target.value as DashboardViewType,
+                      defaultDashboardView: value as DashboardViewType,
                     })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="OVERVIEW">Overview & KPI Cards</option>
-                  <option value="CAMPAIGNS">Campaigns Feed</option>
-                  <option value="AUDIENCE">Audience & Contacts</option>
-                  <option value="REPORTS">Analytics Reports</option>
-                </select>
+                  <SelectTrigger id="setting-dashboard-view">
+                    <SelectValue placeholder="Select dashboard view" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="OVERVIEW">
+                      Overview &amp; KPI Cards
+                    </SelectItem>
+                    <SelectItem value="CAMPAIGNS">Campaigns Feed</SelectItem>
+                    <SelectItem value="AUDIENCE">
+                      Audience &amp; Contacts
+                    </SelectItem>
+                    <SelectItem value="REPORTS">Analytics Reports</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-campaign-view"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Campaign View
                 </label>
-                <select
+                <Select
                   value={teamForm.defaultCampaignView}
-                  onChange={(e) =>
+                  onValueChange={(value) =>
                     setTeamForm({
                       ...teamForm,
-                      defaultCampaignView: e.target.value as CampaignViewType,
+                      defaultCampaignView: value as CampaignViewType,
                     })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="LIST">List View</option>
-                  <option value="GRID">Grid Cards</option>
-                </select>
+                  <SelectTrigger id="setting-campaign-view">
+                    <SelectValue placeholder="Select campaign view" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="LIST">List View</SelectItem>
+                    <SelectItem value="GRID">Grid Cards</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1.5">
+                <label
+                  htmlFor="setting-page-size"
+                  className="block text-sm font-medium text-foreground mb-1.5"
+                >
                   Default Page Size
                 </label>
-                <select
-                  value={teamForm.defaultPageSize}
-                  onChange={(e) =>
+                <Select
+                  value={String(teamForm.defaultPageSize)}
+                  onValueChange={(value) =>
                     setTeamForm({
                       ...teamForm,
-                      defaultPageSize: Number(e.target.value),
+                      defaultPageSize: Number(value),
                     })
                   }
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value={10}>10 items per page</option>
-                  <option value={25}>25 items per page</option>
-                  <option value={50}>50 items per page</option>
-                  <option value={100}>100 items per page</option>
-                </select>
+                  <SelectTrigger id="setting-page-size">
+                    <SelectValue placeholder="Select page size" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="10">10 items per page</SelectItem>
+                    <SelectItem value="25">25 items per page</SelectItem>
+                    <SelectItem value="50">50 items per page</SelectItem>
+                    <SelectItem value="100">100 items per page</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="flex items-center justify-between p-4 bg-muted/20 border border-border rounded-lg md:col-span-2">
                 <div>
-                  <h4 className="text-base font-medium text-foreground">
+                  <label
+                    htmlFor="setting-allow-invites"
+                    className="text-base font-medium text-foreground cursor-pointer"
+                  >
                     Allow Member Invitations
-                  </h4>
+                  </label>
                   <p className="text-sm text-muted-foreground">
                     Permit administrators and managers to invite new team
                     members.
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Switch
+                  id="setting-allow-invites"
                   checked={teamForm.allowMemberInvites}
-                  onChange={(e) =>
+                  onCheckedChange={(checked) =>
                     setTeamForm({
                       ...teamForm,
-                      allowMemberInvites: e.target.checked,
+                      allowMemberInvites: checked,
                     })
                   }
-                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
               </div>
             </div>
@@ -1838,21 +1955,23 @@ export function SettingsClient({
                     <div>
                       <div className="flex items-center gap-2">
                         <Sparkles className="h-3.5 w-3.5 text-primary" />
-                        <span className="text-base font-medium text-foreground">
+                        <label
+                          htmlFor={`setting-flag-${flag.key}`}
+                          className="text-base font-medium text-foreground cursor-pointer"
+                        >
                           {flag.label}
-                        </span>
+                        </label>
                       </div>
                       <div className="text-sm text-muted-foreground mt-0.5">
                         {flag.desc}
                       </div>
                     </div>
-                    <input
-                      type="checkbox"
+                    <Switch
+                      id={`setting-flag-${flag.key}`}
                       checked={isChecked}
-                      onChange={(e) =>
-                        handleToggleFeatureFlag(flag.key, e.target.checked)
+                      onCheckedChange={(checked) =>
+                        handleToggleFeatureFlag(flag.key, checked)
                       }
-                      className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                     />
                   </div>
                 );
@@ -1897,41 +2016,38 @@ export function SettingsClient({
               </div>
             ) : (
               <div className="overflow-hidden border border-border rounded-lg">
-                <table className="w-full text-left text-base">
-                  <thead className="bg-muted/40 text-sm uppercase text-muted-foreground font-semibold">
-                    <tr>
-                      <th className="px-4 py-3">Timestamp</th>
-                      <th className="px-4 py-3">Section</th>
-                      <th className="px-4 py-3">Action</th>
-                      <th className="px-4 py-3">Changed By</th>
-                      <th className="px-4 py-3">IP Address</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Timestamp</TableHead>
+                      <TableHead>Section</TableHead>
+                      <TableHead>Action</TableHead>
+                      <TableHead>Changed By</TableHead>
+                      <TableHead>IP Address</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {auditLogs.map((log) => (
-                      <tr
-                        key={log.id}
-                        className="hover:bg-muted/20 transition-colors"
-                      >
-                        <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">
+                      <TableRow key={log.id}>
+                        <TableCell className="text-sm text-muted-foreground whitespace-nowrap tabular-nums">
                           {new Date(log.createdAt).toLocaleString()}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-sm text-primary font-medium">
+                        </TableCell>
+                        <TableCell className="font-mono text-sm text-primary font-medium">
                           {log.section}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-semibold">
+                        </TableCell>
+                        <TableCell className="text-sm font-semibold">
                           {log.action}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
                           {log.changedBy || "System"}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-mono text-muted-foreground">
+                        </TableCell>
+                        <TableCell className="text-sm font-mono text-muted-foreground tabular-nums">
                           {log.ipAddress || "-"}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             )}
           </div>

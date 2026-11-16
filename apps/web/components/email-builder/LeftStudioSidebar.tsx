@@ -105,7 +105,7 @@ export function LeftStudioSidebar({
         >
           <Layers className="h-3.5 w-3.5" />
           <span>Layers</span>
-          <span className="rounded-full bg-muted px-1.5 text-[10px] font-mono">
+          <span className="rounded-full bg-muted px-1.5 text-xs font-mono tabular-nums">
             {sections.length}
           </span>
         </button>
@@ -143,7 +143,7 @@ export function LeftStudioSidebar({
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-2 py-0.5 text-[11px] rounded-full transition-colors ${
+                  className={`px-2 py-0.5 text-xs rounded-full transition-colors ${
                     selectedCategory === cat.id
                       ? "bg-primary text-primary-foreground font-semibold"
                       : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -177,7 +177,7 @@ export function LeftStudioSidebar({
       {/* Tab 2: Figma-like Layers Outline */}
       {activeTab === "layers" && (
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          <div className="flex items-center gap-1.5 px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground tabular-nums">
             <FileText className="h-3.5 w-3.5" />
             <span>Email Frame ({sections.length} layers)</span>
           </div>
@@ -215,7 +215,7 @@ export function LeftStudioSidebar({
                       <div className="text-xs font-semibold truncate">
                         {getSectionLabel(section.type)}
                       </div>
-                      <div className="text-[11px] text-muted-foreground truncate">
+                      <div className="text-xs text-muted-foreground truncate">
                         {getSectionSummary(section)}
                       </div>
                     </div>
@@ -259,7 +259,7 @@ export function LeftStudioSidebar({
                       <button
                         type="button"
                         onClick={() => onDeleteSection(section.id)}
-                        className="p-1 rounded hover:bg-destructive/15 text-destructive"
+                        className="p-1 rounded hover:bg-destructive-subtle text-destructive-text"
                         title="Delete"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -276,7 +276,7 @@ export function LeftStudioSidebar({
       {/* Tab 3: Built-In Modern Presets Switcher */}
       {activeTab === "presets" && (
         <div className="flex-1 overflow-y-auto p-2.5 space-y-2.5">
-          <div className="px-1 text-[11px] text-muted-foreground leading-relaxed">
+          <div className="px-1 text-xs text-muted-foreground leading-relaxed">
             Swap in an agency-grade design layout anytime. Uses Undo history so
             you can revert cleanly.
           </div>
@@ -297,14 +297,14 @@ export function LeftStudioSidebar({
                       {preset.name}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1">
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
                     {preset.description}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center justify-between gap-2 pt-1">
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary">
                   {preset.badge}
                 </Badge>
                 <Button
@@ -313,7 +313,7 @@ export function LeftStudioSidebar({
                   variant="outline"
                   disabled={disabled}
                   onClick={() => onApplyPreset(preset)}
-                  className="h-6 px-2.5 text-[11px]"
+                  className="h-7 px-2.5 text-xs"
                 >
                   Apply Layout
                 </Button>
@@ -362,7 +362,7 @@ function DraggableCatalogTile({
           <span className="truncate">{item.label}</span>
           <Plus className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
         </div>
-        <p className="text-[11px] text-muted-foreground line-clamp-1">
+        <p className="text-xs text-muted-foreground line-clamp-1">
           {item.description}
         </p>
       </div>

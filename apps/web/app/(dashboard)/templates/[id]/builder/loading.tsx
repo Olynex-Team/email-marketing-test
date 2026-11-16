@@ -31,7 +31,7 @@ export default function EmailBuilderLoading() {
         </div>
 
         {/* Canvas */}
-        <div className="flex-1 bg-slate-100 dark:bg-slate-900/60 p-6 flex flex-col items-center gap-4">
+        <div className="flex-1 bg-muted/40 p-6 flex flex-col items-center gap-4">
           <Skeleton className="h-32 w-full max-w-[620px] rounded-lg" />
           <Skeleton className="h-20 w-full max-w-[620px] rounded-lg" />
           <Skeleton className="h-28 w-full max-w-[620px] rounded-lg" />

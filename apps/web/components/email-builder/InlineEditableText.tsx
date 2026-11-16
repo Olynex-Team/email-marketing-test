@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from 'react';
 
 interface InlineEditableTextProps {
   value: string;
@@ -13,7 +13,7 @@ interface InlineEditableTextProps {
   placeholder?: string;
   className?: string;
   style?: React.CSSProperties;
-  as?: "span" | "p" | "h1" | "h2" | "h3" | "div";
+  as?: 'span' | 'p' | 'h1' | 'h2' | 'h3' | 'div';
 }
 
 /**
@@ -31,10 +31,10 @@ export function InlineEditableText({
   disabled = false,
   isParentSelected = false,
   isFocused = false,
-  placeholder = "Click to edit...",
-  className = "",
+  placeholder = 'Click to edit...',
+  className = '',
   style,
-  as = "div",
+  as = 'div',
 }: InlineEditableTextProps) {
   const [isEditing, setIsEditing] = useState(false);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -49,9 +49,13 @@ export function InlineEditableText({
 
   // Auto-resize multiline textarea height cleanly to match text lines
   useEffect(() => {
-    if (isEditing && multiline && inputRef.current instanceof HTMLTextAreaElement) {
+    if (
+      isEditing &&
+      multiline &&
+      inputRef.current instanceof HTMLTextAreaElement
+    ) {
       const el = inputRef.current;
-      el.style.height = "auto";
+      el.style.height = 'auto';
       el.style.height = `${el.scrollHeight}px`;
     }
   }, [isEditing, multiline, value]);
@@ -88,15 +92,18 @@ export function InlineEditableText({
           ref={inputRef as React.RefObject<HTMLTextAreaElement>}
           value={value}
           rows={1}
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => {
+          onClick={e => e.stopPropagation()}
+          onChange={e => {
             onChange(e.target.value);
-            e.target.style.height = "auto";
+            e.target.style.height = 'auto';
             e.target.style.height = `${e.target.scrollHeight}px`;
           }}
           onBlur={() => setIsEditing(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" || (e.key === "Enter" && (e.metaKey || e.ctrlKey))) {
+          onKeyDown={e => {
+            if (
+              e.key === 'Escape' ||
+              (e.key === 'Enter' && (e.metaKey || e.ctrlKey))
+            ) {
               e.preventDefault();
               setIsEditing(false);
             }
@@ -113,11 +120,11 @@ export function InlineEditableText({
         ref={inputRef as React.RefObject<HTMLInputElement>}
         type="text"
         value={value}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => onChange(e.target.value)}
+        onClick={e => e.stopPropagation()}
+        onChange={e => onChange(e.target.value)}
         onBlur={() => setIsEditing(false)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === "Escape") {
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === 'Escape') {
             e.preventDefault();
             setIsEditing(false);
           }
@@ -138,19 +145,17 @@ export function InlineEditableText({
         disabled
           ? undefined
           : isParentSelected
-            ? "Click to edit inline"
-            : "Click to select, double-click to edit inline"
+            ? 'Click to edit inline'
+            : 'Click to select, double-click to edit inline'
       }
       style={style}
       className={`transition-shadow duration-100 rounded-[3px] ${
         !disabled
-          ? "cursor-text hover:outline hover:outline-1 hover:outline-dashed hover:outline-blue-400/70"
-          : ""
+          ? 'cursor-text hover:outline hover:outline-dashed hover:outline-blue-400/70'
+          : ''
       } ${
-        isFocused
-          ? "outline outline-1 outline-blue-500/75 bg-blue-500/[0.04]"
-          : ""
-      } ${multiline ? "whitespace-pre-wrap" : ""} ${className}`}
+        isFocused ? 'outline outline-blue-500/75 bg-blue-500/4' : ''
+      } ${multiline ? 'whitespace-pre-wrap' : ''} ${className}`}
     >
       {value || (
         <span className="opacity-45 italic font-normal">{placeholder}</span>

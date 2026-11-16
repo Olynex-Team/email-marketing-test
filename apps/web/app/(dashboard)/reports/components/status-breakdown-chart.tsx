@@ -35,96 +35,86 @@ export function StatusBreakdownChart({
       label: "Delivered",
       count: statusBreakdown.delivered,
       percentage: deliveredPct,
-      color: "bg-emerald-500",
-      textColor: "text-emerald-600 dark:text-emerald-400",
-      borderColor: "border-emerald-500/20",
+      textColor: "text-success-text",
       icon: CheckCircle2,
     },
     {
       label: "Failed",
       count: statusBreakdown.failed,
       percentage: failedPct,
-      color: "bg-rose-500",
-      textColor: "text-rose-600 dark:text-rose-400",
-      borderColor: "border-rose-500/20",
+      textColor: "text-destructive-text",
       icon: XCircle,
     },
     {
       label: "Queued",
       count: statusBreakdown.queued,
       percentage: queuedPct,
-      color: "bg-amber-500",
-      textColor: "text-amber-600 dark:text-amber-400",
-      borderColor: "border-amber-500/20",
+      textColor: "text-warning-text",
       icon: Clock,
     },
     {
       label: "Pending",
       count: statusBreakdown.pending,
       percentage: pendingPct,
-      color: "bg-slate-400",
-      textColor: "text-slate-600 dark:text-slate-400",
-      borderColor: "border-slate-500/20",
+      textColor: "text-muted-foreground",
       icon: Hourglass,
     },
   ];
 
   return (
-    <Card className="border-border/60 bg-card/50 shadow-sm backdrop-blur-sm">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold">{title}</CardTitle>
+    <Card className="h-full">
+      <CardHeader className="border-b">
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        {/* Multi-segment distribution bar */}
-        <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-muted/60">
+        <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
           {statusBreakdown.delivered > 0 && (
             <div
-              className="bg-emerald-500 transition-all duration-500"
+              className="bg-chart-2 transition-all duration-500"
               style={{ width: `${deliveredPct}%` }}
               title={`Delivered: ${statusBreakdown.delivered} (${deliveredPct}%)`}
             />
           )}
           {statusBreakdown.failed > 0 && (
             <div
-              className="bg-rose-500 transition-all duration-500"
+              className="bg-chart-5 transition-all duration-500"
               style={{ width: `${failedPct}%` }}
               title={`Failed: ${statusBreakdown.failed} (${failedPct}%)`}
             />
           )}
           {statusBreakdown.queued > 0 && (
             <div
-              className="bg-amber-500 transition-all duration-500"
+              className="bg-chart-4 transition-all duration-500"
               style={{ width: `${queuedPct}%` }}
               title={`Queued: ${statusBreakdown.queued} (${queuedPct}%)`}
             />
           )}
           {statusBreakdown.pending > 0 && (
             <div
-              className="bg-slate-400 transition-all duration-500"
+              className="bg-muted-foreground/40 transition-all duration-500"
               style={{ width: `${pendingPct}%` }}
               title={`Pending: ${statusBreakdown.pending} (${pendingPct}%)`}
             />
           )}
         </div>
 
-        {/* Detailed Metrics Grid */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3">
           {items.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.label}
-                className="flex flex-col rounded-lg border border-border/50 bg-background/50 p-3"
+                className="flex flex-col rounded-lg border border-border bg-muted/35 p-3"
               >
-                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>{item.label}</span>
                   <Icon className={`h-3.5 w-3.5 ${item.textColor}`} />
                 </div>
-                <div className="mt-2 text-lg font-bold text-foreground">
+                <div className="mt-1.5 font-heading text-lg font-semibold text-foreground tabular-nums">
                   {item.count.toLocaleString()}
                 </div>
                 <div
-                  className={`mt-0.5 text-sm font-semibold ${item.textColor}`}
+                  className={`mt-0.5 text-xs font-medium tabular-nums ${item.textColor}`}
                 >
                   {item.percentage}%
                 </div>

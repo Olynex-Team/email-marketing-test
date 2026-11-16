@@ -2,17 +2,18 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@repo/ui/components/dialog";
+import { Progress } from "@repo/ui/components/progress";
 import { Button } from "@repo/ui/components/button";
 import { getExportJobStatus } from "../../../../lib/actions/contacts";
 import { API_URL } from "../../../../lib/api";
-import { CheckCircle2, Download, Loader2, XCircle, X } from "lucide-react";
+import { CheckCircle2, Download, Loader2, XCircle } from "lucide-react";
 
 interface ExportProgressModalProps {
   jobId: string;
@@ -99,92 +100,80 @@ export function ExportProgressModal({
     return () => clearInterval(interval);
   }, [isOpen, jobId, downloadFile]);
 
-  if (!isOpen) return null;
-
   const progressPercentage =
     totalRows > 0
       ? Math.min(100, Math.round((processed / totalRows) * 100))
-      : 0;
+      : 15;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <Card className="w-full max-w-md shadow-2xl relative">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none"
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </button>
-
-        <CardHeader>
-          <CardTitle className="text-xl">{title}</CardTitle>
-          <CardDescription>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>
             {status === "COMPLETED"
-              ? "Your contacts export is complete."
+              ? "Your contacts export is ready."
               : status === "FAILED"
-                ? "An error occurred during the export."
-                : "Please wait while your contacts CSV is generated."}
-          </CardDescription>
-        </CardHeader>
+                ? "An error occurred while preparing the export."
+                : "Please wait while your CSV export is generated."}
+          </DialogDescription>
+        </DialogHeader>
 
-        <CardContent className="space-y-6 py-2">
+        <div className="py-2">
           {status === "FAILED" ? (
             <div className="flex flex-col items-center justify-center py-4 text-center">
-              <div className="rounded-full bg-red-100 p-3 text-red-600 dark:bg-red-950/50 dark:text-red-400 mb-3">
-                <XCircle className="h-8 w-8" />
+              <div className="mb-3 rounded-full bg-destructive-subtle p-3 text-destructive-text">
+                <XCircle className="h-7 w-7" />
               </div>
-              <p className="font-semibold text-lg text-destructive">
+              <p className="text-base font-semibold text-destructive-text">
                 Export Failed
               </p>
-              <p className="text-base text-muted-foreground mt-1">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {errorMessage ||
                   "Unable to generate export file. Please try again."}
               </p>
             </div>
           ) : status === "COMPLETED" ? (
             <div className="flex flex-col items-center justify-center py-4 text-center">
-              <div className="rounded-full bg-green-100 p-3 text-green-600 dark:bg-green-950/50 dark:text-green-400 mb-3">
-                <CheckCircle2 className="h-8 w-8" />
+              <div className="mb-3 rounded-full bg-success-subtle p-3 text-success-text">
+                <CheckCircle2 className="h-7 w-7" />
               </div>
-              <p className="font-semibold text-lg text-green-700 dark:text-green-400">
-                Export Ready!
+              <p className="text-base font-semibold text-success-text">
+                Export Ready
               </p>
-              <p className="text-base text-muted-foreground mt-1">
-                {totalRows} contact{totalRows === 1 ? "" : "s"} exported
-                successfully.
+              <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+                {totalRows.toLocaleString()} contact
+                {totalRows === 1 ? "" : "s"} exported successfully.
               </p>
             </div>
           ) : (
             <div className="space-y-4 py-2">
-              <div className="flex items-center justify-center py-2">
-                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <div className="flex items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between text-base">
+                <div className="flex justify-between text-xs">
                   <span className="font-medium text-muted-foreground">
                     {status === "PENDING" ? "Queued..." : "Exporting..."}
                   </span>
-                  <span className="font-semibold">
+                  <span className="font-semibold text-foreground tabular-nums">
                     {totalRows > 0
-                      ? `${processed} / ${totalRows}`
-                      : `${processed} processed`}
+                      ? `${processed.toLocaleString()} / ${totalRows.toLocaleString()}`
+                      : `${processed.toLocaleString()} processed`}
                   </span>
                 </div>
-                <div className="w-full h-2.5 bg-muted rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-300 rounded-full"
-                    style={{
-                      width: `${totalRows > 0 ? progressPercentage : 20}%`,
-                    }}
-                  />
-                </div>
+                <Progress value={progressPercentage} className="h-2" />
               </div>
             </div>
           )}
-        </CardContent>
+        </div>
 
-        <CardFooter className="flex justify-end gap-2 pt-2">
+        <DialogFooter>
           {status === "COMPLETED" ? (
             <>
               <Button
@@ -192,7 +181,7 @@ export function ExportProgressModal({
                 onClick={downloadFile}
                 disabled={isDownloading}
               >
-                <Download className="mr-2 h-4 w-4" />
+                <Download className="size-4" />
                 {isDownloading ? "Downloading..." : "Download Again"}
               </Button>
               <Button onClick={onClose}>Done</Button>
@@ -206,8 +195,8 @@ export function ExportProgressModal({
               Run in Background
             </Button>
           )}
-        </CardFooter>
-      </Card>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

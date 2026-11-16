@@ -8,7 +8,6 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@repo/ui/components/dialog";
-import { Badge } from "@repo/ui/components/badge";
 import {
   Loader2,
   CheckCircle2,
@@ -21,6 +20,7 @@ import {
   UserX,
 } from "lucide-react";
 import { getRecipientTimeline } from "../../../../lib/actions/reports";
+import { StatusBadge } from "../../../../components/ui/StatusBadge";
 import type {
   RecipientTimelineResponse,
   RecipientTimelineEvent,
@@ -69,22 +69,22 @@ export function RecipientTimelineModal({
   const getEventIcon = (type: string) => {
     switch (type) {
       case "DELIVERED":
-        return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
+        return <CheckCircle2 className="h-3.5 w-3.5 text-success" />;
       case "FAILED":
-        return <XCircle className="h-4 w-4 text-rose-500" />;
+        return <XCircle className="h-3.5 w-3.5 text-destructive" />;
       case "OPENED":
-        return <Eye className="h-4 w-4 text-indigo-500" />;
+        return <Eye className="h-3.5 w-3.5 text-primary" />;
       case "CLICKED":
-        return <MousePointer className="h-4 w-4 text-sky-500" />;
+        return <MousePointer className="h-3.5 w-3.5 text-info" />;
       case "BOUNCED":
       case "HARD_BOUNCE":
       case "SOFT_BOUNCE":
-        return <AlertTriangle className="h-4 w-4 text-amber-500" />;
+        return <AlertTriangle className="h-3.5 w-3.5 text-warning" />;
       case "UNSUBSCRIBED":
-        return <UserX className="h-4 w-4 text-slate-500" />;
+        return <UserX className="h-3.5 w-3.5 text-muted-foreground" />;
       case "DISPATCHED":
       default:
-        return <Send className="h-4 w-4 text-primary" />;
+        return <Send className="h-3.5 w-3.5 text-primary" />;
     }
   };
 
@@ -92,12 +92,12 @@ export function RecipientTimelineModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            <Mail className="h-5 w-5 text-primary" />
+          <DialogTitle className="flex items-center gap-2 text-base">
+            <Mail className="h-4 w-4 text-primary" />
             Recipient Delivery Journey
           </DialogTitle>
           <DialogDescription>
-            Audit log of all dispatch and tracking events recorded for this
+            Audit log of dispatch and tracking events recorded for this
             recipient.
           </DialogDescription>
         </DialogHeader>
@@ -107,47 +107,40 @@ export function RecipientTimelineModal({
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : error ? (
-          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-base text-destructive">
+          <div className="rounded-lg border border-destructive/20 bg-destructive-subtle p-4 text-sm text-destructive-text">
             {error}
           </div>
         ) : data ? (
           <div className="space-y-6">
-            {/* Recipient Profile Info */}
-            <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
-              <div className="flex items-center justify-between">
+            <div className="rounded-lg border border-border bg-muted/35 p-4">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="font-semibold text-foreground">
+                  <h4 className="text-sm font-semibold text-foreground">
                     {data.recipient.name || "Unnamed Recipient"}
                   </h4>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-mono text-xs text-muted-foreground">
                     {data.recipient.email}
                   </p>
                 </div>
-                <Badge
-                  variant={
+                <StatusBadge
+                  status={
                     data.recipient.deliveryStatus === "SENT"
-                      ? "outline"
-                      : data.recipient.deliveryStatus === "FAILED"
-                        ? "destructive"
-                        : "secondary"
+                      ? "DELIVERED"
+                      : data.recipient.deliveryStatus
                   }
-                  className="capitalize"
-                >
-                  {data.recipient.deliveryStatus}
-                </Badge>
+                />
               </div>
 
               {data.recipient.failureReason && (
-                <div className="mt-3 rounded border border-rose-500/20 bg-rose-500/10 p-2 text-sm text-rose-600 dark:text-rose-400">
+                <div className="mt-3 rounded-md border border-destructive/20 bg-destructive-subtle p-2.5 text-xs text-destructive-text">
                   <span className="font-semibold">Failure Reason: </span>
                   {data.recipient.failureReason}
                 </div>
               )}
             </div>
 
-            {/* Timeline Stream */}
             <div className="space-y-4">
-              <h5 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Event Activity Timeline
               </h5>
 
@@ -156,28 +149,27 @@ export function RecipientTimelineModal({
                   No individual tracking events recorded yet.
                 </p>
               ) : (
-                <div className="relative border-l-2 border-border/60 pl-4 ml-2 space-y-6">
+                <div className="relative ml-2 space-y-5 border-l-2 border-border pl-5">
                   {data.events.map((event: RecipientTimelineEvent) => (
                     <div key={event.id} className="relative">
-                      {/* Node Bullet */}
-                      <div className="absolute -left-[23px] top-0 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-background">
+                      <div className="absolute -left-[29px] top-0 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card">
                         {getEventIcon(event.type)}
                       </div>
 
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold text-foreground">
                             {event.type}
                           </span>
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground tabular-nums">
                             {new Date(event.occurredAt).toLocaleString()}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                           <span>Source: {event.source}</span>
                           {event.providerMessageId && (
-                            <span className="font-mono text-[10px] text-muted-foreground/80">
+                            <span className="font-mono text-xs text-muted-foreground">
                               • ID: {event.providerMessageId}
                             </span>
                           )}
@@ -185,7 +177,7 @@ export function RecipientTimelineModal({
 
                         {event.metadata &&
                           Object.keys(event.metadata).length > 0 && (
-                            <pre className="mt-1 max-h-24 overflow-x-auto rounded bg-muted/60 p-2 text-[10px] text-muted-foreground">
+                            <pre className="mt-1.5 max-h-24 overflow-x-auto rounded-md border border-border bg-muted/60 p-2 font-mono text-xs text-muted-foreground">
                               {JSON.stringify(event.metadata, null, 2)}
                             </pre>
                           )}

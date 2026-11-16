@@ -13,6 +13,15 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import { Switch } from "@repo/ui/components/switch";
+import { Textarea } from "@repo/ui/components/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import {
   Tabs,
   TabsList,
@@ -200,23 +209,29 @@ export function FormDialog({
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Website Newsletter Signup"
                 required
-                className="h-9 text-base"
+                className="h-9 text-sm"
               />
             </div>
 
             {isEditing && (
               <div className="space-y-1.5">
                 <Label className="text-sm font-semibold">Status</Label>
-                <select
+                <Select
                   value={status}
-                  onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                    setStatus(e.target.value as "ACTIVE" | "ARCHIVED")
+                  onValueChange={(value) =>
+                    setStatus(value as "ACTIVE" | "ARCHIVED")
                   }
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
-                  <option value="ACTIVE">Active (Receiving submissions)</option>
-                  <option value="ARCHIVED">Archived (Disabled)</option>
-                </select>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ACTIVE">
+                      Active (Receiving submissions)
+                    </SelectItem>
+                    <SelectItem value="ARCHIVED">Archived (Disabled)</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             )}
 
@@ -224,14 +239,12 @@ export function FormDialog({
               <Label className="text-sm font-semibold">
                 Description (Optional)
               </Label>
-              <textarea
+              <Textarea
                 value={description}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
-                  setDescription(e.target.value)
-                }
+                onChange={(e) => setDescription(e.target.value)}
                 placeholder="Internal notes or description for this form..."
                 rows={2}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
+                className="resize-none"
               />
             </div>
 
@@ -245,11 +258,10 @@ export function FormDialog({
                     Send a confirmation link email before marking subscribers as active.
                   </p>
                 </div>
-                <input
-                  type="checkbox"
+                <Switch
                   checked={doubleOptIn}
-                  onChange={(e) => setDoubleOptIn(e.target.checked)}
-                  className="h-4 w-4 rounded border-input cursor-pointer"
+                  onCheckedChange={setDoubleOptIn}
+                  aria-label="Require Double Opt-In Confirmation"
                 />
               </div>
 

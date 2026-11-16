@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import { AuthShell } from "../../../components/layout/AuthShell";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -48,20 +49,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card className="shadow-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
-          <CardDescription>Login to your account to continue</CardDescription>
+          <CardTitle className="text-xl font-semibold tracking-tight">
+            Welcome back
+          </CardTitle>
+          <CardDescription>
+            Sign in to your account to manage campaigns and deliverability
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {error && (
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
+            <div className="mb-4 rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
               {error}
             </div>
           )}
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <Label htmlFor="email">Email Address</Label>
               <Input
                 id="email"
@@ -71,8 +76,16 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <Input
                 id="password"
                 type="password"
@@ -82,31 +95,23 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              <LogIn className="mr-2 h-4 w-4" />
+              <LogIn className="size-4" />
               {loading ? "Signing in..." : "Sign In"}
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-2 text-base text-muted-foreground">
-          <div className="text-center">
+        <CardFooter className="justify-center border-t pt-4 text-sm text-muted-foreground">
+          <div>
             Don&apos;t have an account?{" "}
             <Link
               href="/register"
-              className="text-primary hover:underline font-medium"
+              className="font-medium text-primary hover:underline"
             >
               Sign up
             </Link>
           </div>
-          <div className="text-center">
-            <Link
-              href="/forgot-password"
-              className="text-primary hover:underline font-medium"
-            >
-              Forgot password?
-            </Link>
-          </div>
         </CardFooter>
       </Card>
-    </div>
+    </AuthShell>
   );
 }

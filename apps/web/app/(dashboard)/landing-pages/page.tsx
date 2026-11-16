@@ -1,6 +1,7 @@
 import React from "react";
 import { serverFetch } from "../../../lib/api/server";
 import { LandingPagesTable } from "./components/landing-pages-table";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import type { LandingPagesResponse } from "./types";
 
 export const metadata = {
@@ -46,13 +47,10 @@ export default async function LandingPagesPage({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Landing Pages</h1>
-        <p className="text-muted-foreground text-base">
-          Create high-converting landing pages to capture leads and showcase
-          your offers.
-        </p>
-      </div>
+      <PageHeader
+        title="Landing Pages"
+        description="Create high-converting landing pages to capture leads and showcase your offers."
+      />
 
       <LandingPagesTable
         initialData={pagesRes}

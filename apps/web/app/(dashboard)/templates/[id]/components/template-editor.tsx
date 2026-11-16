@@ -39,6 +39,16 @@ import {
   CardTitle,
   CardContent,
 } from "@repo/ui/components/card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@repo/ui/components/alert-dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { analyzeEmailQuality } from "@repo/validation";
 import { MERGE_TAGS } from "../../../../../components/email-builder";
@@ -134,6 +144,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
   const [darkMode, setDarkMode] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasCopied, setHasCopied] = useState(false);
+  const [confirmBoilerplateOpen, setConfirmBoilerplateOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const htmlTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -299,16 +310,19 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     }
   };
 
-  const handleInsertBoilerplate = () => {
-    if (content.trim() && content !== STARTER_BOILERPLATE) {
-      const confirmed = window.confirm(
-        "Replace current HTML with starter email boilerplate? Unsaved edits will be replaced.",
-      );
-      if (!confirmed) return;
-    }
+  const applyBoilerplate = () => {
     setContent(STARTER_BOILERPLATE);
     if (errors.content) setErrors((prev) => ({ ...prev, content: "" }));
+    setConfirmBoilerplateOpen(false);
     toast.success("Starter boilerplate loaded into editor.");
+  };
+
+  const handleInsertBoilerplate = () => {
+    if (content.trim() && content !== STARTER_BOILERPLATE) {
+      setConfirmBoilerplateOpen(true);
+      return;
+    }
+    applyBoilerplate();
   };
 
   const handleReset = () => {
@@ -325,8 +339,8 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
     <div className="flex flex-col gap-5 w-full">
       {/* Archived Warning Banner */}
       {isArchived && (
-        <div className="flex items-center gap-3 p-3.5 rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-sm">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+        <div className="flex items-center gap-3 p-3.5 rounded-lg border border-warning/25 bg-warning-subtle text-warning-text text-sm">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
           <div className="flex-1">
             <span className="font-semibold">This template is archived.</span>{" "}
             Archived templates are read-only and cannot be used in campaigns or
@@ -348,7 +362,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 ? "Visual Email Builder Template"
                 : "Want a visual drag-free email builder?"}
             </span>
-            <p className="text-muted-foreground text-[11px] mt-0.5">
+            <p className="text-muted-foreground text-xs mt-0.5">
               {template.type === "BUILDER"
                 ? "This template is powered by structured sections. Edit hero, heading, buttons, images, and footer visually with live preview."
                 : "You can design and customize this email using structured blocks (hero, buttons, text, image, divider, and footer) in the Visual Email Builder."}
@@ -376,12 +390,12 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <Mail className="h-4 w-4 text-primary" />
                 Email Envelope & Metadata
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border tabular-nums ${
                     qualityReport.grade === "A"
-                      ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+                      ? "bg-success-subtle text-success-text border-success/25"
                       : qualityReport.grade === "B"
-                        ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                        : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                        ? "bg-info-subtle text-info-text border-info/25"
+                        : "bg-warning-subtle text-warning-text border-warning/25"
                   }`}
                 >
                   <ShieldCheck className="h-3 w-3" />
@@ -398,8 +412,8 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
             {/* Save & Dirty Indicator */}
             <div className="flex items-center gap-2 self-end sm:self-auto">
               {isDirty && !isArchived && (
-                <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-1 rounded border border-amber-200 dark:border-amber-800 flex items-center gap-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="text-xs font-medium text-warning-text bg-warning-subtle px-2.5 py-1 rounded border border-warning/25 flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                   Unsaved changes
                 </span>
               )}
@@ -445,7 +459,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <Label htmlFor="editor-subject" className="text-sm font-medium">
                   Subject Line <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   {subject.length}/998 chars
                 </span>
               </div>
@@ -462,11 +476,11 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 className={`h-9 text-sm ${errors.subject ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.subject ? (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive-text">
                   {errors.subject}
                 </p>
               ) : (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   The subject line your recipients will see in their email
                   inbox.
                 </p>
@@ -482,7 +496,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                     (inbox teaser)
                   </span>
                 </Label>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground tabular-nums">
                   {previewText.length}/200 chars
                 </span>
               </div>
@@ -499,18 +513,18 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 className={`h-9 text-sm ${errors.previewText ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.previewText ? (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive-text">
                   {errors.previewText}
                 </p>
               ) : (
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Snippet displayed beside the subject line in supported email
                   clients.
                 </p>
               )}
             </div>
             {/* Plain Text Fallback */}
-            <div className="space-y-1.5 md:col-span-2 pt-2 border-t">
+            <div className="space-y-1.5 md:col-span-2 pt-2 border-t border-border">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <Label htmlFor="editor-text-content" className="text-sm font-medium">
                   Plain-Text Alternative{" "}
@@ -525,13 +539,13 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       variant="ghost"
                       size="sm"
                       onClick={handleAutoExtractPlainText}
-                      className="h-6 px-2 text-[11px] gap-1 text-primary hover:text-primary"
+                      className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
                     >
                       <Wand2 className="h-3 w-3" />
                       Auto-Extract from HTML
                     </Button>
                   )}
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     {textContent.length.toLocaleString()}/250,000 chars
                   </span>
                 </div>
@@ -550,7 +564,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 className={`w-full rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.textContent ? "border-destructive ring-destructive" : "border-input"}`}
               />
               {errors.textContent && (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive-text">
                   {errors.textContent}
                 </p>
               )}
@@ -648,7 +662,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
           >
             {hasCopied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-success-text" />
                 Copied
               </>
             ) : (
@@ -704,14 +718,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                   HTML Source Editor
                 </CardTitle>
               </div>
-              <span className="text-[11px] font-mono text-muted-foreground">
+              <span className="text-xs font-mono text-muted-foreground tabular-nums">
                 {content.length.toLocaleString()} / 500,000 chars
               </span>
             </CardHeader>
             <CardContent className="p-0 flex-1 flex flex-col bg-background">
               {!isArchived && (
-                <div className="px-3 py-1.5 border-b bg-muted/30 flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mr-1">
+                <div className="px-3 py-1.5 border-b border-border bg-muted/30 flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mr-1">
                     Insert Variable:
                   </span>
                   {MERGE_TAGS.map((item) => (
@@ -719,7 +733,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       key={item.tag}
                       type="button"
                       onClick={() => handleInsertMergeTag(item.tag)}
-                      className="px-2 py-0.5 rounded bg-background hover:bg-primary/10 hover:text-primary border text-[11px] font-mono transition-colors"
+                      className="px-2 py-0.5 rounded bg-background hover:bg-primary/10 hover:text-primary border border-border text-xs font-mono transition-colors"
                       title={`${item.label} — ${item.hint}`}
                     >
                       {item.tag}
@@ -741,7 +755,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 className="w-full h-[620px] p-4 text-sm font-mono bg-slate-950 text-slate-100 resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed select-text"
               />
               {errors.content && (
-                <div className="p-3 border-t bg-destructive/10 text-destructive text-sm font-medium">
+                <div className="p-3 border-t border-destructive/25 bg-destructive-subtle text-destructive-text text-sm font-medium">
                   {errors.content}
                 </div>
               )}
@@ -761,15 +775,15 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 </CardTitle>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="text-[11px] text-muted-foreground font-medium">
+                <span className="h-2 w-2 rounded-full bg-success" />
+                <span className="text-xs text-muted-foreground font-medium">
                   Real-time
                 </span>
               </div>
             </CardHeader>
-            <CardContent className="p-0 flex-1 flex flex-col bg-slate-100 dark:bg-slate-900/80 overflow-hidden">
+            <CardContent className="p-0 flex-1 flex flex-col bg-muted/40 overflow-hidden">
               {/* Mock Inbox Envelope Header */}
-              <div className="bg-background border-b px-4 py-2.5 flex flex-col gap-1 text-sm">
+              <div className="bg-background border-b border-border px-4 py-2.5 flex flex-col gap-1 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-foreground truncate">
                     Subject:{" "}
@@ -779,19 +793,19 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       </span>
                     )}
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">
+                  <span className="text-xs text-muted-foreground shrink-0">
                     Just now
                   </span>
                 </div>
                 {previewText ? (
-                  <p className="text-[11px] text-muted-foreground truncate">
+                  <p className="text-xs text-muted-foreground truncate">
                     <span className="font-medium text-foreground">
                       Preview:
                     </span>{" "}
                     {previewText}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground italic">
+                  <p className="text-xs text-muted-foreground italic">
                     No preview text set
                   </p>
                 )}
@@ -821,8 +835,8 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       sandbox=""
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-2">
-                      <FileCode className="h-8 w-8 text-slate-300" />
+                    <div className="flex flex-col items-center justify-center h-64 text-slate-500 gap-2">
+                      <FileCode className="h-8 w-8 text-slate-400" />
                       <p className="text-sm">No HTML content to preview</p>
                     </div>
                   )}
@@ -835,9 +849,9 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
       {/* Floating / Bottom Action Bar when dirty */}
       {isDirty && !isArchived && (
-        <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 bg-background/95 backdrop-blur-md rounded-lg border shadow-lg">
+        <div className="sticky bottom-4 z-20 flex items-center justify-between p-3.5 bg-background/95 backdrop-blur-md rounded-lg border border-border shadow-lg">
           <div className="flex items-center gap-2 text-sm">
-            <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
+            <span className="h-2 w-2 rounded-full bg-warning animate-ping" />
             <span className="font-medium">
               You have unsaved changes to this template.
             </span>
@@ -875,6 +889,27 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
           </div>
         </div>
       )}
+
+      <AlertDialog
+        open={confirmBoilerplateOpen}
+        onOpenChange={setConfirmBoilerplateOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Replace current HTML?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Replacing the editor content with starter email boilerplate will
+              overwrite your current HTML markup. You can reset before saving.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={applyBoilerplate}>
+              Replace HTML
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

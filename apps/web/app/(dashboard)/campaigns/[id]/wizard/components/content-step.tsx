@@ -474,7 +474,7 @@ export function ContentStep({
                   </div>
                 </div>
 
-                <p className="text-[11px] text-muted-foreground mt-3">
+                <p className="text-xs text-muted-foreground mt-3">
                   <span className="font-semibold text-foreground">
                     Independent Snapshot:
                   </span>{' '}
@@ -497,7 +497,7 @@ export function ContentStep({
                   <p className="text-sm font-medium text-foreground">
                     No templates found matching your filter.
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     Try searching for another keyword or create a new template
                     in the Templates module.
                   </p>
@@ -516,7 +516,7 @@ export function ContentStep({
                           </h4>
                           <Badge
                             variant="outline"
-                            className="text-[10px] uppercase font-semibold shrink-0"
+                            className="uppercase font-semibold shrink-0"
                           >
                             {template.type === 'BUILDER' ? 'Visual' : 'HTML'}
                           </Badge>
@@ -527,7 +527,7 @@ export function ContentStep({
                             {template.subject || 'No subject set'}
                           </p>
                           {template.previewText && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-2">
+                            <p className="text-xs text-muted-foreground line-clamp-2">
                               {template.previewText}
                             </p>
                           )}
@@ -535,7 +535,7 @@ export function ContentStep({
                       </div>
 
                       <div className="pt-2 border-t flex items-center justify-between gap-2">
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           Updated{' '}
                           {new Date(template.updatedAt).toLocaleDateString()}
                         </span>
@@ -613,13 +613,13 @@ export function ContentStep({
                   </h3>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono px-2 py-0.5"
+                    className="font-mono"
                   >
                     v{activeContent?.templateVersion || 1} Snapshot
                   </Badge>
                   <Badge
-                    variant="secondary"
-                    className="text-[10px] uppercase font-semibold text-primary"
+                    variant="info"
+                    className="uppercase font-semibold"
                   >
                     {activeContent?.editorMode === 'BUILDER'
                       ? 'Visual Builder'
@@ -733,7 +733,7 @@ export function ContentStep({
                   <Label htmlFor="camp-subject" className="text-sm font-medium">
                     Subject Line <span className="text-destructive">*</span>
                   </Label>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="text-xs text-muted-foreground font-mono tabular-nums">
                     {subject.length}/998
                   </span>
                 </div>
@@ -764,7 +764,7 @@ export function ContentStep({
                       (optional)
                     </span>
                   </Label>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="text-xs text-muted-foreground font-mono tabular-nums">
                     {previewText.length}/200
                   </span>
                 </div>
@@ -782,7 +782,7 @@ export function ContentStep({
                   className="h-9 text-sm"
                   disabled={isLocked}
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   The preheader text appears beside or directly below the
                   subject line in modern inbox clients (Gmail, Apple Mail,
                   Outlook).
@@ -890,7 +890,7 @@ export function ContentStep({
                       </span>
                     </div>
                     {previewText && (
-                      <p className="text-[11px] text-muted-foreground truncate pl-4">
+                      <p className="text-xs text-muted-foreground truncate pl-4">
                         {previewText}
                       </p>
                     )}

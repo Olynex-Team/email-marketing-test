@@ -1,4 +1,5 @@
 import { ContactForm } from "@/components/pages/audience/contacts/contact-form";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata = {
   title: "Add Contact | Olynex",
@@ -6,17 +7,15 @@ export const metadata = {
 
 export default function NewContactPage() {
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Add Contact</h1>
-        <p className="text-muted-foreground">
-          Create a new subscriber manually.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-10">
+      <PageHeader
+        backHref="/audience/contacts"
+        backLabel="Back to Contacts"
+        title="Add Contact"
+        description="Create a new subscriber manually."
+      />
 
-      <div className="mt-4">
-        <ContactForm />
-      </div>
+      <ContactForm />
     </div>
   );
 }

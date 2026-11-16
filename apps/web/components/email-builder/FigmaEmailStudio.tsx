@@ -1,7 +1,13 @@
-"use client";
+'use client';
 
-import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import Link from "next/link";
+import React, {
+  useState,
+  useMemo,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
+import Link from 'next/link';
 import {
   DndContext,
   DragOverlay,
@@ -13,13 +19,13 @@ import {
   useDroppable,
   type DragStartEvent,
   type DragEndEvent,
-} from "@dnd-kit/core";
+} from '@dnd-kit/core';
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   arrayMove,
-} from "@dnd-kit/sortable";
+} from '@dnd-kit/sortable';
 import {
   ArrowLeft,
   Save,
@@ -41,11 +47,18 @@ import {
   RotateCcw,
   Sparkles,
   Plus,
-} from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Badge } from "@repo/ui/components/badge";
-import { toast } from "@repo/ui/hooks/use-toast";
+} from 'lucide-react';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { Badge } from '@repo/ui/components/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
+import { toast } from '@repo/ui/hooks/use-toast';
 import {
   type BuilderContent,
   type BuilderSection,
@@ -58,12 +71,12 @@ import {
   generatePlainTextFromBuilder,
   analyzeEmailQuality,
   resolveBuilderFontStack,
-} from "@repo/validation";
-import { CanvasBlockRenderer } from "./CanvasBlockRenderer";
-import { LeftStudioSidebar } from "./LeftStudioSidebar";
-import { BlockInspectorPanel } from "./BlockInspectorPanel";
-import { TestEmailDialog } from "./TestEmailDialog";
-import { EMAIL_SECTION_CATALOG, getSectionLabel } from "./constants";
+} from '@repo/validation';
+import { CanvasBlockRenderer } from './CanvasBlockRenderer';
+import { LeftStudioSidebar } from './LeftStudioSidebar';
+import { BlockInspectorPanel } from './BlockInspectorPanel';
+import { TestEmailDialog } from './TestEmailDialog';
+import { EMAIL_SECTION_CATALOG, getSectionLabel } from './constants';
 
 interface FigmaEmailStudioProps {
   title: string;
@@ -100,13 +113,13 @@ interface StudioSnapshot {
 }
 
 const DEFAULT_SETTINGS: BuilderSettings = {
-  backgroundColor: "#f1f5f9",
-  contentBackgroundColor: "#ffffff",
+  backgroundColor: '#f1f5f9',
+  contentBackgroundColor: '#ffffff',
   contentWidth: 600,
-  fontFamily: "modern",
-  accentColor: "#2563eb",
+  fontFamily: 'modern',
+  accentColor: '#2563eb',
   borderRadius: 12,
-  borderColor: "#e2e8f0",
+  borderColor: '#e2e8f0',
 };
 
 export function FigmaEmailStudio({
@@ -117,8 +130,8 @@ export function FigmaEmailStudio({
   disabled = false,
   disabledReason,
   initialBuilderContent,
-  initialSubject = "",
-  initialPreviewText = "",
+  initialSubject = '',
+  initialPreviewText = '',
   showEnvelopeFields = true,
   saveBeforeTest = false,
   onSave,
@@ -140,7 +153,7 @@ export function FigmaEmailStudio({
       sections: resolvedInitial.sections,
       settings: { ...DEFAULT_SETTINGS, ...(resolvedInitial.settings || {}) },
       subject: initialSubject,
-      previewText: initialPreviewText || "",
+      previewText: initialPreviewText || '',
     }),
     [resolvedInitial, initialSubject, initialPreviewText],
   );
@@ -170,13 +183,13 @@ export function FigmaEmailStudio({
   );
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [inspectorTab, setInspectorTab] = useState<
-    "design" | "canvas" | "audit"
-  >("design");
+    'design' | 'canvas' | 'audit'
+  >('design');
   const [viewMode, setViewMode] = useState<
-    "studio" | "preview" | "html" | "text"
-  >("studio");
-  const [deviceMode, setDeviceMode] = useState<"desktop" | "tablet" | "mobile">(
-    "desktop",
+    'studio' | 'preview' | 'html' | 'text'
+  >('studio');
+  const [deviceMode, setDeviceMode] = useState<'desktop' | 'tablet' | 'mobile'>(
+    'desktop',
   );
   const [zoomPercent, setZoomPercent] = useState<75 | 100 | 115>(100);
   const [darkPreview, setDarkPreview] = useState(false);
@@ -208,21 +221,23 @@ export function FigmaEmailStudio({
   snapshotRef.current = { sections, settings, subject, previewText };
 
   const pushHistory = useCallback(() => {
-    const snap = JSON.parse(JSON.stringify(snapshotRef.current)) as StudioSnapshot;
-    setPast((prev) => [...prev.slice(-49), snap]);
+    const snap = JSON.parse(
+      JSON.stringify(snapshotRef.current),
+    ) as StudioSnapshot;
+    setPast(prev => [...prev.slice(-49), snap]);
     setFuture([]);
   }, []);
 
   const handleUndo = useCallback(() => {
     if (disabled) return;
-    setPast((prev) => {
+    setPast(prev => {
       if (prev.length === 0) return prev;
       const previous = prev[prev.length - 1];
       if (!previous) return prev;
       const currentSnap = JSON.parse(
         JSON.stringify(snapshotRef.current),
       ) as StudioSnapshot;
-      setFuture((f) => [currentSnap, ...f.slice(0, 49)]);
+      setFuture(f => [currentSnap, ...f.slice(0, 49)]);
       setSections(previous.sections);
       setSettings(previous.settings);
       setSubject(previous.subject);
@@ -233,14 +248,14 @@ export function FigmaEmailStudio({
 
   const handleRedo = useCallback(() => {
     if (disabled) return;
-    setFuture((prev) => {
+    setFuture(prev => {
       if (prev.length === 0) return prev;
       const next = prev[0];
       if (!next) return prev;
       const currentSnap = JSON.parse(
         JSON.stringify(snapshotRef.current),
       ) as StudioSnapshot;
-      setPast((p) => [...p.slice(-49), currentSnap]);
+      setPast(p => [...p.slice(-49), currentSnap]);
       setSections(next.sections);
       setSettings(next.settings);
       setSubject(next.subject);
@@ -256,7 +271,7 @@ export function FigmaEmailStudio({
   const isDirty = currentDocJson !== savedBaselineJson;
 
   const selectedSection = useMemo(
-    () => sections.find((s) => s.id === selectedSectionId) || null,
+    () => sections.find(s => s.id === selectedSectionId) || null,
     [sections, selectedSectionId],
   );
 
@@ -301,7 +316,7 @@ export function FigmaEmailStudio({
       if (disabled) return;
       pushHistory();
       const created = createDefaultSection(type);
-      setSections((prev) => {
+      setSections(prev => {
         if (
           insertIndex !== undefined &&
           insertIndex >= 0 &&
@@ -315,7 +330,7 @@ export function FigmaEmailStudio({
       });
       setSelectedSectionId(created.id);
       setFocusedField(null);
-      setInspectorTab("design");
+      setInspectorTab('design');
       toast.success(`Added ${getSectionLabel(type)}.`);
     },
     [disabled, pushHistory],
@@ -324,8 +339,8 @@ export function FigmaEmailStudio({
   const handleUpdateSection = useCallback(
     (updated: BuilderSection) => {
       if (disabled) return;
-      setSections((prev) =>
-        prev.map((sec) => (sec.id === updated.id ? updated : sec)),
+      setSections(prev =>
+        prev.map(sec => (sec.id === updated.id ? updated : sec)),
       );
     },
     [disabled],
@@ -343,9 +358,9 @@ export function FigmaEmailStudio({
     (id: string) => {
       if (disabled) return;
       pushHistory();
-      setSections((prev) => {
-        const idx = prev.findIndex((s) => s.id === id);
-        const filtered = prev.filter((s) => s.id !== id);
+      setSections(prev => {
+        const idx = prev.findIndex(s => s.id === id);
+        const filtered = prev.filter(s => s.id !== id);
         if (selectedSectionId === id) {
           const fallback = filtered[Math.max(0, idx - 1)]?.id || null;
           setSelectedSectionId(fallback);
@@ -360,7 +375,7 @@ export function FigmaEmailStudio({
   const handleDuplicateSection = useCallback(
     (id: string) => {
       if (disabled) return;
-      const idx = sections.findIndex((s) => s.id === id);
+      const idx = sections.findIndex(s => s.id === id);
       const target = sections[idx];
       if (!target) return;
       pushHistory();
@@ -372,20 +387,20 @@ export function FigmaEmailStudio({
       next.splice(idx + 1, 0, clone);
       setSections(next);
       setSelectedSectionId(clone.id);
-      setInspectorTab("design");
+      setInspectorTab('design');
     },
     [disabled, pushHistory, sections],
   );
 
   const handleMoveSection = useCallback(
-    (id: string, direction: "up" | "down") => {
+    (id: string, direction: 'up' | 'down') => {
       if (disabled) return;
-      const idx = sections.findIndex((s) => s.id === id);
+      const idx = sections.findIndex(s => s.id === id);
       if (idx === -1) return;
-      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
       if (targetIdx < 0 || targetIdx >= sections.length) return;
       pushHistory();
-      setSections((prev) => arrayMove(prev, idx, targetIdx));
+      setSections(prev => arrayMove(prev, idx, targetIdx));
     },
     [disabled, pushHistory, sections],
   );
@@ -409,7 +424,7 @@ export function FigmaEmailStudio({
       }
       setSelectedSectionId(freshSections[0]?.id || null);
       setFocusedField(null);
-      setViewMode("studio");
+      setViewMode('studio');
       toast.success(`Applied "${preset.name}". Use Undo anytime to revert.`);
     },
     [disabled, pushHistory, showEnvelopeFields, subject, previewText],
@@ -418,8 +433,8 @@ export function FigmaEmailStudio({
   const handleSave = useCallback(async (): Promise<boolean> => {
     if (disabled || isSaving) return false;
     if (showEnvelopeFields && !subject.trim()) {
-      toast.error("Subject line is required before saving.");
-      setInspectorTab("canvas");
+      toast.error('Subject line is required before saving.');
+      setInspectorTab('canvas');
       return false;
     }
 
@@ -434,13 +449,13 @@ export function FigmaEmailStudio({
       });
       if (res.success) {
         setSavedBaselineJson(currentDocJson);
-        toast.success("Saved changes to email template.");
+        toast.success('Saved changes to email template.');
         return true;
       }
-      toast.error(res.error || "Failed to save changes.");
+      toast.error(res.error || 'Failed to save changes.');
       return false;
     } catch {
-      toast.error("Unexpected error while saving.");
+      toast.error('Unexpected error while saving.');
       return false;
     } finally {
       setIsSaving(false);
@@ -466,7 +481,7 @@ export function FigmaEmailStudio({
     setSubject(initialSnapshot.subject);
     setPreviewText(initialSnapshot.previewText);
     setSelectedSectionId(initialSnapshot.sections[0]?.id || null);
-    toast.success("Reverted to last saved version.");
+    toast.success('Reverted to last saved version.');
   };
 
   // Global Figma-style keyboard shortcuts
@@ -476,18 +491,18 @@ export function FigmaEmailStudio({
       const target = e.target as HTMLElement | null;
       const isTypingTarget =
         target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable);
 
-      if (isMod && e.key.toLowerCase() === "s") {
+      if (isMod && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void handleSave();
         return;
       }
 
-      if (isMod && e.key.toLowerCase() === "z" && !e.shiftKey) {
+      if (isMod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         if (!isTypingTarget) {
           e.preventDefault();
           handleUndo();
@@ -496,8 +511,8 @@ export function FigmaEmailStudio({
       }
 
       if (
-        (isMod && e.shiftKey && e.key.toLowerCase() === "z") ||
-        (isMod && e.key.toLowerCase() === "y")
+        (isMod && e.shiftKey && e.key.toLowerCase() === 'z') ||
+        (isMod && e.key.toLowerCase() === 'y')
       ) {
         if (!isTypingTarget) {
           e.preventDefault();
@@ -506,30 +521,35 @@ export function FigmaEmailStudio({
         return;
       }
 
-      if (isMod && e.key.toLowerCase() === "d" && selectedSectionId && !isTypingTarget) {
+      if (
+        isMod &&
+        e.key.toLowerCase() === 'd' &&
+        selectedSectionId &&
+        !isTypingTarget
+      ) {
         e.preventDefault();
         handleDuplicateSection(selectedSectionId);
         return;
       }
 
       if (
-        (e.key === "Delete" || e.key === "Backspace") &&
+        (e.key === 'Delete' || e.key === 'Backspace') &&
         selectedSectionId &&
         !isTypingTarget &&
-        viewMode === "studio"
+        viewMode === 'studio'
       ) {
         e.preventDefault();
         handleDeleteSection(selectedSectionId);
         return;
       }
 
-      if (e.key === "Escape" && !isTypingTarget) {
+      if (e.key === 'Escape' && !isTypingTarget) {
         setFocusedField(null);
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     handleSave,
     handleUndo,
@@ -544,8 +564,8 @@ export function FigmaEmailStudio({
   const handleDragStart = (event: DragStartEvent) => {
     const id = String(event.active.id);
     setActiveDragId(id);
-    if (id.startsWith("lib-")) {
-      setActiveLibraryType(id.replace("lib-", "") as SectionType);
+    if (id.startsWith('lib-')) {
+      setActiveLibraryType(id.replace('lib-', '') as SectionType);
     } else {
       setActiveLibraryType(null);
     }
@@ -560,27 +580,27 @@ export function FigmaEmailStudio({
     const activeId = String(active.id);
     const overId = String(over.id);
 
-    if (activeId.startsWith("lib-")) {
-      const type = activeId.replace("lib-", "") as SectionType;
-      const overIdx = sections.findIndex((s) => s.id === overId);
+    if (activeId.startsWith('lib-')) {
+      const type = activeId.replace('lib-', '') as SectionType;
+      const overIdx = sections.findIndex(s => s.id === overId);
       handleAddSection(type, overIdx >= 0 ? overIdx + 1 : undefined);
       return;
     }
 
     if (activeId !== overId) {
-      const oldIdx = sections.findIndex((s) => s.id === activeId);
-      const newIdx = sections.findIndex((s) => s.id === overId);
+      const oldIdx = sections.findIndex(s => s.id === activeId);
+      const newIdx = sections.findIndex(s => s.id === overId);
       if (oldIdx !== -1 && newIdx !== -1) {
         pushHistory();
-        setSections((prev) => arrayMove(prev, oldIdx, newIdx));
+        setSections(prev => arrayMove(prev, oldIdx, newIdx));
       }
     }
   };
 
   const targetCanvasWidth =
-    deviceMode === "mobile"
+    deviceMode === 'mobile'
       ? 375
-      : deviceMode === "tablet"
+      : deviceMode === 'tablet'
         ? 480
         : settings.contentWidth || 600;
 
@@ -601,20 +621,20 @@ export function FigmaEmailStudio({
           </Link>
 
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-bold truncate max-w-[180px] sm:max-w-[240px]">
+            <span className="text-sm font-bold truncate max-w-45 sm:max-w-60">
               {title}
             </span>
             {statusBadge && (
               <Badge
                 variant="outline"
-                className={`text-[10px] uppercase shrink-0 ${statusBadge.className || ""}`}
+                className={`text-xs uppercase shrink-0 ${statusBadge.className || ''}`}
               >
                 {statusBadge.label}
               </Badge>
             )}
             {isDirty && !disabled && (
               <span
-                className="h-2 w-2 rounded-full bg-amber-500 shrink-0"
+                className="h-2 w-2 rounded-full bg-warning shrink-0"
                 title="Unsaved changes"
               />
             )}
@@ -650,11 +670,11 @@ export function FigmaEmailStudio({
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-0.5 rounded-lg border bg-muted/50 p-0.5">
             {[
-              { id: "studio", label: "Canvas", icon: PenTool },
-              { id: "preview", label: "Preview", icon: Eye },
-              { id: "html", label: "HTML", icon: FileCode },
-              { id: "text", label: "Text", icon: FileText },
-            ].map((mode) => {
+              { id: 'studio', label: 'Canvas', icon: PenTool },
+              { id: 'preview', label: 'Preview', icon: Eye },
+              { id: 'html', label: 'HTML', icon: FileCode },
+              { id: 'text', label: 'Text', icon: FileText },
+            ].map(mode => {
               const Icon = mode.icon;
               return (
                 <button
@@ -662,13 +682,13 @@ export function FigmaEmailStudio({
                   type="button"
                   onClick={() =>
                     setViewMode(
-                      mode.id as "studio" | "preview" | "html" | "text",
+                      mode.id as 'studio' | 'preview' | 'html' | 'text',
                     )
                   }
                   className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-all ${
                     viewMode === mode.id
-                      ? "bg-background text-foreground shadow-2xs font-semibold"
-                      : "text-muted-foreground hover:text-foreground"
+                      ? 'bg-background text-foreground shadow-2xs font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -678,15 +698,15 @@ export function FigmaEmailStudio({
             })}
           </div>
 
-          {(viewMode === "studio" || viewMode === "preview") && (
+          {(viewMode === 'studio' || viewMode === 'preview') && (
             <div className="hidden sm:flex items-center gap-0.5 rounded-lg border bg-muted/50 p-0.5">
               <button
                 type="button"
-                onClick={() => setDeviceMode("desktop")}
+                onClick={() => setDeviceMode('desktop')}
                 className={`p-1.5 rounded-md transition-colors ${
-                  deviceMode === "desktop"
-                    ? "bg-background shadow-2xs text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                  deviceMode === 'desktop'
+                    ? 'bg-background shadow-2xs text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Desktop viewport"
               >
@@ -694,11 +714,11 @@ export function FigmaEmailStudio({
               </button>
               <button
                 type="button"
-                onClick={() => setDeviceMode("tablet")}
+                onClick={() => setDeviceMode('tablet')}
                 className={`p-1.5 rounded-md transition-colors ${
-                  deviceMode === "tablet"
-                    ? "bg-background shadow-2xs text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                  deviceMode === 'tablet'
+                    ? 'bg-background shadow-2xs text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Tablet viewport (480px)"
               >
@@ -706,11 +726,11 @@ export function FigmaEmailStudio({
               </button>
               <button
                 type="button"
-                onClick={() => setDeviceMode("mobile")}
+                onClick={() => setDeviceMode('mobile')}
                 className={`p-1.5 rounded-md transition-colors ${
-                  deviceMode === "mobile"
-                    ? "bg-background shadow-2xs text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                  deviceMode === 'mobile'
+                    ? 'bg-background shadow-2xs text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
                 title="Mobile viewport (375px)"
               >
@@ -719,31 +739,35 @@ export function FigmaEmailStudio({
             </div>
           )}
 
-          {viewMode === "studio" && (
-            <select
-              value={zoomPercent}
-              onChange={(e) =>
-                setZoomPercent(Number(e.target.value) as 75 | 100 | 115)
-              }
-              className="hidden xl:block h-7 rounded-md border bg-background px-1.5 text-xs font-mono"
-              title="Canvas Zoom"
+          {viewMode === 'studio' && (
+            <Select
+              value={String(zoomPercent)}
+              onValueChange={val => setZoomPercent(Number(val) as 75 | 100 | 115)}
             >
-              <option value={75}>75%</option>
-              <option value={100}>100%</option>
-              <option value={115}>115%</option>
-            </select>
+              <SelectTrigger
+                className="hidden xl:flex h-7 w-[78px] px-2 text-xs font-mono tabular-nums"
+                aria-label="Canvas Zoom"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="75">75%</SelectItem>
+                <SelectItem value="100">100%</SelectItem>
+                <SelectItem value="115">115%</SelectItem>
+              </SelectContent>
+            </Select>
           )}
 
           <Button
             type="button"
-            variant={darkPreview ? "secondary" : "ghost"}
+            variant={darkPreview ? 'secondary' : 'ghost'}
             size="icon"
-            onClick={() => setDarkPreview((d) => !d)}
+            onClick={() => setDarkPreview(d => !d)}
             className="h-7 w-7"
             title="Toggle Dark Mode Inbox Simulation"
           >
             {darkPreview ? (
-              <Sun className="h-3.5 w-3.5 text-amber-500" />
+              <Sun className="h-3.5 w-3.5 text-warning-text" />
             ) : (
               <Moon className="h-3.5 w-3.5" />
             )}
@@ -754,13 +778,13 @@ export function FigmaEmailStudio({
         <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            onClick={() => setInspectorTab("audit")}
-            className={`hidden md:inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold ${
-              qualityReport.grade === "A"
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                : qualityReport.grade === "B"
-                  ? "border-blue-500/30 bg-blue-500/10 text-blue-700"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-700"
+            onClick={() => setInspectorTab('audit')}
+            className={`hidden md:inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold tabular-nums ${
+              qualityReport.grade === 'A'
+                ? 'border-success/25 bg-success-subtle text-success-text'
+                : qualityReport.grade === 'B'
+                  ? 'border-info/25 bg-info-subtle text-info-text'
+                  : 'border-warning/25 bg-warning-subtle text-warning-text'
             }`}
             title="View Deliverability Audit"
           >
@@ -808,7 +832,7 @@ export function FigmaEmailStudio({
             ) : (
               <>
                 <Save className="h-3.5 w-3.5" />
-                <span>{isDirty ? "Save Changes" : "Saved"}</span>
+                <span>{isDirty ? 'Save Changes' : 'Saved'}</span>
               </>
             )}
           </Button>
@@ -817,13 +841,13 @@ export function FigmaEmailStudio({
 
       {/* Optional Warning / Lock Bar */}
       {disabled && disabledReason && (
-        <div className="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+        <div className="bg-warning-subtle border-b border-warning/25 px-4 py-1.5 text-xs font-medium text-warning-text">
           {disabledReason}
         </div>
       )}
 
       {/* Quick Inline Envelope Bar */}
-      {showEnvelopeFields && viewMode === "studio" && (
+      {showEnvelopeFields && viewMode === 'studio' && (
         <div className="border-b bg-muted/20 px-4 py-2 flex flex-col sm:flex-row sm:items-center gap-3 text-xs shrink-0">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <span className="font-semibold text-muted-foreground shrink-0">
@@ -831,7 +855,7 @@ export function FigmaEmailStudio({
             </span>
             <Input
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={e => setSubject(e.target.value)}
               disabled={disabled}
               placeholder="Write a compelling subject line..."
               className="h-7 text-xs bg-background"
@@ -843,7 +867,7 @@ export function FigmaEmailStudio({
             </span>
             <Input
               value={previewText}
-              onChange={(e) => setPreviewText(e.target.value)}
+              onChange={e => setPreviewText(e.target.value)}
               disabled={disabled}
               placeholder="Optional inbox preview snippet..."
               className="h-7 text-xs bg-background"
@@ -863,16 +887,16 @@ export function FigmaEmailStudio({
       >
         <div className="flex-1 flex overflow-hidden">
           {/* Left Panel: Blocks / Layers / Presets */}
-          {viewMode === "studio" && (
+          {viewMode === 'studio' && (
             <LeftStudioSidebar
               sections={sections}
               selectedSectionId={selectedSectionId}
               disabled={disabled}
-              onAddSection={(type) => handleAddSection(type)}
-              onSelectSection={(id) => {
+              onAddSection={type => handleAddSection(type)}
+              onSelectSection={id => {
                 setSelectedSectionId(id);
                 setFocusedField(null);
-                setInspectorTab("design");
+                setInspectorTab('design');
               }}
               onDeleteSection={handleDeleteSection}
               onDuplicateSection={handleDuplicateSection}
@@ -884,24 +908,24 @@ export function FigmaEmailStudio({
           {/* Center Viewport */}
           <main
             onClick={() => {
-              if (viewMode === "studio") {
+              if (viewMode === 'studio') {
                 setFocusedField(null);
               }
             }}
             style={
-              viewMode === "studio"
+              viewMode === 'studio'
                 ? {
-                    backgroundColor: darkPreview ? "#09090b" : "#eef2f6",
+                    backgroundColor: darkPreview ? '#09090b' : '#eef2f6',
                     backgroundImage: darkPreview
-                      ? "radial-gradient(#27272a 1px, transparent 1px)"
-                      : "radial-gradient(#cbd5e1 1px, transparent 1px)",
-                    backgroundSize: "18px 18px",
+                      ? 'radial-gradient(#27272a 1px, transparent 1px)'
+                      : 'radial-gradient(#cbd5e1 1px, transparent 1px)',
+                    backgroundSize: '18px 18px',
                   }
                 : undefined
             }
             className="flex-1 overflow-auto relative flex flex-col items-center"
           >
-            {viewMode === "studio" && (
+            {viewMode === 'studio' && (
               <StudioCanvasDropZone
                 sections={sections}
                 settings={settings}
@@ -914,21 +938,21 @@ export function FigmaEmailStudio({
                 onSelect={(id, field) => {
                   setSelectedSectionId(id);
                   setFocusedField(field || null);
-                  setInspectorTab("design");
+                  setInspectorTab('design');
                 }}
                 onUpdate={handleUpdateSection}
                 onDelete={handleDeleteSection}
                 onDuplicate={handleDuplicateSection}
                 onMove={handleMoveSection}
                 onInsertAfter={(idx, type) => handleAddSection(type, idx + 1)}
-                onAddFirst={(type) => handleAddSection(type, 0)}
+                onAddFirst={type => handleAddSection(type, 0)}
               />
             )}
 
-            {viewMode === "preview" && (
+            {viewMode === 'preview' && (
               <div
                 className={`w-full h-full flex flex-col items-center p-6 overflow-auto ${
-                  darkPreview ? "bg-zinc-950" : "bg-slate-100"
+                  darkPreview ? 'bg-zinc-950' : 'bg-muted/40'
                 }`}
               >
                 <div
@@ -937,10 +961,10 @@ export function FigmaEmailStudio({
                 >
                   <div className="px-4 py-3 border-b bg-slate-50 text-xs flex flex-col gap-0.5">
                     <div className="font-bold text-slate-900 truncate">
-                      {subject || "(No subject)"}
+                      {subject || '(No subject)'}
                     </div>
                     <div className="text-slate-500 truncate">
-                      {previewText || "No preview text set"}
+                      {previewText || 'No preview text set'}
                     </div>
                   </div>
                   <iframe
@@ -948,8 +972,10 @@ export function FigmaEmailStudio({
                     title="Live Email Preview"
                     className="w-full border-0"
                     style={{
-                      minHeight: "640px",
-                      filter: darkPreview ? "invert(0.92) hue-rotate(180deg)" : undefined,
+                      minHeight: '640px',
+                      filter: darkPreview
+                        ? 'invert(0.92) hue-rotate(180deg)'
+                        : undefined,
                     }}
                     sandbox="allow-same-origin"
                   />
@@ -957,13 +983,13 @@ export function FigmaEmailStudio({
               </div>
             )}
 
-            {(viewMode === "html" || viewMode === "text") && (
+            {(viewMode === 'html' || viewMode === 'text') && (
               <div className="w-full h-full p-5 bg-slate-950 text-slate-100 flex flex-col gap-3">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                   <div className="text-xs font-mono text-slate-300">
-                    {viewMode === "html"
+                    {viewMode === 'html'
                       ? `Compiled Responsive HTML (${qualityReport.htmlSizeKb} KB)`
-                      : "Auto-Generated MIME Plain-Text Fallback"}
+                      : 'Auto-Generated MIME Plain-Text Fallback'}
                   </div>
                   <Button
                     type="button"
@@ -971,10 +997,10 @@ export function FigmaEmailStudio({
                     variant="secondary"
                     onClick={async () => {
                       await navigator.clipboard.writeText(
-                        viewMode === "html" ? generatedHtml : generatedText,
+                        viewMode === 'html' ? generatedHtml : generatedText,
                       );
                       setHasCopiedCode(true);
-                      toast.success("Copied to clipboard.");
+                      toast.success('Copied to clipboard.');
                       setTimeout(() => setHasCopiedCode(false), 1800);
                     }}
                     className="h-7 text-xs gap-1.5"
@@ -993,14 +1019,14 @@ export function FigmaEmailStudio({
                   </Button>
                 </div>
                 <pre className="flex-1 overflow-auto text-xs font-mono leading-relaxed whitespace-pre-wrap select-all">
-                  {viewMode === "html" ? generatedHtml : generatedText}
+                  {viewMode === 'html' ? generatedHtml : generatedText}
                 </pre>
               </div>
             )}
           </main>
 
           {/* Right Panel: Inspector / Canvas Theme / Deliverability Audit */}
-          {viewMode === "studio" && (
+          {viewMode === 'studio' && (
             <BlockInspectorPanel
               activeTab={inspectorTab}
               onTabChange={setInspectorTab}
@@ -1028,7 +1054,7 @@ export function FigmaEmailStudio({
               <span>
                 {activeLibraryType
                   ? `Insert ${getSectionLabel(activeLibraryType)}`
-                  : "Reordering block"}
+                  : 'Reordering block'}
               </span>
             </div>
           )}
@@ -1040,13 +1066,13 @@ export function FigmaEmailStudio({
         <TestEmailDialog
           open={testDialogOpen}
           onOpenChange={setTestDialogOpen}
-          onSendTest={async (email) => {
+          onSendTest={async email => {
             if (saveBeforeTest && isDirty && !disabled) {
               const saved = await handleSave();
               if (!saved) {
                 return {
                   success: false,
-                  error: "Save changes failed before sending test email.",
+                  error: 'Save changes failed before sending test email.',
                 };
               }
             }
@@ -1096,12 +1122,12 @@ function StudioCanvasDropZone({
   onUpdate: (updated: BuilderSection) => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
-  onMove: (id: string, direction: "up" | "down") => void;
+  onMove: (id: string, direction: 'up' | 'down') => void;
   onInsertAfter: (index: number, type: SectionType) => void;
   onAddFirst: (type: SectionType) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
-    id: "studio-canvas-dropzone",
+    id: 'studio-canvas-dropzone',
   });
 
   const fontStack = resolveBuilderFontStack(settings.fontFamily);
@@ -1115,26 +1141,26 @@ function StudioCanvasDropZone({
       <div
         style={{
           width: `${widthPx}px`,
-          maxWidth: "100%",
+          maxWidth: '100%',
           transform: `scale(${scale})`,
-          transformOrigin: "top center",
+          transformOrigin: 'top center',
           fontFamily: fontStack,
-          backgroundColor: settings.contentBackgroundColor || "#ffffff",
+          backgroundColor: settings.contentBackgroundColor || '#ffffff',
           borderRadius: `${settings.borderRadius ?? 12}px`,
-          borderColor: settings.borderColor || "#e2e8f0",
-          filter: darkPreview ? "invert(0.92) hue-rotate(180deg)" : undefined,
+          borderColor: settings.borderColor || '#e2e8f0',
+          filter: darkPreview ? 'invert(0.92) hue-rotate(180deg)' : undefined,
         }}
         className={`relative border shadow-xl transition-all duration-150 ${
-          isOver ? "ring-2 ring-primary ring-offset-4" : ""
+          isOver ? 'ring-2 ring-primary ring-offset-4' : ''
         }`}
       >
-        <div className="mb-1.5 -mt-6 flex items-center justify-between text-[10px] font-mono text-slate-500">
+        <div className="mb-1.5 -mt-6 flex items-center justify-between text-xs font-mono text-muted-foreground tabular-nums">
           <span>Email Frame · {widthPx}px</span>
           <span>Click any text to edit inline</span>
         </div>
 
         <SortableContext
-          items={sections.map((s) => s.id)}
+          items={sections.map(s => s.id)}
           strategy={verticalListSortingStrategy}
         >
           {sections.length === 0 ? (
@@ -1146,7 +1172,7 @@ function StudioCanvasDropZone({
                 Drag blocks from the left sidebar or start with a quick block:
               </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {EMAIL_SECTION_CATALOG.slice(0, 6).map((item) => (
+                {EMAIL_SECTION_CATALOG.slice(0, 6).map(item => (
                   <Button
                     key={item.type}
                     type="button"
@@ -1179,13 +1205,13 @@ function StudioCanvasDropZone({
                     sec.id === selectedSectionId ? focusedField : null
                   }
                   disabled={disabled}
-                  onSelect={(field) => onSelect(sec.id, field)}
+                  onSelect={field => onSelect(sec.id, field)}
                   onUpdate={onUpdate}
                   onDelete={() => onDelete(sec.id)}
                   onDuplicate={() => onDuplicate(sec.id)}
-                  onMoveUp={() => onMove(sec.id, "up")}
-                  onMoveDown={() => onMove(sec.id, "down")}
-                  onInsertAfter={(type) => onInsertAfter(idx, type)}
+                  onMoveUp={() => onMove(sec.id, 'up')}
+                  onMoveDown={() => onMove(sec.id, 'down')}
+                  onInsertAfter={type => onInsertAfter(idx, type)}
                 />
               ))}
             </div>

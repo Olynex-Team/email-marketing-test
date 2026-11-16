@@ -16,6 +16,14 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import { Textarea } from "@repo/ui/components/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import {
   Card,
   CardContent,
@@ -235,9 +243,9 @@ export function CampaignWizard({
                   {step.label}
                 </span>
                 <span
-                  className={`text-[10px] truncate ${
+                  className={`text-xs truncate ${
                     isActive
-                      ? "text-primary-foreground/80"
+                      ? "text-primary-foreground/85"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -277,15 +285,15 @@ export function CampaignWizard({
                     if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                   }}
                   placeholder="e.g. Q3 Customer Newsletter"
-                  className={`h-9 text-base ${errors.name ? "border-destructive" : ""}`}
+                  className={`h-9 text-sm ${errors.name ? "border-destructive" : ""}`}
                   disabled={isSaving}
                 />
                 {errors.name && (
-                  <p className="text-[11px] font-medium text-destructive">
+                  <p className="text-xs font-medium text-destructive">
                     {errors.name}
                   </p>
                 )}
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Internal campaign name used across reports and subscriber
                   activity logs.
                 </p>
@@ -298,7 +306,7 @@ export function CampaignWizard({
                     (optional)
                   </span>
                 </Label>
-                <textarea
+                <Textarea
                   id="wiz-desc"
                   value={description}
                   onChange={(e) => {
@@ -310,16 +318,14 @@ export function CampaignWizard({
                   placeholder="Notes about the goals, target group, or promo codes for this broadcast..."
                   rows={4}
                   disabled={isSaving}
-                  className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                    errors.description ? "border-destructive" : "border-input"
-                  }`}
+                  className={`resize-none ${errors.description ? "border-destructive" : ""}`}
                 />
                 {errors.description && (
-                  <p className="text-[11px] font-medium text-destructive">
+                  <p className="text-xs font-medium text-destructive">
                     {errors.description}
                   </p>
                 )}
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground tabular-nums">
                   {description.length}/500 characters
                 </p>
               </div>
@@ -331,25 +337,31 @@ export function CampaignWizard({
                     (optional)
                   </span>
                 </Label>
-                <select
-                  id="wiz-sender"
-                  value={senderIdentityId}
-                  onChange={(e) => handleSenderIdentityChange(e.target.value)}
+                <Select
+                  value={senderIdentityId || "__default__"}
+                  onValueChange={(value) =>
+                    handleSenderIdentityChange(
+                      value === "__default__" ? "" : value,
+                    )
+                  }
                   disabled={isSaving || isUpdatingSender}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
                 >
-                  <option value="">
-                    Use Default Workspace Sender
-                  </option>
-                  {senderIdentities.map((sender) => (
-                    <option key={sender.id} value={sender.id}>
-                      {sender.name} &lt;{sender.email}&gt; (
-                      {sender.status})
-                      {sender.isDefault ? " - Default" : ""}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-muted-foreground">
+                  <SelectTrigger id="wiz-sender" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__default__">
+                      Use Default Workspace Sender
+                    </SelectItem>
+                    {senderIdentities.map((sender) => (
+                      <SelectItem key={sender.id} value={sender.id}>
+                        {sender.name} &lt;{sender.email}&gt; ({sender.status})
+                        {sender.isDefault ? " - Default" : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
                   Choose a verified From address for this campaign, or leave on
                   the workspace default sender.
                 </p>

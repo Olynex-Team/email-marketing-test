@@ -2,19 +2,21 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 
 export default function ContactsLoading() {
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Contacts</h1>
-        <p className="text-muted-foreground">
-          Manage your email marketing audience.
-        </p>
+    <div className="mx-auto flex w-full max-w-[1380px] flex-col gap-6 pb-8">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="h-4 w-72" />
       </div>
-      <div className="space-y-4 mt-4">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-10 w-64" />
-          <Skeleton className="h-10 w-32" />
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Skeleton className="h-9 w-64" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-28" />
+            <Skeleton className="h-9 w-32" />
+          </div>
         </div>
-        <Skeleton className="h-[400px] w-full rounded-md" />
+        <Skeleton className="h-[420px] w-full rounded-xl" />
       </div>
     </div>
   );

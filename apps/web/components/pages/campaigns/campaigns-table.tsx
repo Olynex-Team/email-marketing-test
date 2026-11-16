@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
@@ -21,6 +21,13 @@ import {
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,10 +52,8 @@ import {
   archiveCampaign,
 } from "../../../lib/actions/campaigns";
 import { CampaignDialog } from "./campaign-dialog";
-import {
-  CAMPAIGN_STATUS_COLORS,
-  CAMPAIGN_STATUS_LABELS,
-} from "../../../app/(dashboard)/campaigns/utils";
+import { StatusBadge } from "../../ui/StatusBadge";
+import { CAMPAIGN_STATUS_LABELS } from "../../../app/(dashboard)/campaigns/utils";
 import type {
   Campaign,
   CampaignsResponse,
@@ -88,12 +93,19 @@ export function CampaignsTable({
   const [status, setStatus] = useState(initialStatus);
 
   // Dialog & Action states
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const actionParam = searchParams.get("action");
+  const [isCreateOpen, setIsCreateOpen] = useState(actionParam === "new");
   const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
   const [deletingCampaign, setDeletingCampaign] = useState<Campaign | null>(
     null,
   );
   const [isActionLoading, setIsActionLoading] = useState(false);
+
+  useEffect(() => {
+    if (actionParam === "new") {
+      setIsCreateOpen(true);
+    }
+  }, [actionParam]);
 
   const { data: campaigns, meta } = initialData;
 
@@ -192,32 +204,39 @@ export function CampaignsTable({
             onSubmit={handleSearchSubmit}
             className="relative flex-1 min-w-[220px] max-w-sm"
           >
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Search campaigns..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-9 text-base"
+              className="pl-9 h-9 text-sm"
             />
           </form>
 
           {/* Status Filter */}
-          <select
-            value={status}
-            onChange={(e) => {
-              const val = e.target.value;
-              setStatus(val);
-              updateFilters(search, val, 1);
+          <Select
+            value={status || "ALL"}
+            onValueChange={(val) => {
+              const next = val === "ALL" ? "" : val;
+              setStatus(next);
+              updateFilters(search, next, 1);
             }}
-            className="h-9 px-3 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-1 focus:ring-ring"
           >
-            {STATUS_FILTER_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-[165px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_FILTER_OPTIONS.map((opt) => (
+                <SelectItem
+                  key={opt.value || "ALL"}
+                  value={opt.value || "ALL"}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {hasActiveFilters && (
             <Button
@@ -319,7 +338,7 @@ export function CampaignsTable({
                             {camp.description}
                           </p>
                         ) : (
-                          <span className="text-[11px] text-muted-foreground/70 italic mt-0.5">
+                          <span className="text-xs text-muted-foreground/80 italic mt-0.5">
                             No description
                           </span>
                         )}
@@ -328,11 +347,10 @@ export function CampaignsTable({
 
                     {/* Status */}
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${CAMPAIGN_STATUS_COLORS[camp.status] || ""}`}
-                      >
-                        {CAMPAIGN_STATUS_LABELS[camp.status] || camp.status}
-                      </span>
+                      <StatusBadge
+                        status={camp.status}
+                        label={CAMPAIGN_STATUS_LABELS[camp.status] || camp.status}
+                      />
                     </td>
 
                     {/* Audience (Phase A representation) */}
@@ -344,9 +362,9 @@ export function CampaignsTable({
                     </td>
 
                     {/* Scheduled / Sent Date */}
-                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-muted-foreground">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-muted-foreground tabular-nums">
                       {camp.sentAt ? (
-                        <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <div className="flex items-center gap-1.5 text-success-text font-medium">
                           <Clock className="h-3.5 w-3.5" />
                           <span>
                             Sent on{" "}
@@ -360,7 +378,7 @@ export function CampaignsTable({
                           </span>
                         </div>
                       ) : camp.scheduledAt ? (
-                        <div className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-medium">
+                        <div className="flex items-center gap-1.5 text-info-text font-medium">
                           <Calendar className="h-3.5 w-3.5" />
                           <span>
                             {new Date(camp.scheduledAt).toLocaleDateString(

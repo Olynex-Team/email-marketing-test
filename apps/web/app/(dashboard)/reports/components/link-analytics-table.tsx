@@ -3,6 +3,7 @@ import {
   Card,
   CardHeader,
   CardTitle,
+  CardAction,
   CardContent,
 } from "@repo/ui/components/card";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@repo/ui/components/table";
 import { ExternalLink, MousePointerClick } from "lucide-react";
 import type { LinkAnalyticsResponse } from "@repo/validation";
+import { EmptyState } from "../../../../components/ui/EmptyState";
 
 interface LinkAnalyticsTableProps {
   data: LinkAnalyticsResponse | null;
@@ -27,40 +29,49 @@ export function LinkAnalyticsTable({
 }: LinkAnalyticsTableProps) {
   if (!data || data.items.length === 0) {
     return (
-      <Card className="border-border/60 bg-card/50">
-        <CardHeader>
-          <CardTitle className="text-base font-semibold">{title}</CardTitle>
+      <Card>
+        <CardHeader className="border-b">
+          <CardTitle>{title}</CardTitle>
         </CardHeader>
-        <CardContent className="flex h-32 items-center justify-center text-base text-muted-foreground">
-          No link clicks have been recorded for this campaign yet.
+        <CardContent>
+          <EmptyState
+            compact
+            icon={MousePointerClick}
+            title="No link clicks recorded"
+            description="Tracked URLs in your email body will display click volume and unique rates here once engagement begins."
+          />
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="border-border/60 bg-card/50 shadow-sm backdrop-blur-sm">
-      <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <CardTitle className="text-base font-semibold">{title}</CardTitle>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1.5 font-medium">
-            <MousePointerClick className="h-3.5 w-3.5 text-primary" />
-            <span>
-              Total Clicks:{" "}
-              <strong className="text-foreground">{data.totalClicks}</strong>
-            </span>
-          </div>
-          <div>
+    <Card>
+      <CardHeader className="border-b">
+        <CardTitle>{title}</CardTitle>
+        <CardAction>
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+            <div className="flex items-center gap-1.5 font-medium">
+              <MousePointerClick className="h-3.5 w-3.5 text-primary" />
+              <span>
+                Total Clicks:{" "}
+                <strong className="text-foreground">
+                  {data.totalClicks.toLocaleString()}
+                </strong>
+              </span>
+            </div>
             <span>
               Unique Clicks:{" "}
-              <strong className="text-foreground">{data.uniqueClicks}</strong>
+              <strong className="text-foreground">
+                {data.uniqueClicks.toLocaleString()}
+              </strong>
             </span>
           </div>
-        </div>
+        </CardAction>
       </CardHeader>
 
       <CardContent>
-        <div className="rounded-md border border-border/60 overflow-hidden">
+        <div className="overflow-hidden rounded-lg border border-border">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -72,11 +83,8 @@ export function LinkAnalyticsTable({
             </TableHeader>
             <TableBody>
               {data.items.map((item, idx) => (
-                <TableRow
-                  key={item.url || idx}
-                  className="hover:bg-muted/40 transition-colors"
-                >
-                  <TableCell className="font-mono text-sm max-w-md truncate">
+                <TableRow key={item.url || idx}>
+                  <TableCell className="max-w-md truncate font-mono text-xs">
                     <a
                       href={item.url}
                       target="_blank"
@@ -87,13 +95,13 @@ export function LinkAnalyticsTable({
                       <ExternalLink className="h-3 w-3 shrink-0" />
                     </a>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">
+                  <TableCell className="text-right font-semibold text-foreground tabular-nums">
                     {item.totalClicks.toLocaleString()}
                   </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
+                  <TableCell className="text-right text-muted-foreground tabular-nums">
                     {item.uniqueClicks.toLocaleString()}
                   </TableCell>
-                  <TableCell className="text-right font-medium text-emerald-600 dark:text-emerald-400">
+                  <TableCell className="text-right font-medium text-success-text tabular-nums">
                     {item.clickThroughRate}%
                   </TableCell>
                 </TableRow>

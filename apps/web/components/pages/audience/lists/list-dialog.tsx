@@ -13,6 +13,14 @@ import {
   DialogFooter,
 } from "@repo/ui/components/dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
+import { Textarea } from "@repo/ui/components/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { createList, updateList } from "../../../../lib/actions/lists";
 import type { ListT } from "../../../../types/lists";
 
@@ -122,7 +130,7 @@ export function ListDialog({
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-name" className="text-base font-medium">
+            <Label htmlFor="list-name" className="text-sm font-medium">
               Name <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -137,10 +145,10 @@ export function ListDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-description" className="text-base font-medium">
+            <Label htmlFor="list-description" className="text-sm font-medium">
               Description (Optional)
             </Label>
-            <textarea
+            <Textarea
               id="list-description"
               rows={3}
               placeholder="Describe the purpose of this list..."
@@ -148,26 +156,28 @@ export function ListDialog({
               onChange={(e) => setDescription(e.target.value)}
               disabled={loading}
               maxLength={500}
-              className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="list-status" className="text-base font-medium">
+            <Label htmlFor="list-status" className="text-sm font-medium">
               Status
             </Label>
-            <select
-              id="list-status"
+            <Select
               value={status}
-              onChange={(e) =>
-                setStatus(e.target.value as "ACTIVE" | "ARCHIVED")
+              onValueChange={(value) =>
+                setStatus(value as "ACTIVE" | "ARCHIVED")
               }
               disabled={loading}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <option value="ACTIVE">Active</option>
-              <option value="ARCHIVED">Archived</option>
-            </select>
+              <SelectTrigger id="list-status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">Active</SelectItem>
+                <SelectItem value="ARCHIVED">Archived</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <DialogFooter className="mt-2">

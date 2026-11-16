@@ -10,8 +10,16 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { createSenderIdentity } from "../../../../lib/actions/sender-identities";
 import { getEmailProviders } from "../../../../lib/actions/email-providers";
 import type { EmailProviderT } from "../../../../types/email-providers";
@@ -176,33 +184,36 @@ export function CreateSenderDialog({
           <div className="space-y-1.5">
             <Label htmlFor="provider">Email Provider Transport</Label>
             {loadingProviders ? (
-              <div className="flex items-center gap-2 p-2 border rounded-md text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 p-2 border border-border rounded-md text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading active
                 providers...
               </div>
             ) : providers.length === 0 ? (
-              <div className="p-3 border rounded-md bg-amber-500/10 border-amber-500/20 text-sm text-amber-700 dark:text-amber-300">
+              <div className="p-3 border rounded-md bg-warning-subtle border-warning/25 text-sm text-warning-text">
                 No active email providers found. Please configure an email
                 provider in Settings first.
               </div>
             ) : (
-              <select
-                id="provider"
-                className="w-full px-3 py-2 text-base border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
-                value={providerId}
-                onChange={(e) => setProviderId(e.target.value)}
+              <Select
+                value={providerId || undefined}
+                onValueChange={setProviderId}
                 required
               >
-                {providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
-                    {p.isDefault ? " - Default" : ""})
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="provider">
+                  <SelectValue placeholder="Select an email provider" />
+                </SelectTrigger>
+                <SelectContent>
+                  {providers.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} ({p.type === "AWS_SES" ? "AWS SES" : "SMTP"}
+                      {p.isDefault ? " - Default" : ""})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
             {selectedProvider?.type === "AWS_SES" && (
-              <div className="flex items-start gap-1.5 p-2 mt-1 rounded bg-blue-500/10 text-[11px] text-blue-700 dark:text-blue-300">
+              <div className="flex items-start gap-2 p-2.5 mt-1.5 rounded-md border border-info/25 bg-info-subtle text-xs text-info-text">
                 <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                 <span>
                   AWS SES will automatically trigger an identity verification
@@ -212,17 +223,21 @@ export function CreateSenderDialog({
             )}
           </div>
 
-          <div className="pt-2 border-t">
-            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input
-                type="checkbox"
+          <div className="pt-3 border-t border-border">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="create-sender-default"
                 checked={isDefault}
-                onChange={(e) => setIsDefault(e.target.checked)}
-                className="rounded border-input text-primary focus:ring-primary"
+                onCheckedChange={(checked) => setIsDefault(checked === true)}
               />
-              <span>Set as default sender identity for this account</span>
-            </label>
-            <p className="text-sm text-muted-foreground mt-1 ml-5">
+              <Label
+                htmlFor="create-sender-default"
+                className="text-sm font-medium cursor-pointer"
+              >
+                Set as default sender identity for this account
+              </Label>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1 ml-6">
               Automatically selected for new campaigns without an explicit
               sender.
             </p>

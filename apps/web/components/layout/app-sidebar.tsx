@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import {
   Mail,
   LayoutDashboard,
@@ -20,52 +19,65 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarRail,
-  useSidebar,
 } from "@repo/ui/components/sidebar";
 
-import { NavGroup } from "./nav-group";
+import { NavGroup, type NavSection } from "./nav-group";
 import { NavUser } from "./nav-user";
-
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import type { WorkspaceSummary } from "../../lib/actions/workspaces";
 
-const navigation = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+const navigationSections: NavSection[] = [
   {
-    name: "Audience",
-    icon: Users,
-    children: [
-      { name: "Contacts", href: "/audience/contacts" },
-      { name: "Lists", href: "/audience/lists" },
-      { name: "Segments", href: "/audience/segments" },
-      { name: "Tags", href: "/audience/tags" },
-      { name: "Suppressions", href: "/audience/suppressions" },
+    label: "Core",
+    items: [
+      { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { name: "Campaigns", href: "/campaigns", icon: Megaphone },
+      { name: "Automation", href: "/automation", icon: Workflow },
+      { name: "Templates", href: "/templates", icon: LayoutTemplate },
+      { name: "Reports", href: "/reports", icon: BarChart3 },
     ],
   },
-  { name: "Web Forms", href: "/forms", icon: FormInput },
-  { name: "Landing Pages", href: "/landing-pages", icon: Globe },
-  { name: "Campaigns", href: "/campaigns", icon: Megaphone },
   {
-    name: "Transactional",
-    icon: Mail,
-    children: [
-      { name: "History", href: "/transactional-history" },
+    label: "Audience & Capture",
+    items: [
+      {
+        name: "Audience",
+        icon: Users,
+        children: [
+          { name: "Contacts", href: "/audience/contacts" },
+          { name: "Lists", href: "/audience/lists" },
+          { name: "Segments", href: "/audience/segments" },
+          { name: "Tags", href: "/audience/tags" },
+          { name: "Suppressions", href: "/audience/suppressions" },
+        ],
+      },
+      { name: "Web Forms", href: "/forms", icon: FormInput },
+      { name: "Landing Pages", href: "/landing-pages", icon: Globe },
+      { name: "Transactional", href: "/transactional-history", icon: Mail },
     ],
   },
-  { name: "Templates", href: "/templates", icon: LayoutTemplate },
-  { name: "Automation", href: "/automation", icon: Workflow },
-  { name: "Reports", href: "/reports", icon: BarChart3 },
   {
-    name: "Settings",
-    icon: Settings,
-    children: [
-      { name: "Configuration", href: "/settings" },
-      { name: "Team & Members", href: "/settings/team" },
-      { name: "Billing & Plan", href: "/settings/billing" },
+    label: "Workspace",
+    items: [
+      {
+        name: "Settings",
+        icon: Settings,
+        children: [
+          {
+            name: "Configuration",
+            href: "/settings",
+            exactMatch: true,
+          },
+          { name: "Domains", href: "/settings/domains" },
+          { name: "Email Providers", href: "/settings/email-providers" },
+          { name: "Sender Identities", href: "/settings/sender-identities" },
+          { name: "API Keys", href: "/settings/api-keys" },
+          { name: "Webhooks", href: "/settings/webhooks" },
+          { name: "Team & Members", href: "/settings/team" },
+          { name: "Billing & Plan", href: "/settings/billing" },
+        ],
+      },
     ],
   },
 ];
@@ -80,8 +92,6 @@ export function AppSidebar({
   workspaces?: WorkspaceSummary[];
   activeWorkspaceId?: string;
 }) {
-  const { state } = useSidebar();
-
   return (
     <Sidebar variant="inset" collapsible="icon" {...props}>
       <SidebarHeader>
@@ -91,7 +101,13 @@ export function AppSidebar({
         />
       </SidebarHeader>
       <SidebarContent>
-        <NavGroup items={navigation} />
+        {navigationSections.map((section) => (
+          <NavGroup
+            key={section.label}
+            label={section.label}
+            items={section.items}
+          />
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

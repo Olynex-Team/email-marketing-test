@@ -235,7 +235,7 @@ export function TemplateDialog({
                         <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                           <span>Pre-Built Gallery</span>
                         </div>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Pick from 8 curated enterprise starter templates.
                         </p>
                       </div>
@@ -268,11 +268,11 @@ export function TemplateDialog({
                     <div>
                       <div className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                         <span>Visual Email Builder</span>
-                        <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.2 rounded font-normal">
+                        <span className="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded font-medium">
                           Recommended
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Design emails visually using customizable blocks (Hero,
                         Buttons, Text, Images).
                       </p>
@@ -304,7 +304,7 @@ export function TemplateDialog({
                       <div className="text-sm font-semibold text-foreground">
                         Custom HTML Source
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Write or paste raw HTML email code with inline CSS.
                       </p>
                     </div>
@@ -327,11 +327,11 @@ export function TemplateDialog({
                     if (errors.name) setErrors(p => ({ ...p, name: '' }));
                   }}
                   placeholder="e.g. Monthly Newsletter"
-                  className={`h-9 text-base ${errors.name ? 'border-destructive' : ''}`}
+                  className={`h-9 text-sm ${errors.name ? 'border-destructive' : ''}`}
                   disabled={isSubmitting}
                 />
                 {errors.name && (
-                  <p className="text-[11px] font-medium text-destructive">
+                  <p className="text-xs font-medium text-destructive-text">
                     {errors.name}
                   </p>
                 )}
@@ -349,11 +349,11 @@ export function TemplateDialog({
                     if (errors.subject) setErrors(p => ({ ...p, subject: '' }));
                   }}
                   placeholder="e.g. Welcome to our community!"
-                  className={`h-9 text-base ${errors.subject ? 'border-destructive' : ''}`}
+                  className={`h-9 text-sm ${errors.subject ? 'border-destructive' : ''}`}
                   disabled={isSubmitting}
                 />
                 {errors.subject && (
-                  <p className="text-[11px] font-medium text-destructive">
+                  <p className="text-xs font-medium text-destructive-text">
                     {errors.subject}
                   </p>
                 )}
@@ -377,15 +377,15 @@ export function TemplateDialog({
                     setErrors(p => ({ ...p, previewText: '' }));
                 }}
                 placeholder="A short teaser shown in email clients..."
-                className={`h-9 text-base ${errors.previewText ? 'border-destructive' : ''}`}
+                className={`h-9 text-sm ${errors.previewText ? 'border-destructive' : ''}`}
                 disabled={isSubmitting}
               />
               {errors.previewText && (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive-text">
                   {errors.previewText}
                 </p>
               )}
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {previewText.length}/200 characters
               </p>
             </div>
@@ -411,11 +411,11 @@ export function TemplateDialog({
                   }`}
                 />
                 {errors.content && (
-                  <p className="text-[11px] font-medium text-destructive">
+                  <p className="text-xs font-medium text-destructive-text">
                     {errors.content}
                   </p>
                 )}
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Paste full HTML email markup. You can use inline styles for
                   email client compatibility.
                 </p>

@@ -2,6 +2,7 @@ import React from "react";
 import { serverFetch } from "../../../../lib/api/server";
 import type { TagsResponseT } from "../../../../types/tags";
 import { TagsTable } from "../../../../components/pages/audience/tags/tags-table";
+import { PageHeader } from "../../../../components/ui/PageHeader";
 
 export const metadata = {
   title: "Tags | Olynex",
@@ -32,13 +33,10 @@ export default async function TagsPage({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Tags</h1>
-        <p className="text-muted-foreground">
-          Categorize and label contacts across your audience for targeted
-          segmenting and automation.
-        </p>
-      </div>
+      <PageHeader
+        title="Tags"
+        description="Categorize and label contacts across your audience for targeted segmenting and automation."
+      />
 
       <TagsTable
         tags={res.data || []}

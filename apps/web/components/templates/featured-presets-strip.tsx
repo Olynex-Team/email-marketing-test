@@ -70,7 +70,7 @@ export function FeaturedPresetsStrip() {
             <h2 className="text-sm font-semibold tracking-tight text-foreground">
               Modern Pre-Built Starter Library
             </h2>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary tabular-nums">
               {allPresets.length} Designs
             </span>
           </div>
@@ -116,12 +116,12 @@ export function FeaturedPresetsStrip() {
                   heightClassName="h-[155px]"
                 />
                 <div className="absolute top-2 left-2">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 text-slate-900 border shadow-xs">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/95 text-slate-900 border border-border shadow-xs">
                     {preset.badge}
                   </span>
                 </div>
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-slate-900 text-[11px] font-semibold shadow">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-slate-900 text-xs font-semibold shadow">
                     <Eye className="h-3 w-3" />
                     Preview
                   </span>
@@ -130,10 +130,10 @@ export function FeaturedPresetsStrip() {
 
               <div className="p-3 flex-1 flex flex-col justify-between gap-2.5">
                 <div>
-                  <h3 className="text-xs font-semibold text-foreground line-clamp-1">
+                  <h3 className="text-sm font-semibold text-foreground line-clamp-1">
                     {preset.name}
                   </h3>
-                  <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                  <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                     {preset.subject}
                   </p>
                 </div>
@@ -144,7 +144,7 @@ export function FeaturedPresetsStrip() {
                   variant="secondary"
                   disabled={isCreating}
                   onClick={() => handleQuickUse(preset)}
-                  className="w-full h-7 text-[11px] font-medium gap-1.5"
+                  className="w-full h-8 text-xs font-medium gap-1.5"
                 >
                   {isCreating ? (
                     <>

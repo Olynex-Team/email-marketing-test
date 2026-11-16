@@ -148,17 +148,17 @@ export function CampaignEventsTimeline({
                         <span className="font-semibold text-foreground">
                           {EVENT_TYPE_LABELS[event.type] || event.type}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted border text-muted-foreground">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-muted border text-muted-foreground">
                           {event.actorType === "USER" ? (
-                            <User className="h-2.5 w-2.5" />
+                            <User className="h-3 w-3" />
                           ) : (
-                            <Cpu className="h-2.5 w-2.5" />
+                            <Cpu className="h-3 w-3" />
                           )}
                           {actorLabel}
                         </span>
                       </div>
 
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground tabular-nums">
                         {new Date(event.createdAt).toLocaleString(undefined, {
                           month: "short",
                           day: "numeric",
@@ -172,7 +172,7 @@ export function CampaignEventsTimeline({
                     {/* Metadata rendering if present */}
                     {event.metadata &&
                       Object.keys(event.metadata).length > 0 && (
-                        <div className="p-2.5 rounded-md bg-muted/40 border text-[11px] text-muted-foreground font-mono space-y-0.5 mt-1">
+                        <div className="p-2.5 rounded-md bg-muted/40 border text-xs text-muted-foreground font-mono space-y-0.5 mt-1">
                           {Object.entries(event.metadata).map(([k, v]) => (
                             <div key={k} className="flex items-center gap-2">
                               <span className="text-foreground/70 font-semibold">

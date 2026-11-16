@@ -48,7 +48,7 @@ export function EmailThumbnailFrame({
         className={`w-full ${heightClassName} bg-muted/40 flex flex-col items-center justify-center gap-2 text-muted-foreground border-b`}
       >
         <Mail className="h-6 w-6 opacity-40" />
-        <span className="text-[11px] font-medium">No HTML preview</span>
+        <span className="text-xs font-medium">No HTML preview</span>
       </div>
     );
   }
@@ -56,7 +56,7 @@ export function EmailThumbnailFrame({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full ${heightClassName} overflow-hidden border-b bg-slate-100 select-none`}
+      className={`relative w-full ${heightClassName} overflow-hidden border-b border-border bg-muted/40 select-none`}
     >
       <iframe
         title={title}

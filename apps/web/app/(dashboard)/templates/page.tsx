@@ -1,4 +1,5 @@
 import React from "react";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import { serverFetch } from "../../../lib/api/server";
 import { FeaturedPresetsStrip } from "../../../components/templates";
 import { TemplatesTable } from "./components/templates-table";
@@ -43,14 +44,11 @@ export default async function TemplatesPage({
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Templates</h1>
-        <p className="text-muted-foreground text-base">
-          Design and store reusable email templates to use across your
-          campaigns.
-        </p>
-      </div>
+    <div className="flex flex-col gap-6 w-full pb-10">
+      <PageHeader
+        title="Templates"
+        description="Design and store reusable email templates to use across your campaigns."
+      />
 
       <FeaturedPresetsStrip />
 

@@ -61,7 +61,7 @@ export default async function BuilderPage({
   const activeVersion = landingPageData.versions?.[0];
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 overflow-hidden">
+    <div className="h-[calc(100vh-5.5rem)] flex flex-col rounded-xl border border-border bg-card overflow-hidden">
       <LandingPageBuilder
         landingPage={{
           id: landingPageData.id,

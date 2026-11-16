@@ -24,6 +24,13 @@ import {
 } from "@repo/ui/components/card";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { Badge } from "@repo/ui/components/badge";
 import { Separator } from "@repo/ui/components/separator";
@@ -537,35 +544,38 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
               </div>
               <div className="space-y-2 flex-1 w-full">
                 <Label htmlFor="timezone">Timezone</Label>
-                <select
-                  id="timezone"
+                <Select
                   value={scheduleTimezone}
-                  onChange={(e) => setScheduleTimezone(e.target.value)}
+                  onValueChange={setScheduleTimezone}
                   disabled={!isReadyForDelivery || isScheduling}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
                 >
-                  {Array.from(
-                    new Set([
-                      scheduleTimezone,
-                      "UTC",
-                      "America/New_York",
-                      "America/Chicago",
-                      "America/Denver",
-                      "America/Los_Angeles",
-                      "Europe/London",
-                      "Europe/Berlin",
-                      "Asia/Dubai",
-                      "Asia/Dhaka",
-                      "Asia/Singapore",
-                      "Asia/Tokyo",
-                      "Australia/Sydney",
-                    ]),
-                  ).map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="timezone" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from(
+                      new Set([
+                        scheduleTimezone,
+                        "UTC",
+                        "America/New_York",
+                        "America/Chicago",
+                        "America/Denver",
+                        "America/Los_Angeles",
+                        "Europe/London",
+                        "Europe/Berlin",
+                        "Asia/Dubai",
+                        "Asia/Dhaka",
+                        "Asia/Singapore",
+                        "Asia/Tokyo",
+                        "Australia/Sydney",
+                      ]),
+                    ).map((tz) => (
+                      <SelectItem key={tz} value={tz}>
+                        {tz}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Button
                 variant="secondary"

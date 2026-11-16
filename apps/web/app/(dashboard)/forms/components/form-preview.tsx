@@ -66,7 +66,7 @@ export function FormPreview({ name, description, fields }: FormPreviewProps) {
       </div>
 
       {/* Preview Container */}
-      <div className="flex justify-center items-center min-h-[360px] bg-slate-950/5 dark:bg-slate-900/30 rounded-xl p-6 border border-dashed transition-all duration-300">
+      <div className="flex justify-center items-center min-h-[360px] bg-muted/40 rounded-xl p-6 border border-dashed border-border transition-all duration-300">
         <div
           className={`transition-all duration-300 w-full ${
             deviceMode === "mobile" ? "max-w-[340px]" : "max-w-[480px]"
@@ -78,7 +78,7 @@ export function FormPreview({ name, description, fields }: FormPreviewProps) {
                 {name.trim() || "Newsletter Signup"}
               </CardTitle>
               {description ? (
-                <CardDescription className="text-base">
+                <CardDescription className="text-sm">
                   {description}
                 </CardDescription>
               ) : (

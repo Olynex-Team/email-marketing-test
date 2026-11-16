@@ -1,5 +1,6 @@
 import React from "react";
 import { SegmentsTable } from "../../../../components/pages/audience/segments/segments-table";
+import { PageHeader } from "../../../../components/ui/PageHeader";
 import { serverFetch } from "../../../../lib/api/server";
 import type { SegmentsResponseT } from "../../../../types/segments";
 
@@ -56,14 +57,10 @@ export default async function SegmentsPage({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {/* Page Header */}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Segments</h1>
-        <p className="text-muted-foreground text-base">
-          Create dynamic audiences based on contact attributes, list
-          memberships, and tags.
-        </p>
-      </div>
+      <PageHeader
+        title="Segments"
+        description="Create dynamic audiences based on contact attributes, list memberships, and tags."
+      />
 
       {/* Segments Data Table */}
       <SegmentsTable

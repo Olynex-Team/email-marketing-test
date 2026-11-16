@@ -12,14 +12,66 @@ import { Input } from "@repo/ui/components/input";
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
+  BreadcrumbSeparator,
 } from "@repo/ui/components/breadcrumb";
+
+const SEGMENT_LABELS: Record<string, string> = {
+  dashboard: "Dashboard",
+  audience: "Audience",
+  contacts: "Contacts",
+  lists: "Lists",
+  segments: "Segments",
+  tags: "Tags",
+  suppressions: "Suppressions",
+  import: "Import Contacts",
+  forms: "Web Forms",
+  "landing-pages": "Landing Pages",
+  campaigns: "Campaigns",
+  "transactional-history": "Transactional History",
+  templates: "Templates",
+  automation: "Automation",
+  reports: "Reports",
+  settings: "Settings",
+  domains: "Domains",
+  "email-providers": "Email Providers",
+  providers: "Email Providers",
+  "sender-identities": "Sender Identities",
+  identities: "Sender Identities",
+  "api-keys": "API Keys",
+  webhooks: "Webhooks",
+  team: "Team & Members",
+  billing: "Billing & Plan",
+  profile: "Profile",
+  wizard: "Campaign Wizard",
+  builder: "Visual Studio",
+  new: "New",
+  edit: "Edit",
+  preview: "Preview",
+};
+
+function formatSegment(segment: string): string {
+  if (SEGMENT_LABELS[segment]) {
+    return SEGMENT_LABELS[segment];
+  }
+  const looksLikeId =
+    /^[0-9a-f]{8,}$/i.test(segment) ||
+    /^c[a-z0-9]{12,}$/i.test(segment) ||
+    /^[0-9a-f]{8}-[0-9a-f-]{12,}$/i.test(segment);
+  if (looksLikeId) {
+    return "Details";
+  }
+  return segment
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (l) => l.toUpperCase());
+}
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearch = (e: React.FormEvent) => {
@@ -29,61 +81,92 @@ export function Header() {
     router.push(`/audience/contacts?search=${encodeURIComponent(q)}`);
   };
 
-  const pathSegments = (pathname || "").split("/").filter(Boolean);
-  const lastSegment = pathSegments[pathSegments.length - 1];
-  const title = lastSegment
-    ? lastSegment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())
-    : "Dashboard";
+  const segments = (pathname || "").split("/").filter(Boolean);
+  const crumbs =
+    segments.length === 0
+      ? [{ label: "Dashboard", href: "/dashboard", isNonClickable: false }]
+      : segments.map((seg, index) => ({
+          label: formatSegment(seg),
+          href: `/${segments.slice(0, index + 1).join("/")}`,
+          isNonClickable: seg === "audience",
+        }));
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 border-b bg-background px-4">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="-ml-1" />
-        <Separator orientation="vertical" className="mr-2 h-4" />
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/95 px-4 backdrop-blur-sm transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <SidebarTrigger className="-ml-1" aria-label="Toggle navigation sidebar" />
+        <Separator orientation="vertical" className="mr-1.5 h-4" />
         <Breadcrumb>
           <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbPage>{title}</BreadcrumbPage>
-            </BreadcrumbItem>
+            {crumbs.map((crumb, index) => {
+              const isLast = index === crumbs.length - 1;
+              return (
+                <React.Fragment key={crumb.href}>
+                  <BreadcrumbItem className="max-w-[180px] truncate">
+                    {isLast ? (
+                      <BreadcrumbPage className="truncate font-medium">
+                        {crumb.label}
+                      </BreadcrumbPage>
+                    ) : crumb.isNonClickable ? (
+                      <span className="truncate text-muted-foreground">
+                        {crumb.label}
+                      </span>
+                    ) : (
+                      <BreadcrumbLink asChild>
+                        <Link href={crumb.href} className="truncate">
+                          {crumb.label}
+                        </Link>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItem>
+                  {!isLast && <BreadcrumbSeparator />}
+                </React.Fragment>
+              );
+            })}
           </BreadcrumbList>
         </Breadcrumb>
       </div>
 
-      <div className="flex items-center gap-4">
-        <form onSubmit={handleSearch} className="hidden md:flex relative max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+      <div className="flex items-center gap-2">
+        <form
+          onSubmit={handleSearch}
+          className="relative hidden md:flex items-center"
+        >
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search contacts..."
+            aria-label="Search contacts"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-[200px] lg:w-[300px] pl-8 h-9 rounded-full bg-muted/50 border-transparent focus-visible:bg-background focus-visible:ring-1"
+            className="h-8.5 w-[200px] lg:w-[260px] rounded-md border-border bg-muted/40 pl-8 text-xs placeholder:text-muted-foreground focus-visible:bg-background"
           />
         </form>
 
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full h-9 w-9"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            <span className="sr-only">Toggle theme</span>
-          </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Toggle color theme"
+          onClick={() =>
+            setTheme(resolvedTheme === "dark" ? "light" : "dark")
+          }
+          title="Toggle color theme"
+        >
+          <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">Toggle color theme</span>
+        </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full h-9 w-9"
-            asChild
-          >
-            <Link href="/settings" title="Workspace Settings">
-              <Settings className="h-5 w-5" />
-            </Link>
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Workspace settings"
+          asChild
+        >
+          <Link href="/settings" title="Workspace Settings">
+            <Settings className="h-4 w-4" />
+          </Link>
+        </Button>
       </div>
     </header>
   );

@@ -69,7 +69,15 @@ import {
 import { Button } from '@repo/ui/components/button';
 import { Input } from '@repo/ui/components/input';
 import { Label } from '@repo/ui/components/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
 import { toast } from '@repo/ui/hooks/use-toast';
+import { StatusBadge } from '../../../../../../components/ui/StatusBadge';
 import {
   type BuilderSection,
   type BuilderContent,
@@ -130,15 +138,6 @@ type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 // ---------------------------------------------------------------------------
 // Block Catalog (Landing Page specific)
 // ---------------------------------------------------------------------------
-
-const LP_STATUS_COLORS: Record<string, string> = {
-  DRAFT:
-    'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
-  PUBLISHED:
-    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
-  ARCHIVED:
-    'bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
-};
 
 const SECTION_CATALOG: CatalogItem[] = [
   {
@@ -521,7 +520,7 @@ export function LandingPageBuilder({
     } finally {
       setIsPublishing(false);
     }
-  }, [isArchived, sections, settings, landingPage.id, router]);
+  }, [isArchived, sections, settings, seo, landingPage.id, router]);
 
   const handleArchive = useCallback(async () => {
     setIsArchiving(true);
@@ -638,14 +637,10 @@ export function LandingPageBuilder({
               <h1 className="text-base font-semibold text-foreground truncate max-w-45 sm:max-w-75">
                 {landingPage.name}
               </h1>
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${LP_STATUS_COLORS[landingPage.status] || ''}`}
-              >
-                {landingPage.status}
-              </span>
+              <StatusBadge status={landingPage.status} />
               {isDirty && !isArchived && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-warning-text bg-warning-subtle px-2 py-0.5 rounded-full border border-warning/25">
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                   Unsaved
                 </span>
               )}
@@ -805,8 +800,8 @@ export function LandingPageBuilder({
         )}
 
         {/* Slug Info Bar */}
-        <div className="h-8 border-b bg-muted/30 px-4 flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
-          <Globe className="h-3 w-3" />
+        <div className="h-8 border-b bg-muted/30 px-4 flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+          <Globe className="h-3.5 w-3.5" />
           <span>Public URL:</span>
           <code className="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground">
             /public/pages/{landingPage.slug}
@@ -825,7 +820,7 @@ export function LandingPageBuilder({
                       <Layers className="h-3.5 w-3.5 text-primary" />
                       Block Library
                     </div>
-                    <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono tabular-nums">
                       {filteredCatalog.length} blocks
                     </span>
                   </div>
@@ -856,7 +851,7 @@ export function LandingPageBuilder({
                         key={cat.id}
                         type="button"
                         onClick={() => setSelectedCategory(cat.id)}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                           selectedCategory === cat.id
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'
@@ -1009,7 +1004,7 @@ export function LandingPageBuilder({
                     <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
                       <Sliders className="h-8 w-8 text-muted-foreground/40 mb-2" />
                       <p className="text-sm font-medium">No Block Selected</p>
-                      <p className="text-[11px] mt-1">
+                      <p className="text-xs mt-1">
                         Click any block on the canvas to configure its
                         properties.
                       </p>
@@ -1022,7 +1017,7 @@ export function LandingPageBuilder({
 
           {/* PREVIEW VIEW */}
           {viewMode === 'preview' && (
-            <div className="flex-1 bg-slate-100 dark:bg-slate-950 p-6 flex flex-col items-center justify-start overflow-y-auto">
+            <div className="flex-1 bg-muted/50 p-6 flex flex-col items-center justify-start overflow-y-auto">
               <div
                 className="bg-white rounded-lg shadow-xl overflow-hidden transition-all duration-300 w-full"
                 style={{
@@ -1065,7 +1060,7 @@ export function LandingPageBuilder({
                 {activeDraggingSection.type} block
               </span>
             </div>
-            <span className="text-[10px] text-muted-foreground">Moving...</span>
+            <span className="text-xs text-muted-foreground">Moving...</span>
           </div>
         ) : null}
       </DragOverlay>
@@ -1110,7 +1105,7 @@ function LibraryDraggableItem({
           <span>{item.label}</span>
           <Plus className="h-3 w-3 text-muted-foreground group-hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-        <p className="text-[10px] text-muted-foreground line-clamp-2 mt-0.5">
+        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
           {item.description}
         </p>
       </div>
@@ -1154,14 +1149,14 @@ function CanvasDropArea({
   return (
     <main
       ref={setNodeRef}
-      className={`flex-1 bg-slate-100 dark:bg-slate-900/60 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-start transition-colors ${
+      className={`flex-1 bg-muted/40 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-start transition-colors ${
         isOver ? 'bg-primary/5 ring-2 ring-primary/20 ring-inset' : ''
       }`}
     >
       <div className="w-full max-w-180 flex flex-col gap-3">
         {sections.length > 0 && (
           <div className="flex items-center justify-between px-1 text-sm text-muted-foreground">
-            <span className="font-medium text-[11px]">
+            <span className="font-medium text-xs tabular-nums">
               {sections.length} {sections.length === 1 ? 'block' : 'blocks'} on
               canvas
             </span>
@@ -1170,9 +1165,9 @@ function CanvasDropArea({
               variant="ghost"
               size="sm"
               onClick={onToggleCollapseAll}
-              className="h-6 text-[11px] px-2 gap-1"
+              className="h-7 text-xs px-2 gap-1"
             >
-              <ChevronsUpDown className="h-3 w-3" />
+              <ChevronsUpDown className="h-3.5 w-3.5" />
               {collapsedSectionIds.size === sections.length
                 ? 'Expand All'
                 : 'Collapse All'}
@@ -1286,14 +1281,14 @@ function SortableSectionItem({
       ref={setNodeRef}
       style={style}
       onClick={onSelect}
-      className={`group relative bg-white dark:bg-card rounded-lg border transition-all cursor-pointer shadow-xs ${
+      className={`group relative bg-card rounded-lg border transition-all cursor-pointer shadow-xs ${
         isSelected
           ? 'ring-2 ring-primary border-primary shadow-md'
           : 'border-border hover:border-primary/50'
       }`}
     >
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b bg-muted/40 text-[11px] rounded-t-lg">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b bg-muted/40 text-xs rounded-t-lg">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
           <button
             type="button"
@@ -1319,7 +1314,7 @@ function SortableSectionItem({
             )}
           </button>
           <span className="capitalize font-semibold">{section.type}</span>
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-xs font-mono text-muted-foreground tabular-nums">
             #{index + 1}
           </span>
         </div>
@@ -1503,7 +1498,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
     case 'spacer':
       return (
         <div
-          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-[10px] text-muted-foreground font-mono"
+          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-xs text-muted-foreground font-mono"
           style={{ height: `${section.height}px` }}
         >
           {section.height}px Spacer
@@ -1524,7 +1519,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
               ) => (
                 <div
                   key={idx}
-                  className="p-4 border rounded-md text-center bg-white dark:bg-card"
+                  className="p-4 border rounded-md text-center bg-card"
                 >
                   {feat.icon && (
                     <div className="text-2xl mb-2">{feat.icon}</div>
@@ -1535,7 +1530,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                   >
                     {feat.title}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {feat.description}
                   </p>
                 </div>
@@ -1555,7 +1550,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
             (faq: { question: string; answer: string }, idx: number) => (
               <div
                 key={idx}
-                className="border rounded-md p-3 bg-white dark:bg-card"
+                className="border rounded-md p-3 bg-card"
               >
                 <h4
                   className="text-sm font-semibold mb-1"
@@ -1563,7 +1558,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                 >
                   Q: {faq.question}
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {faq.answer}
                 </p>
               </div>
@@ -1589,7 +1584,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                 ? `Embedded Form: ${section.formId}`
                 : 'No form selected'}
             </p>
-            <p className="text-[10px] mt-0.5">
+            <p className="text-xs mt-0.5">
               Configure the Form ID in the property inspector
             </p>
           </div>
@@ -1598,12 +1593,12 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
 
     case 'html':
       return (
-        <div className="border rounded-md bg-slate-50 dark:bg-slate-900 p-3">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mb-2">
-            <Code className="h-3 w-3" />
+        <div className="border rounded-md bg-muted/50 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+            <Code className="h-3.5 w-3.5" />
             Custom HTML Block
           </div>
-          <pre className="text-[11px] font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
+          <pre className="text-xs font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
             {section.content || '<div>Custom HTML</div>'}
           </pre>
         </div>
@@ -1621,8 +1616,8 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
           <p className="font-semibold text-foreground mb-1">
             {section.companyName}
           </p>
-          <p className="text-[11px] mb-2">{section.address}</p>
-          <p className="text-[11px] underline opacity-80">
+          <p className="text-xs mb-2">{section.address}</p>
+          <p className="text-xs underline opacity-80">
             {section.unsubscribeText}
           </p>
         </div>
@@ -1694,22 +1689,26 @@ function CanvasSettingsEditor({
 
       <div className="space-y-1.5">
         <Label className="text-sm font-medium">Font Family</Label>
-        <select
+        <Select
           value={settings.fontFamily || 'sans-serif'}
-          onChange={e => onChange({ ...settings, fontFamily: e.target.value })}
+          onValueChange={value => onChange({ ...settings, fontFamily: value })}
           disabled={disabled}
-          className="w-full h-8 px-2 rounded-md border bg-background text-sm"
         >
-          <option value="sans-serif">System Sans-Serif</option>
-          <option value="Arial, Helvetica, sans-serif">
-            Arial / Helvetica
-          </option>
-          <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
-            Segoe UI
-          </option>
-          <option value="Georgia, serif">Georgia</option>
-          <option value="'Inter', sans-serif">Inter</option>
-        </select>
+          <SelectTrigger className="w-full h-8 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="sans-serif">System Sans-Serif</SelectItem>
+            <SelectItem value="Arial, Helvetica, sans-serif">
+              Arial / Helvetica
+            </SelectItem>
+            <SelectItem value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
+              Segoe UI
+            </SelectItem>
+            <SelectItem value="Georgia, serif">Georgia</SelectItem>
+            <SelectItem value="'Inter', sans-serif">Inter</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   );
@@ -2144,7 +2143,7 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 text-[11px] px-2 gap-1"
+                className="h-7 text-xs px-2 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
@@ -2172,7 +2171,7 @@ function SectionPropertyEditor({
                   className="space-y-1.5 p-2 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       Feature #{idx + 1}
                     </span>
                     {section.features.length > 1 && (
@@ -2271,7 +2270,7 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 text-[11px] px-2 gap-1"
+                className="h-7 text-xs px-2 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
@@ -2293,7 +2292,7 @@ function SectionPropertyEditor({
                   className="space-y-1.5 p-2 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       FAQ #{idx + 1}
                     </span>
                     {section.faqs.length > 1 && (
@@ -2356,24 +2355,31 @@ function SectionPropertyEditor({
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Select Web Form</Label>
             {availableForms.length > 0 && (
-              <select
-                value={section.formId || ''}
-                onChange={e =>
-                  onChange({ ...section, formId: e.target.value || null })
+              <Select
+                value={section.formId || '__none__'}
+                onValueChange={value =>
+                  onChange({
+                    ...section,
+                    formId: value === '__none__' ? null : value,
+                  })
                 }
                 disabled={disabled}
-                className="flex h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
-                <option value="">-- Choose a Form --</option>
-                {availableForms.map(f => {
-                  const valueId = f.publicId || f.id;
-                  return (
-                    <option key={f.id} value={valueId}>
-                      {f.name} ({f.status})
-                    </option>
-                  );
-                })}
-              </select>
+                <SelectTrigger className="w-full h-8 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">-- Choose a Form --</SelectItem>
+                  {availableForms.map(f => {
+                    const valueId = f.publicId || f.id;
+                    return (
+                      <SelectItem key={f.id} value={valueId}>
+                        {f.name} ({f.status})
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             )}
             <Label className="text-xs text-muted-foreground block pt-1">
               Form Public ID / ID
@@ -2467,7 +2473,7 @@ function SectionPropertyEditor({
               className="w-full p-2.5 text-sm font-mono rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
               placeholder="<div>Your custom HTML here</div>"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               ⚠ Custom HTML is rendered as-is. Ensure your markup is safe and
               well-formed.
             </p>

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useState } from "react";
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import React, { useState } from 'react';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import {
   GripVertical,
   ArrowUp,
@@ -12,11 +12,15 @@ import {
   Plus,
   ImageIcon,
   Star,
-} from "lucide-react";
-import type { BuilderSection, BuilderSettings, SectionType } from "@repo/validation";
-import { sanitizeHtml } from "@repo/validation";
-import { InlineEditableText } from "./InlineEditableText";
-import { EMAIL_SECTION_CATALOG, getSectionLabel } from "./constants";
+} from 'lucide-react';
+import type {
+  BuilderSection,
+  BuilderSettings,
+  SectionType,
+} from '@repo/validation';
+import { sanitizeHtml } from '@repo/validation';
+import { InlineEditableText } from './InlineEditableText';
+import { EMAIL_SECTION_CATALOG, getSectionLabel } from './constants';
 
 interface CanvasBlockRendererProps {
   section: BuilderSection;
@@ -72,21 +76,21 @@ export function CanvasBlockRenderer({
   };
 
   const label = getSectionLabel(section.type);
-  const surfaceBg = settings.contentBackgroundColor || "#ffffff";
+  const surfaceBg = settings.contentBackgroundColor || '#ffffff';
 
   return (
     <div
       id={`canvas-section-${section.id}`}
       ref={setNodeRef}
       style={sortableStyle}
-      onClick={(e) => {
+      onClick={e => {
         e.stopPropagation();
         onSelect(null);
       }}
       className={`group/block relative transition-all duration-100 ${
         isSelected
-          ? "z-20 outline outline-2 outline-blue-600 -outline-offset-1"
-          : "hover:z-10 hover:outline hover:outline-1 hover:outline-blue-500/70 -outline-offset-1"
+          ? 'z-20 outline-2 outline-blue-600 -outline-offset-1'
+          : 'hover:z-10 hover:outline-1 hover:outline-blue-500/70 -outline-offset-1'
       }`}
     >
       {/* Figma Corner Handles on Selected Block */}
@@ -101,8 +105,8 @@ export function CanvasBlockRenderer({
 
       {/* Floating Top-Left Element Pill Badge */}
       <div
-        className={`pointer-events-none absolute left-2 -top-3 z-30 flex items-center gap-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold tracking-tight text-white shadow-sm transition-opacity ${
-          isSelected ? "opacity-100" : "opacity-0 group-hover/block:opacity-100"
+        className={`pointer-events-none absolute left-2 -top-3.5 z-30 flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-xs font-semibold tracking-tight text-primary-foreground shadow-sm transition-opacity ${
+          isSelected ? 'opacity-100' : 'opacity-0 group-hover/block:opacity-100'
         }`}
       >
         <span>{label}</span>
@@ -114,11 +118,11 @@ export function CanvasBlockRenderer({
       {/* Floating Top-Right Quick Action Bar */}
       {!disabled && (
         <div
-          onClick={(e) => e.stopPropagation()}
+          onClick={e => e.stopPropagation()}
           className={`absolute right-2 -top-3.5 z-30 flex items-center gap-0.5 rounded-md border border-blue-600/20 bg-slate-900/95 px-1 py-0.5 text-white shadow-md backdrop-blur-xs transition-opacity ${
             isSelected
-              ? "opacity-100"
-              : "opacity-0 group-hover/block:opacity-100"
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/block:opacity-100'
           }`}
         >
           <button
@@ -181,40 +185,40 @@ export function CanvasBlockRenderer({
       {/* Quick-Add Block Trigger Between Sections */}
       {!disabled && (
         <div
-          onClick={(e) => e.stopPropagation()}
+          onClick={e => e.stopPropagation()}
           className={`relative z-30 flex items-center justify-center transition-opacity ${
             quickInsertOpen
-              ? "opacity-100"
-              : "opacity-0 group-hover/block:opacity-100"
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/block:opacity-100'
           }`}
         >
-          <div className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] bg-blue-500/60" />
+          <div className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 bg-blue-500/60" />
           <button
             type="button"
-            onClick={() => setQuickInsertOpen((o) => !o)}
-            className="absolute -bottom-3 flex items-center gap-1 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm hover:bg-blue-700 transition-transform hover:scale-105"
+            onClick={() => setQuickInsertOpen(o => !o)}
+            className="absolute -bottom-3.5 flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 transition-transform hover:scale-105"
             title="Insert block below"
           >
-            <Plus className="h-2.5 w-2.5" />
+            <Plus className="h-3 w-3" />
             <span>Insert</span>
           </button>
 
           {quickInsertOpen && (
             <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 w-72 rounded-xl border bg-popover p-2 text-popover-foreground shadow-xl">
               <div className="flex items-center justify-between px-2 pb-1.5 mb-1.5 border-b">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Insert Below
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuickInsertOpen(false)}
-                  className="text-[11px] text-muted-foreground hover:text-foreground"
+                  className="text-xs text-muted-foreground hover:text-foreground"
                 >
                   Close
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-1 max-h-56 overflow-y-auto">
-                {EMAIL_SECTION_CATALOG.map((item) => {
+                {EMAIL_SECTION_CATALOG.map(item => {
                   const Icon = item.icon;
                   return (
                     <button
@@ -262,13 +266,15 @@ function SectionCanvasBody({
   onUpdate: (updated: BuilderSection) => void;
 }) {
   switch (section.type) {
-    case "header":
+    case 'header':
       return (
         <div
           style={{
             backgroundColor: section.backgroundColor || surfaceBg,
             color: section.textColor,
-            borderBottom: section.showBorderBottom ? "1px solid #e2e8f0" : "none",
+            borderBottom: section.showBorderBottom
+              ? '1px solid #e2e8f0'
+              : 'none',
           }}
           className="px-7 py-4 flex items-center justify-between gap-4"
         >
@@ -276,9 +282,9 @@ function SectionCanvasBody({
             {section.logoUrl ? (
               <button
                 type="button"
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
-                  onSelect("logoUrl");
+                  onSelect('logoUrl');
                 }}
                 className="shrink-0 rounded hover:ring-2 hover:ring-blue-500/60"
               >
@@ -293,10 +299,10 @@ function SectionCanvasBody({
               <InlineEditableText
                 as="span"
                 value={section.brandName}
-                onChange={(val) => onUpdate({ ...section, brandName: val })}
-                onFocusField={() => onSelect("brandName")}
+                onChange={val => onUpdate({ ...section, brandName: val })}
+                onFocusField={() => onSelect('brandName')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "brandName"}
+                isFocused={isSelected && focusedField === 'brandName'}
                 disabled={disabled}
                 placeholder="Brand Name"
                 className="text-[17px] font-extrabold tracking-tight"
@@ -306,11 +312,11 @@ function SectionCanvasBody({
             {(section.tagline || isSelected) && (
               <InlineEditableText
                 as="span"
-                value={section.tagline || ""}
-                onChange={(val) => onUpdate({ ...section, tagline: val || null })}
-                onFocusField={() => onSelect("tagline")}
+                value={section.tagline || ''}
+                onChange={val => onUpdate({ ...section, tagline: val || null })}
+                onFocusField={() => onSelect('tagline')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "tagline"}
+                isFocused={isSelected && focusedField === 'tagline'}
                 disabled={disabled}
                 placeholder="+ Tagline"
                 className="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
@@ -323,26 +329,26 @@ function SectionCanvasBody({
           </div>
 
           <div
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
-              onSelect("links");
+              onSelect('links');
             }}
             className={`flex items-center gap-4 text-xs font-medium shrink-0 rounded px-1.5 py-0.5 ${
-              isSelected && focusedField === "links"
-                ? "outline outline-1 outline-blue-500 bg-blue-500/5"
-                : "hover:outline hover:outline-1 hover:outline-dashed hover:outline-blue-400/70"
+              isSelected && focusedField === 'links'
+                ? 'outline-1 outline-blue-500 bg-blue-500/5'
+                : 'hover:outline-1 hover:outline-dashed hover:outline-blue-400/70'
             }`}
           >
             {(section.links || []).map((link, idx) => (
               <span key={idx} className="opacity-80">
-                {link.label || "Link"}
+                {link.label || 'Link'}
               </span>
             ))}
           </div>
         </div>
       );
 
-    case "hero": {
+    case 'hero': {
       const heroBgStyle: React.CSSProperties = {
         backgroundColor: section.backgroundColor,
         backgroundImage: section.gradientEndColor
@@ -359,13 +365,11 @@ function SectionCanvasBody({
             <div className="mb-3">
               <InlineEditableText
                 as="span"
-                value={section.eyebrow || ""}
-                onChange={(val) =>
-                  onUpdate({ ...section, eyebrow: val || null })
-                }
-                onFocusField={() => onSelect("eyebrow")}
+                value={section.eyebrow || ''}
+                onChange={val => onUpdate({ ...section, eyebrow: val || null })}
+                onFocusField={() => onSelect('eyebrow')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "eyebrow"}
+                isFocused={isSelected && focusedField === 'eyebrow'}
                 disabled={disabled}
                 placeholder="+ Add eyebrow badge"
                 className="inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider border border-white/25 bg-white/15"
@@ -377,10 +381,10 @@ function SectionCanvasBody({
           <InlineEditableText
             as="h1"
             value={section.title}
-            onChange={(val) => onUpdate({ ...section, title: val })}
-            onFocusField={() => onSelect("title")}
+            onChange={val => onUpdate({ ...section, title: val })}
+            onFocusField={() => onSelect('title')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "title"}
+            isFocused={isSelected && focusedField === 'title'}
             disabled={disabled}
             placeholder="Hero Headline"
             className="text-[28px] font-extrabold leading-[1.2] tracking-tight mb-3"
@@ -391,18 +395,18 @@ function SectionCanvasBody({
             as="p"
             multiline
             value={section.description}
-            onChange={(val) => onUpdate({ ...section, description: val })}
-            onFocusField={() => onSelect("description")}
+            onChange={val => onUpdate({ ...section, description: val })}
+            onFocusField={() => onSelect('description')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "description"}
+            isFocused={isSelected && focusedField === 'description'}
             disabled={disabled}
             placeholder="Supporting subheading copy..."
-            className={`text-[15px] leading-relaxed opacity-92 mb-6 max-w-[500px] ${
-              section.alignment === "center"
-                ? "mx-auto"
-                : section.alignment === "right"
-                  ? "ml-auto"
-                  : ""
+            className={`text-[15px] leading-relaxed opacity-92 mb-6 max-w-125 ${
+              section.alignment === 'center'
+                ? 'mx-auto'
+                : section.alignment === 'right'
+                  ? 'ml-auto'
+                  : ''
             }`}
             style={{ color: section.textColor, textAlign: section.alignment }}
           />
@@ -410,9 +414,9 @@ function SectionCanvasBody({
           {(section.buttonText || isSelected) && (
             <div style={{ textAlign: section.alignment }}>
               <span
-                onClick={(e) => {
+                onClick={e => {
                   e.stopPropagation();
-                  onSelect("button");
+                  onSelect('button');
                 }}
                 style={{
                   backgroundColor: section.buttonBgColor,
@@ -420,18 +424,18 @@ function SectionCanvasBody({
                   borderRadius: `${section.buttonBorderRadius ?? 8}px`,
                 }}
                 className={`inline-block px-6 py-3 text-sm font-bold shadow-xs ${
-                  isSelected && focusedField === "button"
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-blue-600"
-                    : ""
+                  isSelected && focusedField === 'button'
+                    ? 'ring-2 ring-white ring-offset-2 ring-offset-blue-600'
+                    : ''
                 }`}
               >
                 <InlineEditableText
                   as="span"
                   value={section.buttonText}
-                  onChange={(val) => onUpdate({ ...section, buttonText: val })}
-                  onFocusField={() => onSelect("button")}
+                  onChange={val => onUpdate({ ...section, buttonText: val })}
+                  onFocusField={() => onSelect('button')}
                   isParentSelected={isSelected}
-                  isFocused={isSelected && focusedField === "button"}
+                  isFocused={isSelected && focusedField === 'button'}
                   disabled={disabled}
                   placeholder="Button Label"
                 />
@@ -441,14 +445,14 @@ function SectionCanvasBody({
 
           {section.imageUrl && (
             <div
-              onClick={(e) => {
+              onClick={e => {
                 e.stopPropagation();
-                onSelect("imageUrl");
+                onSelect('imageUrl');
               }}
               className={`mt-6 rounded-lg overflow-hidden ${
-                isSelected && focusedField === "imageUrl"
-                  ? "ring-2 ring-white"
-                  : ""
+                isSelected && focusedField === 'imageUrl'
+                  ? 'ring-2 ring-white'
+                  : ''
               }`}
               style={{ textAlign: section.alignment }}
             >
@@ -456,7 +460,7 @@ function SectionCanvasBody({
               <img
                 src={section.imageUrl}
                 alt={section.imageAlt || section.title}
-                className="inline-block w-full max-w-[520px] rounded-lg shadow-lg"
+                className="inline-block w-full max-w-130 rounded-lg shadow-lg"
               />
             </div>
           )}
@@ -464,19 +468,19 @@ function SectionCanvasBody({
       );
     }
 
-    case "heading": {
+    case 'heading': {
       const sizeClass =
-        section.level === "h1"
-          ? "text-[26px]"
-          : section.level === "h3"
-            ? "text-[18px]"
-            : "text-[22px]";
+        section.level === 'h1'
+          ? 'text-[26px]'
+          : section.level === 'h3'
+            ? 'text-[18px]'
+            : 'text-[22px]';
       return (
         <div
           style={{
             backgroundColor: section.backgroundColor || surfaceBg,
             paddingTop: `${section.paddingY ?? 14}px`,
-            paddingBottom: "8px",
+            paddingBottom: '8px',
             textAlign: section.alignment,
           }}
           className="px-7"
@@ -484,10 +488,10 @@ function SectionCanvasBody({
           <InlineEditableText
             as={section.level}
             value={section.text}
-            onChange={(val) => onUpdate({ ...section, text: val })}
-            onFocusField={() => onSelect("text")}
+            onChange={val => onUpdate({ ...section, text: val })}
+            onFocusField={() => onSelect('text')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "text"}
+            isFocused={isSelected && focusedField === 'text'}
             disabled={disabled}
             placeholder="Heading text"
             className={`font-bold leading-tight tracking-tight ${sizeClass}`}
@@ -497,7 +501,7 @@ function SectionCanvasBody({
       );
     }
 
-    case "paragraph":
+    case 'paragraph':
       return (
         <div
           style={{
@@ -512,10 +516,10 @@ function SectionCanvasBody({
             as="p"
             multiline
             value={section.text}
-            onChange={(val) => onUpdate({ ...section, text: val })}
-            onFocusField={() => onSelect("text")}
+            onChange={val => onUpdate({ ...section, text: val })}
+            onFocusField={() => onSelect('text')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "text"}
+            isFocused={isSelected && focusedField === 'text'}
             disabled={disabled}
             placeholder="Write paragraph copy..."
             style={{
@@ -528,7 +532,7 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "button":
+    case 'button':
       return (
         <div
           style={{
@@ -540,26 +544,26 @@ function SectionCanvasBody({
           className="px-7"
         >
           <span
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
-              onSelect("button");
+              onSelect('button');
             }}
             style={{
               backgroundColor: section.backgroundColor,
               color: section.textColor,
               borderRadius: `${section.borderRadius ?? 8}px`,
-              display: section.fullWidth ? "block" : "inline-block",
-              textAlign: "center",
+              display: section.fullWidth ? 'block' : 'inline-block',
+              textAlign: 'center',
             }}
             className="px-7 py-3 text-sm font-bold shadow-xs"
           >
             <InlineEditableText
               as="span"
               value={section.text}
-              onChange={(val) => onUpdate({ ...section, text: val })}
-              onFocusField={() => onSelect("button")}
+              onChange={val => onUpdate({ ...section, text: val })}
+              onFocusField={() => onSelect('button')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "button"}
+              isFocused={isSelected && focusedField === 'button'}
               disabled={disabled}
               placeholder="CTA Button"
             />
@@ -567,7 +571,7 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "image":
+    case 'image':
       return (
         <div
           style={{
@@ -577,9 +581,9 @@ function SectionCanvasBody({
           className="px-7 py-3"
         >
           <div
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
-              onSelect("url");
+              onSelect('url');
             }}
             className="inline-block max-w-full cursor-pointer"
           >
@@ -587,7 +591,7 @@ function SectionCanvasBody({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={section.url}
-                alt={section.alt || ""}
+                alt={section.alt || ''}
                 className="inline-block max-w-full object-cover"
                 style={{
                   width: `${section.width}px`,
@@ -605,13 +609,11 @@ function SectionCanvasBody({
             <div className="mt-2">
               <InlineEditableText
                 as="p"
-                value={section.caption || ""}
-                onChange={(val) =>
-                  onUpdate({ ...section, caption: val || null })
-                }
-                onFocusField={() => onSelect("caption")}
+                value={section.caption || ''}
+                onChange={val => onUpdate({ ...section, caption: val || null })}
+                onFocusField={() => onSelect('caption')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "caption"}
+                isFocused={isSelected && focusedField === 'caption'}
                 disabled={disabled}
                 placeholder="+ Add optional caption"
                 className="text-xs text-slate-500"
@@ -622,13 +624,13 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "columns": {
-      const mediaFirst = section.mediaPosition !== "right";
+    case 'columns': {
+      const mediaFirst = section.mediaPosition !== 'right';
       const mediaEl = (
         <div
-          onClick={(e) => {
+          onClick={e => {
             e.stopPropagation();
-            onSelect("imageUrl");
+            onSelect('imageUrl');
           }}
           className="sm:w-[46%] shrink-0 cursor-pointer"
         >
@@ -645,13 +647,11 @@ function SectionCanvasBody({
           {(section.eyebrow || isSelected) && (
             <InlineEditableText
               as="div"
-              value={section.eyebrow || ""}
-              onChange={(val) =>
-                onUpdate({ ...section, eyebrow: val || null })
-              }
-              onFocusField={() => onSelect("eyebrow")}
+              value={section.eyebrow || ''}
+              onChange={val => onUpdate({ ...section, eyebrow: val || null })}
+              onFocusField={() => onSelect('eyebrow')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "eyebrow"}
+              isFocused={isSelected && focusedField === 'eyebrow'}
               disabled={disabled}
               placeholder="+ EYEBROW"
               className="text-[11px] font-bold uppercase tracking-wider"
@@ -661,10 +661,10 @@ function SectionCanvasBody({
           <InlineEditableText
             as="h3"
             value={section.title}
-            onChange={(val) => onUpdate({ ...section, title: val })}
-            onFocusField={() => onSelect("title")}
+            onChange={val => onUpdate({ ...section, title: val })}
+            onFocusField={() => onSelect('title')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "title"}
+            isFocused={isSelected && focusedField === 'title'}
             disabled={disabled}
             placeholder="Column Headline"
             className="text-lg font-bold leading-snug"
@@ -674,10 +674,10 @@ function SectionCanvasBody({
             as="p"
             multiline
             value={section.description}
-            onChange={(val) => onUpdate({ ...section, description: val })}
-            onFocusField={() => onSelect("description")}
+            onChange={val => onUpdate({ ...section, description: val })}
+            onFocusField={() => onSelect('description')}
             isParentSelected={isSelected}
-            isFocused={isSelected && focusedField === "description"}
+            isFocused={isSelected && focusedField === 'description'}
             disabled={disabled}
             placeholder="Supporting description..."
             className="text-sm leading-relaxed opacity-85"
@@ -694,13 +694,13 @@ function SectionCanvasBody({
               >
                 <InlineEditableText
                   as="span"
-                  value={section.buttonText || ""}
-                  onChange={(val) =>
+                  value={section.buttonText || ''}
+                  onChange={val =>
                     onUpdate({ ...section, buttonText: val || null })
                   }
-                  onFocusField={() => onSelect("button")}
+                  onFocusField={() => onSelect('button')}
                   isParentSelected={isSelected}
-                  isFocused={isSelected && focusedField === "button"}
+                  isFocused={isSelected && focusedField === 'button'}
                   disabled={disabled}
                   placeholder="+ Button"
                 />
@@ -732,7 +732,7 @@ function SectionCanvasBody({
       );
     }
 
-    case "coupon":
+    case 'coupon':
       return (
         <div style={{ backgroundColor: surfaceBg }} className="px-7 py-5">
           <div
@@ -746,39 +746,39 @@ function SectionCanvasBody({
             <InlineEditableText
               as="div"
               value={section.eyebrow}
-              onChange={(val) => onUpdate({ ...section, eyebrow: val })}
-              onFocusField={() => onSelect("eyebrow")}
+              onChange={val => onUpdate({ ...section, eyebrow: val })}
+              onFocusField={() => onSelect('eyebrow')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "eyebrow"}
+              isFocused={isSelected && focusedField === 'eyebrow'}
               disabled={disabled}
               placeholder="PROMO EYEBROW"
               className="text-[11px] font-bold uppercase tracking-widest"
-              style={{ color: section.accentColor, textAlign: "center" }}
+              style={{ color: section.accentColor, textAlign: 'center' }}
             />
             <InlineEditableText
               as="h2"
               value={section.headline}
-              onChange={(val) => onUpdate({ ...section, headline: val })}
-              onFocusField={() => onSelect("headline")}
+              onChange={val => onUpdate({ ...section, headline: val })}
+              onFocusField={() => onSelect('headline')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "headline"}
+              isFocused={isSelected && focusedField === 'headline'}
               disabled={disabled}
               placeholder="Offer Headline"
               className="text-[21px] font-extrabold"
-              style={{ color: section.textColor, textAlign: "center" }}
+              style={{ color: section.textColor, textAlign: 'center' }}
             />
             <InlineEditableText
               as="p"
               multiline
               value={section.description}
-              onChange={(val) => onUpdate({ ...section, description: val })}
-              onFocusField={() => onSelect("description")}
+              onChange={val => onUpdate({ ...section, description: val })}
+              onFocusField={() => onSelect('description')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "description"}
+              isFocused={isSelected && focusedField === 'description'}
               disabled={disabled}
               placeholder="Explain offer terms..."
               className="text-sm opacity-85 max-w-md mx-auto"
-              style={{ color: section.textColor, textAlign: "center" }}
+              style={{ color: section.textColor, textAlign: 'center' }}
             />
             <div>
               <div
@@ -791,10 +791,10 @@ function SectionCanvasBody({
                 <InlineEditableText
                   as="span"
                   value={section.code}
-                  onChange={(val) => onUpdate({ ...section, code: val })}
-                  onFocusField={() => onSelect("code")}
+                  onChange={val => onUpdate({ ...section, code: val })}
+                  onFocusField={() => onSelect('code')}
                   isParentSelected={isSelected}
-                  isFocused={isSelected && focusedField === "code"}
+                  isFocused={isSelected && focusedField === 'code'}
                   disabled={disabled}
                   placeholder="PROMO10"
                 />
@@ -803,17 +803,17 @@ function SectionCanvasBody({
             {(section.expiresText || isSelected) && (
               <InlineEditableText
                 as="p"
-                value={section.expiresText || ""}
-                onChange={(val) =>
+                value={section.expiresText || ''}
+                onChange={val =>
                   onUpdate({ ...section, expiresText: val || null })
                 }
-                onFocusField={() => onSelect("expiresText")}
+                onFocusField={() => onSelect('expiresText')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "expiresText"}
+                isFocused={isSelected && focusedField === 'expiresText'}
                 disabled={disabled}
                 placeholder="+ Add expiration note"
                 className="text-xs opacity-70"
-                style={{ color: section.textColor, textAlign: "center" }}
+                style={{ color: section.textColor, textAlign: 'center' }}
               />
             )}
             {(section.buttonText || isSelected) && (
@@ -825,12 +825,10 @@ function SectionCanvasBody({
                   <InlineEditableText
                     as="span"
                     value={section.buttonText}
-                    onChange={(val) =>
-                      onUpdate({ ...section, buttonText: val })
-                    }
-                    onFocusField={() => onSelect("button")}
+                    onChange={val => onUpdate({ ...section, buttonText: val })}
+                    onFocusField={() => onSelect('button')}
                     isParentSelected={isSelected}
-                    isFocused={isSelected && focusedField === "button"}
+                    isFocused={isSelected && focusedField === 'button'}
                     disabled={disabled}
                     placeholder="Redeem Offer"
                   />
@@ -841,33 +839,33 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "features": {
+    case 'features': {
       const bg =
-        section.backgroundColor && section.backgroundColor !== "transparent"
+        section.backgroundColor && section.backgroundColor !== 'transparent'
           ? section.backgroundColor
           : surfaceBg;
-      const accent = section.accentColor || "#2563eb";
+      const accent = section.accentColor || '#2563eb';
       const cols = Math.min(Math.max(section.columns || 3, 1), 4);
       const gridCols =
         cols === 1
-          ? "grid-cols-1"
+          ? 'grid-cols-1'
           : cols === 2
-            ? "grid-cols-1 sm:grid-cols-2"
+            ? 'grid-cols-1 sm:grid-cols-2'
             : cols === 4
-              ? "grid-cols-2 sm:grid-cols-4"
-              : "grid-cols-1 sm:grid-cols-3";
+              ? 'grid-cols-2 sm:grid-cols-4'
+              : 'grid-cols-1 sm:grid-cols-3';
       return (
         <div style={{ backgroundColor: bg }} className="px-6 py-5 space-y-3">
           {(section.sectionTitle || isSelected) && (
             <InlineEditableText
               as="h2"
-              value={section.sectionTitle || ""}
-              onChange={(val) =>
+              value={section.sectionTitle || ''}
+              onChange={val =>
                 onUpdate({ ...section, sectionTitle: val || null })
               }
-              onFocusField={() => onSelect("sectionTitle")}
+              onFocusField={() => onSelect('sectionTitle')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "sectionTitle"}
+              isFocused={isSelected && focusedField === 'sectionTitle'}
               disabled={disabled}
               placeholder="+ Optional section title"
               className="text-lg font-bold px-1"
@@ -889,7 +887,7 @@ function SectionCanvasBody({
                 <InlineEditableText
                   as="div"
                   value={feat.title}
-                  onChange={(val) => {
+                  onChange={val => {
                     const next = [...section.features];
                     next[idx] = { ...feat, title: val };
                     onUpdate({ ...section, features: next });
@@ -905,7 +903,7 @@ function SectionCanvasBody({
                   as="div"
                   multiline
                   value={feat.description}
-                  onChange={(val) => {
+                  onChange={val => {
                     const next = [...section.features];
                     next[idx] = { ...feat, description: val };
                     onUpdate({ ...section, features: next });
@@ -924,7 +922,7 @@ function SectionCanvasBody({
       );
     }
 
-    case "testimonial":
+    case 'testimonial':
       return (
         <div style={{ backgroundColor: surfaceBg }} className="px-7 py-5">
           <div
@@ -944,10 +942,10 @@ function SectionCanvasBody({
               as="p"
               multiline
               value={section.quote}
-              onChange={(val) => onUpdate({ ...section, quote: val })}
-              onFocusField={() => onSelect("quote")}
+              onChange={val => onUpdate({ ...section, quote: val })}
+              onFocusField={() => onSelect('quote')}
               isParentSelected={isSelected}
-              isFocused={isSelected && focusedField === "quote"}
+              isFocused={isSelected && focusedField === 'quote'}
               disabled={disabled}
               placeholder="Customer quote..."
               className="text-[15px] italic leading-relaxed"
@@ -957,10 +955,10 @@ function SectionCanvasBody({
               <InlineEditableText
                 as="div"
                 value={section.authorName}
-                onChange={(val) => onUpdate({ ...section, authorName: val })}
-                onFocusField={() => onSelect("authorName")}
+                onChange={val => onUpdate({ ...section, authorName: val })}
+                onFocusField={() => onSelect('authorName')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "authorName"}
+                isFocused={isSelected && focusedField === 'authorName'}
                 disabled={disabled}
                 placeholder="Author Name"
                 className="text-xs font-bold"
@@ -969,10 +967,10 @@ function SectionCanvasBody({
               <InlineEditableText
                 as="div"
                 value={section.authorRole}
-                onChange={(val) => onUpdate({ ...section, authorRole: val })}
-                onFocusField={() => onSelect("authorRole")}
+                onChange={val => onUpdate({ ...section, authorRole: val })}
+                onFocusField={() => onSelect('authorRole')}
                 isParentSelected={isSelected}
-                isFocused={isSelected && focusedField === "authorRole"}
+                isFocused={isSelected && focusedField === 'authorRole'}
                 disabled={disabled}
                 placeholder="Role & Company"
                 className="text-xs opacity-70"
@@ -983,9 +981,9 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "faq": {
+    case 'faq': {
       const bg =
-        section.backgroundColor && section.backgroundColor !== "transparent"
+        section.backgroundColor && section.backgroundColor !== 'transparent'
           ? section.backgroundColor
           : surfaceBg;
       return (
@@ -993,11 +991,11 @@ function SectionCanvasBody({
           {(section.sectionTitle || isSelected) && (
             <InlineEditableText
               as="h2"
-              value={section.sectionTitle || ""}
-              onChange={(val) =>
+              value={section.sectionTitle || ''}
+              onChange={val =>
                 onUpdate({ ...section, sectionTitle: val || null })
               }
-              onFocusField={() => onSelect("sectionTitle")}
+              onFocusField={() => onSelect('sectionTitle')}
               isParentSelected={isSelected}
               disabled={disabled}
               placeholder="+ FAQ Title"
@@ -1011,7 +1009,7 @@ function SectionCanvasBody({
                 <InlineEditableText
                   as="div"
                   value={faq.question}
-                  onChange={(val) => {
+                  onChange={val => {
                     const next = [...section.faqs];
                     next[idx] = { ...faq, question: val };
                     onUpdate({ ...section, faqs: next });
@@ -1027,7 +1025,7 @@ function SectionCanvasBody({
                   as="div"
                   multiline
                   value={faq.answer}
-                  onChange={(val) => {
+                  onChange={val => {
                     const next = [...section.faqs];
                     next[idx] = { ...faq, answer: val };
                     onUpdate({ ...section, faqs: next });
@@ -1046,7 +1044,7 @@ function SectionCanvasBody({
       );
     }
 
-    case "social":
+    case 'social':
       return (
         <div
           style={{
@@ -1058,9 +1056,9 @@ function SectionCanvasBody({
           {(section.title || isSelected) && (
             <InlineEditableText
               as="p"
-              value={section.title || ""}
-              onChange={(val) => onUpdate({ ...section, title: val || null })}
-              onFocusField={() => onSelect("title")}
+              value={section.title || ''}
+              onChange={val => onUpdate({ ...section, title: val || null })}
+              onFocusField={() => onSelect('title')}
               isParentSelected={isSelected}
               disabled={disabled}
               placeholder="+ Section title"
@@ -1069,18 +1067,18 @@ function SectionCanvasBody({
             />
           )}
           <div
-            onClick={(e) => {
+            onClick={e => {
               e.stopPropagation();
-              onSelect("links");
+              onSelect('links');
             }}
             className="flex flex-wrap gap-2"
             style={{
               justifyContent:
-                section.alignment === "left"
-                  ? "flex-start"
-                  : section.alignment === "right"
-                    ? "flex-end"
-                    : "center",
+                section.alignment === 'left'
+                  ? 'flex-start'
+                  : section.alignment === 'right'
+                    ? 'flex-end'
+                    : 'center',
             }}
           >
             {(section.links || []).map((link, idx) => (
@@ -1099,7 +1097,7 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "divider":
+    case 'divider':
       return (
         <div
           style={{
@@ -1118,7 +1116,7 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "spacer":
+    case 'spacer':
       return (
         <div
           style={{
@@ -1127,13 +1125,13 @@ function SectionCanvasBody({
           }}
           className="relative flex items-center justify-center"
         >
-          <div className="opacity-0 group-hover/block:opacity-100 transition-opacity rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-mono text-slate-600">
+          <div className="opacity-0 group-hover/block:opacity-100 transition-opacity rounded-full bg-slate-200/80 px-2.5 py-0.5 text-xs font-mono text-slate-700">
             Spacer · {section.height}px
           </div>
         </div>
       );
 
-    case "footer":
+    case 'footer':
       return (
         <div
           style={{
@@ -1145,49 +1143,47 @@ function SectionCanvasBody({
           <InlineEditableText
             as="p"
             value={section.companyName}
-            onChange={(val) => onUpdate({ ...section, companyName: val })}
-            onFocusField={() => onSelect("companyName")}
+            onChange={val => onUpdate({ ...section, companyName: val })}
+            onFocusField={() => onSelect('companyName')}
             isParentSelected={isSelected}
             disabled={disabled}
             placeholder="Company Name"
             className="font-bold text-slate-700 text-sm"
-            style={{ textAlign: "center" }}
+            style={{ textAlign: 'center' }}
           />
           <InlineEditableText
             as="p"
             multiline
             value={section.address}
-            onChange={(val) => onUpdate({ ...section, address: val })}
-            onFocusField={() => onSelect("address")}
+            onChange={val => onUpdate({ ...section, address: val })}
+            onFocusField={() => onSelect('address')}
             isParentSelected={isSelected}
             disabled={disabled}
             placeholder="Mailing address..."
             className="text-xs"
-            style={{ color: section.textColor, textAlign: "center" }}
+            style={{ color: section.textColor, textAlign: 'center' }}
           />
           {(section.secondaryText || isSelected) && (
             <InlineEditableText
               as="p"
-              value={section.secondaryText || ""}
-              onChange={(val) =>
+              value={section.secondaryText || ''}
+              onChange={val =>
                 onUpdate({ ...section, secondaryText: val || null })
               }
-              onFocusField={() => onSelect("secondaryText")}
+              onFocusField={() => onSelect('secondaryText')}
               isParentSelected={isSelected}
               disabled={disabled}
               placeholder="+ Optional permission reminder"
               className="text-xs opacity-80"
-              style={{ color: section.textColor, textAlign: "center" }}
+              style={{ color: section.textColor, textAlign: 'center' }}
             />
           )}
           <div className="pt-1">
             <InlineEditableText
               as="span"
               value={section.unsubscribeText}
-              onChange={(val) =>
-                onUpdate({ ...section, unsubscribeText: val })
-              }
-              onFocusField={() => onSelect("unsubscribeText")}
+              onChange={val => onUpdate({ ...section, unsubscribeText: val })}
+              onFocusField={() => onSelect('unsubscribeText')}
               isParentSelected={isSelected}
               disabled={disabled}
               placeholder="Unsubscribe"
@@ -1198,13 +1194,13 @@ function SectionCanvasBody({
         </div>
       );
 
-    case "html":
+    case 'html':
       return (
         <div
           style={{ backgroundColor: surfaceBg }}
           className="px-7 py-3 text-sm"
           dangerouslySetInnerHTML={{
-            __html: sanitizeHtml(section.content || ""),
+            __html: sanitizeHtml(section.content || ''),
           }}
         />
       );

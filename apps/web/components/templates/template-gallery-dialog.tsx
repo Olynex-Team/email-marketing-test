@@ -295,10 +295,10 @@ export function TemplateGalleryDialog({
               <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l bg-card p-5 overflow-y-auto space-y-5">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge variant="secondary" className="text-[11px]">
+                    <Badge variant="secondary">
                       {CATEGORY_LABELS[inspectingPreset.category]}
                     </Badge>
-                    <Badge variant="outline" className="text-[11px]">
+                    <Badge variant="outline">
                       {inspectingPreset.badge}
                     </Badge>
                   </div>
@@ -310,14 +310,14 @@ export function TemplateGalleryDialog({
                 <div className="rounded-lg border bg-muted/20 p-3.5 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Blocks</span>
-                    <span className="font-semibold">
+                    <span className="font-semibold tabular-nums">
                       {inspectingPreset.builderContent.sections.length} modular
                       blocks
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Read time</span>
-                    <span className="font-semibold">
+                    <span className="font-semibold tabular-nums">
                       {inspectingPreset.estimatedReadTime}
                     </span>
                   </div>
@@ -327,7 +327,7 @@ export function TemplateGalleryDialog({
                         <span className="text-muted-foreground">
                           Inbox Score
                         </span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="font-semibold text-success-text tabular-nums">
                           {inspectingQuality.score}/100 (Grade{" "}
                           {inspectingQuality.grade})
                         </span>
@@ -336,7 +336,7 @@ export function TemplateGalleryDialog({
                         <span className="text-muted-foreground">
                           HTML Size (Gmail 102KB limit)
                         </span>
-                        <span className="font-semibold">
+                        <span className="font-semibold tabular-nums">
                           {inspectingQuality.htmlSizeKb} KB
                         </span>
                       </div>
@@ -350,15 +350,15 @@ export function TemplateGalleryDialog({
                   </h4>
                   <div className="rounded-lg border p-3 space-y-2 text-xs">
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">
+                      <span className="text-muted-foreground block text-xs">
                         Subject Line
                       </span>
                       <span className="font-medium text-foreground">
                         {inspectingPreset.subject}
                       </span>
                     </div>
-                    <div className="pt-1 border-t">
-                      <span className="text-muted-foreground block text-[11px]">
+                    <div className="pt-1 border-t border-border">
+                      <span className="text-muted-foreground block text-xs">
                         Preview / Preheader
                       </span>
                       <span className="text-foreground">
@@ -382,15 +382,15 @@ export function TemplateGalleryDialog({
                           <CheckCircle2
                             className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${
                               chk.status === "pass"
-                                ? "text-emerald-600"
-                                : "text-amber-500"
+                                ? "text-success-text"
+                                : "text-warning-text"
                             }`}
                           />
                           <div>
                             <p className="font-medium leading-tight">
                               {chk.label}
                             </p>
-                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-0.5">
                               {chk.detail}
                             </p>
                           </div>
@@ -496,14 +496,14 @@ export function TemplateGalleryDialog({
                           />
                           <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                             <span
-                              className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 text-slate-900 shadow-xs border"
+                              className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/95 text-slate-900 shadow-xs border"
                               style={{ borderColor: `${preset.accentColor}40` }}
                             >
                               {CATEGORY_LABELS[preset.category]}
                             </span>
                           </div>
                           <div className="absolute top-2.5 right-2.5">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/95 text-white shadow-xs">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-xs tabular-nums">
                               Grade {quality.grade} · {quality.htmlSizeKb}KB
                             </span>
                           </div>
@@ -528,7 +528,7 @@ export function TemplateGalleryDialog({
                           </div>
 
                           <div className="space-y-3 pt-1">
-                            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
                               <span className="inline-flex items-center gap-1">
                                 <Layers className="h-3 w-3" />
                                 {preset.builderContent.sections.length} blocks

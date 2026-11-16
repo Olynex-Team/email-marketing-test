@@ -128,10 +128,10 @@ export function TemplatePreviewDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-hidden bg-slate-100 dark:bg-slate-900">
+        <div className="flex-1 overflow-hidden bg-muted/40">
           {viewMode === "code" ? (
             <div className="h-full overflow-auto p-4">
-              <pre className="text-sm font-mono text-slate-200 bg-slate-950 rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
+              <pre className="text-sm font-mono text-slate-200 bg-slate-950 border border-border rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
                 {template.content || "<!-- No HTML content -->"}
               </pre>
             </div>
@@ -162,7 +162,7 @@ export function TemplatePreviewDialog({
                     sandbox=""
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-64 text-base text-slate-400">
+                  <div className="flex items-center justify-center h-64 text-sm text-slate-500">
                     No content to preview
                   </div>
                 )}

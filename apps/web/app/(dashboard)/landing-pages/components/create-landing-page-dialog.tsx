@@ -105,7 +105,7 @@ export function CreateLandingPageDialog() {
             {errors.slug && (
               <p className="text-xs text-destructive">{errors.slug.message}</p>
             )}
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               This will be the public URL: /public/pages/your-slug
             </p>
           </div>

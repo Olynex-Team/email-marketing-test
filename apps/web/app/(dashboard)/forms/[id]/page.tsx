@@ -154,10 +154,10 @@ export default async function FormDetailsPage({
                     <Badge
                       key={tag.id}
                       variant="outline"
-                      className="text-[10px] py-0 px-1.5 gap-1 font-normal"
+                      className="gap-1.5 font-normal bg-card text-foreground"
                     >
                       <span
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        className="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: tag.color || "#3b82f6" }}
                       />
                       <span>{tag.name}</span>
@@ -258,12 +258,7 @@ export default async function FormDetailsPage({
                         </TableCell>
                         <TableCell>
                           {field.required ? (
-                            <Badge
-                              variant="default"
-                              className="text-[10px] py-0 px-1.5"
-                            >
-                              Required
-                            </Badge>
+                            <Badge variant="default">Required</Badge>
                           ) : (
                             <span className="text-sm text-muted-foreground">
                               Optional
@@ -272,14 +267,9 @@ export default async function FormDetailsPage({
                         </TableCell>
                         <TableCell>
                           {field.enabled ? (
-                            <Badge
-                              variant="secondary"
-                              className="text-[10px] py-0 px-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                            >
-                              Enabled
-                            </Badge>
+                            <Badge variant="success">Enabled</Badge>
                           ) : (
-                            <span className="text-sm text-muted-foreground/60 italic">
+                            <span className="text-sm text-muted-foreground italic">
                               Disabled
                             </span>
                           )}
