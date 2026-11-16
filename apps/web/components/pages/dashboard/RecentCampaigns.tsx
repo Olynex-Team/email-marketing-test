@@ -82,13 +82,13 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
                     <TableCell>
                       <StatusBadge status={campaign.status} />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {campaign.sentAt
                         ? new Date(campaign.sentAt).toLocaleDateString()
                         : "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="xs" asChild>
+                      <Button variant="ghost" size="sm" asChild>
                         <Link href={`/campaigns/${campaign.id}`}>View</Link>
                       </Button>
                     </TableCell>

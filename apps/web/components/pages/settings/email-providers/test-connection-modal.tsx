@@ -162,7 +162,7 @@ export function TestConnectionModal({
                 Send
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Sends an actual test verification email through this transport.
             </p>
           </div>

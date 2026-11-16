@@ -45,10 +45,10 @@ export function EmptyState({
       >
         <Icon className={compact ? "h-5 w-5" : "h-6 w-6"} />
       </div>
-      <h3 className="mb-1 text-sm font-semibold text-foreground sm:text-base">
+      <h3 className="mb-1.5 text-base font-semibold text-foreground sm:text-lg">
         {title}
       </h3>
-      <p className="mb-5 max-w-md text-xs text-muted-foreground leading-relaxed sm:text-sm">
+      <p className="mb-5 max-w-md text-sm text-muted-foreground leading-relaxed sm:text-[15px]">
         {description}
       </p>
       {(actionText || secondaryAction) && (

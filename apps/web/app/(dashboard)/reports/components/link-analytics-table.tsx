@@ -50,9 +50,9 @@ export function LinkAnalyticsTable({
       <CardHeader className="border-b">
         <CardTitle>{title}</CardTitle>
         <CardAction>
-          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground tabular-nums">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground tabular-nums">
             <div className="flex items-center gap-1.5 font-medium">
-              <MousePointerClick className="h-3.5 w-3.5 text-primary" />
+              <MousePointerClick className="h-4 w-4 text-primary" />
               <span>
                 Total Clicks:{" "}
                 <strong className="text-foreground">
@@ -84,15 +84,15 @@ export function LinkAnalyticsTable({
             <TableBody>
               {data.items.map((item, idx) => (
                 <TableRow key={item.url || idx}>
-                  <TableCell className="max-w-md truncate font-mono text-xs">
+                  <TableCell className="max-w-md truncate font-mono text-sm">
                     <a
                       href={item.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      className="inline-flex items-center gap-1.5 text-primary hover:underline"
                     >
                       <span className="truncate">{item.url}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0" />
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                     </a>
                   </TableCell>
                   <TableCell className="text-right font-semibold text-foreground tabular-nums">

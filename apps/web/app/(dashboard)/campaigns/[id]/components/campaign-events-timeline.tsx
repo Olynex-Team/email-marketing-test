@@ -158,7 +158,7 @@ export function CampaignEventsTimeline({
                         </span>
                       </div>
 
-                      <span className="text-xs text-muted-foreground tabular-nums">
+                      <span className="text-sm text-muted-foreground tabular-nums">
                         {new Date(event.createdAt).toLocaleString(undefined, {
                           month: "short",
                           day: "numeric",
@@ -172,7 +172,7 @@ export function CampaignEventsTimeline({
                     {/* Metadata rendering if present */}
                     {event.metadata &&
                       Object.keys(event.metadata).length > 0 && (
-                        <div className="p-2.5 rounded-md bg-muted/40 border text-xs text-muted-foreground font-mono space-y-0.5 mt-1">
+                        <div className="p-2.5 rounded-md bg-muted/40 border text-sm text-muted-foreground font-mono space-y-0.5 mt-1">
                           {Object.entries(event.metadata).map(([k, v]) => (
                             <div key={k} className="flex items-center gap-2">
                               <span className="text-foreground/70 font-semibold">

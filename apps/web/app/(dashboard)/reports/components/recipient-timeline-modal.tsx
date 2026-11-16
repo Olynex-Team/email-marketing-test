@@ -115,10 +115,10 @@ export function RecipientTimelineModal({
             <div className="rounded-lg border border-border bg-muted/35 p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-foreground">
+                  <h4 className="text-base font-semibold text-foreground">
                     {data.recipient.name || "Unnamed Recipient"}
                   </h4>
-                  <p className="font-mono text-xs text-muted-foreground">
+                  <p className="font-mono text-sm text-muted-foreground">
                     {data.recipient.email}
                   </p>
                 </div>
@@ -132,7 +132,7 @@ export function RecipientTimelineModal({
               </div>
 
               {data.recipient.failureReason && (
-                <div className="mt-3 rounded-md border border-destructive/20 bg-destructive-subtle p-2.5 text-xs text-destructive-text">
+                <div className="mt-3 rounded-md border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
                   <span className="font-semibold">Failure Reason: </span>
                   {data.recipient.failureReason}
                 </div>
@@ -158,18 +158,18 @@ export function RecipientTimelineModal({
 
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-foreground">
+                          <span className="text-base font-semibold text-foreground">
                             {event.type}
                           </span>
-                          <span className="text-xs text-muted-foreground tabular-nums">
+                          <span className="text-sm text-muted-foreground tabular-nums">
                             {new Date(event.occurredAt).toLocaleString()}
                           </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                           <span>Source: {event.source}</span>
                           {event.providerMessageId && (
-                            <span className="font-mono text-xs text-muted-foreground">
+                            <span className="font-mono text-sm text-muted-foreground">
                               • ID: {event.providerMessageId}
                             </span>
                           )}
@@ -177,7 +177,7 @@ export function RecipientTimelineModal({
 
                         {event.metadata &&
                           Object.keys(event.metadata).length > 0 && (
-                            <pre className="mt-1.5 max-h-24 overflow-x-auto rounded-md border border-border bg-muted/60 p-2 font-mono text-xs text-muted-foreground">
+                            <pre className="mt-1.5 max-h-24 overflow-x-auto rounded-md border border-border bg-muted/60 p-2.5 font-mono text-sm text-muted-foreground">
                               {JSON.stringify(event.metadata, null, 2)}
                             </pre>
                           )}

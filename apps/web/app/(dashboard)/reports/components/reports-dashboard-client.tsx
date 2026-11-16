@@ -101,10 +101,10 @@ export function ReportsDashboardClient({
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div>
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="text-lg font-semibold text-foreground">
             Performance Overview
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Aggregate email delivery and engagement metrics across your account
           </p>
         </div>
@@ -196,7 +196,7 @@ export function ReportsDashboardClient({
             <h3 className="text-base font-semibold text-foreground">
               Campaign Reports
             </h3>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Detailed delivery and engagement breakdown for broadcast campaigns
             </p>
           </div>
@@ -206,12 +206,12 @@ export function ReportsDashboardClient({
               onSubmit={handleSearchSubmit}
               className="relative w-full max-w-xs sm:w-64"
             >
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search campaigns..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9 pl-8"
+                className="pl-9"
               />
             </form>
 
@@ -267,7 +267,7 @@ export function ReportsDashboardClient({
                         {c.name}
                       </Link>
                       {c.subject && (
-                        <span className="block max-w-xs truncate text-xs text-muted-foreground">
+                        <span className="block max-w-xs truncate text-sm text-muted-foreground">
                           {c.subject}
                         </span>
                       )}
@@ -287,13 +287,13 @@ export function ReportsDashboardClient({
                     <TableCell className="text-right font-medium text-info-text tabular-nums">
                       {c.clickRate}%
                     </TableCell>
-                    <TableCell className="text-right text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
                       {c.sentAt
                         ? new Date(c.sentAt).toLocaleDateString()
                         : "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="xs" asChild className="gap-1">
+                      <Button variant="ghost" size="sm" asChild className="gap-1">
                         <Link href={`/reports/campaigns/${c.id}`}>
                           <span>View</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -307,7 +307,7 @@ export function ReportsDashboardClient({
           </Table>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+        <div className="flex items-center justify-between text-sm text-muted-foreground tabular-nums">
           <div>
             Showing {campaignsData.items.length} of {campaignsData.total}{" "}
             campaigns (Page {campaignsData.page} of {campaignsData.totalPages})

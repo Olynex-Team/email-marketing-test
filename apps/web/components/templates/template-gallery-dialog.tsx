@@ -188,7 +188,7 @@ export function TemplateGalleryDialog({
                   <DialogTitle className="text-base truncate">
                     {inspectingPreset.name}
                   </DialogTitle>
-                  <DialogDescription className="text-xs truncate">
+                  <DialogDescription className="text-sm truncate">
                     Subject: {inspectingPreset.subject}
                   </DialogDescription>
                 </div>
@@ -202,10 +202,10 @@ export function TemplateGalleryDialog({
                     variant={
                       previewDevice === "desktop" ? "secondary" : "ghost"
                     }
-                    className="h-7 px-2.5 text-xs gap-1"
+                    className="h-8 px-2.5 text-sm gap-1.5"
                     onClick={() => setPreviewDevice("desktop")}
                   >
-                    <Monitor className="h-3.5 w-3.5" />
+                    <Monitor className="h-4 w-4" />
                     Desktop
                   </Button>
                   <Button
@@ -214,10 +214,10 @@ export function TemplateGalleryDialog({
                     variant={
                       previewDevice === "mobile" ? "secondary" : "ghost"
                     }
-                    className="h-7 px-2.5 text-xs gap-1"
+                    className="h-8 px-2.5 text-sm gap-1.5"
                     onClick={() => setPreviewDevice("mobile")}
                   >
-                    <Smartphone className="h-3.5 w-3.5" />
+                    <Smartphone className="h-4 w-4" />
                     Mobile
                   </Button>
                 </div>
@@ -226,14 +226,14 @@ export function TemplateGalleryDialog({
                   type="button"
                   size="sm"
                   variant="outline"
-                  className="h-8 px-2.5 text-xs gap-1"
+                  className="h-9 px-3 text-sm gap-1.5"
                   onClick={() => setDarkMode((d) => !d)}
                   title="Simulate dark mode email client"
                 >
                   {darkMode ? (
-                    <Sun className="h-3.5 w-3.5" />
+                    <Sun className="h-4 w-4" />
                   ) : (
-                    <Moon className="h-3.5 w-3.5" />
+                    <Moon className="h-4 w-4" />
                   )}
                   <span className="hidden sm:inline">
                     {darkMode ? "Light" : "Dark"}
@@ -303,7 +303,7 @@ export function TemplateGalleryDialog({
                   </p>
                 </div>
 
-                <div className="rounded-lg border bg-muted/20 p-3.5 space-y-2.5 text-xs">
+                <div className="rounded-lg border bg-muted/20 p-3.5 space-y-2.5 text-sm">
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Blocks</span>
                     <span className="font-semibold tabular-nums">
@@ -344,9 +344,9 @@ export function TemplateGalleryDialog({
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Envelope Defaults
                   </h4>
-                  <div className="rounded-lg border p-3 space-y-2 text-xs">
+                  <div className="rounded-lg border p-3 space-y-2 text-sm">
                     <div>
-                      <span className="text-muted-foreground block text-xs">
+                      <span className="text-muted-foreground block text-sm">
                         Subject Line
                       </span>
                       <span className="font-medium text-foreground">
@@ -354,7 +354,7 @@ export function TemplateGalleryDialog({
                       </span>
                     </div>
                     <div className="pt-1 border-t border-border">
-                      <span className="text-muted-foreground block text-xs">
+                      <span className="text-muted-foreground block text-sm">
                         Preview / Preheader
                       </span>
                       <span className="text-foreground">
@@ -373,10 +373,10 @@ export function TemplateGalleryDialog({
                       {inspectingQuality.checks.slice(0, 5).map((chk) => (
                         <div
                           key={chk.id}
-                          className="flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs"
+                          className="flex items-start gap-2 rounded-md border px-2.5 py-2 text-sm"
                         >
                           <CheckCircle2
-                            className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${
+                            className={`h-4 w-4 shrink-0 mt-0.5 ${
                               chk.status === "pass"
                                 ? "text-success-text"
                                 : "text-warning-text"
@@ -386,7 +386,7 @@ export function TemplateGalleryDialog({
                             <p className="font-medium leading-tight">
                               {chk.label}
                             </p>
-                            <p className="text-xs text-muted-foreground mt-0.5">
+                            <p className="text-sm text-muted-foreground mt-0.5">
                               {chk.detail}
                             </p>
                           </div>
@@ -408,18 +408,18 @@ export function TemplateGalleryDialog({
                     <LayoutGrid className="h-4 w-4 text-primary" />
                     {title}
                   </DialogTitle>
-                  <DialogDescription className="text-xs mt-0.5">
+                  <DialogDescription className="text-sm mt-0.5">
                     {description}
                   </DialogDescription>
                 </div>
 
                 <div className="relative w-full sm:w-72">
-                  <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                   <Input
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search designs, promos, digest..."
-                    className="pl-8 h-8 text-xs"
+                    className="pl-9 h-9 text-sm"
                   />
                 </div>
               </div>
@@ -428,7 +428,7 @@ export function TemplateGalleryDialog({
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("all")}
-                  className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors border ${
                     selectedCategory === "all"
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-background hover:bg-muted text-muted-foreground"
@@ -441,7 +441,7 @@ export function TemplateGalleryDialog({
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors border ${
+                    className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors border ${
                       selectedCategory === cat
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background hover:bg-muted text-muted-foreground"
@@ -457,10 +457,10 @@ export function TemplateGalleryDialog({
             <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-muted/20">
               {filteredPresets.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
-                  <p className="text-sm font-medium">
+                  <p className="text-base font-medium">
                     No matching template designs
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Try clearing your search or selecting a different category.
                   </p>
                 </div>
@@ -501,27 +501,27 @@ export function TemplateGalleryDialog({
                         <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                           <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                              <h3 className="text-sm font-semibold text-foreground leading-snug line-clamp-1">
+                              <h3 className="text-base font-semibold text-foreground leading-snug line-clamp-1">
                                 {preset.name}
                               </h3>
                               <Badge variant="neutral" className="shrink-0">
                                 {CATEGORY_LABELS[preset.category]}
                               </Badge>
                             </div>
-                            <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                            <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
                               {preset.description}
                             </p>
                           </div>
 
                           <div className="space-y-3 pt-1">
-                            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums border-t border-border/60 pt-2.5">
+                            <div className="flex items-center justify-between text-sm text-muted-foreground tabular-nums border-t border-border/60 pt-2.5">
                               <div className="flex items-center gap-3">
                                 <span className="inline-flex items-center gap-1">
-                                  <Layers className="h-3 w-3" />
+                                  <Layers className="h-3.5 w-3.5" />
                                   {preset.builderContent.sections.length} blocks
                                 </span>
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
+                                  <Clock className="h-3.5 w-3.5" />
                                   {preset.estimatedReadTime}
                                 </span>
                               </div>
@@ -535,17 +535,17 @@ export function TemplateGalleryDialog({
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                className="flex-1 h-8 text-xs gap-1"
+                                className="flex-1 h-9 text-sm gap-1.5"
                                 onClick={() => setInspectingPreset(preset)}
                               >
-                                <Eye className="h-3.5 w-3.5" />
+                                <Eye className="h-4 w-4" />
                                 Preview
                               </Button>
                               <Button
                                 type="button"
                                 size="sm"
                                 disabled={isBusy}
-                                className="flex-1 h-8 text-xs gap-1"
+                                className="flex-1 h-9 text-sm gap-1.5"
                                 onClick={() => handleUsePreset(preset)}
                               >
                                 {isBusy ? (

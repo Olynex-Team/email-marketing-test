@@ -59,14 +59,14 @@ export function QuickActions() {
               className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2.5 transition-colors hover:border-primary/30 hover:bg-accent"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors group-hover:border-primary/25 group-hover:text-primary">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors group-hover:border-primary/25 group-hover:text-primary">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-foreground">
+                  <div className="text-[15px] font-medium text-foreground">
                     {item.label}
                   </div>
-                  <div className="truncate text-xs text-muted-foreground">
+                  <div className="truncate text-sm text-muted-foreground">
                     {item.hint}
                   </div>
                 </div>

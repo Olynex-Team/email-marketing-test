@@ -173,7 +173,7 @@ export function RecipientActivityTable({
                       {item.email}
                     </div>
                     {item.name && (
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-sm text-muted-foreground">
                         {item.name}
                       </div>
                     )}
@@ -197,7 +197,7 @@ export function RecipientActivityTable({
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground tabular-nums">
+                  <TableCell className="text-sm text-muted-foreground tabular-nums">
                     {item.sentAt
                       ? new Date(item.sentAt).toLocaleString()
                       : item.queuedAt
@@ -212,14 +212,14 @@ export function RecipientActivityTable({
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
-                      size="xs"
-                      className="gap-1"
+                      size="sm"
+                      className="gap-1.5"
                       onClick={(e) => {
                         e.stopPropagation();
                         openTimeline(item.id);
                       }}
                     >
-                      <History className="h-3.5 w-3.5" />
+                      <History className="h-4 w-4" />
                       Timeline
                     </Button>
                   </TableCell>
@@ -230,7 +230,7 @@ export function RecipientActivityTable({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+      <div className="flex items-center justify-between text-sm text-muted-foreground tabular-nums">
         <div>
           Showing {initialData.items.length} of {initialData.total} recipients
           (Page {initialData.page} of {initialData.totalPages})

@@ -200,7 +200,7 @@ export function LandingPagesTable({
                 key={tab.value}
                 type="button"
                 onClick={() => handleStatusChange(tab.value)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3.5 py-1.5 text-sm font-medium rounded-md transition-colors ${
                   isActive
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -224,7 +224,7 @@ export function LandingPagesTable({
               placeholder="Search landing pages..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-9 text-sm"
+              className="pl-9"
             />
           </form>
           <CreateLandingPageDialog />
@@ -266,7 +266,7 @@ export function LandingPagesTable({
                       >
                         {lp.name}
                       </Link>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         /{lp.slug}
                       </span>
                     </div>
@@ -285,7 +285,7 @@ export function LandingPagesTable({
                       ? `${lp.metrics.conversionRate}%`
                       : "0.00%"}
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground tabular-nums">
+                  <TableCell className="text-sm text-muted-foreground tabular-nums">
                     {format(new Date(lp.createdAt), "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-right">
@@ -383,7 +383,7 @@ export function LandingPagesTable({
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2 py-2">
-          <div className="text-xs text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{" "}
             results
@@ -397,7 +397,7 @@ export function LandingPagesTable({
             >
               Previous
             </Button>
-            <span className="text-xs font-medium">
+            <span className="text-sm font-medium">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button

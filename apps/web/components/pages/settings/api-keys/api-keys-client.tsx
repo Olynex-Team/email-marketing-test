@@ -314,7 +314,7 @@ export function ApiKeysClient({
             API keys allow external applications and scripts to securely
             interact with the Public API (v1). All requests must include the API
             key in the{" "}
-            <code className="bg-muted px-1.5 py-0.5 rounded text-xs">
+            <code className="bg-muted px-1.5 py-0.5 rounded text-sm">
               Authorization: Bearer &lt;TOKEN&gt;
             </code>{" "}
             header.
@@ -347,7 +347,6 @@ export function ApiKeysClient({
               variant={statusFilter === status ? "default" : "outline"}
               size="sm"
               onClick={() => setStatusFilter(status)}
-              className="text-xs"
             >
               {status}
             </Button>
@@ -401,7 +400,7 @@ export function ApiKeysClient({
                     </Badge>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground font-mono">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground font-mono">
                     <div className="flex items-center gap-1.5 bg-muted/60 px-2.5 py-1 rounded-md border border-border">
                       <span>{key.keyPrefix}</span>
                       <button
@@ -471,18 +470,18 @@ export function ApiKeysClient({
                         variant="outline"
                         size="sm"
                         onClick={() => setKeyToRotate(key)}
-                        className="flex items-center gap-1.5 text-xs"
+                        className="flex items-center gap-1.5"
                       >
-                        <RotateCw className="h-3.5 w-3.5" />
+                        <RotateCw className="h-4 w-4" />
                         Rotate
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => setKeyToRevoke(key)}
-                        className="flex items-center gap-1.5 text-xs text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="flex items-center gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                         Revoke
                       </Button>
                     </>
@@ -540,7 +539,7 @@ export function ApiKeysClient({
                     key={opt.value}
                     type="button"
                     onClick={() => setExpiryOption(opt.value as any)}
-                    className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition-colors ${
+                    className={`py-2 px-3 text-sm font-medium rounded-lg border text-center transition-colors ${
                       expiryOption === opt.value
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border bg-card text-muted-foreground hover:bg-muted"
@@ -554,10 +553,10 @@ export function ApiKeysClient({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-foreground">
+                <label className="text-[15px] font-medium text-foreground">
                   Permissions (Scopes)
                 </label>
-                <div className="space-x-2 text-xs">
+                <div className="space-x-2 text-sm">
                   <button
                     type="button"
                     onClick={selectAllScopes}
@@ -590,7 +589,7 @@ export function ApiKeysClient({
                           <label
                             key={scope}
                             htmlFor={checkboxId}
-                            className={`flex items-center gap-2 p-2 rounded border text-xs cursor-pointer transition-colors ${
+                            className={`flex items-center gap-2 p-2.5 rounded border text-sm cursor-pointer transition-colors ${
                               isSelected
                                 ? "border-primary/50 bg-primary/5 text-foreground font-medium"
                                 : "border-border bg-card text-muted-foreground hover:bg-muted"
@@ -645,7 +644,7 @@ export function ApiKeysClient({
             </DialogHeader>
 
             <div className="space-y-4 py-3">
-              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2">
+              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-sm text-amber-700 dark:text-amber-400 flex items-start gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>
                   Store this key securely in your environment variables or
@@ -655,7 +654,7 @@ export function ApiKeysClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-foreground">
+                <label className="text-sm font-medium text-foreground">
                   Secret Token
                 </label>
                 <div className="flex items-center gap-2">
@@ -664,7 +663,7 @@ export function ApiKeysClient({
                       readOnly
                       type={showPlainSecret ? "text" : "password"}
                       value={revealedKey.secretKey}
-                      className="font-mono text-xs pr-10 bg-muted/60"
+                      className="font-mono text-sm pr-10 bg-muted/60"
                     />
                     <button
                       type="button"
@@ -698,7 +697,7 @@ export function ApiKeysClient({
                 </div>
               </div>
 
-              <div className="p-3 bg-muted/40 rounded-lg border border-border space-y-1 text-xs text-muted-foreground">
+              <div className="p-3 bg-muted/40 rounded-lg border border-border space-y-1 text-sm text-muted-foreground">
                 <div>
                   <strong>Key Name:</strong> {revealedKey.name}
                 </div>
@@ -739,7 +738,7 @@ export function ApiKeysClient({
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2">
+            <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-sm text-amber-700 dark:text-amber-400 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
                 Any applications currently using the old key will stop working
@@ -748,7 +747,7 @@ export function ApiKeysClient({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">
+              <label className="text-sm font-medium text-foreground">
                 New Expiration (Optional)
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -761,7 +760,7 @@ export function ApiKeysClient({
                     key={String(opt.value)}
                     type="button"
                     onClick={() => setRotateExpiryDays(opt.value)}
-                    className={`py-2 px-3 text-xs font-medium rounded-lg border text-center transition-colors ${
+                    className={`py-2 px-3 text-sm font-medium rounded-lg border text-center transition-colors ${
                       rotateExpiryDays === opt.value
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border bg-card text-muted-foreground hover:bg-muted"
@@ -796,7 +795,7 @@ export function ApiKeysClient({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-xs text-destructive flex items-start gap-2">
+          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-sm text-destructive flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               This action cannot be undone. Any requests authenticating with

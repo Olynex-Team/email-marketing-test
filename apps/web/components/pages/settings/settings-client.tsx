@@ -870,7 +870,7 @@ export function SettingsClient({
                   placeholder="<p>Sent by {{company_name}} • {{company_address}}</p><p><a href='{{unsubscribe_url}}'>Unsubscribe</a></p>"
                   className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground mt-1">
                   Optional custom HTML footer injected before the closing body tag (variables: {"{{company_name}}"}, {"{{company_address}}"}, {"{{unsubscribe_url}}"}).
                 </p>
               </div>
@@ -1757,10 +1757,10 @@ export function SettingsClient({
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
               <div>
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="text-base font-semibold text-foreground">
                   Manage Workspace Team &amp; Invitations
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Invite teammates, assign Admin or Member roles, and revoke pending invitations.
                 </p>
               </div>

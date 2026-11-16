@@ -278,7 +278,7 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                         <span className="font-medium tabular-nums">
                           {segment.totalContacts?.toLocaleString() ?? 0}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           matching
                         </span>
                       </div>

@@ -154,7 +154,7 @@ export function WorkflowDetailClient({
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-muted-foreground"
+        className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Link
           href="/automation"
@@ -221,7 +221,7 @@ export function WorkflowDetailClient({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card>
           <CardContent className="space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Total Enrolled
             </span>
             <div className="text-2xl font-semibold text-foreground tabular-nums">
@@ -229,13 +229,13 @@ export function WorkflowDetailClient({
                 stats?.totalEnrolled ?? workflow.stats.totalEnrolled
               ).toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">Contacts in journey</p>
+            <p className="text-sm text-muted-foreground">Contacts in journey</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Active / In-Flight
             </span>
             <div className="text-2xl font-semibold text-info-text tabular-nums">
@@ -243,7 +243,7 @@ export function WorkflowDetailClient({
                 stats?.activeExecutions ?? workflow.stats.activeExecutions
               ).toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Waiting or executing
             </p>
           </CardContent>
@@ -251,7 +251,7 @@ export function WorkflowDetailClient({
 
         <Card>
           <CardContent className="space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Completed
             </span>
             <div className="text-2xl font-semibold text-success-text tabular-nums">
@@ -259,13 +259,13 @@ export function WorkflowDetailClient({
                 stats?.completedExecutions ?? workflow.stats.completedExecutions
               ).toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">Finished all nodes</p>
+            <p className="text-sm text-muted-foreground">Finished all nodes</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Failed / Errors
             </span>
             <div className="text-2xl font-semibold text-destructive-text tabular-nums">
@@ -273,19 +273,19 @@ export function WorkflowDetailClient({
                 stats?.failedExecutions ?? workflow.stats.failedExecutions
               ).toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">Aborted steps</p>
+            <p className="text-sm text-muted-foreground">Aborted steps</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="space-y-1">
-            <span className="text-xs font-medium text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Completion Rate
             </span>
             <div className="text-2xl font-semibold text-primary tabular-nums">
               {stats?.completionRate ?? 0}%
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               End-to-end throughput
             </p>
           </CardContent>
@@ -327,12 +327,12 @@ export function WorkflowDetailClient({
                       <Badge variant="info" className="font-mono tabular-nums">
                         Step {idx + 1}
                       </Badge>
-                      <span className="text-xs font-medium text-muted-foreground">
+                      <span className="text-sm font-medium text-muted-foreground">
                         {node.nodeType}
                       </span>
                     </div>
 
-                    <div className="text-sm font-semibold text-foreground truncate">
+                    <div className="text-[15px] font-semibold text-foreground truncate">
                       {node.nodeName}
                     </div>
 
@@ -344,7 +344,7 @@ export function WorkflowDetailClient({
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5 tabular-nums">
+                    <div className="flex items-center justify-between text-sm text-muted-foreground pt-0.5 tabular-nums">
                       <span>
                         Entered:{' '}
                         <strong className="text-foreground">
@@ -448,21 +448,21 @@ export function WorkflowDetailClient({
                         {exec.contactEmail}
                       </div>
                       {exec.contactName && (
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {exec.contactName}
                         </div>
                       )}
                     </TableCell>
                     <TableCell>{renderExecutionStatus(exec.status)}</TableCell>
-                    <TableCell className="font-mono text-xs tabular-nums">
+                    <TableCell className="font-mono text-sm tabular-nums">
                       {exec.stepsCount} steps
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-xs tabular-nums">
+                    <TableCell className="text-muted-foreground text-sm tabular-nums">
                       {exec.startedAt
                         ? new Date(exec.startedAt).toLocaleString()
                         : 'Pending'}
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-xs tabular-nums">
+                    <TableCell className="text-muted-foreground text-sm tabular-nums">
                       {exec.completedAt
                         ? new Date(exec.completedAt).toLocaleString()
                         : '—'}
@@ -470,10 +470,10 @@ export function WorkflowDetailClient({
                     <TableCell className="text-right">
                       <Link
                         href={`/automation/${workflow.id}/executions/${exec.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                       >
                         Inspect Timeline
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-4 h-4" />
                       </Link>
                     </TableCell>
                   </TableRow>

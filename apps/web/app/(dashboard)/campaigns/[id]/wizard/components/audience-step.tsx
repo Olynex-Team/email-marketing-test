@@ -448,8 +448,8 @@ export function AudienceStep({
                   )}
                 </p>
                 {hasChanges ? (
-                  <div className="flex items-center gap-1.5 text-xs text-warning-text font-medium pt-0.5">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-sm text-warning-text font-medium pt-0.5">
+                    <Sparkles className="h-4 w-4 shrink-0" />
                     <span>
                       Audience selection changed — save or preview to
                       recalculate unique recipients.
@@ -457,8 +457,8 @@ export function AudienceStep({
                   </div>
                 ) : (
                   snapshot?.resolvedAt && (
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5">
-                      <Clock className="h-3.5 w-3.5" />
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground pt-0.5">
+                      <Clock className="h-4 w-4" />
                       <span>
                         Snapshot resolved:{" "}
                         {new Date(snapshot.resolvedAt).toLocaleString()}
@@ -624,7 +624,7 @@ export function AudienceStep({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-semibold truncate text-foreground">
+                            <span className="text-[15px] font-semibold truncate text-foreground">
                               {list.name}
                             </span>
                             <Badge variant="outline" className="shrink-0 tabular-nums">
@@ -632,7 +632,7 @@ export function AudienceStep({
                             </Badge>
                           </div>
                           {list.description && (
-                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">
                               {list.description}
                             </p>
                           )}
@@ -790,7 +790,7 @@ export function AudienceStep({
                             </Badge>
                           </div>
                           {segment.description && (
-                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-sm text-muted-foreground line-clamp-1 mt-0.5">
                               {segment.description}
                             </p>
                           )}
@@ -808,7 +808,7 @@ export function AudienceStep({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-[15px] font-semibold text-foreground">
                     Exclusions (Suppression Groups)
                   </span>
                   {totalExclusionsSelected > 0 && (
@@ -817,7 +817,7 @@ export function AudienceStep({
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Contacts matching any excluded list, tag, or segment will be skipped even if matched above.
                 </p>
               </div>
@@ -826,7 +826,7 @@ export function AudienceStep({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowExclusions((prev) => !prev)}
-                className="text-xs w-fit"
+                className="w-fit"
               >
                 {showExclusions ? "Hide Exclusions" : "Configure Exclusions"}
               </Button>
@@ -863,13 +863,13 @@ export function AudienceStep({
                         {group.label}
                       </span>
                       {group.selected.length > 0 && (
-                        <span className="text-xs font-medium text-destructive">
+                        <span className="text-sm font-medium text-destructive">
                           {group.selected.length} active
                         </span>
                       )}
                     </div>
                     {group.items.length === 0 ? (
-                      <p className="text-xs text-muted-foreground py-2">
+                      <p className="text-sm text-muted-foreground py-2">
                         None available.
                       </p>
                     ) : (
@@ -884,14 +884,14 @@ export function AudienceStep({
                               onClick={() =>
                                 toggleExclusionId(item.id, group.setter)
                               }
-                              className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border text-left text-xs transition-colors ${
+                              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md border text-left text-sm transition-colors ${
                                 isExcluded
                                   ? "border-destructive/50 bg-destructive/10 text-destructive font-medium"
                                   : "border-border bg-background hover:bg-muted/50 text-foreground"
                               } ${isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
                             >
                               <span className="truncate">{item.name}</span>
-                              <span className="text-xs shrink-0 opacity-75 tabular-nums">
+                              <span className="text-sm shrink-0 opacity-80 tabular-nums">
                                 {item.totalContacts}
                               </span>
                             </button>
@@ -1091,10 +1091,10 @@ export function AudienceStep({
             ) : !previewData || previewData.data.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
                 <Users className="h-8 w-8 mb-2 opacity-40" />
-                <p className="text-sm font-medium">
+                <p className="text-[15px] font-medium">
                   No contacts match the audience criteria.
                 </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
+                <p className="text-sm text-muted-foreground mt-0.5">
                   Ensure the selected lists, tags, and segments contain active,
                   subscribed contacts.
                 </p>
@@ -1120,23 +1120,23 @@ export function AudienceStep({
                 <tbody className="divide-y">
                   {previewData.data.map((contact) => (
                     <tr key={contact.id} className="hover:bg-muted/30">
-                      <td className="py-2 px-3">
+                      <td className="py-2.5 px-3">
                         <div className="font-medium text-foreground">
                           {contact.firstName || contact.lastName
                             ? `${contact.firstName || ""} ${contact.lastName || ""}`.trim()
                             : contact.email}
                         </div>
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {contact.email}
                           {contact.company && ` • ${contact.company}`}
                         </div>
                       </td>
-                      <td className="py-2 px-3">
+                      <td className="py-2.5 px-3">
                         <Badge variant="success">
                           {contact.status}
                         </Badge>
                       </td>
-                      <td className="py-2 px-3">
+                      <td className="py-2.5 px-3">
                         <div className="flex flex-wrap gap-1">
                           {contact.sources.map((src, i) => (
                             <Badge
@@ -1152,7 +1152,7 @@ export function AudienceStep({
                           ))}
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-muted-foreground text-xs tabular-nums">
+                      <td className="py-2.5 px-3 text-muted-foreground text-sm tabular-nums">
                         {new Date(contact.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
@@ -1164,7 +1164,7 @@ export function AudienceStep({
 
           {/* Modal Pagination Footer */}
           <DialogFooter className="flex items-center justify-between border-t pt-3 mt-2 sm:justify-between">
-            <span className="text-xs text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               Page {previewData?.meta.page ?? 1} of{" "}
               {previewData?.meta.totalPages ?? 1}
             </span>

@@ -132,7 +132,7 @@ export default async function CampaignDetailPage({
                 </div>
                 <p className="text-sm text-muted-foreground">
                   ID:{" "}
-                  <span className="font-mono text-xs">{overview.id}</span>
+                  <span className="font-mono text-sm">{overview.id}</span>
                 </p>
               </div>
             </div>
@@ -140,11 +140,11 @@ export default async function CampaignDetailPage({
             {/* Timestamps */}
             <div className="flex items-center gap-4 text-sm text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0">
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Calendar className="h-3 w-3" />
+                <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5" />
                   Created
                 </span>
-                <span className="text-foreground font-medium text-xs tabular-nums">
+                <span className="text-foreground font-medium text-sm tabular-nums">
                   {new Date(overview.createdAt).toLocaleDateString(undefined, {
                     year: "numeric",
                     month: "short",
@@ -153,11 +153,11 @@ export default async function CampaignDetailPage({
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
+                <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" />
                   Updated
                 </span>
-                <span className="text-foreground font-medium text-xs tabular-nums">
+                <span className="text-foreground font-medium text-sm tabular-nums">
                   {new Date(overview.updatedAt).toLocaleDateString(undefined, {
                     year: "numeric",
                     month: "short",
@@ -248,7 +248,7 @@ export default async function CampaignDetailPage({
                       </span>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <span className="text-muted-foreground block text-xs">
+                          <span className="text-muted-foreground block text-sm">
                             Subject Line
                           </span>
                           <span className="font-medium text-foreground">
@@ -256,7 +256,7 @@ export default async function CampaignDetailPage({
                           </span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground block text-xs">
+                          <span className="text-muted-foreground block text-sm">
                             Editor Mode
                           </span>
                           <span className="font-medium text-foreground">
@@ -335,10 +335,10 @@ export default async function CampaignDetailPage({
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       </div>
                       <div>
-                        <span className="text-sm font-semibold block text-foreground">
+                        <span className="text-[15px] font-semibold block text-foreground">
                           1. Details &amp; Name
                         </span>
-                        <span className="text-xs text-success-text">
+                        <span className="text-sm text-success-text">
                           Configured
                         </span>
                       </div>
@@ -361,7 +361,7 @@ export default async function CampaignDetailPage({
                       </div>
                       <div>
                         <span
-                          className={`text-sm font-medium block ${
+                          className={`text-[15px] font-medium block ${
                             overview.audienceSnapshot
                               ? "text-foreground font-semibold"
                               : "text-muted-foreground"
@@ -370,7 +370,7 @@ export default async function CampaignDetailPage({
                           2. Audience Selection
                         </span>
                         <span
-                          className={`text-xs ${
+                          className={`text-sm ${
                             overview.audienceSnapshot
                               ? "text-success-text"
                               : "text-muted-foreground"
@@ -400,7 +400,7 @@ export default async function CampaignDetailPage({
                       </div>
                       <div>
                         <span
-                          className={`text-sm font-medium block ${
+                          className={`text-[15px] font-medium block ${
                             overview.content
                               ? "text-foreground font-semibold"
                               : "text-muted-foreground"
@@ -409,7 +409,7 @@ export default async function CampaignDetailPage({
                           3. Template &amp; Design
                         </span>
                         <span
-                          className={`text-xs ${
+                          className={`text-sm ${
                             overview.content
                               ? "text-success-text"
                               : "text-muted-foreground"
@@ -438,10 +438,10 @@ export default async function CampaignDetailPage({
                         )}
                       </div>
                       <div>
-                        <span className="text-sm font-medium block text-foreground">
+                        <span className="text-[15px] font-medium block text-foreground">
                           4. Pre-Flight Review
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           {overview.status !== "DRAFT" ? "Reviewed" : "Pending"}
                         </span>
                       </div>
@@ -468,10 +468,10 @@ export default async function CampaignDetailPage({
                         )}
                       </div>
                       <div>
-                        <span className="text-sm font-medium block text-foreground">
+                        <span className="text-[15px] font-medium block text-foreground">
                           5. Delivery &amp; Scheduling
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           {CAMPAIGN_STATUS_LABELS[overview.status]}
                         </span>
                       </div>
@@ -479,8 +479,8 @@ export default async function CampaignDetailPage({
                   </div>
 
                   <div className="pt-3 border-t">
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Info className="h-3.5 w-3.5 text-primary" />
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <Info className="h-4 w-4 text-primary" />
                       <span>Audience snapshotting active.</span>
                     </div>
                   </div>

@@ -141,7 +141,7 @@ if (computedSignature !== signature) throw new Error("Invalid signature");
                 >
                   <TableCell>
                     <div className="font-medium">{delivery.eventType}</div>
-                    <div className="text-xs text-muted-foreground">{delivery.eventId}</div>
+                    <div className="text-sm text-muted-foreground">{delivery.eventId}</div>
                   </TableCell>
                   <TableCell>
                     {delivery.responseError ? (
@@ -189,7 +189,7 @@ if (computedSignature !== signature) throw new Error("Invalid signature");
                 </div>
                 <div>
                   <div className="font-semibold text-muted-foreground">Event ID</div>
-                  <div className="font-mono text-xs">{deliveryDetails.eventId}</div>
+                  <div className="font-mono text-sm">{deliveryDetails.eventId}</div>
                 </div>
                 <div>
                   <div className="font-semibold text-muted-foreground">Response Status</div>
@@ -203,7 +203,7 @@ if (computedSignature !== signature) throw new Error("Invalid signature");
 
               <div>
                 <div className="font-semibold text-sm text-muted-foreground mb-2">Request Payload</div>
-                <div className="bg-muted p-4 rounded-md overflow-x-auto text-xs font-mono">
+                <div className="bg-muted p-4 rounded-md overflow-x-auto text-sm font-mono">
                   <pre>{JSON.stringify(deliveryDetails.requestPayload, null, 2)}</pre>
                 </div>
               </div>

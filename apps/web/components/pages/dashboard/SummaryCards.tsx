@@ -39,16 +39,16 @@ export function SummaryCards({ data }: { data: SummaryData }) {
         const Icon = item.icon;
         return (
           <Card key={item.label} size="sm" className="transition-shadow hover:shadow-sm">
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="text-sm font-medium text-muted-foreground">
                   {item.label}
                 </span>
-                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary">
-                  <Icon className="h-3.5 w-3.5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary">
+                  <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+              <div className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-foreground tabular-nums">
                 {item.value}
               </div>
             </CardContent>

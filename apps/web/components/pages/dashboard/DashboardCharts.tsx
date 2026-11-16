@@ -286,7 +286,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
                 type="button"
                 onClick={() => setFocus('all')}
                 className={cn(
-                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                  'rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
                   focus === 'all'
                     ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
@@ -302,7 +302,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
                     type="button"
                     onClick={() => setFocus(active ? 'all' : tab.key)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors tabular-nums',
+                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors tabular-nums',
                       active
                         ? 'bg-card text-foreground shadow-xs'
                         : 'text-muted-foreground hover:text-foreground',
@@ -310,7 +310,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
                   >
                     <span
                       aria-hidden="true"
-                      className={cn('h-2 w-2 rounded-full', tab.dotClass)}
+                      className={cn('h-2.5 w-2.5 rounded-full', tab.dotClass)}
                     />
                     <span>{tab.label}</span>
                     <span className="text-muted-foreground font-normal hidden sm:inline">
@@ -323,7 +323,8 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
 
             <Select value={range} onValueChange={handleRangeChange}>
               <SelectTrigger
-                className="h-8 w-33 text-xs bg-card"
+                size="sm"
+                className="w-36 bg-card"
                 aria-label="Select date range"
               >
                 <SelectValue />
@@ -339,25 +340,25 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
 
         <CardContent className="flex-1 pt-2">
           {!hasActivity ? (
-            <div className="flex h-65 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 px-4 text-center">
-              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
-                <TrendingUp className="h-4 w-4" />
+            <div className="flex h-68 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 px-4 text-center">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+                <TrendingUp className="h-5 w-5" />
               </div>
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-base font-medium text-foreground">
                 No delivery activity in {RANGE_LABELS[range].toLowerCase()}
               </p>
-              <p className="mt-1 max-w-sm text-xs text-muted-foreground">
+              <p className="mt-1 max-w-md text-sm text-muted-foreground leading-relaxed">
                 Once campaigns deliver or subscribers open and click links,
                 daily trends will chart here automatically.
               </p>
-              <Button variant="outline" size="xs" asChild className="mt-3">
+              <Button variant="outline" size="sm" asChild className="mt-4">
                 <Link href="/campaigns?action=new">Create campaign</Link>
               </Button>
             </div>
           ) : (
             <ChartContainer
               config={activityChartConfig}
-              className="aspect-auto h-65 w-full"
+              className="aspect-auto h-68 w-full"
             >
               <AreaChart
                 data={chartSeries}
@@ -492,14 +493,14 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
 
         <CardContent className="flex-1 pt-2">
           {!hasFunnelData ? (
-            <div className="flex h-55 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 px-4 text-center">
-              <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
-                <BarChart3 className="h-4 w-4" />
+            <div className="flex h-58 flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 px-4 text-center">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+                <BarChart3 className="h-5 w-5" />
               </div>
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-base font-medium text-foreground">
                 No funnel metrics yet
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Delivery, open, click, and bounce milestones will appear after
                 your first broadcast.
               </p>
@@ -507,7 +508,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
           ) : (
             <ChartContainer
               config={funnelChartConfig}
-              className="aspect-auto h-55 w-full"
+              className="aspect-auto h-58 w-full"
             >
               <BarChart
                 data={funnelData}
@@ -521,7 +522,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  width={72}
+                  width={78}
                 />
                 <XAxis type="number" hide />
                 <ChartTooltip
@@ -534,7 +535,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
                           | { stage?: string; rate?: number }
                           | undefined;
                         return (
-                          <div className="flex items-center justify-between gap-4 text-xs">
+                          <div className="flex items-center justify-between gap-4 text-sm">
                             <span className="text-muted-foreground">
                               {row?.stage ?? 'Count'}
                             </span>
@@ -558,7 +559,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
           )}
         </CardContent>
 
-        <CardFooter className="border-t pt-4 flex items-center justify-between gap-2 text-xs">
+        <CardFooter className="border-t pt-4 flex items-center justify-between gap-2 text-sm">
           <div className="text-muted-foreground tabular-nums">
             {metrics ? (
               <>
@@ -580,7 +581,7 @@ export function DashboardCharts({ initialOverview }: DashboardChartsProps) {
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             Reports
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </CardFooter>
       </Card>

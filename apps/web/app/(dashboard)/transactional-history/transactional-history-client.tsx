@@ -109,7 +109,7 @@ export function TransactionalHistoryClient({
               <SelectItem value="FAILED">Failed</SelectItem>
             </SelectContent>
           </Select>
-          <span className="whitespace-nowrap text-xs font-medium text-muted-foreground tabular-nums">
+          <span className="whitespace-nowrap text-sm font-medium text-muted-foreground tabular-nums">
             {total.toLocaleString()} total
           </span>
         </div>
@@ -149,20 +149,20 @@ export function TransactionalHistoryClient({
                   <TableCell>
                     <StatusBadge status={item.status} />
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground tabular-nums">
+                  <TableCell className="text-sm text-muted-foreground tabular-nums">
                     {new Date(item.createdAt).toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
-                      size="xs"
-                      className="gap-1"
+                      size="sm"
+                      className="gap-1.5"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedItem(item);
                       }}
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <Eye className="h-4 w-4" />
                       Inspect
                     </Button>
                   </TableCell>
@@ -194,7 +194,7 @@ export function TransactionalHistoryClient({
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+        <div className="flex items-center justify-between text-sm text-muted-foreground tabular-nums">
           <div>
             Page {page} of {totalPages} (showing up to {limit} per page)
           </div>
@@ -243,16 +243,16 @@ export function TransactionalHistoryClient({
             </DialogDescription>
           </DialogHeader>
           {selectedItem && (
-            <div className="space-y-2.5 pt-2 text-sm">
+            <div className="space-y-2.5 pt-2 text-[15px]">
               <div className="grid grid-cols-3 gap-2 border-b border-border py-2">
                 <span className="font-medium text-muted-foreground">From</span>
-                <span className="col-span-2 break-all font-mono text-xs text-foreground">
+                <span className="col-span-2 break-all font-mono text-sm text-foreground">
                   {selectedItem.fromEmail || "Default"}
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 border-b border-border py-2">
                 <span className="font-medium text-muted-foreground">To</span>
-                <span className="col-span-2 break-all font-mono text-xs text-foreground">
+                <span className="col-span-2 break-all font-mono text-sm text-foreground">
                   {selectedItem.toEmail || selectedItem.to || "—"}
                 </span>
               </div>
@@ -276,7 +276,7 @@ export function TransactionalHistoryClient({
                 <span className="font-medium text-muted-foreground">
                   Message ID
                 </span>
-                <span className="col-span-2 break-all font-mono text-xs text-foreground">
+                <span className="col-span-2 break-all font-mono text-sm text-foreground">
                   {selectedItem.providerMessageId || selectedItem.id}
                 </span>
               </div>
@@ -284,12 +284,12 @@ export function TransactionalHistoryClient({
                 <span className="font-medium text-muted-foreground">
                   Timestamp
                 </span>
-                <span className="col-span-2 text-xs text-foreground tabular-nums">
+                <span className="col-span-2 text-sm text-foreground tabular-nums">
                   {new Date(selectedItem.createdAt).toLocaleString()}
                 </span>
               </div>
               {selectedItem.errorMessage && (
-                <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-xs text-destructive-text">
+                <div className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span className="break-all">{selectedItem.errorMessage}</span>
                 </div>

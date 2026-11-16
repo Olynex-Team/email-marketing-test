@@ -47,15 +47,15 @@ export function PageHeader({
             </Link>
           </Button>
         )}
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="truncate font-heading text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            <h1 className="truncate font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-[26px]">
               {title}
             </h1>
             {badge}
           </div>
           {description && (
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            <p className="text-[15px] text-muted-foreground leading-relaxed max-w-2xl">
               {description}
             </p>
           )}

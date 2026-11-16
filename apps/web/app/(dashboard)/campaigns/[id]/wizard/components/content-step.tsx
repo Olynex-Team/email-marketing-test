@@ -474,7 +474,7 @@ export function ContentStep({
                   </div>
                 </div>
 
-                <p className="text-xs text-muted-foreground mt-3">
+                <p className="text-sm text-muted-foreground mt-3">
                   <span className="font-semibold text-foreground">
                     Independent Snapshot:
                   </span>{' '}
@@ -494,10 +494,10 @@ export function ContentStep({
               {filteredTemplates.length === 0 ? (
                 <div className="p-8 text-center border border-dashed rounded-xl bg-muted/20">
                   <LayoutTemplate className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="text-[15px] font-medium text-foreground">
                     No templates found matching your filter.
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-sm text-muted-foreground mt-1">
                     Try searching for another keyword or create a new template
                     in the Templates module.
                   </p>
@@ -511,7 +511,7 @@ export function ContentStep({
                     >
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-sm font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+                          <h4 className="text-[15px] font-bold text-foreground line-clamp-1 group-hover:text-primary transition-colors">
                             {template.name}
                           </h4>
                           <Badge
@@ -527,7 +527,7 @@ export function ContentStep({
                             {template.subject || 'No subject set'}
                           </p>
                           {template.previewText && (
-                            <p className="text-xs text-muted-foreground line-clamp-2">
+                            <p className="text-sm text-muted-foreground line-clamp-2">
                               {template.previewText}
                             </p>
                           )}
@@ -535,7 +535,7 @@ export function ContentStep({
                       </div>
 
                       <div className="pt-2 border-t flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground tabular-nums">
+                        <span className="text-sm text-muted-foreground tabular-nums">
                           Updated{' '}
                           {new Date(template.updatedAt).toLocaleDateString()}
                         </span>
@@ -733,7 +733,7 @@ export function ContentStep({
                   <Label htmlFor="camp-subject" className="text-sm font-medium">
                     Subject Line <span className="text-destructive">*</span>
                   </Label>
-                  <span className="text-xs text-muted-foreground font-mono tabular-nums">
+                  <span className="text-sm text-muted-foreground font-mono tabular-nums">
                     {subject.length}/998
                   </span>
                 </div>
@@ -748,7 +748,6 @@ export function ContentStep({
                     if (hasSubjectChanges) handleSaveEnvelope();
                   }}
                   placeholder="e.g. 🎉 Special announcement inside!"
-                  className="h-9 text-sm"
                   disabled={isLocked}
                 />
               </div>
@@ -764,7 +763,7 @@ export function ContentStep({
                       (optional)
                     </span>
                   </Label>
-                  <span className="text-xs text-muted-foreground font-mono tabular-nums">
+                  <span className="text-sm text-muted-foreground font-mono tabular-nums">
                     {previewText.length}/200
                   </span>
                 </div>
@@ -779,10 +778,9 @@ export function ContentStep({
                     if (hasSubjectChanges) handleSaveEnvelope();
                   }}
                   placeholder="e.g. Open to claim your exclusive discount before Sunday."
-                  className="h-9 text-sm"
                   disabled={isLocked}
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   The preheader text appears beside or directly below the
                   subject line in modern inbox clients (Gmail, Apple Mail,
                   Outlook).
@@ -885,12 +883,12 @@ export function ContentStep({
                   <div className="w-full rounded-t-xl bg-card border border-b-0 p-4 space-y-1 shadow-xs">
                     <div className="flex items-center gap-2">
                       <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                      <span className="text-sm font-bold text-foreground truncate">
+                      <span className="text-[15px] font-bold text-foreground truncate">
                         {subject || 'Untitled Subject'}
                       </span>
                     </div>
                     {previewText && (
-                      <p className="text-xs text-muted-foreground truncate pl-4">
+                      <p className="text-sm text-muted-foreground truncate pl-4">
                         {previewText}
                       </p>
                     )}

@@ -118,8 +118,8 @@ export function CampaignProgressCard({
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Send className="h-3.5 w-3.5 text-info" />
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+              <Send className="h-4 w-4 text-info" />
               Total Targets
             </span>
             <span className="text-lg font-bold text-foreground tabular-nums">
@@ -128,8 +128,8 @@ export function CampaignProgressCard({
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-success" />
               Successful
             </span>
             <span className="text-lg font-bold text-success-text tabular-nums">
@@ -138,8 +138,8 @@ export function CampaignProgressCard({
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+              <AlertCircle className="h-4 w-4 text-destructive" />
               Failed
             </span>
             <span className="text-lg font-bold text-destructive-text tabular-nums">
@@ -148,8 +148,8 @@ export function CampaignProgressCard({
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3.5 w-3.5 text-primary" />
+            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+              <TrendingUp className="h-4 w-4 text-primary" />
               Success Rate
             </span>
             <span className="text-lg font-bold text-foreground tabular-nums">

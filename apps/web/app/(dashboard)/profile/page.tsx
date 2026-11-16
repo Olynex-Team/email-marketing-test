@@ -139,7 +139,7 @@ export default function ProfilePage() {
                   disabled
                   className="bg-muted text-muted-foreground"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Email address is bound to your primary login identity.
                 </p>
               </div>
@@ -157,10 +157,10 @@ export default function ProfilePage() {
 
             <div className="space-y-4 border-t border-border pt-5">
               <div>
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="text-base font-semibold text-foreground">
                   Change Password
                 </h3>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Leave blank to keep your existing password.
                 </p>
               </div>

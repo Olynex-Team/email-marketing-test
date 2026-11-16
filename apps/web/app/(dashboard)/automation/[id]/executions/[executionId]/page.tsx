@@ -48,7 +48,7 @@ export default async function ExecutionDetailPage({
       {/* Breadcrumb Navigation */}
       <nav
         aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs text-muted-foreground"
+        className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Link
           href="/automation"
@@ -89,23 +89,23 @@ export default async function ExecutionDetailPage({
       <Card>
         <CardContent className="space-y-4">
           {/* Info Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-[15px]">
             <div className="space-y-0.5">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Contact
               </span>
               <div className="font-semibold text-foreground truncate">
                 {execution.contactEmail}
               </div>
               {execution.contactName && (
-                <div className="text-xs text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {execution.contactName}
                 </div>
               )}
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Workflow Version
               </span>
               <div className="font-semibold text-foreground font-mono tabular-nums">
@@ -114,7 +114,7 @@ export default async function ExecutionDetailPage({
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Enrolled / Started
               </span>
               <div className="font-semibold text-foreground tabular-nums">
@@ -125,7 +125,7 @@ export default async function ExecutionDetailPage({
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Finished At
               </span>
               <div className="font-semibold text-foreground tabular-nums">
@@ -141,7 +141,7 @@ export default async function ExecutionDetailPage({
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <div className="font-semibold">Execution Error</div>
-                <div className="mt-0.5 font-mono text-xs break-words">
+                <div className="mt-0.5 font-mono text-sm break-words">
                   {execution.error}
                 </div>
               </div>
@@ -159,10 +159,10 @@ export default async function ExecutionDetailPage({
         {steps.length === 0 ? (
           <div className="p-8 text-center border border-dashed border-border rounded-xl bg-card">
             <Clock className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm font-semibold text-foreground">
+            <p className="text-[15px] font-semibold text-foreground">
               No steps recorded yet
             </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               The worker job has been enqueued and will begin executing shortly.
             </p>
           </div>
@@ -194,15 +194,15 @@ export default async function ExecutionDetailPage({
                     <CardContent className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-foreground">
+                          <span className="text-[15px] font-semibold text-foreground">
                             {step.nodeType}
                           </span>
-                          <span className="text-xs font-mono text-muted-foreground">
+                          <span className="text-sm font-mono text-muted-foreground">
                             ({step.subType})
                           </span>
                           <StatusBadge status={step.status} />
                         </div>
-                        <span className="text-xs text-muted-foreground tabular-nums">
+                        <span className="text-sm text-muted-foreground tabular-nums">
                           {new Date(step.startedAt).toLocaleTimeString()}
                         </span>
                       </div>
@@ -213,7 +213,7 @@ export default async function ExecutionDetailPage({
                           <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                             <Code className="w-3.5 h-3.5" /> Structured Step Output
                           </div>
-                          <pre className="p-3 rounded-lg bg-muted/50 text-xs font-mono text-foreground overflow-x-auto border border-border">
+                          <pre className="p-3 rounded-lg bg-muted/50 text-sm font-mono text-foreground overflow-x-auto border border-border">
                             {JSON.stringify(step.output, null, 2)}
                           </pre>
                         </div>
@@ -221,11 +221,11 @@ export default async function ExecutionDetailPage({
 
                       {/* Step Input */}
                       {step.input && Object.keys(step.input).length > 0 && (
-                        <details className="text-xs text-muted-foreground">
+                        <details className="text-sm text-muted-foreground">
                           <summary className="cursor-pointer font-medium hover:text-foreground select-none">
                             Inspect Node Input Payload
                           </summary>
-                          <pre className="mt-2 p-3 rounded-lg bg-muted/40 text-xs font-mono text-foreground overflow-x-auto border border-border">
+                          <pre className="mt-2 p-3 rounded-lg bg-muted/40 text-sm font-mono text-foreground overflow-x-auto border border-border">
                             {JSON.stringify(step.input, null, 2)}
                           </pre>
                         </details>
@@ -233,7 +233,7 @@ export default async function ExecutionDetailPage({
 
                       {/* Error message if step failed */}
                       {step.error && (
-                        <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-xs font-mono border border-destructive/20 break-words">
+                        <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm font-mono border border-destructive/20 break-words">
                           {step.error}
                         </div>
                       )}

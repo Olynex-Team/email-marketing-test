@@ -239,13 +239,13 @@ export function CampaignWizard({
                 <Icon className="h-4 w-4" />
               </div>
               <div className="hidden sm:flex flex-col min-w-0">
-                <span className="text-sm font-semibold truncate leading-tight">
+                <span className="text-[15px] font-semibold truncate leading-tight">
                   {step.label}
                 </span>
                 <span
-                  className={`text-xs truncate ${
+                  className={`text-sm truncate ${
                     isActive
-                      ? "text-primary-foreground/85"
+                      ? "text-primary-foreground/90"
                       : "text-muted-foreground"
                   }`}
                 >
@@ -285,15 +285,15 @@ export function CampaignWizard({
                     if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                   }}
                   placeholder="e.g. Q3 Customer Newsletter"
-                  className={`h-9 text-sm ${errors.name ? "border-destructive" : ""}`}
+                  className={errors.name ? "border-destructive" : ""}
                   disabled={isSaving}
                 />
                 {errors.name && (
-                  <p className="text-xs font-medium text-destructive">
+                  <p className="text-sm font-medium text-destructive">
                     {errors.name}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Internal campaign name used across reports and subscriber
                   activity logs.
                 </p>
@@ -321,11 +321,11 @@ export function CampaignWizard({
                   className={`resize-none ${errors.description ? "border-destructive" : ""}`}
                 />
                 {errors.description && (
-                  <p className="text-xs font-medium text-destructive">
+                  <p className="text-sm font-medium text-destructive">
                     {errors.description}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className="text-sm text-muted-foreground tabular-nums">
                   {description.length}/500 characters
                 </p>
               </div>
@@ -361,7 +361,7 @@ export function CampaignWizard({
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Choose a verified From address for this campaign, or leave on
                   the workspace default sender.
                 </p>

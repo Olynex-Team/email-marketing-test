@@ -302,10 +302,10 @@ export default function ImportContactsPage() {
           <CardContent className="flex flex-col items-center space-y-4 py-8">
             <Loader2 className="h-10 w-10 animate-spin text-primary" />
             <div className="text-center space-y-1">
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-[15px] font-semibold text-foreground">
                 {jobStatus?.status || "PENDING"}
               </p>
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <p className="text-sm text-muted-foreground tabular-nums">
                 Processed {(jobStatus?.processed || 0).toLocaleString()} rows
               </p>
             </div>
@@ -322,7 +322,7 @@ export default function ImportContactsPage() {
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-border bg-muted/35 p-4 text-center">
-                <p className="text-xs font-medium text-muted-foreground">
+                <p className="text-sm font-medium text-muted-foreground">
                   Total Rows
                 </p>
                 <p className="mt-1 font-heading text-2xl font-semibold text-foreground tabular-nums">
@@ -332,7 +332,7 @@ export default function ImportContactsPage() {
               <div className="rounded-xl border border-success/20 bg-success-subtle p-4 text-center">
                 <div className="flex items-center justify-center gap-1.5 text-success-text">
                   <CheckCircle2 className="h-4 w-4" />
-                  <p className="text-xs font-medium">Successfully Imported</p>
+                  <p className="text-sm font-medium">Successfully Imported</p>
                 </div>
                 <p className="mt-1 font-heading text-2xl font-semibold text-success-text tabular-nums">
                   {jobStatus.valid.toLocaleString()}
@@ -341,7 +341,7 @@ export default function ImportContactsPage() {
               <div className="rounded-xl border border-destructive/20 bg-destructive-subtle p-4 text-center">
                 <div className="flex items-center justify-center gap-1.5 text-destructive-text">
                   <XCircle className="h-4 w-4" />
-                  <p className="text-xs font-medium">Failed / Invalid</p>
+                  <p className="text-sm font-medium">Failed / Invalid</p>
                 </div>
                 <p className="mt-1 font-heading text-2xl font-semibold text-destructive-text tabular-nums">
                   {jobStatus.invalid.toLocaleString()}

@@ -37,8 +37,8 @@ export function TransactionalSummary({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Transactional Delivery & Quota
+        <h2 className="text-sm font-semibold text-foreground">
+          Transactional Delivery &amp; Quota
         </h2>
       </div>
 
@@ -46,12 +46,12 @@ export function TransactionalSummary({
         <Card size="sm" className="transition-shadow hover:shadow-sm">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Transactional Sent
               </span>
               <Send className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-foreground tabular-nums">
               {metrics.sent.toLocaleString()}
             </div>
           </CardContent>
@@ -60,15 +60,15 @@ export function TransactionalSummary({
         <Card size="sm" className="transition-shadow hover:shadow-sm">
           <CardContent className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Delivered
               </span>
               <Activity className="h-4 w-4 text-success" />
             </div>
-            <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-foreground tabular-nums">
               {metrics.delivered.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {metrics.deliveryRate}% delivery rate
             </p>
           </CardContent>
@@ -77,15 +77,15 @@ export function TransactionalSummary({
         <Card size="sm" className="transition-shadow hover:shadow-sm">
           <CardContent className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Opened
               </span>
               <Target className="h-4 w-4 text-info" />
             </div>
-            <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-foreground tabular-nums">
               {metrics.opened.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {metrics.openRate}% open rate
             </p>
           </CardContent>
@@ -94,14 +94,14 @@ export function TransactionalSummary({
         <Card size="sm" className="transition-shadow hover:shadow-sm">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Monthly Quota Usage
               </span>
               <Percent className="h-4 w-4 text-muted-foreground" />
             </div>
-            <div className="font-heading text-xl font-semibold tracking-tight text-foreground tabular-nums">
+            <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {quota.emailsUsed.toLocaleString()}{" "}
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-sm font-normal text-muted-foreground">
                 / {quota.emailLimit.toLocaleString()}
               </span>
             </div>

@@ -349,7 +349,7 @@ export function SuppressionsClient({
               ) : (
                 items.map((item) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium font-mono text-xs">
+                    <TableCell className="font-medium font-mono text-sm">
                       {item.email}
                     </TableCell>
                     <TableCell>
@@ -363,7 +363,7 @@ export function SuppressionsClient({
                         }
                       />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground">
                       {item.source}
                     </TableCell>
                     <TableCell>
@@ -372,10 +372,10 @@ export function SuppressionsClient({
                         label={item.active ? "Active" : "Restored"}
                       />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(item.suppressedAt).toLocaleDateString()}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground max-w-[220px] truncate">
+                    <TableCell className="text-sm text-muted-foreground max-w-[220px] truncate">
                       {item.notes || "—"}
                     </TableCell>
                     <TableCell className="text-right">

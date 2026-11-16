@@ -379,9 +379,9 @@ export function ReviewStep({
                       <span className="font-medium">{err.message}</span>
                     </div>
                     {err.action && err.href && (
-                      <Button asChild variant="outline" size="sm" className="w-fit mt-1 h-7 text-xs">
+                      <Button asChild variant="outline" size="sm" className="w-fit mt-1 h-8 text-sm">
                         <Link href={err.href}>
-                          {err.action} <ArrowRight className="h-3 w-3 ml-1" />
+                          {err.action} <ArrowRight className="h-3.5 w-3.5 ml-1" />
                         </Link>
                       </Button>
                     )}
@@ -405,7 +405,7 @@ export function ReviewStep({
             message accuracy.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-0 divide-y text-sm">
+        <CardContent className="p-0 divide-y text-[15px]">
           {/* Check 1: Campaign Details */}
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
@@ -418,7 +418,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Campaign Details Configured
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   Internal campaign name and tracking metadata defined.
                 </p>
               </div>
@@ -427,7 +427,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm h-7 text-primary"
+                className="text-sm h-8 text-primary"
                 onClick={() => onGoToStep(1)}
               >
                 Edit Details
@@ -447,7 +447,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Audience Source Selected
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   Lists, tags, or dynamic segments designated for delivery.
                 </p>
               </div>
@@ -456,7 +456,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm h-7 text-primary"
+                className="text-sm h-8 text-primary"
                 onClick={() => onGoToStep(2)}
               >
                 Select Audience
@@ -476,7 +476,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Audience Snapshot Resolved
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   {recipientCount > 0
                     ? `Recipient count locked at ${recipientCount.toLocaleString()} subscriber${recipientCount === 1 ? "" : "s"}.`
                     : "Target audience currently resolves to 0 recipients."}
@@ -487,7 +487,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm h-7 text-primary"
+                className="text-sm h-8 text-primary"
                 onClick={() => onGoToStep(2)}
               >
                 Refresh Audience
@@ -507,7 +507,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Subject Line Defined
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   {campaignContent?.subject
                     ? `"${campaignContent.subject}"`
                     : "Subject line is empty."}
@@ -518,7 +518,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm h-7 text-primary"
+                className="text-sm h-8 text-primary"
                 onClick={() => onGoToStep(3)}
               >
                 Add Subject
@@ -538,7 +538,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   HTML Body Content Rendered
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   Responsive email body markup verified for multi-client
                   rendering.
                 </p>
@@ -548,7 +548,7 @@ export function ReviewStep({
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-sm h-7 text-primary"
+                className="text-sm h-8 text-primary"
                 onClick={() => onGoToStep(3)}
               >
                 Edit Content
@@ -568,7 +568,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Template Version Snapshot Immutable
                 </span>
-                <p className="text-muted-foreground text-xs">
+                <p className="text-muted-foreground text-sm">
                   Design snapshot secured; future template edits will not mutate
                   this campaign.
                 </p>
@@ -622,7 +622,7 @@ export function ReviewStep({
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-xs">
+                    <span className="text-muted-foreground italic text-sm">
                       None
                     </span>
                   )}
@@ -631,7 +631,7 @@ export function ReviewStep({
 
               <div className="flex items-start justify-between">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <TagIcon className="h-3.5 w-3.5" />
+                  <TagIcon className="h-4 w-4" />
                   Target Tags ({selectedTagNames.length}):
                 </span>
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
@@ -642,7 +642,7 @@ export function ReviewStep({
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-xs">
+                    <span className="text-muted-foreground italic text-sm">
                       None
                     </span>
                   )}
@@ -651,7 +651,7 @@ export function ReviewStep({
 
               <div className="flex items-start justify-between">
                 <span className="text-muted-foreground flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5" />
+                  <Layers className="h-4 w-4" />
                   Target Segments ({selectedSegmentNames.length}):
                 </span>
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
@@ -662,7 +662,7 @@ export function ReviewStep({
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-xs">
+                    <span className="text-muted-foreground italic text-sm">
                       None
                     </span>
                   )}
@@ -671,9 +671,9 @@ export function ReviewStep({
 
               <Separator className="my-2" />
 
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" />
                   Audience Snapshot Time:
                 </span>
                 <span className="font-mono">
@@ -703,9 +703,9 @@ export function ReviewStep({
                     variant="outline"
                     size="sm"
                     onClick={() => setPreviewOpen(true)}
-                    className="text-sm h-7 gap-1"
+                    className="text-sm h-8 gap-1.5"
                   >
-                    <Eye className="h-3 w-3" />
+                    <Eye className="h-3.5 w-3.5" />
                     Preview
                   </Button>
                 )}
@@ -713,7 +713,7 @@ export function ReviewStep({
                   variant="ghost"
                   size="sm"
                   onClick={() => onGoToStep(3)}
-                  className="text-sm h-7"
+                  className="text-sm h-8"
                 >
                   Edit
                 </Button>
@@ -722,10 +722,10 @@ export function ReviewStep({
           </CardHeader>
           <CardContent className="p-4 space-y-3 text-sm">
             <div>
-              <span className="text-muted-foreground text-xs block">
+              <span className="text-muted-foreground text-sm block">
                 Subject Line
               </span>
-              <p className="font-semibold text-foreground mt-0.5">
+              <p className="font-semibold text-foreground text-[15px] mt-0.5">
                 {campaignContent?.subject || (
                   <span className="text-destructive italic">
                     Missing Subject
@@ -735,7 +735,7 @@ export function ReviewStep({
             </div>
 
             <div>
-              <span className="text-muted-foreground text-xs block">
+              <span className="text-muted-foreground text-sm block">
                 Preview Text (Preheader)
               </span>
               <p className="text-muted-foreground text-sm mt-0.5">
@@ -747,7 +747,7 @@ export function ReviewStep({
 
             <Separator className="my-2" />
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-2 gap-2 text-sm">
               <div>
                 <span className="text-muted-foreground block">Template:</span>
                 <span className="font-medium text-foreground truncate block">
@@ -833,7 +833,7 @@ export function ReviewStep({
               Send Test Email
             </Button>
           </form>
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-2">
             Test sends do not alter campaign delivery state or decrement
             audience recipient lists.
           </p>

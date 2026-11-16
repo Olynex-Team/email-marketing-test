@@ -147,7 +147,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">
+            <CardDescription className="text-sm font-medium">
               Configured Transports
             </CardDescription>
             <CardTitle className="text-2xl font-semibold tabular-nums flex items-center justify-between">
@@ -156,7 +156,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {activeCount} active, {items.length - activeCount} inactive
             </p>
           </CardContent>
@@ -164,7 +164,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">
+            <CardDescription className="text-sm font-medium">
               Default Dispatch Transport
             </CardDescription>
             <CardTitle className="text-lg font-semibold flex items-center justify-between gap-2 truncate">
@@ -175,7 +175,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {defaultProvider
                 ? `Type: ${defaultProvider.type === "AWS_SES" ? "AWS SES" : "SMTP"}`
                 : "Configure a default provider to send campaigns"}
@@ -185,7 +185,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">
+            <CardDescription className="text-sm font-medium">
               Transport Security
             </CardDescription>
             <CardTitle className="text-lg font-semibold flex items-center justify-between">
@@ -194,7 +194,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               All credentials encrypted at rest with authenticated encryption
             </p>
           </CardContent>
@@ -310,7 +310,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                             </Badge>
                           )}
                         </div>
-                        <CardDescription className="text-xs flex items-center gap-2 mt-0.5">
+                        <CardDescription className="text-sm flex items-center gap-2 mt-0.5">
                           <span>{isSES ? "AWS SES" : "Custom SMTP"}</span>
                           <span>•</span>
                           <span className="truncate font-mono">
@@ -390,7 +390,7 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                 <CardContent className="space-y-3 pt-0">
                   {/* Status & Verification Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-sm">
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">Status:</span>
                       <StatusBadge
@@ -403,13 +403,13 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       {provider.verifiedAt ? (
-                        <span className="inline-flex items-center gap-1 text-success-text font-medium">
-                          <ShieldCheck className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1.5 text-success-text font-medium">
+                          <ShieldCheck className="h-4 w-4" />
                           Verified
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-warning-text font-medium">
-                          <AlertTriangle className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1.5 text-warning-text font-medium">
+                          <AlertTriangle className="h-4 w-4" />
                           Unverified
                         </span>
                       )}
@@ -418,15 +418,15 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                   {/* Last error if present */}
                   {provider.lastError && (
-                    <div className="rounded-md bg-destructive-subtle border border-destructive/20 p-2 text-xs text-destructive-text font-mono line-clamp-2">
+                    <div className="rounded-md bg-destructive-subtle border border-destructive/20 p-2.5 text-sm text-destructive-text font-mono line-clamp-2">
                       {provider.lastError}
                     </div>
                   )}
 
                   {/* Quick Action Footer */}
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1 tabular-nums">
-                      <Clock className="h-3 w-3" />
+                    <span className="text-sm text-muted-foreground flex items-center gap-1.5 tabular-nums">
+                      <Clock className="h-3.5 w-3.5" />
                       {provider.lastTestedAt
                         ? `Tested ${new Date(provider.lastTestedAt).toLocaleDateString()}`
                         : "Never tested"}

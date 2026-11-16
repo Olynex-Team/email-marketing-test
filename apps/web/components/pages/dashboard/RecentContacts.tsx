@@ -78,14 +78,14 @@ export function RecentContacts({ contacts }: { contacts: Contact[] }) {
                         {contact.name || contact.email.split("@")[0]}
                       </Link>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="font-mono text-sm text-muted-foreground">
                       {contact.email}
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(contact.dateAdded).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="xs" asChild>
+                      <Button variant="ghost" size="sm" asChild>
                         <Link href={`/audience/contacts/${contact.id}`}>
                           View
                         </Link>
