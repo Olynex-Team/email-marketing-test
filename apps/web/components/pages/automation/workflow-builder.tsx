@@ -538,7 +538,7 @@ export function WorkflowBuilder({
         {/* Action Status Notifications */}
         {statusMessage && (
           <div
-            className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 animate-in fade-in zoom-in-95 ${
+            className={`px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1.5 animate-in fade-in zoom-in-95 ${
               statusMessage.type === 'success'
                 ? 'bg-success-subtle text-success-text border border-success/20'
                 : 'bg-destructive-subtle text-destructive-text border border-destructive/20'
@@ -579,12 +579,12 @@ export function WorkflowBuilder({
       {/* Main Workspace (Sidebar Palette + Visual Canvas + Property Drawer) */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Node Palette */}
-        <aside className="w-64 border-r border-border bg-card flex flex-col shrink-0 z-10 overflow-y-auto">
+        <aside className="w-72 border-r border-border bg-card flex flex-col shrink-0 z-10 overflow-y-auto">
           <div className="p-3.5 border-b border-border">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Add Steps
             </span>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-sm text-muted-foreground mt-0.5">
               Click to add node to workflow
             </p>
           </div>
@@ -602,16 +602,16 @@ export function WorkflowBuilder({
                       key={item.subType}
                       type="button"
                       onClick={() => handleAddNode(item)}
-                      className="w-full p-2 rounded-lg text-left bg-muted/40 hover:bg-success-subtle/60 border border-transparent hover:border-success/30 transition-colors flex items-center gap-2.5 group"
+                      className="w-full p-2.5 rounded-lg text-left bg-muted/40 hover:bg-success-subtle/60 border border-transparent hover:border-success/30 transition-colors flex items-center gap-2.5 group"
                     >
                       <span className="p-1.5 rounded-md bg-success-subtle text-success-text shrink-0">
                         {getNodeIcon(item.type, item.subType)}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-foreground truncate">
+                        <div className="text-[15px] font-medium text-foreground truncate">
                           {item.name}
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
+                        <div className="text-sm text-muted-foreground truncate">
                           {item.description}
                         </div>
                       </div>
@@ -633,16 +633,16 @@ export function WorkflowBuilder({
                       key={item.subType}
                       type="button"
                       onClick={() => handleAddNode(item)}
-                      className="w-full p-2 rounded-lg text-left bg-muted/40 hover:bg-info-subtle/60 border border-transparent hover:border-info/30 transition-colors flex items-center gap-2.5 group"
+                      className="w-full p-2.5 rounded-lg text-left bg-muted/40 hover:bg-info-subtle/60 border border-transparent hover:border-info/30 transition-colors flex items-center gap-2.5 group"
                     >
                       <span className="p-1.5 rounded-md bg-info-subtle text-info-text shrink-0">
                         {getNodeIcon(item.type, item.subType)}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-foreground truncate">
+                        <div className="text-[15px] font-medium text-foreground truncate">
                           {item.name}
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
+                        <div className="text-sm text-muted-foreground truncate">
                           {item.description}
                         </div>
                       </div>
@@ -664,16 +664,16 @@ export function WorkflowBuilder({
                       key={item.subType}
                       type="button"
                       onClick={() => handleAddNode(item)}
-                      className="w-full p-2 rounded-lg text-left bg-muted/40 hover:bg-warning-subtle/60 border border-transparent hover:border-warning/30 transition-colors flex items-center gap-2.5 group"
+                      className="w-full p-2.5 rounded-lg text-left bg-muted/40 hover:bg-warning-subtle/60 border border-transparent hover:border-warning/30 transition-colors flex items-center gap-2.5 group"
                     >
                       <span className="p-1.5 rounded-md bg-warning-subtle text-warning-text shrink-0">
                         {getNodeIcon(item.type, item.subType)}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-foreground truncate">
+                        <div className="text-[15px] font-medium text-foreground truncate">
                           {item.name}
                         </div>
-                        <div className="text-xs text-muted-foreground truncate">
+                        <div className="text-sm text-muted-foreground truncate">
                           {item.description}
                         </div>
                       </div>
@@ -694,16 +694,16 @@ export function WorkflowBuilder({
                     key={item.subType}
                     type="button"
                     onClick={() => handleAddNode(item)}
-                    className="w-full p-2 rounded-lg text-left bg-muted/40 hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-colors flex items-center gap-2.5 group"
+                    className="w-full p-2.5 rounded-lg text-left bg-muted/40 hover:bg-primary/10 border border-transparent hover:border-primary/30 transition-colors flex items-center gap-2.5 group"
                   >
                     <span className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                       {getNodeIcon(item.type, item.subType)}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-foreground truncate">
+                      <div className="text-[15px] font-medium text-foreground truncate">
                         {item.name}
                       </div>
-                      <div className="text-xs text-muted-foreground truncate">
+                      <div className="text-sm text-muted-foreground truncate">
                         {item.description}
                       </div>
                     </div>
@@ -736,7 +736,7 @@ export function WorkflowBuilder({
             >
               <ZoomOut className="w-4 h-4" />
             </Button>
-            <span className="px-2 text-xs font-mono font-medium tabular-nums text-foreground">
+            <span className="px-2 text-sm font-mono font-medium tabular-nums text-foreground">
               {Math.round(zoomLevel * 100)}%
             </span>
             <Button
@@ -751,7 +751,7 @@ export function WorkflowBuilder({
 
           {/* Active Connecting Helper Banner */}
           {connectingSourceId && (
-            <div className="sticky top-2 z-20 mb-2 flex items-center gap-3 px-4 py-2 rounded-full bg-warning-subtle border border-warning/40 text-warning-text text-xs font-medium shadow-sm backdrop-blur-sm">
+            <div className="sticky top-2 z-20 mb-2 flex items-center gap-3 px-4 py-2 rounded-full bg-warning-subtle border border-warning/40 text-warning-text text-sm font-medium shadow-sm backdrop-blur-sm">
               <span>
                 Connecting{' '}
                 <strong>
@@ -846,12 +846,12 @@ export function WorkflowBuilder({
                       </div>
 
                       {/* Node Title */}
-                      <div className="mt-2 text-sm font-semibold text-foreground line-clamp-1">
+                      <div className="mt-2 text-[15px] font-semibold text-foreground line-clamp-1">
                         {node.name}
                       </div>
 
                       {/* Node Config Summary */}
-                      <div className="mt-1 text-xs text-muted-foreground">
+                      <div className="mt-1 text-sm text-muted-foreground">
                         {node.type === 'DELAY' && (
                           <span className="tabular-nums">
                             Wait{' '}
@@ -953,10 +953,10 @@ export function WorkflowBuilder({
                               e.stopPropagation();
                               handleStartConnect(node.nodeId, 'yes');
                             }}
-                            className="px-2.5 py-1 rounded-md text-xs font-semibold bg-success-subtle text-success-text hover:opacity-90 flex items-center gap-1"
+                            className="px-3 py-1 rounded-md text-sm font-semibold bg-success-subtle text-success-text hover:opacity-90 flex items-center gap-1"
                           >
                             <span>YES Branch</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <ChevronRight className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
@@ -964,10 +964,10 @@ export function WorkflowBuilder({
                               e.stopPropagation();
                               handleStartConnect(node.nodeId, 'no');
                             }}
-                            className="px-2.5 py-1 rounded-md text-xs font-semibold bg-destructive-subtle text-destructive-text hover:opacity-90 flex items-center gap-1"
+                            className="px-3 py-1 rounded-md text-sm font-semibold bg-destructive-subtle text-destructive-text hover:opacity-90 flex items-center gap-1"
                           >
                             <span>NO Branch</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <ChevronRight className="w-4 h-4" />
                           </button>
                         </div>
                       ) : (
@@ -1028,7 +1028,7 @@ export function WorkflowBuilder({
                 <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Node Type
                 </div>
-                <div className="text-sm font-semibold text-foreground">
+                <div className="text-[15px] font-semibold text-foreground">
                   {selectedNode.type} &mdash; {selectedNode.subType}
                 </div>
               </div>
@@ -1083,7 +1083,7 @@ export function WorkflowBuilder({
                   )}
 
                   {selectedNode.subType === 'CONTACT_ADDED' && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Automatically enrolls every newly created contact in this
                       workspace.
                     </p>
@@ -1195,7 +1195,7 @@ export function WorkflowBuilder({
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="custom-tag-name"
-                          className="text-xs font-medium text-muted-foreground"
+                          className="text-sm font-medium text-muted-foreground"
                         >
                           Or Tag Name (auto-create if new)
                         </Label>
@@ -1301,7 +1301,7 @@ export function WorkflowBuilder({
                           onChange={e =>
                             handleUpdateConfig('html', e.target.value)
                           }
-                          className="font-mono text-xs"
+                          className="font-mono text-sm"
                         />
                       </div>
                     )}
@@ -1377,7 +1377,7 @@ export function WorkflowBuilder({
                       <div className="space-y-1.5">
                         <Label
                           htmlFor="within-hours"
-                          className="text-xs font-medium text-muted-foreground"
+                          className="text-sm font-medium text-muted-foreground"
                         >
                           Within Hours (0 = all time)
                         </Label>

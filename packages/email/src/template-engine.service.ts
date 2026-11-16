@@ -1,5 +1,26 @@
 import { Liquid } from "liquidjs";
 
+const LIQUID_TOKEN_PATTERN = /(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g;
+
+/**
+ * Restores HTML-encoded quote entities inside Liquid delimiters (`{{ ... }}` / `{% ... %}`)
+ * so stored HTML compiled from builder templates evaluates Liquid filters reliably.
+ */
+function normalizeLiquidEntities(templateStr: string): string {
+  if (
+    !templateStr ||
+    (!templateStr.includes("{{") && !templateStr.includes("{%"))
+  ) {
+    return templateStr;
+  }
+
+  return templateStr.replace(LIQUID_TOKEN_PATTERN, (token) =>
+    token
+      .replace(/&#0*39;|&#x0*27;|&apos;/gi, "'")
+      .replace(/&quot;|&#0*34;|&#x0*22;/gi, '"'),
+  );
+}
+
 export class TemplateEngineService {
   private readonly engine: Liquid;
 
@@ -42,7 +63,7 @@ export class TemplateEngineService {
    * This is CPU intensive and should be done ONCE per campaign chunk.
    */
   compile(templateStr: string): any[] {
-    return this.engine.parse(templateStr);
+    return this.engine.parse(normalizeLiquidEntities(templateStr));
   }
 
   /**

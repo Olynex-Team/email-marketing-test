@@ -800,8 +800,8 @@ export function LandingPageBuilder({
         )}
 
         {/* Slug Info Bar */}
-        <div className="h-8 border-b bg-muted/30 px-4 flex items-center gap-2 text-xs text-muted-foreground shrink-0">
-          <Globe className="h-3.5 w-3.5" />
+        <div className="h-9 border-b bg-muted/30 px-4 flex items-center gap-2 text-sm text-muted-foreground shrink-0">
+          <Globe className="h-4 w-4" />
           <span>Public URL:</span>
           <code className="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground">
             /public/pages/{landingPage.slug}
@@ -1003,8 +1003,8 @@ export function LandingPageBuilder({
                   ) : (
                     <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
                       <Sliders className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                      <p className="text-sm font-medium">No Block Selected</p>
-                      <p className="text-xs mt-1">
+                      <p className="text-[15px] font-medium">No Block Selected</p>
+                      <p className="text-sm mt-1">
                         Click any block on the canvas to configure its
                         properties.
                       </p>
@@ -1060,7 +1060,7 @@ export function LandingPageBuilder({
                 {activeDraggingSection.type} block
               </span>
             </div>
-            <span className="text-xs text-muted-foreground">Moving...</span>
+            <span className="text-sm text-muted-foreground">Moving...</span>
           </div>
         ) : null}
       </DragOverlay>
@@ -1105,7 +1105,7 @@ function LibraryDraggableItem({
           <span>{item.label}</span>
           <Plus className="h-3 w-3 text-muted-foreground group-hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+        <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
           {item.description}
         </p>
       </div>
@@ -1156,7 +1156,7 @@ function CanvasDropArea({
       <div className="w-full max-w-180 flex flex-col gap-3">
         {sections.length > 0 && (
           <div className="flex items-center justify-between px-1 text-sm text-muted-foreground">
-            <span className="font-medium text-xs tabular-nums">
+            <span className="font-medium text-sm tabular-nums">
               {sections.length} {sections.length === 1 ? 'block' : 'blocks'} on
               canvas
             </span>
@@ -1165,9 +1165,9 @@ function CanvasDropArea({
               variant="ghost"
               size="sm"
               onClick={onToggleCollapseAll}
-              className="h-7 text-xs px-2 gap-1"
+              className="h-8 text-sm px-2.5 gap-1.5"
             >
-              <ChevronsUpDown className="h-3.5 w-3.5" />
+              <ChevronsUpDown className="h-4 w-4" />
               {collapsedSectionIds.size === sections.length
                 ? 'Expand All'
                 : 'Collapse All'}
@@ -1288,7 +1288,7 @@ function SortableSectionItem({
       }`}
     >
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b bg-muted/40 text-xs rounded-t-lg">
+      <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/40 text-sm rounded-t-lg">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
           <button
             type="button"
@@ -1299,7 +1299,7 @@ function SortableSectionItem({
             onClick={e => e.stopPropagation()}
             disabled={isArchived}
           >
-            <GripVertical className="h-3.5 w-3.5" />
+            <GripVertical className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -1308,13 +1308,13 @@ function SortableSectionItem({
             title={isCollapsed ? 'Expand' : 'Collapse'}
           >
             {isCollapsed ? (
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-4 w-4" />
             )}
           </button>
           <span className="capitalize font-semibold">{section.type}</span>
-          <span className="text-xs font-mono text-muted-foreground tabular-nums">
+          <span className="text-sm font-mono text-muted-foreground tabular-nums">
             #{index + 1}
           </span>
         </div>
@@ -1498,7 +1498,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
     case 'spacer':
       return (
         <div
-          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-xs text-muted-foreground font-mono"
+          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-sm text-muted-foreground font-mono"
           style={{ height: `${section.height}px` }}
         >
           {section.height}px Spacer
@@ -1525,12 +1525,12 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                     <div className="text-2xl mb-2">{feat.icon}</div>
                   )}
                   <h4
-                    className="text-sm font-semibold mb-1"
+                    className="text-[15px] font-semibold mb-1"
                     style={{ color: section.textColor }}
                   >
                     {feat.title}
                   </h4>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {feat.description}
                   </p>
                 </div>
@@ -1553,12 +1553,12 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                 className="border rounded-md p-3 bg-card"
               >
                 <h4
-                  className="text-sm font-semibold mb-1"
+                  className="text-[15px] font-semibold mb-1"
                   style={{ color: section.textColor }}
                 >
                   Q: {faq.question}
                 </h4>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {faq.answer}
                 </p>
               </div>
@@ -1579,12 +1579,12 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
         >
           <div className="text-center text-muted-foreground">
             <FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm font-medium">
+            <p className="text-[15px] font-medium">
               {section.formId
                 ? `Embedded Form: ${section.formId}`
                 : 'No form selected'}
             </p>
-            <p className="text-xs mt-0.5">
+            <p className="text-sm mt-0.5">
               Configure the Form ID in the property inspector
             </p>
           </div>
@@ -1594,11 +1594,11 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
     case 'html':
       return (
         <div className="border rounded-md bg-muted/50 p-3">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
-            <Code className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+            <Code className="h-4 w-4" />
             Custom HTML Block
           </div>
-          <pre className="text-xs font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
+          <pre className="text-sm font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
             {section.content || '<div>Custom HTML</div>'}
           </pre>
         </div>
@@ -1613,11 +1613,11 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
             color: section.textColor,
           }}
         >
-          <p className="font-semibold text-foreground mb-1">
+          <p className="font-semibold text-[15px] text-foreground mb-1">
             {section.companyName}
           </p>
-          <p className="text-xs mb-2">{section.address}</p>
-          <p className="text-xs underline opacity-80">
+          <p className="text-sm mb-2">{section.address}</p>
+          <p className="text-sm underline opacity-80">
             {section.unsubscribeText}
           </p>
         </div>
@@ -2143,7 +2143,7 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 text-xs px-2 gap-1"
+                className="h-8 text-sm px-2.5 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
@@ -2158,7 +2158,7 @@ function SectionPropertyEditor({
                   })
                 }
               >
-                <Plus className="h-3 w-3" /> Add
+                <Plus className="h-3.5 w-3.5" /> Add
               </Button>
             </div>
             {section.features.map(
@@ -2168,10 +2168,10 @@ function SectionPropertyEditor({
               ) => (
                 <div
                   key={idx}
-                  className="space-y-1.5 p-2 border rounded-md bg-muted/20"
+                  className="space-y-1.5 p-2.5 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-muted-foreground">
+                    <span className="text-sm font-mono text-muted-foreground">
                       Feature #{idx + 1}
                     </span>
                     {section.features.length > 1 && (
@@ -2270,7 +2270,7 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 text-xs px-2 gap-1"
+                className="h-8 text-sm px-2.5 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
@@ -2282,17 +2282,17 @@ function SectionPropertyEditor({
                   })
                 }
               >
-                <Plus className="h-3 w-3" /> Add
+                <Plus className="h-3.5 w-3.5" /> Add
               </Button>
             </div>
             {section.faqs.map(
               (faq: { question: string; answer: string }, idx: number) => (
                 <div
                   key={idx}
-                  className="space-y-1.5 p-2 border rounded-md bg-muted/20"
+                  className="space-y-1.5 p-2.5 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono text-muted-foreground">
+                    <span className="text-sm font-mono text-muted-foreground">
                       FAQ #{idx + 1}
                     </span>
                     {section.faqs.length > 1 && (
@@ -2381,7 +2381,7 @@ function SectionPropertyEditor({
                 </SelectContent>
               </Select>
             )}
-            <Label className="text-xs text-muted-foreground block pt-1">
+            <Label className="text-sm text-muted-foreground block pt-1">
               Form Public ID / ID
             </Label>
             <Input
@@ -2473,7 +2473,7 @@ function SectionPropertyEditor({
               className="w-full p-2.5 text-sm font-mono rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
               placeholder="<div>Your custom HTML here</div>"
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               ⚠ Custom HTML is rendered as-is. Ensure your markup is safe and
               well-formed.
             </p>

@@ -75,23 +75,23 @@
 
   /* Crisp airy white canvas paired with soft pure white elevated cards */
   --background: oklch(0.995 0.002 150);
-  --foreground: oklch(0.195 0.012 158);
+  --foreground: oklch(0.17 0.012 158);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.195 0.012 158);
+  --card-foreground: oklch(0.17 0.012 158);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.195 0.012 158);
+  --popover-foreground: oklch(0.17 0.012 158);
 
   /* Brevo-inspired calm Botanical Emerald brand primary (WCAG AA >= 4.9:1 with white ink) */
   --primary: oklch(0.495 0.142 157);
   --primary-foreground: oklch(0.995 0.002 150);
 
-  /* Gentle sage-tinted neutral hierarchy */
+  /* Gentle sage-tinted neutral hierarchy with high text visibility */
   --secondary: oklch(0.955 0.009 150);
-  --secondary-foreground: oklch(0.22 0.015 155);
+  --secondary-foreground: oklch(0.2 0.015 155);
   --muted: oklch(0.964 0.007 150);
-  --muted-foreground: oklch(0.465 0.014 156);
+  --muted-foreground: oklch(0.385 0.015 156);
   --accent: oklch(0.954 0.02 148);
-  --accent-foreground: oklch(0.19 0.032 154);
+  --accent-foreground: oklch(0.18 0.032 154);
 
   /* Accessible Semantic Palette */
   --destructive: oklch(0.555 0.205 24);
@@ -116,8 +116,8 @@
   --info-text: oklch(0.45 0.175 272);
 
   /* Hairlines & focus controls */
-  --border: oklch(0.91 0.008 152);
-  --input: oklch(0.88 0.01 152);
+  --border: oklch(0.9 0.009 152);
+  --input: oklch(0.84 0.012 152);
   --ring: oklch(0.51 0.142 157 / 45%);
 
   /* Harmonious analytical chart spectrum */
@@ -129,7 +129,7 @@
 
   /* Whisper-Mint Rail Navigation & Signature Pastel Mint Active Pill */
   --sidebar: oklch(0.976 0.015 147);
-  --sidebar-foreground: oklch(0.22 0.016 155);
+  --sidebar-foreground: oklch(0.185 0.016 155);
   --sidebar-primary: oklch(0.938 0.078 145);
   --sidebar-primary-foreground: oklch(0.21 0.052 153);
   --sidebar-accent: oklch(0.946 0.026 146);
@@ -141,22 +141,22 @@
 .dark {
   /* Calm Pine-Slate dark surfaces */
   --background: oklch(0.14 0.01 160);
-  --foreground: oklch(0.96 0.005 155);
+  --foreground: oklch(0.975 0.004 155);
   --card: oklch(0.182 0.011 160);
-  --card-foreground: oklch(0.96 0.005 155);
+  --card-foreground: oklch(0.975 0.004 155);
   --popover: oklch(0.208 0.012 160);
-  --popover-foreground: oklch(0.96 0.005 155);
+  --popover-foreground: oklch(0.975 0.004 155);
 
   /* Luminous Fresh Mint-Emerald with deep pine ink (> 9:1 contrast on controls & text) */
   --primary: oklch(0.74 0.145 154);
   --primary-foreground: oklch(0.15 0.03 156);
 
   --secondary: oklch(0.232 0.014 158);
-  --secondary-foreground: oklch(0.945 0.005 155);
+  --secondary-foreground: oklch(0.955 0.005 155);
   --muted: oklch(0.222 0.012 158);
-  --muted-foreground: oklch(0.74 0.014 155);
+  --muted-foreground: oklch(0.82 0.012 154);
   --accent: oklch(0.245 0.022 154);
-  --accent-foreground: oklch(0.965 0.006 152);
+  --accent-foreground: oklch(0.97 0.006 152);
 
   /* Accessible Semantic Palette (Dark Mode) */
   --destructive: oklch(0.61 0.2 24);

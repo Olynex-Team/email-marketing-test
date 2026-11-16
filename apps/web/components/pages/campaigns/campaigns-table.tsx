@@ -335,7 +335,7 @@ export function CampaignsTable({
                             {camp.description}
                           </p>
                         ) : (
-                          <span className="text-xs text-muted-foreground/80 italic mt-0.5">
+                          <span className="text-sm text-muted-foreground italic mt-0.5">
                             No description
                           </span>
                         )}

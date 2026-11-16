@@ -57,8 +57,8 @@ export default async function TemplateDetailPage({
               )}
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Editor Format</p>
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-sm text-muted-foreground">Editor Format</p>
+              <p className="text-base font-medium text-foreground">
                 {template.type === "BUILDER"
                   ? "Visual Email Studio"
                   : "Custom HTML Source"}
@@ -68,11 +68,11 @@ export default async function TemplateDetailPage({
 
           <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
+              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" />
                 Created
               </span>
-              <span className="text-foreground font-medium text-xs tabular-nums">
+              <span className="text-foreground font-medium text-sm tabular-nums">
                 {new Date(template.createdAt).toLocaleDateString(undefined, {
                   year: "numeric",
                   month: "short",
@@ -81,11 +81,11 @@ export default async function TemplateDetailPage({
               </span>
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                <Clock className="h-3 w-3" />
+              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" />
                 Updated
               </span>
-              <span className="text-foreground font-medium text-xs tabular-nums">
+              <span className="text-foreground font-medium text-sm tabular-nums">
                 {new Date(template.updatedAt).toLocaleDateString(undefined, {
                   year: "numeric",
                   month: "short",

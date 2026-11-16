@@ -85,7 +85,7 @@ export function NavUser({
                 <span className="truncate text-sm font-medium text-sidebar-foreground">
                   {user.name}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-sm text-muted-foreground">
                   {user.email}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function NavUser({
                   <span className="truncate text-sm font-medium text-foreground">
                     {user.name}
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-sm text-muted-foreground">
                     {user.email}
                   </span>
                 </div>

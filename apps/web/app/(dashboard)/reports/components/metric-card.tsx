@@ -36,7 +36,7 @@ export function MetricCard({
     <Card size="sm" className="transition-shadow hover:shadow-sm">
       <CardContent className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-sm font-medium text-muted-foreground">
             {title}
           </span>
           <div
@@ -50,7 +50,7 @@ export function MetricCard({
         </div>
 
         <div className="flex items-baseline justify-between gap-2">
-          <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+          <div className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-foreground tabular-nums">
             {value}
           </div>
           {badge && (
@@ -61,7 +61,7 @@ export function MetricCard({
         </div>
 
         {subtitle && (
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {subtitle}
           </p>
         )}

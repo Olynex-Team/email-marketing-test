@@ -290,7 +290,7 @@ export function SegmentDialog({
                             {c.email}
                           </span>
                           {(c.firstName || c.lastName) && (
-                            <span className="text-muted-foreground text-xs">
+                            <span className="text-muted-foreground text-sm">
                               (
                               {[c.firstName, c.lastName]
                                 .filter(Boolean)

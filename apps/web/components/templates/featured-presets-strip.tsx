@@ -82,11 +82,11 @@ export function FeaturedPresetsStrip({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="text-sm font-semibold tracking-tight text-foreground">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             Start from a template
           </h2>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             Curated starter layouts ({allPresets.length} available)
           </span>
         </div>
@@ -96,18 +96,18 @@ export function FeaturedPresetsStrip({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1"
+            className="h-8 px-2.5 text-sm text-muted-foreground hover:text-foreground gap-1"
             onClick={() => setCollapsed((prev) => !prev)}
           >
             {collapsed ? (
               <>
                 Show
-                <ChevronDown className="h-3.5 w-3.5" />
+                <ChevronDown className="h-4 w-4" />
               </>
             ) : (
               <>
                 Hide
-                <ChevronUp className="h-3.5 w-3.5" />
+                <ChevronUp className="h-4 w-4" />
               </>
             )}
           </Button>
@@ -115,11 +115,11 @@ export function FeaturedPresetsStrip({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2.5 text-xs font-medium text-primary hover:text-primary gap-1"
+            className="h-8 px-3 text-sm font-medium text-primary hover:text-primary gap-1"
             onClick={() => openGalleryModal(null)}
           >
             View gallery
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -181,12 +181,12 @@ export function FeaturedPresetsStrip({
                   </div>
                 </div>
 
-                <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+                <div className="px-4 py-3.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                    <h3 className="text-[15px] font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                       {preset.name}
                     </h3>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
+                    <p className="text-sm text-muted-foreground truncate mt-0.5">
                       {preset.badge} · {preset.estimatedReadTime}
                     </p>
                   </div>

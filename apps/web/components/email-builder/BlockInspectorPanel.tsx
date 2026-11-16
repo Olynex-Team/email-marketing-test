@@ -67,43 +67,43 @@ export function BlockInspectorPanel({
   onChangePreviewText,
 }: BlockInspectorPanelProps) {
   return (
-    <aside className="w-83 shrink-0 border-l bg-card flex flex-col overflow-hidden">
+    <aside className="w-85 shrink-0 border-l bg-card flex flex-col overflow-hidden">
       {/* Right Inspector Tabs */}
       <div className="grid grid-cols-3 border-b bg-muted/30 p-1 gap-1 shrink-0">
         <button
           type="button"
           onClick={() => onTabChange('design')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-medium transition-all ${
             activeTab === 'design'
               ? 'bg-background text-foreground shadow-2xs font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Sliders className="h-3.5 w-3.5" />
+          <Sliders className="h-4 w-4" />
           <span>Design</span>
         </button>
         <button
           type="button"
           onClick={() => onTabChange('canvas')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-medium transition-all ${
             activeTab === 'canvas'
               ? 'bg-background text-foreground shadow-2xs font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Palette className="h-3.5 w-3.5" />
+          <Palette className="h-4 w-4" />
           <span>Theme</span>
         </button>
         <button
           type="button"
           onClick={() => onTabChange('audit')}
-          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-all ${
+          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-sm font-medium transition-all ${
             activeTab === 'audit'
               ? 'bg-background text-foreground shadow-2xs font-semibold'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <ShieldCheck className="h-4 w-4" />
           <span>Audit</span>
           <span
             className={`rounded-full px-1.5 text-xs font-bold tabular-nums ${
@@ -126,10 +126,10 @@ export function BlockInspectorPanel({
             {!selectedSection ? (
               <div className="py-12 text-center space-y-2">
                 <Sliders className="h-8 w-8 mx-auto text-muted-foreground/40" />
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-base font-medium text-foreground">
                   No layer selected
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Click any block on the canvas to inspect or double-click any
                   text to edit directly in place.
                 </p>
@@ -142,12 +142,12 @@ export function BlockInspectorPanel({
                       {getSectionLabel(selectedSection.type)}
                     </span>
                     {focusedField && (
-                      <span className="ml-2 text-xs font-medium text-primary">
+                      <span className="ml-2 text-sm font-medium text-primary">
                         ({focusedField})
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="text-sm font-mono text-muted-foreground">
                     {selectedSection.id.slice(-8)}
                   </span>
                 </div>
@@ -172,7 +172,7 @@ export function BlockInspectorPanel({
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-medium">Subject Line</Label>
+                    <Label className="text-sm font-medium">Subject Line</Label>
                     <MergeTagQuickInsert
                       disabled={disabled}
                       onInsert={tag =>
@@ -185,11 +185,11 @@ export function BlockInspectorPanel({
                     onChange={e => onChangeSubject(e.target.value)}
                     disabled={disabled}
                     placeholder="Subject line..."
-                    className="h-8 text-xs"
+                    className="h-9 text-sm"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-medium">
+                  <Label className="text-sm font-medium">
                     Inbox Preview Text (Preheader)
                   </Label>
                   <textarea
@@ -198,7 +198,7 @@ export function BlockInspectorPanel({
                     disabled={disabled}
                     rows={2}
                     placeholder="Appears right after the subject line in Gmail & Apple Mail..."
-                    className="w-full p-2 text-xs rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full p-2.5 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -210,7 +210,7 @@ export function BlockInspectorPanel({
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-sm">
                   <Label className="font-medium">Email Width</Label>
                   <span className="font-mono text-muted-foreground">
                     {settings.contentWidth}px
@@ -234,7 +234,7 @@ export function BlockInspectorPanel({
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-sm">
                   <Label className="font-medium">Card Corner Radius</Label>
                   <span className="font-mono text-muted-foreground">
                     {settings.borderRadius ?? 12}px
@@ -258,7 +258,7 @@ export function BlockInspectorPanel({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">Typography Stack</Label>
+                <Label className="text-sm font-medium">Typography Stack</Label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {[
                     { id: 'modern', label: 'Modern Sans' },
@@ -279,7 +279,7 @@ export function BlockInspectorPanel({
                         onUpdateSettings({ ...settings, fontFamily: font.id })
                       }
                       disabled={disabled}
-                      className="h-8 text-xs justify-start"
+                      className="h-9 text-sm justify-start"
                     >
                       {font.label}
                     </Button>
@@ -324,12 +324,12 @@ export function BlockInspectorPanel({
           <div className="space-y-4">
             <div className="rounded-xl border bg-muted/30 p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-medium text-muted-foreground">
+                <div className="text-sm font-medium text-muted-foreground">
                   Deliverability Readiness
                 </div>
                 <div className="text-2xl font-extrabold tracking-tight">
                   {qualityReport.score}
-                  <span className="text-xs font-normal text-muted-foreground">
+                  <span className="text-sm font-normal text-muted-foreground">
                     {' '}
                     / 100
                   </span>
@@ -348,7 +348,7 @@ export function BlockInspectorPanel({
               </div>
             </div>
 
-            <div className="rounded-lg border p-3 space-y-1.5 text-xs">
+            <div className="rounded-lg border p-3 space-y-1.5 text-sm">
               <div className="flex items-center justify-between font-medium">
                 <span>HTML Payload Weight</span>
                 <span className="font-mono tabular-nums">
@@ -373,7 +373,7 @@ export function BlockInspectorPanel({
               {qualityReport.checks.map(chk => (
                 <div
                   key={chk.id}
-                  className="rounded-lg border p-2.5 flex items-start gap-2 text-xs"
+                  className="rounded-lg border p-3 flex items-start gap-2.5 text-sm"
                 >
                   {chk.status === 'pass' ? (
                     <CheckCircle2 className="h-4 w-4 text-success-text shrink-0 mt-0.5" />
@@ -386,7 +386,7 @@ export function BlockInspectorPanel({
                     <div className="font-semibold text-foreground">
                       {chk.label}
                     </div>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">
                       {chk.detail}
                     </p>
                   </div>
@@ -425,18 +425,18 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className={`space-y-1.5 ${highlight('brandName')}`}>
-            <Label className="text-xs font-medium">Brand Wordmark</Label>
+            <Label className="text-sm font-medium">Brand Wordmark</Label>
             <Input
               value={section.brandName}
               onChange={e =>
                 onChange({ ...section, brandName: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('logoUrl')}`}>
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Logo Image URL (Optional)
             </Label>
             <Input
@@ -446,11 +446,11 @@ function SectionControls({
               }
               disabled={disabled}
               placeholder="https://..."
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('tagline')}`}>
-            <Label className="text-xs font-medium">Tagline Pill</Label>
+            <Label className="text-sm font-medium">Tagline Pill</Label>
             <Input
               value={section.tagline || ''}
               onChange={e =>
@@ -458,12 +458,12 @@ function SectionControls({
               }
               disabled={disabled}
               placeholder="e.g. Weekly Digest"
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-2 pt-2 border-t ${highlight('links')}`}>
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Navigation Links</Label>
+              <Label className="text-sm font-semibold">Navigation Links</Label>
               <Button
                 type="button"
                 size="sm"
@@ -478,9 +478,9 @@ function SectionControls({
                     ],
                   })
                 }
-                className="h-7 px-2 text-xs gap-1"
+                className="h-8 px-2.5 text-sm gap-1"
               >
-                <Plus className="h-3 w-3" /> Add
+                <Plus className="h-3.5 w-3.5" /> Add
               </Button>
             </div>
             {(section.links || []).map((link, idx) => (
@@ -494,7 +494,7 @@ function SectionControls({
                   }}
                   placeholder="Label"
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 />
                 <Input
                   value={link.url}
@@ -505,7 +505,7 @@ function SectionControls({
                   }}
                   placeholder="URL"
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 />
                 <button
                   type="button"
@@ -550,7 +550,7 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className={`space-y-1.5 ${highlight('eyebrow')}`}>
-            <Label className="text-xs font-medium">Eyebrow Pill</Label>
+            <Label className="text-sm font-medium">Eyebrow Pill</Label>
             <Input
               value={section.eyebrow || ''}
               onChange={e =>
@@ -558,12 +558,12 @@ function SectionControls({
               }
               disabled={disabled}
               placeholder="e.g. NEW RELEASE"
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('title')}`}>
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-medium">Headline</Label>
+              <Label className="text-sm font-medium">Headline</Label>
               <MergeTagQuickInsert
                 disabled={disabled}
                 onInsert={tag =>
@@ -575,11 +575,11 @@ function SectionControls({
               value={section.title}
               onChange={e => onChange({ ...section, title: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('description')}`}>
-            <Label className="text-xs font-medium">Description</Label>
+            <Label className="text-sm font-medium">Description</Label>
             <textarea
               value={section.description}
               onChange={e =>
@@ -587,11 +587,11 @@ function SectionControls({
               }
               disabled={disabled}
               rows={3}
-              className="w-full p-2 text-xs rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Alignment</Label>
+            <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
               disabled={disabled}
@@ -599,7 +599,7 @@ function SectionControls({
             />
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <Label className="font-medium">Vertical Padding</Label>
               <span className="font-mono text-muted-foreground">
                 {section.paddingY ?? 44}px
@@ -639,7 +639,7 @@ function SectionControls({
             />
           </div>
           <div className={`pt-2 border-t space-y-3 ${highlight('button')}`}>
-            <Label className="text-xs font-semibold">CTA Button</Label>
+            <Label className="text-sm font-semibold">CTA Button</Label>
             <Input
               value={section.buttonText}
               onChange={e =>
@@ -647,7 +647,7 @@ function SectionControls({
               }
               placeholder="Button label"
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <Input
               value={section.buttonUrl}
@@ -656,7 +656,7 @@ function SectionControls({
               }
               placeholder="https://..."
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <ColorControl
               label="Button Fill"
@@ -672,7 +672,7 @@ function SectionControls({
             />
           </div>
           <div className={`pt-2 border-t space-y-2 ${highlight('imageUrl')}`}>
-            <Label className="text-xs font-semibold">
+            <Label className="text-sm font-semibold">
               Featured Banner Image (Optional)
             </Label>
             <Input
@@ -682,7 +682,7 @@ function SectionControls({
               }
               placeholder="https://images..."
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <Input
               value={section.imageAlt || ''}
@@ -691,7 +691,7 @@ function SectionControls({
               }
               placeholder="Descriptive alt text"
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
         </div>
@@ -702,7 +702,7 @@ function SectionControls({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-medium">Heading Text</Label>
+              <Label className="text-sm font-medium">Heading Text</Label>
               <MergeTagQuickInsert
                 disabled={disabled}
                 onInsert={tag =>
@@ -714,11 +714,11 @@ function SectionControls({
               value={section.text}
               onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Heading Level</Label>
+            <Label className="text-sm font-medium">Heading Level</Label>
             <div className="grid grid-cols-3 gap-1 bg-muted/60 p-0.5 rounded-lg border">
               {(['h1', 'h2', 'h3'] as const).map(lvl => (
                 <Button
@@ -728,7 +728,7 @@ function SectionControls({
                   variant={section.level === lvl ? 'secondary' : 'ghost'}
                   onClick={() => onChange({ ...section, level: lvl })}
                   disabled={disabled}
-                  className="h-7 text-xs uppercase font-mono"
+                  className="h-8 text-sm uppercase font-mono"
                 >
                   {lvl}
                 </Button>
@@ -736,7 +736,7 @@ function SectionControls({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Alignment</Label>
+            <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
               disabled={disabled}
@@ -763,7 +763,7 @@ function SectionControls({
         <div className="space-y-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-medium">Copy</Label>
+              <Label className="text-sm font-medium">Copy</Label>
               <MergeTagQuickInsert
                 disabled={disabled}
                 onInsert={tag =>
@@ -776,11 +776,11 @@ function SectionControls({
               onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
               rows={5}
-              className="w-full p-2.5 text-xs rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Alignment</Label>
+            <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
               disabled={disabled}
@@ -789,7 +789,7 @@ function SectionControls({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium">
+              <Label className="text-sm font-medium">
                 Font Size ({section.fontSize ?? 15}px)
               </Label>
               <input
@@ -805,7 +805,7 @@ function SectionControls({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium">
+              <Label className="text-sm font-medium">
                 Line Height ({section.lineHeight ?? 1.65})
               </Label>
               <input
@@ -841,26 +841,26 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Button Label</Label>
+            <Label className="text-sm font-medium">Button Label</Label>
             <Input
               value={section.text}
               onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Destination URL</Label>
+            <Label className="text-sm font-medium">Destination URL</Label>
             <Input
               value={section.url}
               onChange={e => onChange({ ...section, url: e.target.value })}
               disabled={disabled}
               placeholder="https://..."
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Alignment</Label>
+            <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
               disabled={disabled}
@@ -868,7 +868,7 @@ function SectionControls({
             />
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <Label className="font-medium">Corner Radius</Label>
               <span className="font-mono text-muted-foreground">
                 {section.borderRadius}px
@@ -897,7 +897,7 @@ function SectionControls({
             />
             <Label
               htmlFor="inspector-btn-full-width"
-              className="text-xs font-medium cursor-pointer"
+              className="text-sm font-medium cursor-pointer"
             >
               Full-width button
             </Label>
@@ -921,17 +921,17 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className={`space-y-1.5 ${highlight('url')}`}>
-            <Label className="text-xs font-medium">Image URL</Label>
+            <Label className="text-sm font-medium">Image URL</Label>
             <Input
               value={section.url}
               onChange={e => onChange({ ...section, url: e.target.value })}
               disabled={disabled}
               placeholder="https://..."
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Alt Text (Accessibility &amp; Inbox Safety)
             </Label>
             <Input
@@ -939,11 +939,11 @@ function SectionControls({
               onChange={e => onChange({ ...section, alt: e.target.value })}
               disabled={disabled}
               placeholder="Describe the image"
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Link URL (Optional)</Label>
+            <Label className="text-sm font-medium">Link URL (Optional)</Label>
             <Input
               value={section.linkUrl || ''}
               onChange={e =>
@@ -951,22 +951,22 @@ function SectionControls({
               }
               disabled={disabled}
               placeholder="https://..."
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('caption')}`}>
-            <Label className="text-xs font-medium">Caption (Optional)</Label>
+            <Label className="text-sm font-medium">Caption (Optional)</Label>
             <Input
               value={section.caption || ''}
               onChange={e =>
                 onChange({ ...section, caption: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <Label className="font-medium">Width</Label>
               <span className="font-mono text-muted-foreground">
                 {section.width}px
@@ -986,7 +986,7 @@ function SectionControls({
             />
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <Label className="font-medium">Corner Radius</Label>
               <span className="font-mono text-muted-foreground">
                 {section.borderRadius ?? 10}px
@@ -1016,7 +1016,7 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Media Side</Label>
+            <Label className="text-sm font-medium">Media Side</Label>
             <div className="grid grid-cols-2 gap-1 bg-muted/60 p-0.5 rounded-lg border">
               {(['left', 'right'] as const).map(pos => (
                 <Button
@@ -1028,7 +1028,7 @@ function SectionControls({
                   }
                   onClick={() => onChange({ ...section, mediaPosition: pos })}
                   disabled={disabled}
-                  className="h-7 text-xs capitalize"
+                  className="h-8 text-sm capitalize"
                 >
                   Image {pos}
                 </Button>
@@ -1036,43 +1036,43 @@ function SectionControls({
             </div>
           </div>
           <div className={`space-y-1.5 ${highlight('imageUrl')}`}>
-            <Label className="text-xs font-medium">Image URL</Label>
+            <Label className="text-sm font-medium">Image URL</Label>
             <Input
               value={section.imageUrl}
               onChange={e => onChange({ ...section, imageUrl: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <Input
               value={section.imageAlt}
               onChange={e => onChange({ ...section, imageAlt: e.target.value })}
               placeholder="Image alt text"
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Eyebrow Label</Label>
+            <Label className="text-sm font-medium">Eyebrow Label</Label>
             <Input
               value={section.eyebrow || ''}
               onChange={e =>
                 onChange({ ...section, eyebrow: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Title</Label>
+            <Label className="text-sm font-medium">Title</Label>
             <Input
               value={section.title}
               onChange={e => onChange({ ...section, title: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Description</Label>
+            <Label className="text-sm font-medium">Description</Label>
             <textarea
               value={section.description}
               onChange={e =>
@@ -1080,11 +1080,11 @@ function SectionControls({
               }
               rows={3}
               disabled={disabled}
-              className="w-full p-2 text-xs rounded-md border bg-background resize-none"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Button Label &amp; URL
             </Label>
             <Input
@@ -1094,7 +1094,7 @@ function SectionControls({
               }
               placeholder="Button text"
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <Input
               value={section.buttonUrl || ''}
@@ -1103,7 +1103,7 @@ function SectionControls({
               }
               placeholder="https://..."
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <ColorControl
@@ -1125,34 +1125,34 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Eyebrow</Label>
+            <Label className="text-sm font-medium">Eyebrow</Label>
             <Input
               value={section.eyebrow}
               onChange={e => onChange({ ...section, eyebrow: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Offer Headline</Label>
+            <Label className="text-sm font-medium">Offer Headline</Label>
             <Input
               value={section.headline}
               onChange={e => onChange({ ...section, headline: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className={`space-y-1.5 ${highlight('code')}`}>
-            <Label className="text-xs font-medium">Promo Code</Label>
+            <Label className="text-sm font-medium">Promo Code</Label>
             <Input
               value={section.code}
               onChange={e => onChange({ ...section, code: e.target.value })}
               disabled={disabled}
-              className="h-8 text-xs font-mono font-bold tracking-wider"
+              className="h-9 text-sm font-mono font-bold tracking-wider"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Offer Details</Label>
+            <Label className="text-sm font-medium">Offer Details</Label>
             <textarea
               value={section.description}
               onChange={e =>
@@ -1160,22 +1160,22 @@ function SectionControls({
               }
               rows={2}
               disabled={disabled}
-              className="w-full p-2 text-xs rounded-md border bg-background resize-none"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Expiration Note</Label>
+            <Label className="text-sm font-medium">Expiration Note</Label>
             <Input
               value={section.expiresText || ''}
               onChange={e =>
                 onChange({ ...section, expiresText: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Button Label &amp; URL
             </Label>
             <Input
@@ -1184,7 +1184,7 @@ function SectionControls({
                 onChange({ ...section, buttonText: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
             <Input
               value={section.buttonUrl}
@@ -1192,7 +1192,7 @@ function SectionControls({
                 onChange({ ...section, buttonUrl: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <ColorControl
@@ -1220,7 +1220,7 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Section Heading (Optional)
             </Label>
             <Input
@@ -1229,11 +1229,11 @@ function SectionControls({
                 onChange({ ...section, sectionTitle: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Columns ({section.columns})
             </Label>
             <div className="grid grid-cols-3 gap-1 bg-muted/60 p-0.5 rounded-lg border">
@@ -1245,7 +1245,7 @@ function SectionControls({
                   variant={section.columns === c ? 'secondary' : 'ghost'}
                   onClick={() => onChange({ ...section, columns: c })}
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 >
                   {c} Cols
                 </Button>
@@ -1254,7 +1254,7 @@ function SectionControls({
           </div>
           <div className="space-y-2 pt-2 border-t">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Feature Items</Label>
+              <Label className="text-sm font-semibold">Feature Items</Label>
               <Button
                 type="button"
                 size="sm"
@@ -1273,9 +1273,9 @@ function SectionControls({
                     ],
                   })
                 }
-                className="h-7 px-2 text-xs gap-1"
+                className="h-8 px-2.5 text-sm gap-1"
               >
-                <Plus className="h-3 w-3" /> Add Item
+                <Plus className="h-3.5 w-3.5" /> Add Item
               </Button>
             </div>
             {section.features.map((feat, idx) => (
@@ -1293,7 +1293,7 @@ function SectionControls({
                     }}
                     placeholder="Tag"
                     disabled={disabled}
-                    className="h-7 w-16 text-xs font-mono"
+                    className="h-8 w-16 text-sm font-mono"
                   />
                   <Input
                     value={feat.title}
@@ -1304,7 +1304,7 @@ function SectionControls({
                     }}
                     placeholder="Title"
                     disabled={disabled}
-                    className="h-7 flex-1 text-xs"
+                    className="h-8 flex-1 text-sm"
                   />
                   <button
                     type="button"
@@ -1329,7 +1329,7 @@ function SectionControls({
                   }}
                   placeholder="Description"
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 />
               </div>
             ))}
@@ -1357,39 +1357,39 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Quote</Label>
+            <Label className="text-sm font-medium">Quote</Label>
             <textarea
               value={section.quote}
               onChange={e => onChange({ ...section, quote: e.target.value })}
               rows={3}
               disabled={disabled}
-              className="w-full p-2 text-xs rounded-md border bg-background resize-none"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Author Name</Label>
+            <Label className="text-sm font-medium">Author Name</Label>
             <Input
               value={section.authorName}
               onChange={e =>
                 onChange({ ...section, authorName: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Role / Company</Label>
+            <Label className="text-sm font-medium">Role / Company</Label>
             <Input
               value={section.authorRole}
               onChange={e =>
                 onChange({ ...section, authorRole: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Star Rating ({section.rating})
             </Label>
             <input
@@ -1423,19 +1423,19 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Section Heading</Label>
+            <Label className="text-sm font-medium">Section Heading</Label>
             <Input
               value={section.sectionTitle || ''}
               onChange={e =>
                 onChange({ ...section, sectionTitle: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-2 pt-2 border-t">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">FAQ Items</Label>
+              <Label className="text-sm font-semibold">FAQ Items</Label>
               <Button
                 type="button"
                 size="sm"
@@ -1453,9 +1453,9 @@ function SectionControls({
                     ],
                   })
                 }
-                className="h-7 px-2 text-xs gap-1"
+                className="h-8 px-2.5 text-sm gap-1"
               >
-                <Plus className="h-3 w-3" /> Add FAQ
+                <Plus className="h-3.5 w-3.5" /> Add FAQ
               </Button>
             </div>
             {section.faqs.map((faq, idx) => (
@@ -1473,7 +1473,7 @@ function SectionControls({
                     }}
                     placeholder="Question"
                     disabled={disabled}
-                    className="h-7 text-xs font-medium"
+                    className="h-8 text-sm font-medium"
                   />
                   <button
                     type="button"
@@ -1498,7 +1498,7 @@ function SectionControls({
                   }}
                   rows={2}
                   disabled={disabled}
-                  className="w-full p-1.5 text-xs rounded border bg-background resize-none"
+                  className="w-full p-2 text-sm rounded border bg-background resize-none"
                 />
               </div>
             ))}
@@ -1510,19 +1510,19 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Heading Label</Label>
+            <Label className="text-sm font-medium">Heading Label</Label>
             <Input
               value={section.title || ''}
               onChange={e =>
                 onChange({ ...section, title: e.target.value || null })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-2 pt-2 border-t">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold">Social Links</Label>
+              <Label className="text-sm font-semibold">Social Links</Label>
               <Button
                 type="button"
                 size="sm"
@@ -1541,9 +1541,9 @@ function SectionControls({
                     ],
                   })
                 }
-                className="h-7 px-2 text-xs gap-1"
+                className="h-8 px-2.5 text-sm gap-1"
               >
-                <Plus className="h-3 w-3" /> Add
+                <Plus className="h-3.5 w-3.5" /> Add
               </Button>
             </div>
             {section.links.map((link, idx) => (
@@ -1556,7 +1556,7 @@ function SectionControls({
                     onChange({ ...section, links: next });
                   }}
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 />
                 <Input
                   value={link.url}
@@ -1566,7 +1566,7 @@ function SectionControls({
                     onChange({ ...section, links: next });
                   }}
                   disabled={disabled}
-                  className="h-7 text-xs"
+                  className="h-8 text-sm"
                 />
                 <button
                   type="button"
@@ -1614,7 +1614,7 @@ function SectionControls({
             onChange={val => onChange({ ...section, color: val })}
           />
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Thickness ({section.thickness}px)
             </Label>
             <input
@@ -1630,7 +1630,7 @@ function SectionControls({
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">
+            <Label className="text-sm font-medium">
               Vertical Margin ({section.margin}px)
             </Label>
             <input
@@ -1652,7 +1652,7 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-sm">
               <Label className="font-medium">Height</Label>
               <span className="font-mono text-muted-foreground">
                 {section.height}px
@@ -1678,28 +1678,28 @@ function SectionControls({
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Company Name</Label>
+            <Label className="text-sm font-medium">Company Name</Label>
             <Input
               value={section.companyName}
               onChange={e =>
                 onChange({ ...section, companyName: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Physical Address</Label>
+            <Label className="text-sm font-medium">Physical Address</Label>
             <textarea
               value={section.address}
               onChange={e => onChange({ ...section, address: e.target.value })}
               rows={2}
               disabled={disabled}
-              className="w-full p-2 text-xs rounded-md border bg-background resize-none"
+              className="w-full p-2.5 text-sm rounded-md border bg-background resize-none"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Permission Note</Label>
+            <Label className="text-sm font-medium">Permission Note</Label>
             <Input
               value={section.secondaryText || ''}
               onChange={e =>
@@ -1709,29 +1709,29 @@ function SectionControls({
                 })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Unsubscribe Label</Label>
+            <Label className="text-sm font-medium">Unsubscribe Label</Label>
             <Input
               value={section.unsubscribeText}
               onChange={e =>
                 onChange({ ...section, unsubscribeText: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs"
+              className="h-9 text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Unsubscribe URL / Tag</Label>
+            <Label className="text-sm font-medium">Unsubscribe URL / Tag</Label>
             <Input
               value={section.unsubscribeUrl}
               onChange={e =>
                 onChange({ ...section, unsubscribeUrl: e.target.value })
               }
               disabled={disabled}
-              className="h-8 text-xs font-mono"
+              className="h-9 text-sm font-mono"
             />
           </div>
           <ColorControl
@@ -1752,7 +1752,7 @@ function SectionControls({
     case 'html':
       return (
         <div className="space-y-3">
-          <Label className="text-xs font-medium">
+          <Label className="text-sm font-medium">
             Custom Sanitized HTML Snippet
           </Label>
           <textarea
@@ -1760,9 +1760,9 @@ function SectionControls({
             onChange={e => onChange({ ...section, content: e.target.value })}
             rows={10}
             disabled={disabled}
-            className="w-full p-2.5 text-xs font-mono rounded-md border bg-slate-950 text-slate-100 resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full p-2.5 text-sm font-mono rounded-md border bg-slate-950 text-slate-100 resize-none focus:outline-none focus:ring-1 focus:ring-primary"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Scripts and unsafe attributes are automatically sanitized. Liquid
             variables like <code className="font-mono">{'{{firstName}}'}</code>{' '}
             remain supported.
@@ -1792,20 +1792,20 @@ function ColorControl({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-medium">{label}</Label>
+      <Label className="text-sm font-medium">{label}</Label>
       <div className="flex items-center gap-1.5">
         <input
           type="color"
           value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : '#2563eb'}
           onChange={e => onChange(e.target.value)}
           disabled={disabled}
-          className="h-7 w-7 rounded cursor-pointer border p-0.5 shrink-0"
+          className="h-8 w-8 rounded cursor-pointer border p-0.5 shrink-0"
         />
         <Input
           value={value}
           onChange={e => onChange(e.target.value)}
           disabled={disabled}
-          className="h-7 text-xs font-mono"
+          className="h-8 text-sm font-mono"
         />
       </div>
       <div className="flex flex-wrap gap-1 pt-0.5">
@@ -1890,7 +1890,7 @@ function MergeTagQuickInsert({
       }}
     >
       <SelectTrigger
-        className="h-7 w-auto min-w-[100px] px-2 text-xs font-medium text-primary"
+        className="h-8 w-auto min-w-27.5 px-2.5 text-sm font-medium text-primary"
         aria-label="Insert Liquid Merge Tag"
       >
         <SelectValue placeholder="+ Variable" />

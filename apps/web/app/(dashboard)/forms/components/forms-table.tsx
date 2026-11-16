@@ -233,12 +233,12 @@ export function FormsTable({
                     <div className="flex flex-col gap-0.5">
                       <Link
                         href={`/forms/${form.id}`}
-                        className="font-medium text-foreground hover:text-primary transition-colors text-sm"
+                        className="font-medium text-foreground hover:text-primary transition-colors text-[15px]"
                       >
                         {form.name}
                       </Link>
                       {form.description && (
-                        <span className="text-xs text-muted-foreground line-clamp-1">
+                        <span className="text-sm text-muted-foreground line-clamp-1">
                           {form.description}
                         </span>
                       )}
@@ -252,14 +252,14 @@ export function FormsTable({
                   <TableCell>
                     <div className="flex flex-col gap-1 text-sm">
                       {form.list ? (
-                        <span className="inline-flex items-center gap-1 text-muted-foreground">
-                          <ListFilter className="h-3 w-3 text-primary" />
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <ListFilter className="h-3.5 w-3.5 text-primary" />
                           <span className="font-medium text-foreground">
                             {form.list.name}
                           </span>
                         </span>
                       ) : (
-                        <span className="text-muted-foreground italic text-xs">
+                        <span className="text-muted-foreground italic text-sm">
                           No list
                         </span>
                       )}

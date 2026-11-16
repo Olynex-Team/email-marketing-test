@@ -99,7 +99,7 @@ export function WorkspaceSwitcher({
                 </div>
                 {state === "expanded" && (
                   <>
-                    <div className="grid flex-1 text-left text-sm leading-tight">
+                    <div className="grid flex-1 text-left text-[15px] leading-tight">
                       <span className="truncate font-semibold text-sidebar-foreground">
                         {activeWorkspace?.name || "Olynex Workspace"}
                       </span>

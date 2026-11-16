@@ -152,7 +152,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           <Label htmlFor="firstName">First Name</Label>
           <Input id="firstName" placeholder="John" {...register("firstName")} />
           {errors.firstName && (
-            <p className="text-xs text-destructive-text">
+            <p className="text-sm text-destructive-text">
               {errors.firstName.message}
             </p>
           )}
@@ -161,7 +161,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           <Label htmlFor="lastName">Last Name</Label>
           <Input id="lastName" placeholder="Doe" {...register("lastName")} />
           {errors.lastName && (
-            <p className="text-xs text-destructive-text">
+            <p className="text-sm text-destructive-text">
               {errors.lastName.message}
             </p>
           )}
@@ -179,7 +179,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           {...register("email")}
         />
         {errors.email && (
-          <p className="text-xs text-destructive-text">
+          <p className="text-sm text-destructive-text">
             {errors.email.message}
           </p>
         )}
@@ -195,7 +195,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             {...register("phone")}
           />
           {errors.phone && (
-            <p className="text-xs text-destructive-text">
+            <p className="text-sm text-destructive-text">
               {errors.phone.message}
             </p>
           )}
@@ -208,7 +208,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             {...register("company")}
           />
           {errors.company && (
-            <p className="text-xs text-destructive-text">
+            <p className="text-sm text-destructive-text">
               {errors.company.message}
             </p>
           )}
@@ -237,7 +237,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
           </SelectContent>
         </Select>
         {errors.status && (
-          <p className="text-xs text-destructive-text">
+          <p className="text-sm text-destructive-text">
             {errors.status.message}
           </p>
         )}
@@ -249,12 +249,12 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             <Label>Lists</Label>
             <div className="max-h-36 space-y-2 overflow-y-auto rounded-lg border border-border bg-muted/25 p-3">
               {availableLists.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No lists found.</p>
+                <p className="text-sm text-muted-foreground">No lists found.</p>
               ) : (
                 availableLists.map((list) => (
                   <label
                     key={list.id}
-                    className="flex cursor-pointer items-center gap-2.5 text-sm"
+                    className="flex cursor-pointer items-center gap-2.5 text-[15px]"
                   >
                     <Checkbox
                       checked={selectedListIds.includes(list.id)}
@@ -273,12 +273,12 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
             <Label>Tags</Label>
             <div className="max-h-36 space-y-2 overflow-y-auto rounded-lg border border-border bg-muted/25 p-3">
               {availableTags.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No tags found.</p>
+                <p className="text-sm text-muted-foreground">No tags found.</p>
               ) : (
                 availableTags.map((tag) => (
                   <label
                     key={tag.id}
-                    className="flex cursor-pointer items-center gap-2.5 text-sm"
+                    className="flex cursor-pointer items-center gap-2.5 text-[15px]"
                   >
                     <Checkbox
                       checked={selectedTagIds.includes(tag.id)}
@@ -299,7 +299,7 @@ export function ContactForm({ initialData }: { initialData?: ContactT }) {
         <div className="flex items-center justify-between">
           <div>
             <Label>Custom Fields</Label>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Store personalization attributes such as plan, role, or city (usable via Liquid in templates).
             </p>
           </div>

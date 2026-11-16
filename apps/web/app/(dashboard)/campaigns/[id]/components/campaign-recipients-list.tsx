@@ -311,7 +311,7 @@ export function CampaignRecipientsList({
                             {recipient.email}
                           </span>
                           {recipient.name && (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-sm text-muted-foreground">
                               {recipient.name}{" "}
                               {recipient.company
                                 ? `• ${recipient.company}`
@@ -334,16 +334,16 @@ export function CampaignRecipientsList({
 
                       {/* Retry Count */}
                       <TableCell className="py-2.5">
-                        <span className="text-muted-foreground font-mono text-xs tabular-nums">
+                        <span className="text-muted-foreground font-mono text-sm tabular-nums">
                           {recipient.retryCount} / 3
                         </span>
                       </TableCell>
 
                       {/* Timestamps */}
-                      <TableCell className="py-2.5 text-xs text-muted-foreground tabular-nums">
+                      <TableCell className="py-2.5 text-sm text-muted-foreground tabular-nums">
                         {recipient.sentAt ? (
-                          <div className="flex items-center gap-1 text-success-text">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          <div className="flex items-center gap-1.5 text-success-text">
+                            <CheckCircle2 className="h-4 w-4" />
                             Sent:{" "}
                             {new Date(recipient.sentAt).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -352,8 +352,8 @@ export function CampaignRecipientsList({
                             })}
                           </div>
                         ) : recipient.failedAt ? (
-                          <div className="flex items-center gap-1 text-destructive-text">
-                            <AlertCircle className="h-3.5 w-3.5" />
+                          <div className="flex items-center gap-1.5 text-destructive-text">
+                            <AlertCircle className="h-4 w-4" />
                             Failed:{" "}
                             {new Date(recipient.failedAt).toLocaleTimeString(
                               [],
@@ -365,8 +365,8 @@ export function CampaignRecipientsList({
                             )}
                           </div>
                         ) : recipient.queuedAt ? (
-                          <div className="flex items-center gap-1 text-warning-text">
-                            <Clock className="h-3.5 w-3.5" />
+                          <div className="flex items-center gap-1.5 text-warning-text">
+                            <Clock className="h-4 w-4" />
                             Queued:{" "}
                             {new Date(recipient.queuedAt).toLocaleTimeString(
                               [],
@@ -388,7 +388,7 @@ export function CampaignRecipientsList({
                       <TableCell className="py-2.5 max-w-[220px]">
                         {recipient.failureReason ? (
                           <span
-                            className="text-destructive-text font-mono text-xs truncate block"
+                            className="text-destructive-text font-mono text-sm truncate block"
                             title={recipient.failureReason}
                           >
                             {recipient.failureReason}
@@ -406,12 +406,12 @@ export function CampaignRecipientsList({
                             size="sm"
                             onClick={() => handleRetrySingle(recipient.id)}
                             disabled={retryingId === recipient.id}
-                            className="h-7 px-2 text-xs"
+                            className="h-8 px-3 text-sm"
                           >
                             {retryingId === recipient.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                              <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
                             ) : (
-                              <RotateCw className="h-3 w-3 mr-1" />
+                              <RotateCw className="h-3.5 w-3.5 mr-1.5" />
                             )}
                             Retry
                           </Button>

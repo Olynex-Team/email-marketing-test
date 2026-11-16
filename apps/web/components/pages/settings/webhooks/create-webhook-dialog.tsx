@@ -130,7 +130,7 @@ export function CreateWebhookDialog({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Must be a valid HTTPS absolute URL.
             </p>
           </div>
@@ -140,7 +140,7 @@ export function CreateWebhookDialog({
               <Label className="text-sm font-medium text-foreground">
                 Events to Send
               </Label>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Select which events should trigger this webhook.
               </p>
             </div>
@@ -164,8 +164,8 @@ export function CreateWebhookDialog({
                       onCheckedChange={() => toggleEvent(item.id as WebhookEvent)}
                     />
                     <div className="flex flex-col">
-                      <span className="font-medium text-sm">{item.label}</span>
-                      <span className="text-xs text-muted-foreground">
+                      <span className="font-medium text-[15px]">{item.label}</span>
+                      <span className="text-sm text-muted-foreground">
                         {item.id}
                       </span>
                     </div>

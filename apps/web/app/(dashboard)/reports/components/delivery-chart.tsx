@@ -53,7 +53,7 @@ export function DeliveryChart({
           <CardDescription>{description}</CardDescription>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-muted-foreground">
           <div className="flex items-center gap-1.5">
             <div className="h-2.5 w-2.5 rounded-xs bg-chart-2" />
             <span>Delivered</span>
@@ -76,7 +76,7 @@ export function DeliveryChart({
       <CardContent className="pt-1">
         <div className="mb-3 min-h-6 flex flex-wrap items-center">
           {hoveredIndex !== null && data[hoveredIndex] ? (
-            <div className="flex flex-wrap items-center gap-4 text-xs font-medium tabular-nums">
+            <div className="flex flex-wrap items-center gap-4 text-sm font-medium tabular-nums">
               <span className="font-semibold text-foreground">
                 {data[hoveredIndex]!.date}
               </span>
@@ -97,7 +97,7 @@ export function DeliveryChart({
               </span>
             </div>
           ) : (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Hover over a column to inspect daily metrics.
             </span>
           )}

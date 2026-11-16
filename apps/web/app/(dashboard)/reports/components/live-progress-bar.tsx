@@ -74,12 +74,12 @@ export function LiveProgressBar({
               <AlertCircle className="h-4 w-4 text-warning" />
             )}
             <div>
-              <span className="text-sm font-semibold text-foreground">
+              <span className="text-base font-semibold text-foreground">
                 {isSending
                   ? "Dispatching Campaign..."
                   : `Campaign ${progress.status}`}
               </span>
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <p className="text-sm text-muted-foreground tabular-nums">
                 {progress.processedCount.toLocaleString()} of{" "}
                 {progress.totalRecipients.toLocaleString()} recipients processed
               </p>
@@ -93,7 +93,7 @@ export function LiveProgressBar({
 
         <Progress value={progress.progressPercentage} />
 
-        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground tabular-nums">
+        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground tabular-nums">
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-chart-2" />
             {progress.deliveredCount.toLocaleString()} Delivered

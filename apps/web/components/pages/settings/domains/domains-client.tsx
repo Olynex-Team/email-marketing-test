@@ -586,7 +586,7 @@ export function DomainsClient({
               </div>
               {selectedPurposes.includes("SENDING") &&
                 selectedPurposes.includes("TRACKING") && (
-                  <p className="text-xs text-warning-text">
+                  <p className="text-sm text-warning-text">
                     Tip: Tracking requires a CNAME on this exact hostname, which
                     DNS providers reject if MX or TXT (Sending) records also
                     live on it. Use a separate subdomain (e.g. track.domain.com)
@@ -619,7 +619,7 @@ export function DomainsClient({
                     ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Selecting a provider helps us automatically generate expected
                 DKIM and MX configurations for you.
               </p>
@@ -694,10 +694,10 @@ export function DomainsClient({
 
               <div className="p-4 border rounded-lg bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-sm font-semibold text-foreground">
+                  <h4 className="text-[15px] font-semibold text-foreground">
                     Custom MAIL FROM (Bounce &amp; SPF Alignment)
                   </h4>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="text-sm text-muted-foreground mt-0.5">
                     {selectedDomain?.mailFromDomain
                       ? `Bounce domain: ${selectedDomain.mailFromDomain} (${selectedDomain.mailFromStatus || "PENDING"})`
                       : "Enable a dedicated bounce subdomain (e.g. bounce." + (selectedDomain?.domain || "domain.com") + ") for strict DMARC SPF alignment."}
@@ -753,7 +753,7 @@ export function DomainsClient({
                       <Input
                         readOnly
                         value={record.hostname}
-                        className="font-mono text-xs bg-card"
+                        className="font-mono text-sm bg-card"
                       />
                       <Button
                         variant="outline"
@@ -786,7 +786,7 @@ export function DomainsClient({
                         <Input
                           readOnly
                           value={record.value}
-                          className="font-mono text-xs bg-card"
+                          className="font-mono text-sm bg-card"
                         />
                         <Button
                           variant="outline"
@@ -818,7 +818,7 @@ export function DomainsClient({
                         selectedDomain?.spfStatus || "NOT_DETECTED",
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Sender Policy Framework configuration detected on your
                       domain.
                     </p>
@@ -830,7 +830,7 @@ export function DomainsClient({
                         selectedDomain?.dmarcStatus || "NOT_DETECTED",
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Domain-based Message Authentication policy detected.
                     </p>
                   </div>
@@ -896,7 +896,7 @@ export function DomainsClient({
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <div className="p-3 bg-destructive-subtle border border-destructive/25 rounded-lg text-xs text-destructive-text flex items-start gap-2">
+          <div className="p-3 bg-destructive-subtle border border-destructive/25 rounded-lg text-sm text-destructive-text flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               Sending and tracking via this domain will stop immediately.

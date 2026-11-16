@@ -363,7 +363,7 @@ export function ContactsTable({
                         {displayName}
                       </Link>
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="font-mono text-sm text-muted-foreground">
                       {contact.email}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -372,7 +372,7 @@ export function ContactsTable({
                     <TableCell>
                       <StatusBadge status={contact.status} />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(contact.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-right">
@@ -419,7 +419,7 @@ export function ContactsTable({
       </div>
 
       {meta.totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+        <div className="flex items-center justify-between text-sm text-muted-foreground tabular-nums">
           <div>
             Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of{" "}

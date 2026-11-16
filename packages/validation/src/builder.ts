@@ -729,11 +729,11 @@ export function generateEmailHtml(
           .filter((l) => l.label.trim())
           .map(
             (l) =>
-              `<a href="${escapeHtml(l.url || "#")}" target="_blank" style="color: ${textColor}; opacity: 0.78; font-size: 13px; font-weight: 500; text-decoration: none; margin-left: 16px;">${escapeHtml(l.label)}</a>`,
+              `<a href="${escapeHtmlAttr(l.url || "#")}" target="_blank" style="color: ${textColor}; opacity: 0.78; font-size: 13px; font-weight: 500; text-decoration: none; margin-left: 16px;">${escapeHtml(l.label)}</a>`,
           )
           .join("");
         const logoOrBrand = sec.logoUrl
-          ? `<img src="${escapeHtml(sec.logoUrl)}" alt="${escapeHtml(sec.logoAlt || sec.brandName)}" height="28" style="height: 28px; width: auto; display: inline-block; vertical-align: middle; border: 0;" />`
+          ? `<img src="${escapeHtmlAttr(sec.logoUrl)}" alt="${escapeHtmlAttr(sec.logoAlt || sec.brandName)}" height="28" style="height: 28px; width: auto; display: inline-block; vertical-align: middle; border: 0;" />`
           : `<span style="display: inline-block; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: ${textColor};">${escapeHtml(sec.brandName)}</span>`;
 
         return `
@@ -767,7 +767,7 @@ export function generateEmailHtml(
           ? `background-color: ${sec.backgroundColor}; background-image: linear-gradient(135deg, ${sec.backgroundColor} 0%, ${sec.gradientEndColor} 100%);`
           : `background-color: ${sec.backgroundColor};`;
         const heroImgHtml = sec.imageUrl
-          ? `<div style="margin: 24px auto 0 auto; text-align: ${align};"><img src="${escapeHtml(sec.imageUrl)}" alt="${escapeHtml(sec.imageAlt || sec.title)}" width="520" style="max-width: 100%; width: 520px; height: auto; border-radius: 10px; display: ${align === "center" ? "inline-block" : "block"}; border: 0; box-shadow: 0 12px 30px rgba(0,0,0,0.18);" /></div>`
+          ? `<div style="margin: 24px auto 0 auto; text-align: ${align};"><img src="${escapeHtmlAttr(sec.imageUrl)}" alt="${escapeHtmlAttr(sec.imageAlt || sec.title)}" width="520" style="max-width: 100%; width: 520px; height: auto; border-radius: 10px; display: ${align === "center" ? "inline-block" : "block"}; border: 0; box-shadow: 0 12px 30px rgba(0,0,0,0.18);" /></div>`
           : "";
 
         return `
@@ -792,7 +792,7 @@ export function generateEmailHtml(
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; ${align === "center" ? "margin: 0 auto;" : align === "right" ? "margin-left: auto;" : ""}">
                 <tr>
                   <td align="center" bgcolor="${sec.buttonBgColor}" style="border-radius: ${btnRadius}px;">
-                    <a href="${escapeHtml(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 13px 28px; font-family: inherit; font-size: 14px; font-weight: 700; color: ${sec.buttonTextColor}; text-decoration: none; border-radius: ${btnRadius}px; border: 1px solid ${sec.buttonBgColor};">
+                    <a href="${escapeHtmlAttr(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 13px 28px; font-family: inherit; font-size: 14px; font-weight: 700; color: ${sec.buttonTextColor}; text-decoration: none; border-radius: ${btnRadius}px; border: 1px solid ${sec.buttonBgColor};">
                       ${escapeHtml(sec.buttonText)}
                     </a>
                   </td>
@@ -861,7 +861,7 @@ export function generateEmailHtml(
               <table role="presentation" ${widthAttr} border="0" cellpadding="0" cellspacing="0" style="border-collapse: separate; ${!sec.fullWidth && align === "center" ? "margin: 0 auto;" : !sec.fullWidth && align === "right" ? "margin-left: auto;" : ""}">
                 <tr>
                   <td align="center" bgcolor="${sec.backgroundColor || "#2563eb"}" style="border-radius: ${radius}px;">
-                    <a href="${escapeHtml(sec.url || "#")}" target="_blank" style="display: ${linkDisplay}; padding: 13px 30px; font-family: inherit; font-size: 14px; font-weight: 700; color: ${sec.textColor || "#ffffff"}; text-decoration: none; text-align: center; border-radius: ${radius}px; border: 1px solid ${sec.backgroundColor || "#2563eb"};">
+                    <a href="${escapeHtmlAttr(sec.url || "#")}" target="_blank" style="display: ${linkDisplay}; padding: 13px 30px; font-family: inherit; font-size: 14px; font-weight: 700; color: ${sec.textColor || "#ffffff"}; text-decoration: none; text-align: center; border-radius: ${radius}px; border: 1px solid ${sec.backgroundColor || "#2563eb"};">
                       ${escapeHtml(sec.text)}
                     </a>
                   </td>
@@ -877,13 +877,13 @@ export function generateEmailHtml(
         const bg = sec.backgroundColor || surfaceBg;
         const width = sec.width || 544;
         const radius = sec.borderRadius ?? 10;
-        const imgTag = `<img src="${escapeHtml(sec.url)}" alt="${escapeHtml(sec.alt || "")}" width="${width}" style="max-width: 100%; width: ${width}px; height: auto; display: block; border: 0; border-radius: ${radius}px; ${align === "center" ? "margin: 0 auto;" : align === "right" ? "margin-left: auto;" : ""}" />`;
+        const imgTag = `<img src="${escapeHtmlAttr(sec.url)}" alt="${escapeHtmlAttr(sec.alt || "")}" width="${width}" style="max-width: 100%; width: ${width}px; height: auto; display: block; border: 0; border-radius: ${radius}px; ${align === "center" ? "margin: 0 auto;" : align === "right" ? "margin-left: auto;" : ""}" />`;
         return `
         <!-- IMAGE SECTION -->
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${bg}; border-collapse: collapse;">
           <tr>
             <td align="${align}" class="mobile-padding" style="padding: 12px 28px; text-align: ${align};">
-              ${sec.linkUrl ? `<a href="${escapeHtml(sec.linkUrl)}" target="_blank" style="text-decoration: none;">${imgTag}</a>` : imgTag}
+              ${sec.linkUrl ? `<a href="${escapeHtmlAttr(sec.linkUrl)}" target="_blank" style="text-decoration: none;">${imgTag}</a>` : imgTag}
               ${sec.caption ? `<p style="margin: 8px 0 0 0; font-size: 12px; color: #64748b; text-align: ${align};">${escapeHtml(sec.caption)}</p>` : ""}
             </td>
           </tr>
@@ -895,7 +895,7 @@ export function generateEmailHtml(
         const textColor = sec.textColor || "#0f172a";
         const mediaTd = `
           <td class="stack-col" width="46%" valign="middle" style="padding: 10px; vertical-align: middle;">
-            <img src="${escapeHtml(sec.imageUrl)}" alt="${escapeHtml(sec.imageAlt || sec.title)}" width="240" style="width: 100%; max-width: 240px; height: auto; display: block; border-radius: 10px; border: 0;" />
+            <img src="${escapeHtmlAttr(sec.imageUrl)}" alt="${escapeHtmlAttr(sec.imageAlt || sec.title)}" width="240" style="width: 100%; max-width: 240px; height: auto; display: block; border-radius: 10px; border: 0;" />
           </td>`;
         const copyTd = `
           <td class="stack-col" width="54%" valign="middle" style="padding: 10px 14px; vertical-align: middle; text-align: left;">
@@ -904,7 +904,7 @@ export function generateEmailHtml(
             <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 1.55; color: ${textColor}; opacity: 0.85;">${escapeHtml(sec.description).replace(/\n/g, "<br />")}</p>
             ${
               sec.buttonText
-                ? `<a href="${escapeHtml(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 9px 18px; background-color: ${sec.buttonBgColor}; color: ${sec.buttonTextColor}; text-decoration: none; font-size: 13px; font-weight: 600; border-radius: 6px;">${escapeHtml(sec.buttonText)}</a>`
+                ? `<a href="${escapeHtmlAttr(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 9px 18px; background-color: ${sec.buttonBgColor}; color: ${sec.buttonTextColor}; text-decoration: none; font-size: 13px; font-weight: 600; border-radius: 6px;">${escapeHtml(sec.buttonText)}</a>`
                 : ""
             }
           </td>`;
@@ -951,7 +951,7 @@ export function generateEmailHtml(
                       sec.buttonText
                         ? `
                     <div>
-                      <a href="${escapeHtml(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 12px 26px; background-color: ${accentColor}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;">
+                      <a href="${escapeHtmlAttr(sec.buttonUrl || "#")}" target="_blank" style="display: inline-block; padding: 12px 26px; background-color: ${accentColor}; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 700; border-radius: 8px;">
                         ${escapeHtml(sec.buttonText)}
                       </a>
                     </div>`
@@ -1005,7 +1005,7 @@ export function generateEmailHtml(
               ${sec.address ? `<p style="margin: 0 0 10px 0; color: ${color};">${escapeHtml(sec.address)}</p>` : ""}
               ${sec.secondaryText ? `<p style="margin: 0 0 12px 0; color: ${color}; opacity: 0.85;">${escapeHtml(sec.secondaryText)}</p>` : ""}
               <p style="margin: 0; color: ${color};">
-                <a href="${escapeHtml(sec.unsubscribeUrl || "{{unsubscribe_url}}")}" style="color: ${color}; text-decoration: underline; font-weight: 500;">
+                <a href="${escapeHtmlAttr(sec.unsubscribeUrl || "{{unsubscribe_url}}")}" style="color: ${color}; text-decoration: underline; font-weight: 500;">
                   ${escapeHtml(sec.unsubscribeText || "Unsubscribe")}
                 </a>
               </p>
@@ -1070,7 +1070,7 @@ export function generateEmailHtml(
                       <tr>
                         ${
                           sec.avatarUrl
-                            ? `<td valign="middle" style="padding-right: 10px;"><img src="${escapeHtml(sec.avatarUrl)}" alt="${escapeHtml(sec.authorName)}" width="36" height="36" style="width: 36px; height: 36px; border-radius: 999px; display: block; object-fit: cover;" /></td>`
+                            ? `<td valign="middle" style="padding-right: 10px;"><img src="${escapeHtmlAttr(sec.avatarUrl)}" alt="${escapeHtmlAttr(sec.authorName)}" width="36" height="36" style="width: 36px; height: 36px; border-radius: 999px; display: block; object-fit: cover;" /></td>`
                             : ""
                         }
                         <td valign="middle">
@@ -1123,7 +1123,7 @@ export function generateEmailHtml(
         const pills = (sec.links || [])
           .map(
             (link) =>
-              `<a href="${escapeHtml(link.url || "#")}" target="_blank" style="display: inline-block; margin: 4px; padding: 7px 14px; background-color: ${iconBg}; color: ${iconColor}; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none;">${escapeHtml(link.label)}</a>`,
+              `<a href="${escapeHtmlAttr(link.url || "#")}" target="_blank" style="display: inline-block; margin: 4px; padding: 7px 14px; background-color: ${iconBg}; color: ${iconColor}; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none;">${escapeHtml(link.label)}</a>`,
           )
           .join(" ");
 
@@ -1288,14 +1288,50 @@ export function generatePlainTextFromBuilder(
   return parts.filter(Boolean).join("\n\n");
 }
 
+const LIQUID_TOKEN_PATTERN = /(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\})/g;
+
+function escapeRawHtml(
+  str: string,
+  mode: "full" | "liquid-text" | "liquid-attr",
+): string {
+  const base = str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  if (mode === "full") {
+    return base.replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+  if (mode === "liquid-attr") {
+    // Double-quoted attributes must keep `"` escaped while keeping `'` valid for Liquid string literals.
+    return base.replace(/"/g, "&quot;");
+  }
+  return base;
+}
+
+/**
+ * Escapes HTML text while preserving quotes inside Liquid delimiters (`{{ ... }}` / `{% ... %}`).
+ */
 function escapeHtml(str: string): string {
   if (!str) return "";
   return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .split(LIQUID_TOKEN_PATTERN)
+    .map((segment, index) =>
+      escapeRawHtml(segment, index % 2 === 1 ? "liquid-text" : "full"),
+    )
+    .join("");
+}
+
+/**
+ * Escapes double-quoted HTML attribute values while preserving single quotes inside Liquid expressions.
+ */
+function escapeHtmlAttr(str: string): string {
+  if (!str) return "";
+  return str
+    .split(LIQUID_TOKEN_PATTERN)
+    .map((segment, index) =>
+      escapeRawHtml(segment, index % 2 === 1 ? "liquid-attr" : "full"),
+    )
+    .join("");
 }
 
 function hexWithAlpha(hex: string, alpha: number): string {

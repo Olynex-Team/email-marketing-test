@@ -174,7 +174,7 @@ export function EditWebhookDialog({
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Must be a valid HTTPS absolute URL.
             </p>
           </div>
@@ -217,11 +217,11 @@ export function EditWebhookDialog({
             <div className="space-y-0.5">
               <Label
                 htmlFor="edit-webhook-enabled"
-                className="text-sm font-medium cursor-pointer"
+                className="text-[15px] font-medium cursor-pointer"
               >
                 Enabled
               </Label>
-              <div className="text-xs text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 Receive events at this endpoint
               </div>
             </div>

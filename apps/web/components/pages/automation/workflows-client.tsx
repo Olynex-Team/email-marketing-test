@@ -204,7 +204,7 @@ export function WorkflowsClient({
         <Card className="transition-colors hover:border-primary/40">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Total Workflows
               </span>
               <span className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -214,7 +214,7 @@ export function WorkflowsClient({
             <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {totalWorkflows.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {activeWorkflows} active &amp; live
             </p>
           </CardContent>
@@ -223,7 +223,7 @@ export function WorkflowsClient({
         <Card className="transition-colors hover:border-success/40">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Active Automations
               </span>
               <span className="p-2 rounded-lg bg-success-subtle text-success-text">
@@ -233,7 +233,7 @@ export function WorkflowsClient({
             <div className="text-2xl font-semibold tracking-tight text-success-text tabular-nums">
               {activeWorkflows.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Enrolling new trigger events
             </p>
           </CardContent>
@@ -242,7 +242,7 @@ export function WorkflowsClient({
         <Card className="transition-colors hover:border-info/40">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Total Enrolled
               </span>
               <span className="p-2 rounded-lg bg-info-subtle text-info-text">
@@ -252,7 +252,7 @@ export function WorkflowsClient({
             <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {totalEnrolled.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Contacts processed through journeys
             </p>
           </CardContent>
@@ -261,7 +261,7 @@ export function WorkflowsClient({
         <Card className="transition-colors hover:border-primary/40">
           <CardContent className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
+              <span className="text-sm font-medium text-muted-foreground">
                 Completions
               </span>
               <span className="p-2 rounded-lg bg-primary/10 text-primary">
@@ -271,7 +271,7 @@ export function WorkflowsClient({
             <div className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
               {totalCompleted.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Successfully finished all steps
             </p>
           </CardContent>
@@ -340,7 +340,7 @@ export function WorkflowsClient({
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2">
                         <StatusBadge status={wf.status} />
-                        <span className="text-xs text-muted-foreground font-mono tabular-nums">
+                        <span className="text-sm text-muted-foreground font-mono tabular-nums">
                           v{wf.currentVersion}
                         </span>
                       </div>
@@ -409,27 +409,27 @@ export function WorkflowsClient({
                 {/* Execution Metrics Bar */}
                 <div className="pt-4 border-t border-border space-y-3">
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 rounded-lg bg-muted/50 border border-border/50">
-                      <span className="block text-xs text-muted-foreground">
+                    <div className="p-2.5 rounded-lg bg-muted/50 border border-border/50">
+                      <span className="block text-sm text-muted-foreground">
                         Enrolled
                       </span>
-                      <span className="text-sm font-semibold text-foreground tabular-nums">
+                      <span className="text-base font-semibold text-foreground tabular-nums">
                         {wf.stats.totalEnrolled.toLocaleString()}
                       </span>
                     </div>
-                    <div className="p-2 rounded-lg bg-muted/50 border border-border/50">
-                      <span className="block text-xs text-muted-foreground">
+                    <div className="p-2.5 rounded-lg bg-muted/50 border border-border/50">
+                      <span className="block text-sm text-muted-foreground">
                         Active
                       </span>
-                      <span className="text-sm font-semibold text-info-text tabular-nums">
+                      <span className="text-base font-semibold text-info-text tabular-nums">
                         {wf.stats.activeExecutions.toLocaleString()}
                       </span>
                     </div>
-                    <div className="p-2 rounded-lg bg-muted/50 border border-border/50">
-                      <span className="block text-xs text-muted-foreground">
+                    <div className="p-2.5 rounded-lg bg-muted/50 border border-border/50">
+                      <span className="block text-sm text-muted-foreground">
                         Completed
                       </span>
-                      <span className="text-sm font-semibold text-success-text tabular-nums">
+                      <span className="text-base font-semibold text-success-text tabular-nums">
                         {wf.stats.completedExecutions.toLocaleString()}
                       </span>
                     </div>
@@ -439,16 +439,16 @@ export function WorkflowsClient({
                   <div className="flex items-center justify-between pt-1">
                     <Link
                       href={`/automation/${wf.id}`}
-                      className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
                       Analytics &amp; Logs
                     </Link>
                     <Link
                       href={`/automation/${wf.id}/builder`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                     >
                       Open Builder
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>
@@ -495,10 +495,10 @@ export function WorkflowsClient({
                   className="p-3 rounded-lg border border-border hover:border-primary/50 text-left bg-muted/40 hover:bg-muted/70 transition-colors flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-foreground">
+                    <div className="text-[15px] font-medium text-foreground">
                       {tmpl.name}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
+                    <div className="text-sm text-muted-foreground mt-0.5">
                       {tmpl.description}
                     </div>
                   </div>

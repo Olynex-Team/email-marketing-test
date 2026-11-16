@@ -213,8 +213,8 @@ export function CreateSenderDialog({
               </Select>
             )}
             {selectedProvider?.type === "AWS_SES" && (
-              <div className="flex items-start gap-2 p-2.5 mt-1.5 rounded-md border border-info/25 bg-info-subtle text-xs text-info-text">
-                <ShieldCheck className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 p-2.5 mt-1.5 rounded-md border border-info/25 bg-info-subtle text-sm text-info-text">
+                <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>
                   AWS SES will automatically trigger an identity verification
                   email to this address upon creation.

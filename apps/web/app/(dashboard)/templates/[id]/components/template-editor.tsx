@@ -362,7 +362,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 ? "Visual Email Builder Template"
                 : "Want a visual drag-free email builder?"}
             </span>
-            <p className="text-muted-foreground text-xs mt-0.5">
+            <p className="text-muted-foreground text-sm mt-0.5">
               {template.type === "BUILDER"
                 ? "This template is powered by structured sections. Edit hero, heading, buttons, images, and footer visually with live preview."
                 : "You can design and customize this email using structured blocks (hero, buttons, text, image, divider, and footer) in the Visual Email Builder."}
@@ -459,7 +459,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 <Label htmlFor="editor-subject" className="text-sm font-medium">
                   Subject Line <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground tabular-nums">
                   {subject.length}/998 chars
                 </span>
               </div>
@@ -473,14 +473,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 }}
                 placeholder="e.g. Welcome to our community!"
                 disabled={isSaving || isArchived}
-                className={`h-9 text-sm ${errors.subject ? "border-destructive ring-destructive" : ""}`}
+                className={`h-10 text-sm ${errors.subject ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.subject ? (
-                <p className="text-xs font-medium text-destructive-text">
+                <p className="text-sm font-medium text-destructive-text">
                   {errors.subject}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   The subject line your recipients will see in their email
                   inbox.
                 </p>
@@ -496,7 +496,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                     (inbox teaser)
                   </span>
                 </Label>
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-sm text-muted-foreground tabular-nums">
                   {previewText.length}/200 chars
                 </span>
               </div>
@@ -510,14 +510,14 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 }}
                 placeholder="e.g. Open for exclusive onboarding tips and next steps..."
                 disabled={isSaving || isArchived}
-                className={`h-9 text-sm ${errors.previewText ? "border-destructive ring-destructive" : ""}`}
+                className={`h-10 text-sm ${errors.previewText ? "border-destructive ring-destructive" : ""}`}
               />
               {errors.previewText ? (
-                <p className="text-xs font-medium text-destructive-text">
+                <p className="text-sm font-medium text-destructive-text">
                   {errors.previewText}
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Snippet displayed beside the subject line in supported email
                   clients.
                 </p>
@@ -539,13 +539,13 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       variant="ghost"
                       size="sm"
                       onClick={handleAutoExtractPlainText}
-                      className="h-7 px-2 text-xs gap-1 text-primary hover:text-primary"
+                      className="h-8 px-2.5 text-sm gap-1.5 text-primary hover:text-primary"
                     >
-                      <Wand2 className="h-3 w-3" />
+                      <Wand2 className="h-3.5 w-3.5" />
                       Auto-Extract from HTML
                     </Button>
                   )}
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="text-sm text-muted-foreground tabular-nums">
                     {textContent.length.toLocaleString()}/250,000 chars
                   </span>
                 </div>
@@ -561,10 +561,10 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                 }}
                 placeholder="Leave blank to auto-generate plain text from HTML on send, or provide custom plain-text copy..."
                 disabled={isSaving || isArchived}
-                className={`w-full rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.textContent ? "border-destructive ring-destructive" : "border-input"}`}
+                className={`w-full rounded-md border bg-background px-3.5 py-2.5 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.textContent ? "border-destructive ring-destructive" : "border-input"}`}
               />
               {errors.textContent && (
-                <p className="text-xs font-medium text-destructive-text">
+                <p className="text-sm font-medium text-destructive-text">
                   {errors.textContent}
                 </p>
               )}
@@ -689,9 +689,9 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
 
           <div className="relative group ml-1 flex items-center justify-center">
             <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-            <div className="absolute top-full right-0 mt-2 w-64 p-3 bg-popover border shadow-md rounded-md text-sm text-popover-foreground opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-              <p className="font-semibold mb-1 text-[13px]">Personalization Variables</p>
-              <ul className="space-y-1 text-[12px] text-muted-foreground font-mono">
+            <div className="absolute top-full right-0 mt-2 w-72 p-3.5 bg-popover border shadow-md rounded-md text-sm text-popover-foreground opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+              <p className="font-semibold mb-1.5 text-sm">Personalization Variables</p>
+              <ul className="space-y-1 text-sm text-muted-foreground font-mono">
                 <li>{"{{firstName}}"}</li>
                 <li>{"{{lastName}}"}</li>
                 <li>{"{{email}}"}</li>
@@ -718,7 +718,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                   HTML Source Editor
                 </CardTitle>
               </div>
-              <span className="text-xs font-mono text-muted-foreground tabular-nums">
+              <span className="text-sm font-mono text-muted-foreground tabular-nums">
                 {content.length.toLocaleString()} / 500,000 chars
               </span>
             </CardHeader>
@@ -776,7 +776,7 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-success" />
-                <span className="text-xs text-muted-foreground font-medium">
+                <span className="text-sm text-muted-foreground font-medium">
                   Real-time
                 </span>
               </div>
@@ -793,19 +793,19 @@ export function TemplateEditor({ template }: TemplateEditorProps) {
                       </span>
                     )}
                   </span>
-                  <span className="text-xs text-muted-foreground shrink-0">
+                  <span className="text-sm text-muted-foreground shrink-0">
                     Just now
                   </span>
                 </div>
                 {previewText ? (
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-sm text-muted-foreground truncate">
                     <span className="font-medium text-foreground">
                       Preview:
                     </span>{" "}
                     {previewText}
                   </p>
                 ) : (
-                  <p className="text-xs text-muted-foreground italic">
+                  <p className="text-sm text-muted-foreground italic">
                     No preview text set
                   </p>
                 )}

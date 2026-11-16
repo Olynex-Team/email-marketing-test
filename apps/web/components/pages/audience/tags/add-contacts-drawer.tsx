@@ -227,11 +227,11 @@ export function AddContactsDrawer({
                   }`}
                 >
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-sm font-medium text-foreground truncate">
+                    <span className="text-[15px] font-medium text-foreground truncate">
                       {contact.email}
                     </span>
                     {fullName && (
-                      <span className="text-xs text-muted-foreground truncate">
+                      <span className="text-sm text-muted-foreground truncate">
                         {fullName}
                       </span>
                     )}

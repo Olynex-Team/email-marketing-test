@@ -51,7 +51,7 @@ export function TemplatePreviewDialog({
                   type="button"
                   variant={viewMode === "preview" ? "secondary" : "ghost"}
                   size="sm"
-                  className="h-7 px-2.5 text-sm gap-1.5"
+                  className="h-8 px-3 text-sm gap-1.5"
                   onClick={() => setViewMode("preview")}
                 >
                   <Eye className="h-3.5 w-3.5" />
@@ -61,7 +61,7 @@ export function TemplatePreviewDialog({
                   type="button"
                   variant={viewMode === "code" ? "secondary" : "ghost"}
                   size="sm"
-                  className="h-7 px-2.5 text-sm gap-1.5"
+                  className="h-8 px-3 text-sm gap-1.5"
                   onClick={() => setViewMode("code")}
                 >
                   <Code2 className="h-3.5 w-3.5" />
@@ -77,7 +77,7 @@ export function TemplatePreviewDialog({
                       type="button"
                       variant={deviceMode === "desktop" ? "secondary" : "ghost"}
                       size="sm"
-                      className="h-7 px-2.5 text-sm gap-1.5"
+                      className="h-8 px-3 text-sm gap-1.5"
                       onClick={() => setDeviceMode("desktop")}
                     >
                       <Monitor className="h-3.5 w-3.5" />
@@ -87,7 +87,7 @@ export function TemplatePreviewDialog({
                       type="button"
                       variant={deviceMode === "mobile" ? "secondary" : "ghost"}
                       size="sm"
-                      className="h-7 px-2.5 text-sm gap-1.5"
+                      className="h-8 px-3 text-sm gap-1.5"
                       onClick={() => setDeviceMode("mobile")}
                     >
                       <Smartphone className="h-3.5 w-3.5" />
@@ -99,7 +99,7 @@ export function TemplatePreviewDialog({
                     type="button"
                     variant={darkMode ? "secondary" : "outline"}
                     size="sm"
-                    className="h-8 px-2.5 text-xs gap-1"
+                    className="h-9 px-3 text-sm gap-1.5"
                     onClick={() => setDarkMode((prev) => !prev)}
                     title="Simulate dark mode email client"
                   >

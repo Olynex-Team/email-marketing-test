@@ -157,7 +157,7 @@ export function ExportProgressModal({
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between text-xs">
+                <div className="flex justify-between text-sm">
                   <span className="font-medium text-muted-foreground">
                     {status === "PENDING" ? "Queued..." : "Exporting..."}
                   </span>

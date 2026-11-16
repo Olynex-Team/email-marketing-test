@@ -106,15 +106,15 @@ export function StatusBreakdownChart({
                 key={item.label}
                 className="flex flex-col rounded-lg border border-border bg-muted/35 p-3"
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <span>{item.label}</span>
-                  <Icon className={`h-3.5 w-3.5 ${item.textColor}`} />
+                  <Icon className={`h-4 w-4 ${item.textColor}`} />
                 </div>
                 <div className="mt-1.5 font-heading text-lg font-semibold text-foreground tabular-nums">
                   {item.count.toLocaleString()}
                 </div>
                 <div
-                  className={`mt-0.5 text-xs font-medium tabular-nums ${item.textColor}`}
+                  className={`mt-0.5 text-sm font-medium tabular-nums ${item.textColor}`}
                 >
                   {item.percentage}%
                 </div>

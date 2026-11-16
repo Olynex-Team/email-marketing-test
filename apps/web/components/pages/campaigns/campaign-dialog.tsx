@@ -145,12 +145,12 @@ export function CampaignDialog({
                   if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                 }}
                 placeholder="e.g. Summer Promo Launch"
-                className={`h-9 text-sm ${errors.name ? "border-destructive" : ""}`}
+                className={errors.name ? "border-destructive" : ""}
                 disabled={isSubmitting}
                 autoFocus
               />
               {errors.name && (
-                <p className="text-xs font-medium text-destructive">
+                <p className="text-sm font-medium text-destructive">
                   {errors.name}
                 </p>
               )}
@@ -177,11 +177,11 @@ export function CampaignDialog({
                 className={`resize-none ${errors.description ? "border-destructive" : ""}`}
               />
               {errors.description && (
-                <p className="text-xs font-medium text-destructive">
+                <p className="text-sm font-medium text-destructive">
                   {errors.description}
                 </p>
               )}
-              <p className="text-xs text-muted-foreground tabular-nums">
+              <p className="text-sm text-muted-foreground tabular-nums">
                 {description.length}/500 characters
               </p>
             </div>

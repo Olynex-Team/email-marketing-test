@@ -31,7 +31,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body
-        className="min-h-screen bg-background font-sans text-sm text-foreground antialiased selection:bg-primary/15 selection:text-primary"
+        className="min-h-screen bg-background font-sans text-[15px] leading-relaxed text-foreground antialiased selection:bg-primary/15 selection:text-primary"
         suppressHydrationWarning
       >
         <ThemeProvider

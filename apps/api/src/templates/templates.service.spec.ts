@@ -10,8 +10,13 @@ import {
   analyzeEmailQuality,
   generateEmailHtml,
   getTemplatePresetById,
+  getTemplatePresets,
 } from '@repo/validation';
-import { EmailProviderFactory, encryptCredentials } from '@repo/email';
+import {
+  EmailProviderFactory,
+  TemplateEngineService,
+  encryptCredentials,
+} from '@repo/email';
 
 jest.mock('@repo/database', () => ({
   Prisma: {
@@ -247,6 +252,34 @@ describe('TemplatesService', () => {
       expect(report.grade).toBe('A');
       expect(report.score).toBeGreaterThanOrEqual(90);
       expect(report.gmailClipSafe).toBe(true);
+    });
+
+    it('compiles and renders every curated preset cleanly through Liquid without entity parse errors', () => {
+      const engine = new TemplateEngineService();
+      const presets = getTemplatePresets();
+      expect(presets.length).toBeGreaterThan(0);
+
+      for (const preset of presets) {
+        const html = generateEmailHtml(preset.builderContent, {
+          previewText: preset.previewText,
+        });
+        expect(html).not.toContain('&#039;there&#039;');
+        expect(html).not.toContain('&#039;friend&#039;');
+
+        const renderedSubject = engine.render(engine.compile(preset.subject), {
+          firstName: '',
+        });
+        const renderedHtml = engine.render(engine.compile(html), {
+          firstName: '',
+          unsubscribe_url: 'https://marketing.olynex.space/unsubscribe?token=ok',
+        });
+
+        expect(renderedSubject).not.toContain('{{');
+        expect(renderedHtml).not.toContain('{{firstName');
+        expect(renderedHtml).toContain(
+          'https://marketing.olynex.space/unsubscribe?token=ok',
+        );
+      }
     });
   });
 });

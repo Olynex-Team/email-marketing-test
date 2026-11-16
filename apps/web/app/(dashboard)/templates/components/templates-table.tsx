@@ -382,10 +382,10 @@ export function TemplatesTable({
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-2">
-              <h2 className="text-sm font-semibold tracking-tight text-foreground">
+              <h2 className="text-base font-semibold tracking-tight text-foreground">
                 Saved templates
               </h2>
-              <span className="text-xs text-muted-foreground tabular-nums">
+              <span className="text-sm text-muted-foreground tabular-nums">
                 ({meta.total})
               </span>
             </div>
@@ -397,12 +397,12 @@ export function TemplatesTable({
                 onSubmit={handleSearchSubmit}
                 className="relative flex-1 min-w-52"
               >
-                <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search templates..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="pl-8 h-9 text-sm bg-card"
+                  className="pl-9 h-10 text-sm bg-card"
                 />
               </form>
 
@@ -415,7 +415,7 @@ export function TemplatesTable({
                   })
                 }
               >
-                <SelectTrigger className="w-35 h-9 bg-card">
+                <SelectTrigger className="w-36 h-10 text-sm bg-card">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -435,7 +435,7 @@ export function TemplatesTable({
                   })
                 }
               >
-                <SelectTrigger className="w-32.5 h-9 bg-card">
+                <SelectTrigger className="w-34 h-10 text-sm bg-card">
                   <SelectValue placeholder="All Types" />
                 </SelectTrigger>
                 <SelectContent>
@@ -451,9 +451,9 @@ export function TemplatesTable({
                   variant="ghost"
                   size="sm"
                   onClick={handleResetFilters}
-                  className="h-9 px-2.5 text-xs text-muted-foreground hover:text-foreground gap-1"
+                  className="h-10 px-3 text-sm text-muted-foreground hover:text-foreground gap-1.5"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-4 w-4" />
                   Reset
                 </Button>
               )}
@@ -469,20 +469,20 @@ export function TemplatesTable({
                   type="button"
                   variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-7 px-2.5 text-xs gap-1.5"
+                  className="h-8 px-3 text-sm gap-1.5"
                   onClick={() => setViewMode('grid')}
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
+                  <LayoutGrid className="h-4 w-4" />
                   <span>Grid</span>
                 </Button>
                 <Button
                   type="button"
                   variant={viewMode === 'table' ? 'secondary' : 'ghost'}
                   size="sm"
-                  className="h-7 px-2.5 text-xs gap-1.5"
+                  className="h-8 px-3 text-sm gap-1.5"
                   onClick={() => setViewMode('table')}
                 >
-                  <List className="h-3.5 w-3.5" />
+                  <List className="h-4 w-4" />
                   <span>Table</span>
                 </Button>
               </div>
@@ -571,11 +571,11 @@ export function TemplatesTable({
                     </div>
                   </div>
 
-                  <div className="px-4 py-3.5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="px-4 py-4 flex-1 flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <StatusBadge status={tpl.status} />
-                        <span className="text-xs text-muted-foreground truncate tabular-nums">
+                        <span className="text-sm text-muted-foreground truncate tabular-nums">
                           {tpl.type === 'BUILDER' ? 'Visual' : 'HTML'}
                           {quality ? ` · Grade ${quality.grade}` : ''}
                         </span>
@@ -598,17 +598,17 @@ export function TemplatesTable({
                     <div className="space-y-1 min-w-0">
                       <Link
                         href={editorHref}
-                        className="block text-[15px] font-semibold leading-snug text-foreground hover:text-primary transition-colors truncate"
+                        className="block text-base font-semibold leading-snug text-foreground hover:text-primary transition-colors truncate"
                       >
                         {tpl.name}
                       </Link>
-                      <p className="text-xs text-muted-foreground line-clamp-1">
+                      <p className="text-sm text-muted-foreground line-clamp-1">
                         {tpl.subject || 'No subject line'}
                       </p>
                     </div>
 
-                    <div className="pt-2.5 border-t border-border/60 flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground tabular-nums truncate">
+                    <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
+                      <span className="text-sm text-muted-foreground tabular-nums truncate">
                         {formatShortDate(tpl.updatedAt)}
                       </span>
 
@@ -616,28 +616,28 @@ export function TemplatesTable({
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="icon-sm"
                           onClick={() => handleOpenPreview(tpl)}
                           title="Quick preview"
                           aria-label={`Preview ${tpl.name}`}
                         >
-                          <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                          <Eye className="h-4 w-4 text-muted-foreground" />
                         </Button>
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-xs"
+                          size="icon-sm"
                           onClick={() => setTestTarget(tpl)}
                           title="Send test email"
                           aria-label={`Send test email for ${tpl.name}`}
                         >
-                          <Send className="h-3.5 w-3.5 text-muted-foreground" />
+                          <Send className="h-4 w-4 text-muted-foreground" />
                         </Button>
                         <Button
                           asChild
                           variant="outline"
-                          size="xs"
-                          className="h-7 px-3 text-xs font-medium ml-0.5"
+                          size="sm"
+                          className="h-8 px-3 text-sm font-medium ml-0.5"
                         >
                           <Link href={editorHref}>Edit</Link>
                         </Button>
@@ -670,12 +670,12 @@ export function TemplatesTable({
                       <div className="flex flex-col gap-0.5 min-w-0">
                         <Link
                           href={getEditorHref(tpl)}
-                          className="font-medium text-sm text-foreground hover:text-primary transition-colors truncate"
+                          className="font-semibold text-[15px] text-foreground hover:text-primary transition-colors truncate"
                         >
                           {tpl.name}
                         </Link>
                         {tpl.previewText && (
-                          <span className="text-xs text-muted-foreground line-clamp-1">
+                          <span className="text-sm text-muted-foreground line-clamp-1">
                             {tpl.previewText}
                           </span>
                         )}
@@ -683,11 +683,11 @@ export function TemplatesTable({
                     </TableCell>
 
                     <TableCell>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                         {tpl.type === 'HTML' ? (
-                          <FileText className="h-3.5 w-3.5 text-primary" />
+                          <FileText className="h-4 w-4 text-primary" />
                         ) : (
-                          <LayoutTemplate className="h-3.5 w-3.5 text-primary" />
+                          <LayoutTemplate className="h-4 w-4 text-primary" />
                         )}
                         <span className="font-medium text-foreground">
                           {tpl.type === 'BUILDER' ? 'Visual' : 'HTML'}
@@ -699,17 +699,17 @@ export function TemplatesTable({
                       <StatusBadge status={tpl.status} />
                     </TableCell>
 
-                    <TableCell className="text-xs text-muted-foreground max-w-56">
+                    <TableCell className="text-sm text-muted-foreground max-w-56">
                       <span className="truncate block">
                         {tpl.subject || '—'}
                       </span>
                     </TableCell>
 
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {formatShortDate(tpl.updatedAt)}
                     </TableCell>
 
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {formatShortDate(tpl.createdAt)}
                     </TableCell>
 
@@ -740,28 +740,28 @@ export function TemplatesTable({
       {/* Pagination */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-1 pt-1">
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted-foreground tabular-nums">
             Showing {(meta.page - 1) * meta.limit + 1} to{' '}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total}{' '}
             templates
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-9 text-sm px-3"
               disabled={meta.page <= 1}
               onClick={() => updateFilters({ page: String(meta.page - 1) })}
             >
               Previous
             </Button>
-            <span className="text-xs px-2 font-medium tabular-nums">
+            <span className="text-sm px-2 font-medium tabular-nums">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
-              className="h-8 text-xs px-2.5"
+              className="h-9 text-sm px-3"
               disabled={meta.page >= meta.totalPages}
               onClick={() => updateFilters({ page: String(meta.page + 1) })}
             >

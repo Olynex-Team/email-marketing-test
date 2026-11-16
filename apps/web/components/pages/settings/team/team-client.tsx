@@ -197,7 +197,7 @@ export function TeamClient({
             </form>
 
             {lastInviteUrl && (
-              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-3 text-xs">
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-3 text-sm">
                 <code className="truncate font-mono">{lastInviteUrl}</code>
                 <Button
                   type="button"

@@ -251,10 +251,10 @@ export function FormDialog({
             <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-lg border bg-muted/20 p-3.5">
               <div className="md:col-span-2 flex items-center justify-between gap-4">
                 <div>
-                  <Label className="text-sm font-semibold">
+                  <Label className="text-[15px] font-semibold">
                     Require Double Opt-In Confirmation
                   </Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     Send a confirmation link email before marking subscribers as active.
                   </p>
                 </div>
@@ -266,19 +266,19 @@ export function FormDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">
+                <Label className="text-sm font-medium">
                   Confirmation / Success Message
                 </Label>
                 <Input
                   value={successMessage}
                   onChange={(e) => setSuccessMessage(e.target.value)}
                   placeholder="Thanks! Please check your inbox..."
-                  className="h-8 text-sm"
+                  className="h-9 text-sm"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium">
+                <Label className="text-sm font-medium">
                   Success Redirect URL (Optional)
                 </Label>
                 <Input
@@ -286,7 +286,7 @@ export function FormDialog({
                   value={redirectUrl}
                   onChange={(e) => setRedirectUrl(e.target.value)}
                   placeholder="https://yoursite.com/thank-you"
-                  className="h-8 text-sm"
+                  className="h-9 text-sm"
                 />
               </div>
             </div>

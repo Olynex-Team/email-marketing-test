@@ -139,7 +139,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Total Senders
             </CardTitle>
             <UserCheck className="h-4 w-4 text-muted-foreground" />
@@ -148,7 +148,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
             <div className="text-2xl font-semibold tabular-nums">
               {totalCount}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Configured From &amp; Reply-To identities
             </p>
           </CardContent>
@@ -156,7 +156,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Default Dispatch Identity
             </CardTitle>
             <Star className="h-4 w-4 text-warning-text" />
@@ -165,7 +165,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
             <div className="text-lg font-semibold truncate">
               {defaultSender ? defaultSender.name : 'None Configured'}
             </div>
-            <p className="text-xs text-muted-foreground mt-1 truncate">
+            <p className="text-sm text-muted-foreground mt-1 truncate">
               {defaultSender
                 ? defaultSender.email
                 : 'Create a verified sender to set default'}
@@ -175,7 +175,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Verified Senders
             </CardTitle>
             <ShieldCheck className="h-4 w-4 text-success-text" />
@@ -184,7 +184,7 @@ export function SenderManager({ initialData }: SenderManagerProps) {
             <div className="text-2xl font-semibold text-success-text tabular-nums">
               {verifiedCount}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Ready for campaign dispatch
             </p>
           </CardContent>
@@ -280,15 +280,15 @@ export function SenderManager({ initialData }: SenderManagerProps) {
                         }
                       />
                     </div>
-                    <div className="text-sm text-muted-foreground flex items-center gap-3 flex-wrap">
+                    <div className="text-[15px] text-muted-foreground flex items-center gap-3 flex-wrap">
                       <span>{sender.email}</span>
                       {sender.replyTo && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           Reply-To: {sender.replyTo}
                         </span>
                       )}
-                      <span className="text-xs bg-muted px-2 py-0.5 rounded text-foreground flex items-center gap-1 border border-border">
-                        <Server className="h-3 w-3" /> {sender.provider?.name} (
+                      <span className="text-sm bg-muted px-2.5 py-0.5 rounded text-foreground flex items-center gap-1.5 border border-border">
+                        <Server className="h-3.5 w-3.5" /> {sender.provider?.name} (
                         {sender.provider?.type === 'AWS_SES'
                           ? 'AWS SES'
                           : 'SMTP'}

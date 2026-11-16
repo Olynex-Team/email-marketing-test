@@ -62,7 +62,7 @@ export default async function ContactDetailsPage({
           <CardContent className="space-y-3.5 text-sm">
             <div className="grid grid-cols-3 gap-4">
               <div className="font-medium text-muted-foreground">Email</div>
-              <div className="col-span-2 break-all font-mono text-xs text-foreground">
+              <div className="col-span-2 break-all font-mono text-sm text-foreground">
                 {contact.email}
               </div>
             </div>
@@ -113,7 +113,7 @@ export default async function ContactDetailsPage({
             <Separator />
             <div className="grid grid-cols-3 items-center gap-4">
               <div className="font-medium text-muted-foreground">Created</div>
-              <div className="col-span-2 text-xs text-muted-foreground tabular-nums">
+              <div className="col-span-2 text-sm text-muted-foreground tabular-nums">
                 {new Date(contact.createdAt).toLocaleString()}
               </div>
             </div>
@@ -122,7 +122,7 @@ export default async function ContactDetailsPage({
               <div className="font-medium text-muted-foreground">
                 Last Updated
               </div>
-              <div className="col-span-2 text-xs text-muted-foreground tabular-nums">
+              <div className="col-span-2 text-sm text-muted-foreground tabular-nums">
                 {new Date(contact.updatedAt).toLocaleString()}
               </div>
             </div>

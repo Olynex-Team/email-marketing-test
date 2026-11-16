@@ -97,10 +97,10 @@ export function CampaignReportClient({
       />
 
       {/* Metadata strip */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-5 py-3.5 text-xs text-muted-foreground shadow-xs">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm text-muted-foreground shadow-xs">
         {campaign.senderIdentity && (
           <div className="flex items-center gap-1.5">
-            <Mail className="h-3.5 w-3.5 text-primary" />
+            <Mail className="h-4 w-4 text-primary" />
             <span>
               From:{" "}
               <strong className="text-foreground">
@@ -222,10 +222,10 @@ export function CampaignReportClient({
 
       <div className="space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="text-lg font-semibold text-foreground">
             Recipient Activity & Audit Stream
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Complete recipient delivery statuses, failure reasons, and tracking
             event histories.
           </p>

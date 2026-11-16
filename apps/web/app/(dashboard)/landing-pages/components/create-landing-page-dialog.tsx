@@ -91,7 +91,7 @@ export function CreateLandingPageDialog() {
               {...register("name")}
             />
             {errors.name && (
-              <p className="text-xs text-destructive">{errors.name.message}</p>
+              <p className="text-sm text-destructive">{errors.name.message}</p>
             )}
           </div>
 
@@ -103,9 +103,9 @@ export function CreateLandingPageDialog() {
               {...register("slug")}
             />
             {errors.slug && (
-              <p className="text-xs text-destructive">{errors.slug.message}</p>
+              <p className="text-sm text-destructive">{errors.slug.message}</p>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               This will be the public URL: /public/pages/your-slug
             </p>
           </div>
@@ -118,7 +118,7 @@ export function CreateLandingPageDialog() {
               {...register("description")}
             />
             {errors.description && (
-              <p className="text-xs text-destructive">
+              <p className="text-sm text-destructive">
                 {errors.description.message}
               </p>
             )}
