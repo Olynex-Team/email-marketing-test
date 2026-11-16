@@ -1,9 +1,9 @@
 import { getWorkflows } from "@/lib/actions/automation";
-import { Workflow } from "lucide-react";
 import { WorkflowsClient } from "../../../components/pages/automation/workflows-client";
+import { PageHeader } from "../../../components/ui/PageHeader";
 
 export const metadata = {
-  title: "Marketing Automation | Campaigns & Workflows",
+  title: "Marketing Automation | Olynex",
   description:
     "Design visual event-driven workflows, nurture leads, and automate customer journeys.",
 };
@@ -25,24 +25,11 @@ export default async function AutomationPage({
       : { items: [], total: 0, page: 1, limit: 12, totalPages: 1 };
 
   return (
-    <div className="space-y-8 p-6 lg:p-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-primary/10 text-primary">
-              <Workflow className="w-6 h-6" />
-            </span>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-              Automations & Workflows
-            </h1>
-          </div>
-          <p className="text-base text-muted-foreground mt-1.5">
-            Orchestrate visual drip campaigns, tag triggers, and customer
-            journey automations.
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6 w-full pb-10">
+      <PageHeader
+        title="Automations & Workflows"
+        description="Orchestrate visual drip campaigns, tag triggers, and customer journey automations."
+      />
 
       <WorkflowsClient
         initialData={workflowsData}

@@ -1,11 +1,6 @@
 import React from "react";
 import { Users, List, Megaphone, Send } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@repo/ui/components/card";
+import { Card, CardContent } from "@repo/ui/components/card";
 
 interface SummaryData {
   totalContacts: number;
@@ -15,51 +10,51 @@ interface SummaryData {
 }
 
 export function SummaryCards({ data }: { data: SummaryData }) {
+  const items = [
+    {
+      label: "Total Contacts",
+      value: data.totalContacts.toLocaleString(),
+      icon: Users,
+    },
+    {
+      label: "Audience Lists",
+      value: data.totalLists.toLocaleString(),
+      icon: List,
+    },
+    {
+      label: "Campaigns",
+      value: data.totalCampaigns.toLocaleString(),
+      icon: Megaphone,
+    },
+    {
+      label: "Emails Sent",
+      value: data.emailsSent.toLocaleString(),
+      icon: Send,
+    },
+  ];
+
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-base font-medium">
-            Total Contacts
-          </CardTitle>
-          <Users className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{data.totalContacts}</div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-base font-medium">Total Lists</CardTitle>
-          <List className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{data.totalLists}</div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-base font-medium">
-            Total Campaigns
-          </CardTitle>
-          <Megaphone className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{data.totalCampaigns}</div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-base font-medium">Emails Sent</CardTitle>
-          <Send className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{data.emailsSent}</div>
-        </CardContent>
-      </Card>
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Card key={item.label} size="sm" className="transition-shadow hover:shadow-sm">
+            <CardContent className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {item.label}
+                </span>
+                <div className="flex h-7 w-7 items-center justify-center rounded-md border border-primary/15 bg-primary/10 text-primary">
+                  <Icon className="h-3.5 w-3.5" />
+                </div>
+              </div>
+              <div className="font-heading text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                {item.value}
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }

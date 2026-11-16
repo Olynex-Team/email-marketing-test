@@ -69,8 +69,11 @@ export function SettingsNavTabs() {
   ];
 
   return (
-    <div className="flex border-b border-border mb-6">
-      <div className="flex flex-wrap gap-x-2 gap-y-1">
+    <nav
+      aria-label="Settings navigation"
+      className="flex border-b border-border overflow-x-auto"
+    >
+      <div className="flex flex-wrap gap-x-1 gap-y-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -78,18 +81,18 @@ export function SettingsNavTabs() {
               key={tab.name}
               href={tab.href}
               className={cn(
-                "flex items-center gap-2 px-4 py-2.5 text-base font-medium border-b-2 transition-colors -mb-px",
+                "flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px whitespace-nowrap",
                 tab.active
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground hover:border-border",
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 shrink-0" />
               {tab.name}
             </Link>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 }

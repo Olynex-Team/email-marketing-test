@@ -15,6 +15,13 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -133,8 +140,8 @@ export function TeamClient({
         <div
           className={`rounded-lg border px-4 py-3 text-sm ${
             feedback.type === "error"
-              ? "border-destructive/50 bg-destructive/10 text-destructive"
-              : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              ? "border-destructive/30 bg-destructive-subtle text-destructive-text"
+              : "border-success/30 bg-success-subtle text-success-text"
           }`}
         >
           {feedback.message}
@@ -145,7 +152,7 @@ export function TeamClient({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MailPlus className="h-5 w-5" />
+              <MailPlus className="h-5 w-5 text-primary" />
               Invite Member to {workspaceName}
             </CardTitle>
             <CardDescription>
@@ -170,17 +177,18 @@ export function TeamClient({
               </div>
               <div className="w-full space-y-1.5 sm:w-40">
                 <Label htmlFor="invite-role">Role</Label>
-                <select
-                  id="invite-role"
+                <Select
                   value={role}
-                  onChange={(e) =>
-                    setRole(e.target.value as "ADMIN" | "MEMBER")
-                  }
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  onValueChange={(val) => setRole(val as "ADMIN" | "MEMBER")}
                 >
-                  <option value="MEMBER">Member</option>
-                  <option value="ADMIN">Admin</option>
-                </select>
+                  <SelectTrigger id="invite-role" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="MEMBER">Member</SelectItem>
+                    <SelectItem value="ADMIN">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <Button type="submit" disabled={isPending}>
                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -189,8 +197,8 @@ export function TeamClient({
             </form>
 
             {lastInviteUrl && (
-              <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/40 p-3 text-xs">
-                <code className="truncate">{lastInviteUrl}</code>
+              <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 p-3 text-xs">
+                <code className="truncate font-mono">{lastInviteUrl}</code>
                 <Button
                   type="button"
                   size="sm"
@@ -208,8 +216,8 @@ export function TeamClient({
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 tabular-nums">
+            <Users className="h-5 w-5 text-primary" />
             Workspace Members ({members.length})
           </CardTitle>
           <CardDescription>
@@ -236,19 +244,23 @@ export function TeamClient({
                   <TableCell>{member.user.email}</TableCell>
                   <TableCell>
                     {canManage && member.role !== "OWNER" ? (
-                      <select
+                      <Select
                         value={member.role}
-                        onChange={(e) =>
+                        onValueChange={(val) =>
                           handleRoleChange(
                             member.userId,
-                            e.target.value as "ADMIN" | "MEMBER",
+                            val as "ADMIN" | "MEMBER",
                           )
                         }
-                        className="rounded-md border border-input bg-transparent px-2 py-1 text-xs"
                       >
-                        <option value="MEMBER">MEMBER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
+                        <SelectTrigger size="sm" className="w-[120px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="MEMBER">MEMBER</SelectItem>
+                          <SelectItem value="ADMIN">ADMIN</SelectItem>
+                        </SelectContent>
+                      </Select>
                     ) : (
                       <Badge variant={member.role === "OWNER" ? "default" : "secondary"}>
                         <Shield className="mr-1 h-3 w-3" />
@@ -256,7 +268,7 @@ export function TeamClient({
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="text-muted-foreground tabular-nums">
                     {new Date(member.createdAt).toLocaleDateString()}
                   </TableCell>
                   {canManage && (
@@ -265,8 +277,9 @@ export function TeamClient({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-destructive hover:text-destructive"
+                          className="text-destructive-text hover:text-destructive-text hover:bg-destructive-subtle"
                           onClick={() => handleRemoveMember(member.userId)}
+                          aria-label={`Remove ${member.user.fullName || member.user.email}`}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -283,7 +296,9 @@ export function TeamClient({
       {invites.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Pending Invitations ({invites.length})</CardTitle>
+            <CardTitle className="tabular-nums">
+              Pending Invitations ({invites.length})
+            </CardTitle>
             <CardDescription>
               Outstanding workspace invites waiting to be accepted.
             </CardDescription>
@@ -305,7 +320,7 @@ export function TeamClient({
                     <TableCell>
                       <Badge variant="outline">{invite.role}</Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell className="text-muted-foreground tabular-nums">
                       {new Date(invite.expiresAt).toLocaleDateString()}
                     </TableCell>
                     {canManage && (

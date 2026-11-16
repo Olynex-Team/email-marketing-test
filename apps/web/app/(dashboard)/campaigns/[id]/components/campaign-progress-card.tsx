@@ -118,41 +118,41 @@ export function CampaignProgressCard({
         {/* Stats Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <Send className="h-3 w-3 text-sky-500" />
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <Send className="h-3.5 w-3.5 text-info" />
               Total Targets
             </span>
-            <span className="text-lg font-bold text-foreground">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {stats.total.toLocaleString()}
             </span>
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" />
               Successful
             </span>
-            <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="text-lg font-bold text-success-text tabular-nums">
               {stats.sent.toLocaleString()}
             </span>
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <AlertCircle className="h-3 w-3 text-destructive" />
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <AlertCircle className="h-3.5 w-3.5 text-destructive" />
               Failed
             </span>
-            <span className="text-lg font-bold text-destructive">
+            <span className="text-lg font-bold text-destructive-text tabular-nums">
               {stats.failed.toLocaleString()}
             </span>
           </div>
 
           <div className="p-3 rounded-lg border bg-muted/30 flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-              <TrendingUp className="h-3 w-3 text-primary" />
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <TrendingUp className="h-3.5 w-3.5 text-primary" />
               Success Rate
             </span>
-            <span className="text-lg font-bold text-foreground">
+            <span className="text-lg font-bold text-foreground tabular-nums">
               {stats.successRate}%
             </span>
           </div>

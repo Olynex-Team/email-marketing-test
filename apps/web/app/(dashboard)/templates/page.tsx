@@ -21,13 +21,14 @@ export default async function TemplatesPage({
 
   let templatesRes: TemplatesResponse = {
     data: [],
-    meta: { total: 0, page: 1, limit: 10, totalPages: 1 },
+    meta: { total: 0, page: 1, limit: 12, totalPages: 1 },
   };
 
   try {
     const query = new URLSearchParams();
     query.set("page", String(page));
-    query.set("limit", "10");
+    query.set("limit", "12");
+    query.set("includeContent", "true");
     if (search) query.set("search", search);
     if (status) query.set("status", status);
     if (type) query.set("type", type);
@@ -41,15 +42,7 @@ export default async function TemplatesPage({
   }
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Templates</h1>
-        <p className="text-muted-foreground text-base">
-          Design and store reusable email templates to use across your
-          campaigns.
-        </p>
-      </div>
-
+    <div className="flex flex-col gap-6 w-full pb-10">
       <TemplatesTable
         initialData={templatesRes}
         initialSearch={search}

@@ -10,8 +10,16 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { Key, Loader2, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { updateEmailProvider } from "../../../../lib/actions/email-providers";
 import type {
@@ -192,18 +200,21 @@ export function EditProviderDialog({
             <Label htmlFor="editStatus" className="text-sm font-semibold">
               Status
             </Label>
-            <select
-              id="editStatus"
+            <Select
               value={status}
-              onChange={(e) => setStatus(e.target.value as EmailProviderStatus)}
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              onValueChange={(value) => setStatus(value as EmailProviderStatus)}
             >
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="DISABLED">DISABLED</option>
-            </select>
+              <SelectTrigger id="editStatus">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">ACTIVE</SelectItem>
+                <SelectItem value="DISABLED">DISABLED</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="rounded-lg border p-3 bg-muted/30 space-y-3">
+          <div className="rounded-lg border border-border p-3 bg-muted/30 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Key className="h-4 w-4 text-primary" />
@@ -221,25 +232,25 @@ export function EditProviderDialog({
             </div>
 
             {replaceCredentials && (
-              <div className="space-y-3 pt-2 border-t">
+              <div className="space-y-3 pt-2 border-t border-border">
                 {provider.type === "AWS_SES" ? (
                   <>
                     <div className="space-y-1">
                       <Label htmlFor="editSesRegion" className="text-sm">
                         AWS Region
                       </Label>
-                      <select
-                        id="editSesRegion"
-                        value={sesRegion}
-                        onChange={(e) => setSesRegion(e.target.value)}
-                        className="flex h-8 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-                      >
-                        {AWS_REGIONS.map((r) => (
-                          <option key={r.value} value={r.value}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
+                      <Select value={sesRegion} onValueChange={setSesRegion}>
+                        <SelectTrigger id="editSesRegion" className="h-8">
+                          <SelectValue placeholder="Select AWS region" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {AWS_REGIONS.map((r) => (
+                            <SelectItem key={r.value} value={r.value}>
+                              {r.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     <div className="space-y-1">
@@ -360,23 +371,37 @@ export function EditProviderDialog({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 pt-1">
-                      <label className="flex items-center gap-1.5 text-sm">
-                        <input
-                          type="checkbox"
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="edit-smtp-secure"
                           checked={smtpSecure}
-                          onChange={(e) => setSmtpSecure(e.target.checked)}
+                          onCheckedChange={(checked) =>
+                            setSmtpSecure(checked === true)
+                          }
                         />
-                        <span>SSL/TLS</span>
-                      </label>
-                      <label className="flex items-center gap-1.5 text-sm">
-                        <input
-                          type="checkbox"
+                        <Label
+                          htmlFor="edit-smtp-secure"
+                          className="text-sm font-normal cursor-pointer"
+                        >
+                          SSL/TLS
+                        </Label>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="edit-smtp-ignore-tls"
                           checked={smtpIgnoreTls}
-                          onChange={(e) => setSmtpIgnoreTls(e.target.checked)}
+                          onCheckedChange={(checked) =>
+                            setSmtpIgnoreTls(checked === true)
+                          }
                         />
-                        <span>Ignore TLS Errors</span>
-                      </label>
+                        <Label
+                          htmlFor="edit-smtp-ignore-tls"
+                          className="text-sm font-normal cursor-pointer"
+                        >
+                          Ignore TLS Errors
+                        </Label>
+                      </div>
                     </div>
                   </>
                 )}
@@ -384,16 +409,18 @@ export function EditProviderDialog({
             )}
           </div>
 
-          <div className="pt-1">
-            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isDefault}
-                onChange={(e) => setIsDefault(e.target.checked)}
-                className="rounded border-input text-primary focus:ring-primary"
-              />
-              <span>Set as default email provider</span>
-            </label>
+          <div className="pt-1 flex items-center gap-2">
+            <Checkbox
+              id="edit-provider-default"
+              checked={isDefault}
+              onCheckedChange={(checked) => setIsDefault(checked === true)}
+            />
+            <Label
+              htmlFor="edit-provider-default"
+              className="text-sm font-medium cursor-pointer"
+            >
+              Set as default email provider
+            </Label>
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">

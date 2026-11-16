@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Monitor, Smartphone, Code2, Eye } from "lucide-react";
+import { Monitor, Smartphone, Code2, Eye, Moon, Sun } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import {
   Dialog,
@@ -9,11 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@repo/ui/components/dialog";
-import { Badge } from "@repo/ui/components/badge";
-import type { Template } from "../types";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import type { Template, TemplateSummary } from "../types";
 
 interface TemplatePreviewDialogProps {
-  template: Template;
+  template: Template | TemplateSummary;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -25,11 +25,12 @@ export function TemplatePreviewDialog({
 }: TemplatePreviewDialogProps) {
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
   const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
+  const [darkMode, setDarkMode] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl w-full h-[90vh] flex flex-col p-0 gap-0">
-        <DialogHeader className="px-5 py-4 border-b shrink-0">
+        <DialogHeader className="px-5 py-4 pr-12 border-b shrink-0">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex-1 min-w-0">
               <DialogTitle className="text-base font-semibold truncate">
@@ -68,52 +69,58 @@ export function TemplatePreviewDialog({
                 </Button>
               </div>
 
-              {/* Device Mode (only in preview) */}
+              {/* Device & Dark Mode (only in preview) */}
               {viewMode === "preview" && (
-                <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
+                <>
+                  <div className="flex items-center gap-1 bg-muted p-1 rounded-md">
+                    <Button
+                      type="button"
+                      variant={deviceMode === "desktop" ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-7 px-2.5 text-sm gap-1.5"
+                      onClick={() => setDeviceMode("desktop")}
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                      Desktop
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={deviceMode === "mobile" ? "secondary" : "ghost"}
+                      size="sm"
+                      className="h-7 px-2.5 text-sm gap-1.5"
+                      onClick={() => setDeviceMode("mobile")}
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                      Mobile
+                    </Button>
+                  </div>
+
                   <Button
                     type="button"
-                    variant={deviceMode === "desktop" ? "secondary" : "ghost"}
+                    variant={darkMode ? "secondary" : "outline"}
                     size="sm"
-                    className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode("desktop")}
+                    className="h-8 px-2.5 text-xs gap-1"
+                    onClick={() => setDarkMode((prev) => !prev)}
+                    title="Simulate dark mode email client"
                   >
-                    <Monitor className="h-3.5 w-3.5" />
-                    Desktop
+                    {darkMode ? (
+                      <Sun className="h-3.5 w-3.5" />
+                    ) : (
+                      <Moon className="h-3.5 w-3.5" />
+                    )}
                   </Button>
-                  <Button
-                    type="button"
-                    variant={deviceMode === "mobile" ? "secondary" : "ghost"}
-                    size="sm"
-                    className="h-7 px-2.5 text-sm gap-1.5"
-                    onClick={() => setDeviceMode("mobile")}
-                  >
-                    <Smartphone className="h-3.5 w-3.5" />
-                    Mobile
-                  </Button>
-                </div>
+                </>
               )}
 
-              <Badge
-                variant={
-                  template.status === "ACTIVE"
-                    ? "default"
-                    : template.status === "DRAFT"
-                      ? "outline"
-                      : "secondary"
-                }
-                className="text-sm font-medium"
-              >
-                {template.status}
-              </Badge>
+              <StatusBadge status={template.status} />
             </div>
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-hidden bg-slate-100 dark:bg-slate-900">
+        <div className="flex-1 overflow-hidden bg-muted/40">
           {viewMode === "code" ? (
             <div className="h-full overflow-auto p-4">
-              <pre className="text-sm font-mono text-slate-200 bg-slate-950 rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
+              <pre className="text-sm font-mono text-slate-200 bg-slate-950 border border-border rounded-lg p-4 overflow-auto h-full whitespace-pre-wrap break-all">
                 {template.content || "<!-- No HTML content -->"}
               </pre>
             </div>
@@ -134,11 +141,17 @@ export function TemplatePreviewDialog({
                     srcDoc={template.content}
                     title={`Preview: ${template.name}`}
                     className="w-full border-0"
-                    style={{ minHeight: "600px", height: "100%" }}
-                    sandbox="allow-same-origin"
+                    style={{
+                      minHeight: "600px",
+                      height: "100%",
+                      filter: darkMode
+                        ? "invert(0.92) hue-rotate(180deg)"
+                        : undefined,
+                    }}
+                    sandbox=""
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-64 text-base text-slate-400">
+                  <div className="flex items-center justify-center h-64 text-sm text-slate-500">
                     No content to preview
                   </div>
                 )}

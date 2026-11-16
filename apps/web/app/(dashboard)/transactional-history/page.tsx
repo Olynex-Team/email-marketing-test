@@ -1,4 +1,5 @@
 import { serverFetch } from "../../../lib/api/server";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import {
   TransactionalHistoryClient,
   type TransactionalEmailLogItem,
@@ -14,7 +15,8 @@ interface PaginatedResponse {
 
 export const metadata = {
   title: "Transactional History | Olynex",
-  description: "Inspect recent API-triggered transactional emails and delivery status.",
+  description:
+    "Inspect recent API-triggered transactional emails and delivery status.",
 };
 
 export default async function TransactionalHistoryPage({
@@ -23,7 +25,9 @@ export default async function TransactionalHistoryPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedParams = await searchParams;
-  const page = resolvedParams.page ? Math.max(1, Number(resolvedParams.page) || 1) : 1;
+  const page = resolvedParams.page
+    ? Math.max(1, Number(resolvedParams.page) || 1)
+    : 1;
   const limit = 25;
 
   let response: PaginatedResponse | null = null;
@@ -40,7 +44,13 @@ export default async function TransactionalHistoryPage({
   }
 
   if (error) {
-    return <div className="p-4 text-destructive">{error}</div>;
+    return (
+      <div className="mx-auto w-full max-w-[1380px]">
+        <div className="rounded-lg border border-destructive/20 bg-destructive-subtle p-4 text-sm text-destructive-text">
+          {error}
+        </div>
+      </div>
+    );
   }
 
   const { items, total, totalPages } = response || {
@@ -51,16 +61,11 @@ export default async function TransactionalHistoryPage({
   };
 
   return (
-    <div className="space-y-6 max-w-6xl pb-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Transactional History
-        </h1>
-        <p className="text-muted-foreground text-base">
-          Monitor API-dispatched transactional emails, delivery status, and
-          provider receipts.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-[1380px] space-y-6 pb-10">
+      <PageHeader
+        title="Transactional History"
+        description="Monitor API-dispatched transactional emails, delivery status, and provider receipts."
+      />
 
       <TransactionalHistoryClient
         items={items}

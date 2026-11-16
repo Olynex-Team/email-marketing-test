@@ -2,6 +2,7 @@ import React from "react";
 import { serverFetch } from "../../../../lib/api/server";
 import type { ContactsResponseT } from "../../../../types/contacts";
 import { ContactsTable } from "@/components/pages/audience/contacts/contacts-table";
+import { PageHeader } from "../../../../components/ui/PageHeader";
 
 export const metadata = {
   title: "Contacts | Olynex",
@@ -19,18 +20,16 @@ export default async function ContactsPage({
   const res = await serverFetch<ContactsResponseT>(
     `/contacts?page=${page}&search=${search}`,
     {
-      cache: "no-store", // Always fetch fresh data
+      cache: "no-store",
     },
   );
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Contacts</h1>
-        <p className="text-muted-foreground">
-          Manage your email marketing audience.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1380px] flex-col gap-6 pb-8">
+      <PageHeader
+        title="Contacts"
+        description="Manage subscribers, segmentation attributes, and import history."
+      />
 
       <ContactsTable
         contacts={res.data || []}

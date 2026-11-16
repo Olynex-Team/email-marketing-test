@@ -15,6 +15,13 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Badge } from "@repo/ui/components/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -49,6 +56,7 @@ import {
   Filter,
 } from "lucide-react";
 import { EmptyState } from "../../../ui/EmptyState";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import { SegmentDialog } from "./segment-dialog";
 import { deleteSegment, updateSegment } from "../../../../lib/actions/segments";
 import type { SegmentT } from "../../../../types/segments";
@@ -166,22 +174,24 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
               placeholder="Search segments..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="pl-9 h-9 text-base"
+              className="pl-9 h-9 text-sm"
             />
           </div>
 
           {/* Status Filter */}
-          <div className="w-36 shrink-0">
-            <select
-              value={currentStatus}
-              onChange={(e) => updateQuery("status", e.target.value)}
-              className="flex h-9 w-full rounded-md border border-input bg-background px-2.5 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="ARCHIVED">Archived</option>
-            </select>
-          </div>
+          <Select
+            value={currentStatus}
+            onValueChange={(value) => updateQuery("status", value)}
+          >
+            <SelectTrigger className="w-[155px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="ARCHIVED">Archived</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Create Button */}
@@ -263,29 +273,22 @@ export function SegmentsTable({ segments, meta }: SegmentsTableProps) {
                     </TableCell>
 
                     <TableCell>
-                      <div className="flex items-center gap-1.5 text-base">
+                      <div className="flex items-center gap-1.5 text-sm">
                         <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                        <span className="font-medium">
+                        <span className="font-medium tabular-nums">
                           {segment.totalContacts?.toLocaleString() ?? 0}
                         </span>
-                        <span className="text-sm text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           matching
                         </span>
                       </div>
                     </TableCell>
 
                     <TableCell>
-                      <Badge
-                        variant={
-                          segment.status === "ACTIVE" ? "default" : "secondary"
-                        }
-                        className="text-[11px]"
-                      >
-                        {segment.status}
-                      </Badge>
+                      <StatusBadge status={segment.status} />
                     </TableCell>
 
-                    <TableCell className="text-base text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(segment.createdAt).toLocaleDateString(
                         undefined,
                         {

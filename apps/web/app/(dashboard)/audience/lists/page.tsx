@@ -2,6 +2,7 @@ import React from "react";
 import { serverFetch } from "../../../../lib/api/server";
 import type { ListsResponseT } from "../../../../types/lists";
 import { ListsTable } from "../../../../components/pages/audience/lists/lists-table";
+import { PageHeader } from "../../../../components/ui/PageHeader";
 
 export const metadata = {
   title: "Lists | Olynex",
@@ -25,13 +26,10 @@ export default async function ListsPage({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Lists</h1>
-        <p className="text-muted-foreground">
-          Organize contacts into reusable mailing lists for campaigns and
-          automations.
-        </p>
-      </div>
+      <PageHeader
+        title="Lists"
+        description="Organize contacts into reusable mailing lists for campaigns and automations."
+      />
 
       <ListsTable
         lists={res.data || []}

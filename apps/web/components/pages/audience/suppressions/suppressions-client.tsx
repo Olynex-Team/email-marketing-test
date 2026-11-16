@@ -22,7 +22,15 @@ import {
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
-import { Badge } from "@repo/ui/components/badge";
+import { Textarea } from "@repo/ui/components/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import {
   Dialog,
   DialogContent,
@@ -232,8 +240,8 @@ export function SuppressionsClient({
         <div
           className={`flex items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
             feedback.type === "error"
-              ? "border-destructive/50 bg-destructive/10 text-destructive"
-              : "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              ? "border-destructive/20 bg-destructive-subtle text-destructive-text"
+              : "border-success/25 bg-success-subtle text-success-text"
           }`}
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -244,29 +252,36 @@ export function SuppressionsClient({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <form onSubmit={handleSearch} className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search suppressed email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9"
+              className="pl-9 h-9"
             />
           </form>
 
-          <select
-            value={initialReason}
-            onChange={(e) =>
-              updateQuery({ reason: e.target.value || undefined, page: "1" })
+          <Select
+            value={initialReason || "ALL"}
+            onValueChange={(value) =>
+              updateQuery({
+                reason: value === "ALL" ? undefined : value,
+                page: "1",
+              })
             }
-            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
           >
-            <option value="">All Reasons</option>
-            {REASONS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Reasons</SelectItem>
+              {REASONS.map((r) => (
+                <SelectItem key={r.value} value={r.value}>
+                  {r.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -338,28 +353,26 @@ export function SuppressionsClient({
                       {item.email}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
+                      <StatusBadge
+                        status={item.reason}
+                        variantOverride={
                           item.reason === "COMPLAINT" ||
                           item.reason === "HARD_BOUNCE"
                             ? "destructive"
-                            : "secondary"
+                            : "neutral"
                         }
-                      >
-                        {item.reason}
-                      </Badge>
+                      />
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {item.source}
                     </TableCell>
                     <TableCell>
-                      {item.active ? (
-                        <Badge variant="outline">Active</Badge>
-                      ) : (
-                        <Badge variant="secondary">Restored</Badge>
-                      )}
+                      <StatusBadge
+                        status={item.active ? "ACTIVE" : "INACTIVE"}
+                        label={item.active ? "Active" : "Restored"}
+                      />
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-xs text-muted-foreground tabular-nums">
                       {new Date(item.suppressedAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground max-w-[220px] truncate">
@@ -441,20 +454,23 @@ export function SuppressionsClient({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="supp-reason">Reason</Label>
-                <select
-                  id="supp-reason"
+                <Select
                   value={reason}
-                  onChange={(e) =>
-                    setReason(e.target.value as SuppressionReasonType)
+                  onValueChange={(value) =>
+                    setReason(value as SuppressionReasonType)
                   }
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  {REASONS.map((r) => (
-                    <option key={r.value} value={r.value}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="supp-reason">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REASONS.map((r) => (
+                      <SelectItem key={r.value} value={r.value}>
+                        {r.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="supp-notes">Notes (Optional)</Label>
@@ -494,14 +510,14 @@ export function SuppressionsClient({
             </DialogHeader>
             <div className="space-y-2">
               <Label htmlFor="supp-csv">Email List</Label>
-              <textarea
+              <Textarea
                 id="supp-csv"
                 rows={6}
                 required
                 placeholder={"alice@example.com\nbob@example.com"}
                 value={csvEmailsText}
                 onChange={(e) => setCsvEmailsText(e.target.value)}
-                className="w-full rounded-md border border-input bg-background p-3 font-mono text-sm"
+                className="font-mono text-sm"
               />
             </div>
             <DialogFooter>

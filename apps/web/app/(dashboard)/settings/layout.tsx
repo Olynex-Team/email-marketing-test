@@ -8,9 +8,11 @@ export default function SettingsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container max-w-7xl mx-auto py-8 px-4 sm:px-6">
-      <SettingsHeader />
-      <SettingsNavTabs />
+    <div className="flex flex-col gap-6 w-full pb-10">
+      <div className="space-y-4">
+        <SettingsHeader />
+        <SettingsNavTabs />
+      </div>
       {children}
     </div>
   );

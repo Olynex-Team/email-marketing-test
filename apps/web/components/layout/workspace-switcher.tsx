@@ -176,7 +176,7 @@ export function WorkspaceSwitcher({
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-md bg-destructive/15 text-sm text-destructive">
+              <div className="rounded-md border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
                 {error}
               </div>
             )}

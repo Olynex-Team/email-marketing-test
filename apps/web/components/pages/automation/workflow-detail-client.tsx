@@ -1,36 +1,65 @@
-"use client";
+'use client';
 
-import { useState, useTransition } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState, useTransition } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
-  Workflow,
-  ArrowLeft,
   Edit3,
   Play,
   Pause,
   UserPlus,
   Users,
-  CheckCircle2,
   AlertCircle,
-  Clock,
-  Activity,
-  Layers,
   Search,
-  ExternalLink,
   ChevronRight,
-  Sparkles,
-} from "lucide-react";
+} from 'lucide-react';
 import type {
   WorkflowDetailResponse,
   WorkflowStatsResponse,
   WorkflowExecutionsListResponse,
-} from "@repo/validation";
+} from '@repo/validation';
 import {
   pauseWorkflow,
   resumeWorkflow,
   enrollContact,
-} from "@/lib/actions/automation";
+} from '@/lib/actions/automation';
+import { Button } from '@repo/ui/components/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@repo/ui/components/card';
+import { Badge } from '@repo/ui/components/badge';
+import { Input } from '@repo/ui/components/input';
+import { Label } from '@repo/ui/components/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@repo/ui/components/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@repo/ui/components/dialog';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 interface WorkflowDetailClientProps {
   workflow: WorkflowDetailResponse;
@@ -44,15 +73,15 @@ export function WorkflowDetailClient({
   workflow,
   stats,
   executions,
-  initialSearch = "",
-  initialStatus = "",
+  initialSearch = '',
+  initialStatus = '',
 }: WorkflowDetailClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [isEnrollModalOpen, setIsEnrollModalOpen] = useState(false);
-  const [enrollContactId, setEnrollContactId] = useState("");
+  const [enrollContactId, setEnrollContactId] = useState('');
   const [enrollError, setEnrollError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -69,15 +98,15 @@ export function WorkflowDetailClient({
 
   const updateParams = (params: { search?: string; status?: string }) => {
     const searchParams = new URLSearchParams();
-    if (params.search) searchParams.append("search", params.search);
-    if (params.status) searchParams.append("status", params.status);
+    if (params.search) searchParams.append('search', params.search);
+    if (params.status) searchParams.append('status', params.status);
     startTransition(() => {
       router.push(`/automation/${workflow.id}?${searchParams.toString()}`);
     });
   };
 
   const handleTogglePause = async () => {
-    if (workflow.status === "ACTIVE") {
+    if (workflow.status === 'ACTIVE') {
       await pauseWorkflow(workflow.id);
     } else {
       await resumeWorkflow(workflow.id);
@@ -100,459 +129,410 @@ export function WorkflowDetailClient({
 
     if (res.success) {
       setIsEnrollModalOpen(false);
-      setEnrollContactId("");
+      setEnrollContactId('');
       router.refresh();
     } else {
-      setEnrollError(res.error || "Failed to enroll contact");
+      setEnrollError(res.error || 'Failed to enroll contact');
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case "ACTIVE":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Active
-          </span>
-        );
-      case "PAUSED":
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-semibold bg-amber-500/10 text-amber-500 border border-amber-500/20">
-            <Pause className="w-3.5 h-3.5" />
-            Paused
-          </span>
-        );
-      case "DRAFT":
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
-            Draft
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-muted text-muted-foreground">
-            {status}
-          </span>
-        );
+  const renderExecutionStatus = (status: string) => {
+    if (status === 'WAITING') {
+      return (
+        <StatusBadge
+          status="WAITING"
+          label="Delayed"
+          variantOverride="warning"
+        />
+      );
     }
-  };
-
-  const getExecStatusBadge = (status: string) => {
-    switch (status) {
-      case "COMPLETED":
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-500">
-            <CheckCircle2 className="w-3 h-3" />
-            Completed
-          </span>
-        );
-      case "RUNNING":
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-500">
-            <Activity className="w-3 h-3 animate-spin" />
-            Running
-          </span>
-        );
-      case "WAITING":
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-500/10 text-purple-500">
-            <Clock className="w-3 h-3" />
-            Delayed
-          </span>
-        );
-      case "FAILED":
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-destructive/10 text-destructive">
-            <AlertCircle className="w-3 h-3" />
-            Failed
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-muted text-muted-foreground">
-            {status}
-          </span>
-        );
-    }
+    return <StatusBadge status={status} />;
   };
 
   return (
-    <div className="space-y-8 p-6 lg:p-8 max-w-7xl mx-auto">
-      {/* Navigation Header */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="flex flex-col gap-6 w-full pb-10">
+      {/* Breadcrumb Navigation */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-2 text-xs text-muted-foreground"
+      >
         <Link
           href="/automation"
-          className="hover:text-foreground transition-colors flex items-center gap-1"
+          className="hover:text-foreground transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
           Automations
         </Link>
-        <span>/</span>
-        <span className="text-foreground font-medium">{workflow.name}</span>
-      </div>
+        <span aria-hidden="true">/</span>
+        <span className="text-foreground font-medium truncate">
+          {workflow.name}
+        </span>
+      </nav>
 
-      {/* Main Title & Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-6">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-              {workflow.name}
-            </h1>
-            {getStatusBadge(workflow.status)}
-            <span className="text-sm text-muted-foreground font-mono bg-muted/60 px-2 py-0.5 rounded-md">
+      {/* Main Header & Action Bar */}
+      <PageHeader
+        backHref="/automation"
+        backLabel="Back to Automations"
+        title={workflow.name}
+        description={workflow.description || 'No description provided.'}
+        badge={
+          <div className="flex items-center gap-2">
+            <StatusBadge status={workflow.status} />
+            <Badge variant="neutral" className="font-mono tabular-nums">
               v{workflow.currentVersion}
-            </span>
+            </Badge>
           </div>
-          <p className="text-base text-muted-foreground">
-            {workflow.description || "No description provided."}
-          </p>
-        </div>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsEnrollModalOpen(true)}
+            >
+              <UserPlus className="w-4 h-4 text-primary" />
+              <span>Enroll Contact</span>
+            </Button>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsEnrollModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-foreground bg-card border border-border/80 hover:bg-muted/80 rounded-xl shadow-sm transition-all"
-          >
-            <UserPlus className="w-4 h-4 text-primary" />
-            <span>Enroll Contact</span>
-          </button>
+            <Button variant="outline" size="sm" onClick={handleTogglePause}>
+              {workflow.status === 'ACTIVE' ? (
+                <>
+                  <Pause className="w-4 h-4 text-warning-text" />
+                  <span>Pause Workflow</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 text-success-text" />
+                  <span>Resume Workflow</span>
+                </>
+              )}
+            </Button>
 
-          <button
-            onClick={handleTogglePause}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-foreground bg-card border border-border/80 hover:bg-muted/80 rounded-xl shadow-sm transition-all"
-          >
-            {workflow.status === "ACTIVE" ? (
-              <>
-                <Pause className="w-4 h-4 text-amber-500" />
-                <span>Pause Workflow</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 text-emerald-500" />
-                <span>Resume Workflow</span>
-              </>
-            )}
-          </button>
-
-          <Link
-            href={`/automation/${workflow.id}/builder`}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-sm transition-all"
-          >
-            <Edit3 className="w-4 h-4" />
-            <span>Open Visual Builder</span>
-          </Link>
-        </div>
-      </div>
+            <Button size="sm" asChild>
+              <Link href={`/automation/${workflow.id}/builder`}>
+                <Edit3 className="w-4 h-4" />
+                <span>Open Visual Builder</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* KPI Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="p-4 rounded-2xl bg-card border border-border/50 shadow-sm">
-          <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-            Total Enrolled
-          </span>
-          <div className="mt-2 text-2xl font-bold text-foreground">
-            {stats?.totalEnrolled ?? workflow.stats.totalEnrolled}
-          </div>
-          <span className="text-[11px] text-muted-foreground">
-            Contacts in journey
-          </span>
-        </div>
+        <Card>
+          <CardContent className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">
+              Total Enrolled
+            </span>
+            <div className="text-2xl font-semibold text-foreground tabular-nums">
+              {(
+                stats?.totalEnrolled ?? workflow.stats.totalEnrolled
+              ).toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">Contacts in journey</p>
+          </CardContent>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-card border border-border/50 shadow-sm">
-          <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-            Active / In-Flight
-          </span>
-          <div className="mt-2 text-2xl font-bold text-blue-500">
-            {stats?.activeExecutions ?? workflow.stats.activeExecutions}
-          </div>
-          <span className="text-[11px] text-muted-foreground">
-            Waiting or executing
-          </span>
-        </div>
+        <Card>
+          <CardContent className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">
+              Active / In-Flight
+            </span>
+            <div className="text-2xl font-semibold text-info-text tabular-nums">
+              {(
+                stats?.activeExecutions ?? workflow.stats.activeExecutions
+              ).toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Waiting or executing
+            </p>
+          </CardContent>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-card border border-border/50 shadow-sm">
-          <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-            Completed
-          </span>
-          <div className="mt-2 text-2xl font-bold text-emerald-500">
-            {stats?.completedExecutions ?? workflow.stats.completedExecutions}
-          </div>
-          <span className="text-[11px] text-muted-foreground">
-            Finished all nodes
-          </span>
-        </div>
+        <Card>
+          <CardContent className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">
+              Completed
+            </span>
+            <div className="text-2xl font-semibold text-success-text tabular-nums">
+              {(
+                stats?.completedExecutions ?? workflow.stats.completedExecutions
+              ).toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">Finished all nodes</p>
+          </CardContent>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-card border border-border/50 shadow-sm">
-          <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-            Failed / Errors
-          </span>
-          <div className="mt-2 text-2xl font-bold text-destructive">
-            {stats?.failedExecutions ?? workflow.stats.failedExecutions}
-          </div>
-          <span className="text-[11px] text-muted-foreground">
-            Aborted steps
-          </span>
-        </div>
+        <Card>
+          <CardContent className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">
+              Failed / Errors
+            </span>
+            <div className="text-2xl font-semibold text-destructive-text tabular-nums">
+              {(
+                stats?.failedExecutions ?? workflow.stats.failedExecutions
+              ).toLocaleString()}
+            </div>
+            <p className="text-xs text-muted-foreground">Aborted steps</p>
+          </CardContent>
+        </Card>
 
-        <div className="p-4 rounded-2xl bg-card border border-border/50 shadow-sm">
-          <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-            Completion Rate
-          </span>
-          <div className="mt-2 text-2xl font-bold text-purple-500">
-            {stats?.completionRate ?? 0}%
-          </div>
-          <span className="text-[11px] text-muted-foreground">
-            End-to-end throughput
-          </span>
-        </div>
+        <Card>
+          <CardContent className="space-y-1">
+            <span className="text-xs font-medium text-muted-foreground">
+              Completion Rate
+            </span>
+            <div className="text-2xl font-semibold text-primary tabular-nums">
+              {stats?.completionRate ?? 0}%
+            </div>
+            <p className="text-xs text-muted-foreground">
+              End-to-end throughput
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Node Drop-off / Funnel Visualizer */}
       {stats && stats.nodeDropoffs && stats.nodeDropoffs.length > 0 && (
-        <div className="p-6 rounded-2xl bg-card border border-border/60 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-bold text-foreground">
-                Step Progression & Drop-off Funnel
-              </h2>
-              <p className="text-sm text-muted-foreground mt-0.5">
+              <CardTitle>Step Progression &amp; Drop-off Funnel</CardTitle>
+              <CardDescription>
                 Analyze subscriber flow and bottlenecks across each configured
                 node.
-              </p>
+              </CardDescription>
             </div>
-            <span className="text-sm font-semibold text-muted-foreground">
+            <Badge variant="neutral" className="tabular-nums shrink-0">
               {stats.nodeDropoffs.length} Steps in Graph
-            </span>
-          </div>
+            </Badge>
+          </CardHeader>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-            {stats.nodeDropoffs.map((node, idx) => {
-              const passRate =
-                node.enteredCount > 0
-                  ? Math.round((node.completedCount / node.enteredCount) * 100)
-                  : 0;
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {stats.nodeDropoffs.map((node, idx) => {
+                const passRate =
+                  node.enteredCount > 0
+                    ? Math.round(
+                        (node.completedCount / node.enteredCount) * 100,
+                      )
+                    : 0;
 
-              return (
-                <div
-                  key={node.nodeId}
-                  className="p-4 rounded-xl bg-muted/30 border border-border/50 space-y-2 relative"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
-                      Step {idx + 1}
-                    </span>
-                    <span className="text-sm font-medium text-muted-foreground">
-                      {node.nodeType}
-                    </span>
-                  </div>
+                return (
+                  <div
+                    key={node.nodeId}
+                    className="p-4 rounded-xl bg-muted/40 border border-border space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="info" className="font-mono tabular-nums">
+                        Step {idx + 1}
+                      </Badge>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {node.nodeType}
+                      </span>
+                    </div>
 
-                  <div className="text-sm font-bold text-foreground truncate">
-                    {node.nodeName}
-                  </div>
+                    <div className="text-sm font-semibold text-foreground truncate">
+                      {node.nodeName}
+                    </div>
 
-                  {/* Progress Bar */}
-                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden mt-2">
-                    <div
-                      className="bg-emerald-500 h-2 rounded-full transition-all"
-                      style={{ width: `${passRate}%` }}
-                    />
-                  </div>
+                    {/* Progress Bar */}
+                    <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                      <div
+                        className="bg-success h-2 rounded-full transition-all"
+                        style={{ width: `${passRate}%` }}
+                      />
+                    </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
-                    <span>
-                      Entered: <strong>{node.enteredCount}</strong>
-                    </span>
-                    <span>
-                      Success:{" "}
-                      <strong className="text-emerald-500">
-                        {node.completedCount}
-                      </strong>
-                    </span>
-                    {node.failedCount > 0 && (
+                    <div className="flex items-center justify-between text-xs text-muted-foreground pt-0.5 tabular-nums">
                       <span>
-                        Failed:{" "}
-                        <strong className="text-destructive">
-                          {node.failedCount}
+                        Entered:{' '}
+                        <strong className="text-foreground">
+                          {node.enteredCount}
                         </strong>
                       </span>
-                    )}
+                      <span>
+                        Success:{' '}
+                        <strong className="text-success-text">
+                          {node.completedCount}
+                        </strong>
+                      </span>
+                      {node.failedCount > 0 && (
+                        <span>
+                          Failed:{' '}
+                          <strong className="text-destructive-text">
+                            {node.failedCount}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Executions Table */}
-      <div className="p-6 rounded-2xl bg-card border border-border/60 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <Card>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-foreground">
-              Execution History & Audit Log
-            </h2>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <CardTitle>Execution History &amp; Audit Log</CardTitle>
+            <CardDescription>
               Real-time log of contacts progressing through this workflow.
-            </p>
+            </CardDescription>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Status Filter */}
-            <select
-              value={statusFilter}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="px-3 py-1.5 text-sm bg-muted/50 border border-border/60 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Select
+              value={statusFilter || 'ALL'}
+              onValueChange={val =>
+                handleStatusChange(val === 'ALL' ? '' : val)
+              }
+              disabled={isPending}
             >
-              <option value="">All Statuses</option>
-              <option value="RUNNING">Running</option>
-              <option value="WAITING">Waiting (Delay)</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="FAILED">Failed</option>
-            </select>
+              <SelectTrigger className="w-40" aria-label="Filter by status">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Statuses</SelectItem>
+                <SelectItem value="RUNNING">Running</SelectItem>
+                <SelectItem value="WAITING">Waiting (Delay)</SelectItem>
+                <SelectItem value="COMPLETED">Completed</SelectItem>
+                <SelectItem value="FAILED">Failed</SelectItem>
+              </SelectContent>
+            </Select>
 
-            {/* Search */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
+            <div className="relative w-full sm:w-56">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Input
                 type="text"
                 placeholder="Search contact email..."
                 value={search}
                 onChange={handleSearchChange}
-                className="pl-8 pr-3 py-1.5 text-sm bg-muted/50 border border-border/60 rounded-xl focus:outline-none focus:ring-1 focus:ring-primary"
+                className="pl-9"
+                aria-label="Search executions by contact email"
               />
             </div>
           </div>
-        </div>
+        </CardHeader>
 
-        {/* Table */}
-        {executions.items.length === 0 ? (
-          <div className="p-8 text-center border border-dashed border-border rounded-xl">
-            <Users className="w-6 h-6 text-muted-foreground mx-auto mb-2" />
-            <p className="text-sm font-medium text-foreground">
-              No executions yet
-            </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Contacts will appear here as trigger events fire or when enrolled
-              manually.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border/40 text-muted-foreground font-semibold">
-                <tr>
-                  <th className="pb-3 pl-2">Contact</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3">Steps Executed</th>
-                  <th className="pb-3">Started</th>
-                  <th className="pb-3">Completed</th>
-                  <th className="pb-3 pr-2 text-right">Audit</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/20">
-                {executions.items.map((exec) => (
-                  <tr
-                    key={exec.id}
-                    className="hover:bg-muted/30 transition-colors"
-                  >
-                    <td className="py-3 pl-2">
-                      <div className="font-semibold text-foreground">
+        <CardContent>
+          {executions.items.length === 0 ? (
+            <div className="border border-dashed border-border rounded-xl">
+              <EmptyState
+                compact
+                icon={Users}
+                title="No executions yet"
+                description="Contacts will appear here as trigger events fire or when enrolled manually."
+              />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Contact</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Steps Executed</TableHead>
+                  <TableHead>Started</TableHead>
+                  <TableHead>Completed</TableHead>
+                  <TableHead className="text-right">Audit</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {executions.items.map(exec => (
+                  <TableRow key={exec.id}>
+                    <TableCell>
+                      <div className="font-medium text-foreground">
                         {exec.contactEmail}
                       </div>
                       {exec.contactName && (
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           {exec.contactName}
                         </div>
                       )}
-                    </td>
-                    <td className="py-3">{getExecStatusBadge(exec.status)}</td>
-                    <td className="py-3 font-mono">{exec.stepsCount} steps</td>
-                    <td className="py-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell>{renderExecutionStatus(exec.status)}</TableCell>
+                    <TableCell className="font-mono text-xs tabular-nums">
+                      {exec.stepsCount} steps
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-xs tabular-nums">
                       {exec.startedAt
                         ? new Date(exec.startedAt).toLocaleString()
-                        : "Pending"}
-                    </td>
-                    <td className="py-3 text-muted-foreground">
+                        : 'Pending'}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-xs tabular-nums">
                       {exec.completedAt
                         ? new Date(exec.completedAt).toLocaleString()
-                        : "—"}
-                    </td>
-                    <td className="py-3 pr-2 text-right">
+                        : '—'}
+                    </TableCell>
+                    <TableCell className="text-right">
                       <Link
                         href={`/automation/${workflow.id}/executions/${exec.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                       >
                         Inspect Timeline
                         <ChevronRight className="w-3.5 h-3.5" />
                       </Link>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
-      {/* Manual Enroll Modal */}
-      {isEnrollModalOpen && (
-        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-foreground">
-                Manual Contact Enrollment
-              </h3>
-              <button
-                onClick={() => setIsEnrollModalOpen(false)}
-                className="text-muted-foreground hover:text-foreground text-sm"
-              >
-                ✕
-              </button>
+      {/* Manual Enroll Dialog */}
+      <Dialog open={isEnrollModalOpen} onOpenChange={setIsEnrollModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Manual Contact Enrollment</DialogTitle>
+            <DialogDescription>
+              Enroll a contact directly into{' '}
+              <span className="font-medium text-foreground">
+                {workflow.name}
+              </span>
+              .
+            </DialogDescription>
+          </DialogHeader>
+
+          {enrollError && (
+            <div className="p-3 rounded-lg bg-destructive-subtle border border-destructive/20 text-destructive-text text-sm flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{enrollError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleManualEnroll} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="enroll-contact-id">Contact ID</Label>
+              <Input
+                id="enroll-contact-id"
+                type="text"
+                required
+                placeholder="Paste contact UUID or ID"
+                value={enrollContactId}
+                onChange={e => setEnrollContactId(e.target.value)}
+              />
             </div>
 
-            {enrollError && (
-              <div className="p-3 rounded-xl bg-destructive/10 text-destructive text-sm flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
-                <span>{enrollError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleManualEnroll} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-foreground">
-                  Contact ID
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Paste contact UUID or ID"
-                  value={enrollContactId}
-                  onChange={(e) => setEnrollContactId(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-card border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsEnrollModalOpen(false)}
-                  className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-4 py-1.5 text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl shadow-sm transition-all"
-                >
-                  {isSubmitting ? "Enrolling..." : "Enroll Now"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEnrollModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Enrolling...' : 'Enroll Now'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

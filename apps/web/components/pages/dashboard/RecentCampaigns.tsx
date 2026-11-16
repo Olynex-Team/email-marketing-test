@@ -1,10 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { EmptyState } from "../../ui/EmptyState";
-import { Megaphone } from "lucide-react";
+import { StatusBadge } from "../../ui/StatusBadge";
+import { ArrowRight, Megaphone } from "lucide-react";
 import {
   Card,
+  CardAction,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
@@ -16,7 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
-import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 
 interface Campaign {
@@ -27,40 +29,39 @@ interface Campaign {
 }
 
 export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
-  const getStatusVariant = (status: string) => {
-    switch (status.toLowerCase()) {
-      case "sent":
-        return "default";
-      case "draft":
-        return "secondary";
-      case "failed":
-        return "destructive";
-      case "scheduled":
-        return "outline";
-      default:
-        return "outline";
-    }
-  };
-
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Recent Campaigns</CardTitle>
+      <CardHeader className="border-b">
+        <div>
+          <CardTitle>Recent Campaigns</CardTitle>
+          <CardDescription>Latest broadcast runs and drafts</CardDescription>
+        </div>
+        {campaigns.length > 0 && (
+          <CardAction>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/campaigns">
+                View all
+                <ArrowRight className="ml-1 size-3.5" />
+              </Link>
+            </Button>
+          </CardAction>
+        )}
       </CardHeader>
       <CardContent>
         {campaigns.length === 0 ? (
           <EmptyState
+            compact
             icon={Megaphone}
             title="No campaigns yet"
             description="Create your first email campaign to start reaching your audience."
             actionText="Create Campaign"
-            actionHref="/campaigns"
+            actionHref="/campaigns?action=new"
           />
         ) : (
-          <div className="rounded-md border">
+          <div className="overflow-hidden rounded-lg border border-border">
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="hover:bg-transparent">
                   <TableHead>Name</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Sent At</TableHead>
@@ -70,29 +71,24 @@ export function RecentCampaigns({ campaigns }: { campaigns: Campaign[] }) {
               <TableBody>
                 {campaigns.map((campaign) => (
                   <TableRow key={campaign.id}>
-                    <TableCell className="font-medium">
-                      {campaign.name}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          getStatusVariant(campaign.status) as
-                            | "default"
-                            | "secondary"
-                            | "destructive"
-                            | "outline"
-                        }
+                    <TableCell className="font-medium text-foreground">
+                      <Link
+                        href={`/campaigns/${campaign.id}`}
+                        className="hover:text-primary hover:underline transition-colors"
                       >
-                        {campaign.status}
-                      </Badge>
+                        {campaign.name}
+                      </Link>
                     </TableCell>
                     <TableCell>
+                      <StatusBadge status={campaign.status} />
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground tabular-nums">
                       {campaign.sentAt
                         ? new Date(campaign.sentAt).toLocaleDateString()
-                        : "N/A"}
+                        : "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" asChild>
+                      <Button variant="ghost" size="xs" asChild>
                         <Link href={`/campaigns/${campaign.id}`}>View</Link>
                       </Button>
                     </TableCell>

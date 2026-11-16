@@ -9,18 +9,99 @@ import {
   generateEmailHtml,
   generatePlainTextFromBuilder,
   getDefaultStarterBuilderContent,
+  getTemplatePresets,
+  getTemplatePresetById,
   type BuilderContent,
+  type TemplatePresetCategory,
 } from '@repo/validation';
-import { htmlToPlainText } from '@repo/email';
+import {
+  TemplateEngineService,
+  EmailProviderFactory,
+  decryptCredentials,
+  formatSenderAddress,
+  injectPreheaderHtml,
+  htmlToPlainText,
+  type EmailProviderType,
+} from '@repo/email';
 import type {
   CreateTemplateDto,
   UpdateTemplateDto,
   QueryTemplatesDto,
   UpdateTemplateBuilderDto,
+  CreateTemplateFromPresetDto,
+  SendTemplateTestEmailDto,
 } from './dto/templates.dto';
 
 @Injectable()
 export class TemplatesService {
+  private readonly templateEngine = new TemplateEngineService();
+
+  getPresets(options?: {
+    category?: TemplatePresetCategory | 'all';
+    search?: string;
+  }) {
+    return getTemplatePresets(options);
+  }
+
+  private async resolveUniqueTemplateName(
+    accountId: string,
+    baseName: string,
+  ): Promise<string> {
+    const trimmed = baseName.trim().slice(0, 140) || 'Untitled Template';
+    const MAX_ATTEMPTS = 25;
+
+    for (let attempt = 0; attempt <= MAX_ATTEMPTS; attempt++) {
+      const candidate =
+        attempt === 0 ? trimmed : `${trimmed} (${attempt + 1})`;
+      const existing = await prisma.template.findFirst({
+        where: { accountId, name: candidate, deletedAt: null },
+        select: { id: true },
+      });
+      if (!existing) {
+        return candidate;
+      }
+    }
+
+    return `${trimmed.slice(0, 125)} ${Date.now().toString().slice(-6)}`;
+  }
+
+  async createFromPreset(accountId: string, dto: CreateTemplateFromPresetDto) {
+    const preset = getTemplatePresetById(dto.presetId);
+    if (!preset) {
+      throw new NotFoundException(`Template preset "${dto.presetId}" not found.`);
+    }
+
+    const desiredName = dto.name?.trim() || preset.name;
+    const uniqueName = dto.name?.trim()
+      ? await (async () => {
+          const existing = await prisma.template.findFirst({
+            where: { accountId, name: desiredName, deletedAt: null },
+            select: { id: true },
+          });
+          if (existing) {
+            throw new ConflictException(
+              'A template with this name already exists in your account.',
+            );
+          }
+          return desiredName;
+        })()
+      : await this.resolveUniqueTemplateName(accountId, desiredName);
+
+    return prisma.template.create({
+      data: {
+        accountId,
+        name: uniqueName,
+        subject: preset.subject,
+        previewText: preset.previewText,
+        content: preset.htmlContent,
+        textContent: preset.textContent || null,
+        builderContent: preset.builderContent as unknown as Prisma.InputJsonValue,
+        type: 'BUILDER',
+        status: dto.status ?? 'DRAFT',
+      },
+    });
+  }
+
   async create(accountId: string, dto: CreateTemplateDto) {
     const existing = await prisma.template.findFirst({
       where: {
@@ -36,23 +117,51 @@ export class TemplatesService {
       );
     }
 
-    const dtoAny = dto as CreateTemplateDto & { textContent?: string };
+    const starterBuilder =
+      dto.type === 'BUILDER'
+        ? dto.builderContent || getDefaultStarterBuilderContent()
+        : (dto.builderContent ?? null);
+
+    const compiledHtml =
+      starterBuilder && dto.type === 'BUILDER'
+        ? generateEmailHtml(starterBuilder, {
+            previewText: dto.previewText ?? undefined,
+          })
+        : dto.content;
+
+    const compiledText =
+      dto.textContent ??
+      (starterBuilder && dto.type === 'BUILDER'
+        ? generatePlainTextFromBuilder(starterBuilder)
+        : compiledHtml
+          ? htmlToPlainText(compiledHtml)
+          : null);
+
     return prisma.template.create({
       data: {
         accountId,
         name: dto.name,
         subject: dto.subject,
         previewText: dto.previewText || null,
-        content: dto.content,
-        textContent:
-          dtoAny.textContent ?? (dto.content ? htmlToPlainText(dto.content) : null),
+        content: compiledHtml,
+        textContent: compiledText,
+        builderContent: starterBuilder
+          ? (starterBuilder as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
         type: dto.type ?? 'HTML',
       },
     });
   }
 
   async findAll(accountId: string, query: QueryTemplatesDto) {
-    const { page = 1, limit = 10, search, status, type } = query;
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      status,
+      type,
+      includeContent = false,
+    } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.TemplateWhereInput = {
@@ -86,6 +195,7 @@ export class TemplatesService {
           status: true,
           createdAt: true,
           updatedAt: true,
+          ...(includeContent ? { content: true } : {}),
         },
       }),
     ]);
@@ -229,13 +339,35 @@ export class TemplatesService {
       }
     }
 
-    const dtoAny = dto as UpdateTemplateDto & { textContent?: string };
-    const generatedText =
-      dtoAny.textContent !== undefined
-        ? dtoAny.textContent
-        : dto.content !== undefined
-          ? htmlToPlainText(dto.content)
-          : undefined;
+    const effectivePreviewText =
+      dto.previewText !== undefined ? dto.previewText : template.previewText;
+
+    let resolvedContent = dto.content;
+    let resolvedText = dto.textContent;
+
+    if (dto.builderContent !== undefined && dto.builderContent !== null) {
+      resolvedContent =
+        dto.content ??
+        generateEmailHtml(dto.builderContent, {
+          previewText: effectivePreviewText ?? undefined,
+        });
+      resolvedText =
+        dto.textContent !== undefined
+          ? dto.textContent
+          : generatePlainTextFromBuilder(dto.builderContent);
+    } else if (dto.content !== undefined && dto.textContent === undefined) {
+      resolvedText = htmlToPlainText(dto.content);
+    } else if (
+      dto.previewText !== undefined &&
+      dto.content === undefined &&
+      template.type === 'BUILDER' &&
+      template.builderContent
+    ) {
+      resolvedContent = generateEmailHtml(
+        template.builderContent as unknown as BuilderContent,
+        { previewText: effectivePreviewText ?? undefined },
+      );
+    }
 
     return prisma.template.update({
       where: { id },
@@ -245,8 +377,15 @@ export class TemplatesService {
         ...(dto.previewText !== undefined
           ? { previewText: dto.previewText }
           : {}),
-        ...(dto.content !== undefined ? { content: dto.content } : {}),
-        ...(generatedText !== undefined ? { textContent: generatedText } : {}),
+        ...(resolvedContent !== undefined ? { content: resolvedContent } : {}),
+        ...(resolvedText !== undefined ? { textContent: resolvedText } : {}),
+        ...(dto.builderContent !== undefined
+          ? {
+              builderContent:
+                (dto.builderContent as unknown as Prisma.InputJsonValue) ??
+                Prisma.DbNull,
+            }
+          : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
       },
     });
@@ -309,11 +448,130 @@ export class TemplatesService {
         subject: template.subject,
         previewText: template.previewText,
         content: template.content,
-        textContent: (template as any).textContent ?? null,
+        textContent: template.textContent ?? null,
         builderContent: template.builderContent ?? Prisma.DbNull,
         type: template.type,
         status: 'DRAFT',
       },
     });
+  }
+
+  async sendTestEmail(
+    accountId: string,
+    id: string,
+    dto: SendTemplateTestEmailDto,
+  ) {
+    const template = await this.findOne(accountId, id);
+
+    const sender =
+      (await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          isDefault: true,
+          status: 'VERIFIED',
+          deletedAt: null,
+        },
+        include: { provider: true },
+      })) ||
+      (await prisma.senderIdentity.findFirst({
+        where: {
+          accountId,
+          status: 'VERIFIED',
+          deletedAt: null,
+        },
+        orderBy: { createdAt: 'asc' },
+        include: { provider: true },
+      }));
+
+    if (!sender) {
+      throw new BadRequestException(
+        'No verified Sender Identity found. Please add and verify a sender in Settings -> Sender Identities.',
+      );
+    }
+
+    if (
+      !sender.provider ||
+      sender.provider.status !== 'ACTIVE' ||
+      sender.provider.deletedAt !== null
+    ) {
+      throw new BadRequestException(
+        'Associated email provider is disabled or inactive.',
+      );
+    }
+
+    const settings =
+      typeof (prisma as any).accountSettings?.findUnique === 'function'
+        ? await prisma.accountSettings.findUnique({ where: { accountId } })
+        : null;
+
+    const appBaseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const sampleUnsubUrl = `${appBaseUrl}/unsubscribe?preview=1`;
+    const sampleData = {
+      firstName: 'Alex',
+      lastName: 'Taylor',
+      email: dto.email,
+      company: settings?.organizationName || 'Acme Studio',
+      customFields: {},
+      unsubscribe_url: sampleUnsubUrl,
+      unsubscribeUrl: sampleUnsubUrl,
+    };
+
+    const rawSubject = dto.subject || template.subject;
+    const rawHtml = dto.htmlContent || template.content;
+    const rawPreview =
+      dto.previewText !== undefined ? dto.previewText : template.previewText;
+
+    let renderedSubject = rawSubject;
+    let renderedHtml = rawHtml;
+    try {
+      renderedSubject = this.templateEngine.render(
+        this.templateEngine.compile(rawSubject),
+        sampleData,
+      );
+      renderedHtml = this.templateEngine.render(
+        this.templateEngine.compile(rawHtml),
+        sampleData,
+      );
+    } catch (err) {
+      throw new BadRequestException(
+        `Invalid personalization template syntax: ${err instanceof Error ? err.message : 'Syntax error'}`,
+      );
+    }
+
+    if (rawPreview) {
+      renderedHtml = injectPreheaderHtml(renderedHtml, rawPreview);
+    }
+
+    const plainText = htmlToPlainText(renderedHtml);
+    const decryptedCredentials = decryptCredentials<Record<string, unknown>>(
+      sender.provider.credentials,
+    );
+    const emailProviderInstance = EmailProviderFactory.create(
+      sender.provider.type as EmailProviderType,
+      decryptedCredentials,
+    );
+
+    const result = await emailProviderInstance.sendEmail({
+      from: formatSenderAddress(sender.name, sender.email),
+      replyTo: sender.replyTo || undefined,
+      to: dto.email,
+      subject: `[TEST] ${renderedSubject}`,
+      html: renderedHtml,
+      text: plainText || undefined,
+      previewText: rawPreview || undefined,
+    });
+
+    if (!result.success) {
+      throw new BadRequestException(
+        result.error || 'Failed to deliver template test email.',
+      );
+    }
+
+    return {
+      success: true,
+      messageId: result.messageId,
+      recipient: dto.email,
+      sender: sender.email,
+    };
   }
 }

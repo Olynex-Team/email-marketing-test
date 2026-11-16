@@ -1,5 +1,6 @@
 import React from "react";
 import { FormsTable } from "./components/forms-table";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import { serverFetch } from "../../../lib/api/server";
 import type { FormsResponse } from "./types";
 
@@ -53,14 +54,10 @@ export default async function FormsPage({
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {/* Page Header */}
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Web Forms</h1>
-        <p className="text-muted-foreground text-base">
-          Design and embed signup forms to collect subscriber information and
-          grow your audience.
-        </p>
-      </div>
+      <PageHeader
+        title="Web Forms"
+        description="Design and embed signup forms to collect subscriber information and grow your audience."
+      />
 
       {/* Forms Table */}
       <FormsTable

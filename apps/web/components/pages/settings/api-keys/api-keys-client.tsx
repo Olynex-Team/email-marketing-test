@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
@@ -451,12 +452,13 @@ export function ApiKeysClient({
                   {/* Scopes Badges */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {key.scopes.map((scope) => (
-                      <span
+                      <Badge
                         key={scope}
-                        className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-primary/10 text-primary border border-primary/20"
+                        variant="info"
+                        className="font-mono"
                       >
                         {scope}
-                      </span>
+                      </Badge>
                     ))}
                   </div>
                 </div>
@@ -583,20 +585,21 @@ export function ApiKeysClient({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {group.scopes.map((scope) => {
                         const isSelected = selectedScopes.includes(scope);
+                        const checkboxId = `api-key-scope-${scope}`;
                         return (
                           <label
                             key={scope}
+                            htmlFor={checkboxId}
                             className={`flex items-center gap-2 p-2 rounded border text-xs cursor-pointer transition-colors ${
                               isSelected
                                 ? "border-primary/50 bg-primary/5 text-foreground font-medium"
                                 : "border-border bg-card text-muted-foreground hover:bg-muted"
                             }`}
                           >
-                            <input
-                              type="checkbox"
+                            <Checkbox
+                              id={checkboxId}
                               checked={isSelected}
-                              onChange={() => toggleScope(scope)}
-                              className="rounded border-border text-primary focus:ring-primary h-3.5 w-3.5"
+                              onCheckedChange={() => toggleScope(scope)}
                             />
                             <span>{scope}</span>
                           </label>

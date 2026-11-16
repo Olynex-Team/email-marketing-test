@@ -13,6 +13,14 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
 import { Badge } from "@repo/ui/components/badge";
+import { Checkbox } from "@repo/ui/components/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import type { FormField, ListObject, TagObject } from "../types";
 
 interface FormBuilderProps {
@@ -128,33 +136,26 @@ export function FormBuilder({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={field.enabled}
                         disabled={isEmail}
-                        onChange={() => handleToggleEnabled(field.id)}
-                        className="rounded border-muted-foreground/30 text-primary focus:ring-primary h-4 w-4"
+                        onCheckedChange={() => handleToggleEnabled(field.id)}
                       />
-                      <span className="text-base font-medium">
+                      <span className="text-sm font-medium">
                         {field.label || field.fieldKey}
                       </span>
                     </label>
 
                     {isEmail ? (
-                      <Badge
-                        variant="secondary"
-                        className="text-[10px] px-1.5 py-0"
-                      >
-                        Always Required
-                      </Badge>
+                      <Badge variant="neutral">Always Required</Badge>
                     ) : (
                       field.enabled && (
-                        <label className="flex items-center gap-1 text-sm text-muted-foreground cursor-pointer select-none ml-2">
-                          <input
-                            type="checkbox"
+                        <label className="flex items-center gap-1.5 text-sm text-muted-foreground cursor-pointer select-none ml-2">
+                          <Checkbox
                             checked={field.required}
-                            onChange={() => handleToggleRequired(field.id)}
-                            className="rounded border-muted-foreground/30 text-primary focus:ring-primary h-3.5 w-3.5"
+                            onCheckedChange={() =>
+                              handleToggleRequired(field.id)
+                            }
                           />
                           <span>Required</span>
                         </label>
@@ -232,31 +233,39 @@ export function FormBuilder({
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <ListFilter className="h-4 w-4 text-primary" />
-            <Label className="text-base font-semibold">Assign to List</Label>
+            <Label className="text-sm font-semibold">Assign to List</Label>
           </div>
           <p className="text-sm text-muted-foreground">
             Subscribers will automatically be added to this list.
           </p>
 
-          <select
-            value={selectedListId || ""}
-            onChange={(e) => onListChange(e.target.value || null)}
-            className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          <Select
+            value={selectedListId || "__none__"}
+            onValueChange={(value) =>
+              onListChange(value === "__none__" ? null : value)
+            }
           >
-            <option value="">No list assigned (audience only)</option>
-            {availableLists.map((list) => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">
+                No list assigned (audience only)
+              </SelectItem>
+              {availableLists.map((list) => (
+                <SelectItem key={list.id} value={list.id}>
+                  {list.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Auto Tags */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-primary" />
-            <Label className="text-base font-semibold">Auto-Assign Tags</Label>
+            <Label className="text-sm font-semibold">Auto-Assign Tags</Label>
           </div>
           <p className="text-sm text-muted-foreground">
             Apply tags to subscribers upon form submission.

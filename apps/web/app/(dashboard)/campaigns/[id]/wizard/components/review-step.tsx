@@ -418,7 +418,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Campaign Details Configured
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Internal campaign name and tracking metadata defined.
                 </p>
               </div>
@@ -439,7 +439,7 @@ export function ReviewStep({
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               {readiness?.checks.audienceSelected ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <XCircle className="h-4 w-4 text-destructive shrink-0" />
               )}
@@ -447,7 +447,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Audience Source Selected
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Lists, tags, or dynamic segments designated for delivery.
                 </p>
               </div>
@@ -468,7 +468,7 @@ export function ReviewStep({
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               {readiness?.checks.audienceSnapshotCreated ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <XCircle className="h-4 w-4 text-destructive shrink-0" />
               )}
@@ -476,7 +476,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Audience Snapshot Resolved
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   {recipientCount > 0
                     ? `Recipient count locked at ${recipientCount.toLocaleString()} subscriber${recipientCount === 1 ? "" : "s"}.`
                     : "Target audience currently resolves to 0 recipients."}
@@ -499,7 +499,7 @@ export function ReviewStep({
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               {readiness?.checks.subjectPresent ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <XCircle className="h-4 w-4 text-destructive shrink-0" />
               )}
@@ -507,7 +507,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Subject Line Defined
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   {campaignContent?.subject
                     ? `"${campaignContent.subject}"`
                     : "Subject line is empty."}
@@ -530,7 +530,7 @@ export function ReviewStep({
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               {readiness?.checks.htmlGenerated ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <XCircle className="h-4 w-4 text-destructive shrink-0" />
               )}
@@ -538,7 +538,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   HTML Body Content Rendered
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Responsive email body markup verified for multi-client
                   rendering.
                 </p>
@@ -560,7 +560,7 @@ export function ReviewStep({
           <div className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
             <div className="flex items-center gap-3">
               {readiness?.checks.templateSnapshotAttached ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-success shrink-0" />
               ) : (
                 <XCircle className="h-4 w-4 text-destructive shrink-0" />
               )}
@@ -568,7 +568,7 @@ export function ReviewStep({
                 <span className="font-medium text-foreground">
                   Template Version Snapshot Immutable
                 </span>
-                <p className="text-muted-foreground text-[11px]">
+                <p className="text-muted-foreground text-xs">
                   Design snapshot secured; future template edits will not mutate
                   this campaign.
                 </p>
@@ -617,16 +617,12 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedListNames.length > 0 ? (
                     selectedListNames.map((name: string, i: number) => (
-                      <Badge
-                        key={i}
-                        variant="secondary"
-                        className="text-[10px] py-0"
-                      >
+                      <Badge key={i} variant="secondary">
                         {name}
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-[11px]">
+                    <span className="text-muted-foreground italic text-xs">
                       None
                     </span>
                   )}
@@ -641,16 +637,12 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedTagNames.length > 0 ? (
                     selectedTagNames.map((name: string, i: number) => (
-                      <Badge
-                        key={i}
-                        variant="outline"
-                        className="text-[10px] py-0"
-                      >
+                      <Badge key={i} variant="outline">
                         {name}
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-[11px]">
+                    <span className="text-muted-foreground italic text-xs">
                       None
                     </span>
                   )}
@@ -665,16 +657,12 @@ export function ReviewStep({
                 <div className="flex flex-wrap gap-1 justify-end max-w-[65%]">
                   {selectedSegmentNames.length > 0 ? (
                     selectedSegmentNames.map((name: string, i: number) => (
-                      <Badge
-                        key={i}
-                        variant="outline"
-                        className="text-[10px] py-0"
-                      >
+                      <Badge key={i} variant="outline">
                         {name}
                       </Badge>
                     ))
                   ) : (
-                    <span className="text-muted-foreground italic text-[11px]">
+                    <span className="text-muted-foreground italic text-xs">
                       None
                     </span>
                   )}
@@ -683,7 +671,7 @@ export function ReviewStep({
 
               <Separator className="my-2" />
 
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
                   Audience Snapshot Time:
@@ -734,7 +722,7 @@ export function ReviewStep({
           </CardHeader>
           <CardContent className="p-4 space-y-3 text-sm">
             <div>
-              <span className="text-muted-foreground text-[11px] block">
+              <span className="text-muted-foreground text-xs block">
                 Subject Line
               </span>
               <p className="font-semibold text-foreground mt-0.5">
@@ -747,7 +735,7 @@ export function ReviewStep({
             </div>
 
             <div>
-              <span className="text-muted-foreground text-[11px] block">
+              <span className="text-muted-foreground text-xs block">
                 Preview Text (Preheader)
               </span>
               <p className="text-muted-foreground text-sm mt-0.5">
@@ -759,7 +747,7 @@ export function ReviewStep({
 
             <Separator className="my-2" />
 
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
                 <span className="text-muted-foreground block">Template:</span>
                 <span className="font-medium text-foreground truncate block">
@@ -772,7 +760,7 @@ export function ReviewStep({
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[10px] uppercase mt-0.5"
+                  className="uppercase mt-0.5"
                 >
                   {campaignContent?.editorMode || "BUILDER"}
                 </Badge>
@@ -845,7 +833,7 @@ export function ReviewStep({
               Send Test Email
             </Button>
           </form>
-          <p className="text-[11px] text-muted-foreground mt-2">
+          <p className="text-xs text-muted-foreground mt-2">
             Test sends do not alter campaign delivery state or decrement
             audience recipient lists.
           </p>
@@ -903,7 +891,7 @@ export function ReviewStep({
               </Badge>
             </div>
           </DialogHeader>
-          <div className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-900 p-6 flex justify-center items-start">
+          <div className="flex-1 overflow-auto bg-muted/50 p-6 flex justify-center items-start">
             <div className="w-full max-w-2xl bg-white rounded-lg shadow-md overflow-hidden border">
               <iframe
                 srcDoc={

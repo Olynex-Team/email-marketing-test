@@ -10,8 +10,16 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { Badge } from "@repo/ui/components/badge";
 import {
   Cloud,
@@ -283,18 +291,18 @@ export function CreateProviderDialog({
                   <Label htmlFor="sesRegion" className="text-sm font-semibold">
                     AWS Region *
                   </Label>
-                  <select
-                    id="sesRegion"
-                    value={sesRegion}
-                    onChange={(e) => setSesRegion(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  >
-                    {AWS_REGIONS.map((r) => (
-                      <option key={r.value} value={r.value}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
+                  <Select value={sesRegion} onValueChange={setSesRegion}>
+                    <SelectTrigger id="sesRegion">
+                      <SelectValue placeholder="Select AWS region" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {AWS_REGIONS.map((r) => (
+                        <SelectItem key={r.value} value={r.value}>
+                          {r.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
@@ -460,40 +468,52 @@ export function CreateProviderDialog({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 pt-1">
-                  <label className="flex items-center gap-2 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="create-smtp-secure"
                       checked={smtpSecure}
-                      onChange={(e) => setSmtpSecure(e.target.checked)}
-                      className="rounded border-input text-primary focus:ring-primary"
+                      onCheckedChange={(checked) => setSmtpSecure(checked === true)}
                     />
-                    <span>SSL/TLS (Secure Connection)</span>
-                  </label>
+                    <Label
+                      htmlFor="create-smtp-secure"
+                      className="text-sm font-normal cursor-pointer"
+                    >
+                      SSL/TLS (Secure Connection)
+                    </Label>
+                  </div>
 
-                  <label className="flex items-center gap-2 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="create-smtp-ignore-tls"
                       checked={smtpIgnoreTls}
-                      onChange={(e) => setSmtpIgnoreTls(e.target.checked)}
-                      className="rounded border-input text-primary focus:ring-primary"
+                      onCheckedChange={(checked) =>
+                        setSmtpIgnoreTls(checked === true)
+                      }
                     />
-                    <span>Ignore TLS Certificate Errors</span>
-                  </label>
+                    <Label
+                      htmlFor="create-smtp-ignore-tls"
+                      className="text-sm font-normal cursor-pointer"
+                    >
+                      Ignore TLS Certificate Errors
+                    </Label>
+                  </div>
                 </div>
               </>
             )}
 
-            <div className="pt-2 border-t">
-              <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
-                  className="rounded border-input text-primary focus:ring-primary"
-                />
-                <span>Set as default email provider for this account</span>
-              </label>
+            <div className="pt-3 border-t border-border flex items-center gap-2">
+              <Checkbox
+                id="create-provider-default"
+                checked={isDefault}
+                onCheckedChange={(checked) => setIsDefault(checked === true)}
+              />
+              <Label
+                htmlFor="create-provider-default"
+                className="text-sm font-medium cursor-pointer"
+              >
+                Set as default email provider for this account
+              </Label>
             </div>
 
             <DialogFooter className="pt-3 gap-2 sm:gap-0">

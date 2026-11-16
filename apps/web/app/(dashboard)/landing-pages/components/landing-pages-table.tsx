@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Badge } from "@repo/ui/components/badge";
 import {
   Table,
   TableHeader,
@@ -46,6 +45,7 @@ import {
 } from "@repo/ui/components/alert-dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { CreateLandingPageDialog } from "./create-landing-page-dialog";
+import { StatusBadge } from "../../../../components/ui/StatusBadge";
 import {
   duplicateLandingPage,
   publishLandingPage,
@@ -55,7 +55,6 @@ import {
 import type {
   LandingPage,
   LandingPagesResponse,
-  LandingPageStatus,
 } from "../types";
 import { format } from "date-fns";
 
@@ -188,30 +187,6 @@ export function LandingPagesTable({
     }
   };
 
-  const getStatusBadge = (status: LandingPageStatus) => {
-    switch (status) {
-      case "PUBLISHED":
-        return (
-          <Badge
-            variant="default"
-            className="bg-emerald-500 hover:bg-emerald-600"
-          >
-            Published
-          </Badge>
-        );
-      case "DRAFT":
-        return <Badge variant="secondary">Draft</Badge>;
-      case "ARCHIVED":
-        return (
-          <Badge variant="outline" className="text-muted-foreground">
-            Archived
-          </Badge>
-        );
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
-  };
-
   return (
     <div className="flex flex-col gap-4">
       {/* Top Filter Bar */}
@@ -243,13 +218,13 @@ export function LandingPagesTable({
             onSubmit={handleSearchSubmit}
             className="relative flex-1 sm:w-64"
           >
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search landing pages..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9 text-sm"
+              className="pl-9 h-9 text-sm"
             />
           </form>
           <CreateLandingPageDialog />
@@ -296,19 +271,21 @@ export function LandingPagesTable({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>{getStatusBadge(lp.status)}</TableCell>
-                  <TableCell className="text-center font-medium">
+                  <TableCell>
+                    <StatusBadge status={lp.status} />
+                  </TableCell>
+                  <TableCell className="text-center font-medium tabular-nums">
                     {lp.metrics?.views ?? 0}
                   </TableCell>
-                  <TableCell className="text-center font-medium">
+                  <TableCell className="text-center font-medium tabular-nums">
                     {lp.metrics?.submissions ?? 0}
                   </TableCell>
-                  <TableCell className="text-center font-medium text-emerald-600 dark:text-emerald-400">
+                  <TableCell className="text-center font-medium text-success-text tabular-nums">
                     {lp.metrics?.conversionRate
                       ? `${lp.metrics.conversionRate}%`
                       : "0.00%"}
                   </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
+                  <TableCell className="text-xs text-muted-foreground tabular-nums">
                     {format(new Date(lp.createdAt), "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-right">

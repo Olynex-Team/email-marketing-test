@@ -10,14 +10,13 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Button } from "@repo/ui/components/button";
-import { Badge } from "@repo/ui/components/badge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { verifySenderIdentity } from "../../../../lib/actions/sender-identities";
 import type { SenderIdentityT } from "../../../../types/sender-identities";
 import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Clock,
   ShieldCheck,
   RefreshCw,
 } from "lucide-react";
@@ -95,24 +94,12 @@ export function VerifySenderModal({
               </div>
             </div>
             <div>
-              {sender.status === "VERIFIED" ? (
-                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Verified
-                </Badge>
-              ) : sender.status === "PENDING" ? (
-                <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 gap-1">
-                  <Clock className="h-3 w-3" /> Pending Verification
-                </Badge>
-              ) : (
-                <Badge variant="destructive" className="gap-1">
-                  <AlertCircle className="h-3 w-3" /> {sender.status}
-                </Badge>
-              )}
+              <StatusBadge status={sender.status} />
             </div>
           </div>
 
           {isAws ? (
-            <div className="text-sm space-y-2 text-muted-foreground bg-blue-500/5 p-3 rounded-md border border-blue-500/10">
+            <div className="text-sm space-y-2 text-muted-foreground bg-info-subtle p-3 rounded-md border border-info/25">
               <p className="font-medium text-foreground">
                 AWS SES Verification Process:
               </p>
@@ -132,7 +119,7 @@ export function VerifySenderModal({
               </ol>
             </div>
           ) : (
-            <div className="text-sm space-y-1 text-muted-foreground bg-muted/40 p-3 rounded-md border">
+            <div className="text-sm space-y-1 text-muted-foreground bg-muted/40 p-3 rounded-md border border-border">
               <p className="font-medium text-foreground">
                 SMTP Transport Verification:
               </p>
@@ -146,14 +133,14 @@ export function VerifySenderModal({
 
           {resultMessage && (
             <div
-              className={`p-3 rounded-lg border text-base flex items-start gap-2 ${
+              className={`p-3 rounded-lg border text-sm flex items-start gap-2 ${
                 isSuccess
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  : "border-destructive/30 bg-destructive/10 text-destructive"
+                  ? "border-success/25 bg-success-subtle text-success-text"
+                  : "border-destructive/25 bg-destructive-subtle text-destructive-text"
               }`}
             >
               {isSuccess ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
               ) : (
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               )}

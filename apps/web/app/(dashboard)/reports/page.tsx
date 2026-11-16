@@ -1,4 +1,5 @@
 import React from "react";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import {
   getReportsDashboard,
   getCampaignReportsList,
@@ -86,16 +87,11 @@ export default async function ReportsPage({
         };
 
   return (
-    <div className="flex flex-col gap-6 w-full pb-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Reports & Analytics
-        </h1>
-        <p className="text-muted-foreground text-base">
-          Deep delivery analytics, engagement intelligence, and campaign
-          performance reports.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full max-w-[1380px] flex-col gap-6 pb-10">
+      <PageHeader
+        title="Reports & Analytics"
+        description="Delivery telemetry, engagement intelligence, and campaign performance reports."
+      />
 
       <ReportsDashboardClient
         overviewData={overviewData}

@@ -1,4 +1,5 @@
 import { SuppressionsClient } from "../../../../components/pages/audience/suppressions/suppressions-client";
+import { PageHeader } from "../../../../components/ui/PageHeader";
 import { getSuppressions } from "../../../../lib/actions/suppressions";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +23,10 @@ export default async function SuppressionsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Suppression List</h1>
-        <p className="text-muted-foreground">
-          Manage unsubscribed, bounced, complained, and manually suppressed email addresses.
-        </p>
-      </div>
+      <PageHeader
+        title="Suppression List"
+        description="Manage unsubscribed, bounced, complained, and manually suppressed email addresses."
+      />
 
       <SuppressionsClient
         items={res.data.items}

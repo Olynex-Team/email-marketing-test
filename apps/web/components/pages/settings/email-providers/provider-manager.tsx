@@ -6,6 +6,25 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Badge } from "@repo/ui/components/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@repo/ui/components/alert-dialog";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { EmptyState } from "@/components/ui/EmptyState";
+import {
   Card,
   CardContent,
   CardDescription,
@@ -70,6 +89,8 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [editProvider, setEditProvider] = useState<EmailProviderT | null>(null);
   const [testProvider, setTestProvider] = useState<EmailProviderT | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EmailProviderT | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
   const items = initialData.items || [];
@@ -109,18 +130,14 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
     router.refresh();
   };
 
-  const handleDelete = async (provider: EmailProviderT) => {
-    if (
-      !confirm(
-        `Are you sure you want to delete "${provider.name}"? This action cannot be undone.`,
-      )
-    ) {
-      return;
-    }
-
-    setActionLoading(provider.id);
-    await deleteEmailProvider(provider.id);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
+    setActionLoading(deleteTarget.id);
+    await deleteEmailProvider(deleteTarget.id);
     setActionLoading(null);
+    setIsDeleting(false);
+    setDeleteTarget(null);
     router.refresh();
   };
 
@@ -128,35 +145,37 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
     <div className="space-y-6">
       {/* Metric Highlights */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-card/50 backdrop-blur-sm border-border/60">
+        <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-sm">
+            <CardDescription className="text-xs font-medium">
               Configured Transports
             </CardDescription>
-            <CardTitle className="text-2xl font-bold flex items-center justify-between">
+            <CardTitle className="text-2xl font-semibold tabular-nums flex items-center justify-between">
               {items.length}
               <Activity className="h-5 w-5 text-muted-foreground" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground tabular-nums">
               {activeCount} active, {items.length - activeCount} inactive
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-card/50 backdrop-blur-sm border-border/60">
+        <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-sm">
+            <CardDescription className="text-xs font-medium">
               Default Dispatch Transport
             </CardDescription>
-            <CardTitle className="text-xl font-bold flex items-center justify-between truncate">
-              {defaultProvider ? defaultProvider.name : "None configured"}
-              <Star className="h-5 w-5 text-amber-500 fill-amber-500/20" />
+            <CardTitle className="text-lg font-semibold flex items-center justify-between gap-2 truncate">
+              <span className="truncate">
+                {defaultProvider ? defaultProvider.name : "None configured"}
+              </span>
+              <Star className="h-5 w-5 text-warning-text shrink-0" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {defaultProvider
                 ? `Type: ${defaultProvider.type === "AWS_SES" ? "AWS SES" : "SMTP"}`
                 : "Configure a default provider to send campaigns"}
@@ -164,18 +183,18 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
           </CardContent>
         </Card>
 
-        <Card className="bg-card/50 backdrop-blur-sm border-border/60">
+        <Card>
           <CardHeader className="pb-2">
-            <CardDescription className="text-sm">
+            <CardDescription className="text-xs font-medium">
               Transport Security
             </CardDescription>
-            <CardTitle className="text-xl font-bold flex items-center justify-between">
+            <CardTitle className="text-lg font-semibold flex items-center justify-between">
               AES-256-GCM
-              <ShieldCheck className="h-5 w-5 text-emerald-500" />
+              <ShieldCheck className="h-5 w-5 text-success-text" />
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               All credentials encrypted at rest with authenticated encryption
             </p>
           </CardContent>
@@ -184,39 +203,46 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
       {/* Control Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex flex-1 items-center gap-2">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-wrap flex-1 items-center gap-2">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search providers..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 text-base h-9"
+              className="pl-9"
+              aria-label="Search email providers"
             />
           </div>
 
-          {/* Type Filter */}
-          <select
+          <Select
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as any)}
-            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onValueChange={(val) => setTypeFilter(val as any)}
           >
-            <option value="ALL">All Types</option>
-            <option value="AWS_SES">AWS SES</option>
-            <option value="SMTP">SMTP</option>
-          </select>
+            <SelectTrigger className="w-[140px]" aria-label="Filter by type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Types</SelectItem>
+              <SelectItem value="AWS_SES">AWS SES</SelectItem>
+              <SelectItem value="SMTP">SMTP</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Status Filter */}
-          <select
+          <Select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            onValueChange={(val) => setStatusFilter(val as any)}
           >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="DISABLED">Disabled</option>
-            <option value="ERROR">Error</option>
-          </select>
+            <SelectTrigger className="w-[145px]" aria-label="Filter by status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="DISABLED">Disabled</SelectItem>
+              <SelectItem value="ERROR">Error</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <Button onClick={() => setCreateOpen(true)} className="gap-2 shrink-0">
@@ -227,22 +253,19 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
       {/* Provider List / Empty State */}
       {filtered.length === 0 ? (
-        <Card className="border-dashed border-2 p-12 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary mb-4">
-            <Cloud className="h-7 w-7" />
-          </div>
-          <h3 className="text-lg font-semibold">No email providers found</h3>
-          <p className="text-base text-muted-foreground max-w-md mx-auto mt-1 mb-6">
-            {items.length === 0
-              ? "Connect an AWS SES account or SMTP server to start delivering email campaigns reliably."
-              : "No providers match your active search or filter criteria."}
-          </p>
-          {items.length === 0 && (
-            <Button onClick={() => setCreateOpen(true)} className="gap-2">
-              <Plus className="h-4 w-4" />
-              Configure First Provider
-            </Button>
-          )}
+        <Card className="border-dashed">
+          <EmptyState
+            icon={Cloud}
+            title="No email providers found"
+            description={
+              items.length === 0
+                ? "Connect an AWS SES account or SMTP server to start delivering email campaigns reliably."
+                : "No providers match your active search or filter criteria."
+            }
+            actionText={items.length === 0 ? "Configure First Provider" : undefined}
+            actionIcon={items.length === 0 ? <Plus className="h-4 w-4" /> : undefined}
+            onAction={items.length === 0 ? () => setCreateOpen(true) : undefined}
+          />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -253,47 +276,44 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
             return (
               <Card
                 key={provider.id}
-                className={`relative transition-all hover:border-primary/40 ${
+                className={`relative transition-colors hover:border-primary/40 ${
                   provider.isDefault
-                    ? "border-primary/40 shadow-sm bg-gradient-to-br from-card to-primary/5"
-                    : "bg-card"
+                    ? "border-primary/50 ring-1 ring-primary/15"
+                    : ""
                 }`}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`rounded-xl p-2.5 ${
+                        className={`rounded-lg p-2.5 shrink-0 ${
                           isSES
-                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                            : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                            ? "bg-warning-subtle text-warning-text"
+                            : "bg-info-subtle text-info-text"
                         }`}
                       >
                         {isSES ? (
-                          <Cloud className="h-6 w-6" />
+                          <Cloud className="h-5 w-5" />
                         ) : (
-                          <Server className="h-6 w-6" />
+                          <Server className="h-5 w-5" />
                         )}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-base font-semibold">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <CardTitle className="text-base font-semibold truncate">
                             {provider.name}
                           </CardTitle>
                           {provider.isDefault && (
-                            <Badge
-                              variant="secondary"
-                              className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[10px] gap-1 py-0"
-                            >
-                              <Star className="h-3 w-3 fill-amber-500/40" />
+                            <Badge variant="warning" className="gap-1">
+                              <Star className="h-3 w-3" />
                               Default
                             </Badge>
                           )}
                         </div>
-                        <CardDescription className="text-sm flex items-center gap-2 mt-0.5">
+                        <CardDescription className="text-xs flex items-center gap-2 mt-0.5">
                           <span>{isSES ? "AWS SES" : "Custom SMTP"}</span>
                           <span>•</span>
-                          <span>
+                          <span className="truncate font-mono">
                             {isSES
                               ? `Region: ${creds?.region || "us-east-1"}`
                               : `Host: ${creds?.host || ""}:${creds?.port || 587}`}
@@ -304,7 +324,12 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          disabled={actionLoading === provider.id}
+                          aria-label={`Actions for ${provider.name}`}
+                        >
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -351,8 +376,9 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          onClick={() => handleDelete(provider)}
-                          className="gap-2 text-rose-600 focus:text-rose-600"
+                          variant="destructive"
+                          onClick={() => setDeleteTarget(provider)}
+                          className="gap-2"
                         >
                           <Trash2 className="h-4 w-4" />
                           Delete Provider
@@ -364,46 +390,25 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                 <CardContent className="space-y-3 pt-0">
                   {/* Status & Verification Badges */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="text-muted-foreground">Status:</span>
-                      {provider.status === "ACTIVE" && (
-                        <Badge
-                          variant="outline"
-                          className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 gap-1 text-[11px]"
-                        >
-                          <CheckCircle2 className="h-3 w-3" />
-                          Active
-                        </Badge>
-                      )}
-                      {provider.status === "DISABLED" && (
-                        <Badge
-                          variant="outline"
-                          className="border-muted bg-muted text-muted-foreground gap-1 text-[11px]"
-                        >
-                          <PowerOff className="h-3 w-3" />
-                          Disabled
-                        </Badge>
-                      )}
-                      {provider.status === "ERROR" && (
-                        <Badge
-                          variant="outline"
-                          className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 gap-1 text-[11px]"
-                        >
-                          <XCircle className="h-3 w-3" />
-                          Error
-                        </Badge>
-                      )}
+                      <StatusBadge
+                        status={provider.status}
+                        variantOverride={
+                          provider.status === "DISABLED" ? "neutral" : undefined
+                        }
+                      />
                     </div>
 
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       {provider.verifiedAt ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-success-text font-medium">
                           <ShieldCheck className="h-3.5 w-3.5" />
                           Verified
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                        <span className="inline-flex items-center gap-1 text-warning-text font-medium">
                           <AlertTriangle className="h-3.5 w-3.5" />
                           Unverified
                         </span>
@@ -413,14 +418,14 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
 
                   {/* Last error if present */}
                   {provider.lastError && (
-                    <div className="rounded-md bg-rose-500/10 border border-rose-500/20 p-2 text-sm text-rose-600 dark:text-rose-300 font-mono line-clamp-2">
+                    <div className="rounded-md bg-destructive-subtle border border-destructive/20 p-2 text-xs text-destructive-text font-mono line-clamp-2">
                       {provider.lastError}
                     </div>
                   )}
 
                   {/* Quick Action Footer */}
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1 tabular-nums">
                       <Clock className="h-3 w-3" />
                       {provider.lastTestedAt
                         ? `Tested ${new Date(provider.lastTestedAt).toLocaleDateString()}`
@@ -431,9 +436,9 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => setTestProvider(provider)}
-                      className="h-7 text-sm gap-1.5"
+                      className="gap-1.5"
                     >
-                      <Radio className="h-3 w-3 text-primary" />
+                      <Radio className="h-3.5 w-3.5 text-primary" />
                       Test
                     </Button>
                   </div>
@@ -464,6 +469,36 @@ export function ProviderManager({ initialData }: ProviderManagerProps) {
         onOpenChange={(open) => !open && setTestProvider(null)}
         onSuccess={() => router.refresh()}
       />
+
+      <AlertDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete email provider?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove{" "}
+              <span className="font-medium text-foreground">
+                {deleteTarget?.name}
+              </span>
+              ? Campaigns using this transport will require another provider.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting..." : "Delete Provider"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

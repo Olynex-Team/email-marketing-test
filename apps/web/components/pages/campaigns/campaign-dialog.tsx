@@ -6,6 +6,7 @@ import { Loader2, Megaphone } from "lucide-react";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import { Textarea } from "@repo/ui/components/textarea";
 import {
   Dialog,
   DialogContent,
@@ -144,12 +145,12 @@ export function CampaignDialog({
                   if (errors.name) setErrors((p) => ({ ...p, name: "" }));
                 }}
                 placeholder="e.g. Summer Promo Launch"
-                className={`h-9 text-base ${errors.name ? "border-destructive" : ""}`}
+                className={`h-9 text-sm ${errors.name ? "border-destructive" : ""}`}
                 disabled={isSubmitting}
                 autoFocus
               />
               {errors.name && (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive">
                   {errors.name}
                 </p>
               )}
@@ -162,7 +163,7 @@ export function CampaignDialog({
                   (optional)
                 </span>
               </Label>
-              <textarea
+              <Textarea
                 id="camp-desc"
                 value={description}
                 onChange={(e) => {
@@ -173,16 +174,14 @@ export function CampaignDialog({
                 placeholder="Brief notes about the campaign goal or target audience..."
                 rows={3}
                 disabled={isSubmitting}
-                className={`w-full resize-none rounded-md border bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                  errors.description ? "border-destructive" : "border-input"
-                }`}
+                className={`resize-none ${errors.description ? "border-destructive" : ""}`}
               />
               {errors.description && (
-                <p className="text-[11px] font-medium text-destructive">
+                <p className="text-xs font-medium text-destructive">
                   {errors.description}
                 </p>
               )}
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 {description.length}/500 characters
               </p>
             </div>

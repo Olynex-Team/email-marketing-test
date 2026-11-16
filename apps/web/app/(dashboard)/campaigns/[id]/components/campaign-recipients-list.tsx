@@ -50,7 +50,8 @@ import {
   getCampaignRecipients,
   retryCampaign,
 } from "../../../../../lib/actions/campaigns";
-import { DELIVERY_STATUS_COLORS, DELIVERY_STATUS_LABELS } from "../../utils";
+import { StatusBadge } from "../../../../../components/ui/StatusBadge";
+import { DELIVERY_STATUS_LABELS } from "../../utils";
 import type {
   CampaignRecipientItem,
   DeliveryStatus,
@@ -310,7 +311,7 @@ export function CampaignRecipientsList({
                             {recipient.email}
                           </span>
                           {recipient.name && (
-                            <span className="text-[11px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {recipient.name}{" "}
                               {recipient.company
                                 ? `• ${recipient.company}`
@@ -322,29 +323,27 @@ export function CampaignRecipientsList({
 
                       {/* Delivery Status */}
                       <TableCell className="py-2.5">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                            DELIVERY_STATUS_COLORS[recipient.deliveryStatus] ||
-                            ""
-                          }`}
-                        >
-                          {DELIVERY_STATUS_LABELS[recipient.deliveryStatus] ||
-                            recipient.deliveryStatus}
-                        </span>
+                        <StatusBadge
+                          status={recipient.deliveryStatus}
+                          label={
+                            DELIVERY_STATUS_LABELS[recipient.deliveryStatus] ||
+                            recipient.deliveryStatus
+                          }
+                        />
                       </TableCell>
 
                       {/* Retry Count */}
                       <TableCell className="py-2.5">
-                        <span className="text-muted-foreground font-mono text-[11px]">
+                        <span className="text-muted-foreground font-mono text-xs tabular-nums">
                           {recipient.retryCount} / 3
                         </span>
                       </TableCell>
 
                       {/* Timestamps */}
-                      <TableCell className="py-2.5 text-[11px] text-muted-foreground">
+                      <TableCell className="py-2.5 text-xs text-muted-foreground tabular-nums">
                         {recipient.sentAt ? (
-                          <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3 w-3" />
+                          <div className="flex items-center gap-1 text-success-text">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             Sent:{" "}
                             {new Date(recipient.sentAt).toLocaleTimeString([], {
                               hour: "2-digit",
@@ -353,8 +352,8 @@ export function CampaignRecipientsList({
                             })}
                           </div>
                         ) : recipient.failedAt ? (
-                          <div className="flex items-center gap-1 text-destructive">
-                            <AlertCircle className="h-3 w-3" />
+                          <div className="flex items-center gap-1 text-destructive-text">
+                            <AlertCircle className="h-3.5 w-3.5" />
                             Failed:{" "}
                             {new Date(recipient.failedAt).toLocaleTimeString(
                               [],
@@ -366,8 +365,8 @@ export function CampaignRecipientsList({
                             )}
                           </div>
                         ) : recipient.queuedAt ? (
-                          <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                            <Clock className="h-3 w-3" />
+                          <div className="flex items-center gap-1 text-warning-text">
+                            <Clock className="h-3.5 w-3.5" />
                             Queued:{" "}
                             {new Date(recipient.queuedAt).toLocaleTimeString(
                               [],
@@ -379,7 +378,7 @@ export function CampaignRecipientsList({
                             )}
                           </div>
                         ) : (
-                          <span className="italic text-muted-foreground/60">
+                          <span className="italic text-muted-foreground">
                             Pending
                           </span>
                         )}
@@ -389,13 +388,13 @@ export function CampaignRecipientsList({
                       <TableCell className="py-2.5 max-w-[220px]">
                         {recipient.failureReason ? (
                           <span
-                            className="text-destructive font-mono text-[11px] truncate block"
+                            className="text-destructive-text font-mono text-xs truncate block"
                             title={recipient.failureReason}
                           >
                             {recipient.failureReason}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground/40">—</span>
+                          <span className="text-muted-foreground/60">—</span>
                         )}
                       </TableCell>
 
@@ -407,7 +406,7 @@ export function CampaignRecipientsList({
                             size="sm"
                             onClick={() => handleRetrySingle(recipient.id)}
                             disabled={retryingId === recipient.id}
-                            className="h-7 px-2 text-[11px]"
+                            className="h-7 px-2 text-xs"
                           >
                             {retryingId === recipient.id ? (
                               <Loader2 className="h-3 w-3 animate-spin mr-1" />
@@ -418,7 +417,7 @@ export function CampaignRecipientsList({
                           </Button>
                         ) : recipient.deliveryStatus === "FAILED" &&
                           recipient.retryCount >= 3 ? (
-                          <span className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-semibold">
+                          <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                             Max Retries
                           </span>
                         ) : null}

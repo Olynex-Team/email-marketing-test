@@ -24,6 +24,13 @@ import {
 } from "@repo/ui/components/card";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { Badge } from "@repo/ui/components/badge";
 import { Separator } from "@repo/ui/components/separator";
@@ -388,9 +395,9 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
 
     if (campaign.status === "QUEUED" || campaign.status === "SENDING") {
       return (
-        <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-500/5 dark:border-blue-500/20 shadow-xs">
+        <Card className="border-info/25 bg-info-subtle/60 shadow-xs">
           <CardHeader>
-            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-500">
+            <div className="flex items-center gap-2 text-info-text">
               <Loader2 className="w-5 h-5 animate-spin" />
               <CardTitle className="text-md">Sending Campaign</CardTitle>
             </div>
@@ -537,35 +544,38 @@ export function DeliveryStep({ campaign, onPrevStep }: DeliveryStepProps) {
               </div>
               <div className="space-y-2 flex-1 w-full">
                 <Label htmlFor="timezone">Timezone</Label>
-                <select
-                  id="timezone"
+                <Select
                   value={scheduleTimezone}
-                  onChange={(e) => setScheduleTimezone(e.target.value)}
+                  onValueChange={setScheduleTimezone}
                   disabled={!isReadyForDelivery || isScheduling}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
                 >
-                  {Array.from(
-                    new Set([
-                      scheduleTimezone,
-                      "UTC",
-                      "America/New_York",
-                      "America/Chicago",
-                      "America/Denver",
-                      "America/Los_Angeles",
-                      "Europe/London",
-                      "Europe/Berlin",
-                      "Asia/Dubai",
-                      "Asia/Dhaka",
-                      "Asia/Singapore",
-                      "Asia/Tokyo",
-                      "Australia/Sydney",
-                    ]),
-                  ).map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="timezone" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from(
+                      new Set([
+                        scheduleTimezone,
+                        "UTC",
+                        "America/New_York",
+                        "America/Chicago",
+                        "America/Denver",
+                        "America/Los_Angeles",
+                        "Europe/London",
+                        "Europe/Berlin",
+                        "Asia/Dubai",
+                        "Asia/Dhaka",
+                        "Asia/Singapore",
+                        "Asia/Tokyo",
+                        "Australia/Sydney",
+                      ]),
+                    ).map((tz) => (
+                      <SelectItem key={tz} value={tz}>
+                        {tz}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Button
                 variant="secondary"

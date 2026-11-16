@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle, XCircle, Loader } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import { AuthShell } from "../../../components/layout/AuthShell";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -52,38 +53,54 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md text-center">
+    <AuthShell>
+      <Card className="text-center shadow-sm">
         <CardHeader>
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="text-xl font-semibold tracking-tight">
             Email Verification
           </CardTitle>
           <CardDescription>
-            {status === "loading" ? "Verifying your email..." : message}
+            {status === "loading"
+              ? "Validating your email confirmation link..."
+              : status === "success"
+                ? "Account verification complete."
+                : "Verification could not be completed."}
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center">
-          <div className="mb-6 flex justify-center">
+        <CardContent className="flex flex-col items-center gap-5">
+          <div className="flex justify-center">
             {status === "loading" && (
-              <Loader className="h-12 w-12 animate-spin text-primary" />
+              <Loader2 className="size-10 animate-spin text-primary" />
             )}
             {status === "success" && (
-              <CheckCircle className="h-12 w-12 text-green-500" />
+              <CheckCircle2 className="size-10 text-success" />
             )}
             {status === "error" && (
-              <XCircle className="h-12 w-12 text-destructive" />
+              <XCircle className="size-10 text-destructive" />
             )}
           </div>
 
+          {status === "success" && message && (
+            <div className="w-full rounded-lg border border-success/20 bg-success-subtle p-3 text-sm text-success-text">
+              {message}
+            </div>
+          )}
+
+          {status === "error" && message && (
+            <div className="w-full rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
+              {message}
+            </div>
+          )}
+
           {status !== "loading" && (
-            <Link href="/login" passHref className="w-full">
-              <Button className="w-full">Continue to Login</Button>
-            </Link>
+            <Button asChild className="w-full">
+              <Link href="/login">Continue to Login</Link>
+            </Button>
           )}
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -91,12 +108,12 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen w-full items-center justify-center p-4">
-          <Card className="flex w-full max-w-md flex-col items-center p-6 text-muted-foreground">
-            <Loader className="mb-4 h-12 w-12 animate-spin text-primary" />
+        <AuthShell>
+          <Card className="flex flex-col items-center p-6 text-sm text-muted-foreground">
+            <Loader2 className="mb-3 size-8 animate-spin text-primary" />
             <p>Loading...</p>
           </Card>
-        </div>
+        </AuthShell>
       }
     >
       <VerifyEmailContent />

@@ -11,7 +11,13 @@ import {
 } from "@repo/ui/components/table";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Badge } from "@repo/ui/components/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +52,7 @@ import {
 } from "lucide-react";
 import { deleteTag, updateTag } from "../../../../lib/actions/tags";
 import { EmptyState } from "../../../ui/EmptyState";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import { TagDialog } from "./tag-dialog";
 import type { TagT } from "../../../../types/tags";
 
@@ -169,24 +176,25 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="flex flex-1 items-center gap-3">
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search tags by name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8"
+              className="pl-9"
             />
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="flex h-9 rounded-md border border-input bg-background px-3 py-1 text-base shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
+          <Select value={statusFilter} onValueChange={handleStatusChange}>
+            <SelectTrigger className="w-[155px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="ARCHIVED">Archived</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <Button onClick={handleCreateNew} className="gap-2">
@@ -254,7 +262,7 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
                   </TableCell>
 
                   {/* Total Contacts */}
-                  <TableCell className="text-muted-foreground text-base">
+                  <TableCell className="text-muted-foreground text-sm tabular-nums">
                     <div className="flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-muted-foreground/70" />
                       <span>{tag._count?.contacts ?? 0}</span>
@@ -263,17 +271,11 @@ export function TagsTable({ tags, meta }: TagsTableProps) {
 
                   {/* Status Badge */}
                   <TableCell>
-                    <Badge
-                      variant={
-                        tag.status === "ACTIVE" ? "default" : "secondary"
-                      }
-                    >
-                      {tag.status}
-                    </Badge>
+                    <StatusBadge status={tag.status} />
                   </TableCell>
 
                   {/* Created At */}
-                  <TableCell className="text-muted-foreground text-base whitespace-nowrap">
+                  <TableCell className="text-muted-foreground text-sm tabular-nums whitespace-nowrap">
                     {new Date(tag.createdAt).toLocaleDateString(undefined, {
                       year: "numeric",
                       month: "short",

@@ -18,6 +18,13 @@ import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Badge } from "@repo/ui/components/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import {
   Table,
   TableHeader,
   TableRow,
@@ -44,6 +51,7 @@ import {
 } from "@repo/ui/components/alert-dialog";
 import { toast } from "@repo/ui/hooks/use-toast";
 import { FormDialog } from "./form-dialog";
+import { StatusBadge } from "../../../../components/ui/StatusBadge";
 import { deleteForm } from "../../../../lib/actions/forms";
 import type { Form, FormsResponse } from "../types";
 
@@ -125,24 +133,30 @@ export function FormsTable({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 max-w-md">
           <form onSubmit={handleSearchSubmit} className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search forms by name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-9 text-base"
+              className="pl-9 h-9 text-sm"
             />
           </form>
 
-          <select
-            value={initialStatus}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          <Select
+            value={initialStatus || "ALL"}
+            onValueChange={(value) =>
+              handleStatusChange(value === "ALL" ? "" : value)
+            }
           >
-            <option value="">All Status</option>
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="ACTIVE">Active</SelectItem>
+              <SelectItem value="ARCHIVED">Archived</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         <Button
@@ -219,12 +233,12 @@ export function FormsTable({
                     <div className="flex flex-col gap-0.5">
                       <Link
                         href={`/forms/${form.id}`}
-                        className="font-medium text-foreground hover:text-primary transition-colors text-base"
+                        className="font-medium text-foreground hover:text-primary transition-colors text-sm"
                       >
                         {form.name}
                       </Link>
                       {form.description && (
-                        <span className="text-sm text-muted-foreground line-clamp-1">
+                        <span className="text-xs text-muted-foreground line-clamp-1">
                           {form.description}
                         </span>
                       )}
@@ -232,14 +246,7 @@ export function FormsTable({
                   </TableCell>
 
                   <TableCell>
-                    <Badge
-                      variant={
-                        form.status === "ACTIVE" ? "default" : "secondary"
-                      }
-                      className="text-[11px] font-medium"
-                    >
-                      {form.status}
-                    </Badge>
+                    <StatusBadge status={form.status} />
                   </TableCell>
 
                   <TableCell>
@@ -252,7 +259,7 @@ export function FormsTable({
                           </span>
                         </span>
                       ) : (
-                        <span className="text-muted-foreground/60 italic text-[11px]">
+                        <span className="text-muted-foreground italic text-xs">
                           No list
                         </span>
                       )}
@@ -263,10 +270,10 @@ export function FormsTable({
                             <Badge
                               key={tag.id}
                               variant="outline"
-                              className="text-[10px] py-0 px-1.5 gap-1 font-normal"
+                              className="gap-1.5 font-normal bg-card text-foreground"
                             >
                               <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                className="w-2 h-2 rounded-full shrink-0"
                                 style={{
                                   backgroundColor: tag.color || "#3b82f6",
                                 }}
@@ -280,7 +287,7 @@ export function FormsTable({
                   </TableCell>
 
                   <TableCell>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground tabular-nums">
                       <Users className="h-3.5 w-3.5 text-muted-foreground" />
                       <span className="font-semibold text-foreground">
                         {form.submissions || 0}
@@ -288,7 +295,7 @@ export function FormsTable({
                     </div>
                   </TableCell>
 
-                  <TableCell className="text-sm text-muted-foreground">
+                  <TableCell className="text-sm text-muted-foreground tabular-nums">
                     {new Date(form.createdAt).toLocaleDateString(undefined, {
                       year: "numeric",
                       month: "short",

@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import { AuthShell } from "../../../components/layout/AuthShell";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -55,7 +56,7 @@ function ResetPasswordForm() {
         body: JSON.stringify({ token, password, confirmPassword }),
       });
       setStatus("success");
-      setMessage("Password has been reset successfully. You can now login.");
+      setMessage("Password has been reset successfully. You can now log in.");
     } catch (err: unknown) {
       setStatus("error");
       if (err instanceof Error) {
@@ -68,53 +69,56 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+      <AuthShell>
+        <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-destructive">
+            <CardTitle className="text-xl font-semibold tracking-tight text-destructive-text">
               Invalid Token
             </CardTitle>
+            <CardDescription>
+              This password reset link is incomplete or has expired.
+            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
+          <CardContent className="space-y-4">
+            <div className="rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
               {message}
             </div>
-            <Link href="/forgot-password" passHref>
-              <Button className="w-full">Request New Reset Link</Button>
-            </Link>
+            <Button asChild className="w-full">
+              <Link href="/forgot-password">Request New Reset Link</Link>
+            </Button>
           </CardContent>
         </Card>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-4">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card className="shadow-sm">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Reset Password</CardTitle>
+          <CardTitle className="text-xl font-semibold tracking-tight">
+            Reset Password
+          </CardTitle>
           <CardDescription>Enter your new password below</CardDescription>
         </CardHeader>
         <CardContent>
           {status === "error" && message && (
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
+            <div className="mb-4 rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
               {message}
             </div>
           )}
           {status === "success" && message && (
-            <div className="mb-4 rounded-md bg-green-500/15 p-3 text-base text-green-600 dark:text-green-400">
-              {message}
-              <div className="mt-4">
-                <Link href="/login" passHref>
-                  <Button className="w-full">Go to Login</Button>
-                </Link>
-              </div>
+            <div className="mb-4 space-y-4 rounded-lg border border-success/20 bg-success-subtle p-4 text-sm text-success-text">
+              <p>{message}</p>
+              <Button asChild className="w-full">
+                <Link href="/login">Go to Login</Link>
+              </Button>
             </div>
           )}
 
           {status !== "success" && (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="password">New Password</Label>
                 <Input
                   id="password"
@@ -124,7 +128,7 @@ function ResetPasswordForm() {
                   required
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="confirmPassword">Confirm New Password</Label>
                 <Input
                   id="confirmPassword"
@@ -139,14 +143,14 @@ function ResetPasswordForm() {
                 className="w-full"
                 disabled={status === "loading"}
               >
-                <Lock className="mr-2 h-4 w-4" />
+                <Lock className="size-4" />
                 {status === "loading" ? "Resetting..." : "Reset Password"}
               </Button>
             </form>
           )}
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -154,11 +158,11 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen w-full items-center justify-center p-4">
-          <Card className="w-full max-w-md p-6 text-center text-muted-foreground">
+        <AuthShell>
+          <Card className="p-6 text-center text-sm text-muted-foreground">
             Loading...
           </Card>
-        </div>
+        </AuthShell>
       }
     >
       <ResetPasswordForm />

@@ -58,12 +58,12 @@ export function WebhookDeliveriesClient({
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+          <h2 className="font-heading text-xl font-semibold tracking-tight flex items-center gap-2">
             {webhook.name}
-            <Badge variant={webhook.enabled ? "default" : "secondary"}>
+            <Badge variant={webhook.enabled ? "success" : "neutral"}>
               {webhook.enabled ? "Active" : "Disabled"}
             </Badge>
-          </h1>
+          </h2>
           <p className="text-muted-foreground text-sm font-mono mt-1">
             {webhook.url}
           </p>

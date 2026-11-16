@@ -402,7 +402,7 @@ export function AudienceStep({
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  <span className="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums">
                     {data?.recipientCount ?? 0}
                   </span>
                   <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -410,8 +410,8 @@ export function AudienceStep({
                   </span>
                   {hasChanges && (
                     <Badge
-                      variant="outline"
-                      className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 font-normal px-1.5 py-0"
+                      variant="warning"
+                      className="font-normal"
                     >
                       Saved Snapshot
                     </Badge>
@@ -448,8 +448,8 @@ export function AudienceStep({
                   )}
                 </p>
                 {hasChanges ? (
-                  <div className="flex items-center gap-1.5 text-[11px] text-amber-600 dark:text-amber-400 font-medium pt-0.5">
-                    <Sparkles className="h-3 w-3 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs text-warning-text font-medium pt-0.5">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       Audience selection changed — save or preview to
                       recalculate unique recipients.
@@ -457,8 +457,8 @@ export function AudienceStep({
                   </div>
                 ) : (
                   snapshot?.resolvedAt && (
-                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground pt-0.5">
-                      <Clock className="h-3 w-3" />
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground pt-0.5">
+                      <Clock className="h-3.5 w-3.5" />
                       <span>
                         Snapshot resolved:{" "}
                         {new Date(snapshot.resolvedAt).toLocaleString()}
@@ -516,7 +516,7 @@ export function AudienceStep({
               </CardDescription>
             </div>
             {hasChanges && (
-              <Badge variant="secondary" className="text-[11px] w-fit">
+              <Badge variant="warning" className="w-fit">
                 Unsaved Audience Changes
               </Badge>
             )}
@@ -533,10 +533,7 @@ export function AudienceStep({
                 <ListIcon className="h-3.5 w-3.5" />
                 Lists
                 {selectedListIds.length > 0 && (
-                  <Badge
-                    variant="default"
-                    className="h-4.5 px-1.5 text-[10px] ml-1"
-                  >
+                  <Badge variant="default" className="ml-1 tabular-nums">
                     {selectedListIds.length}
                   </Badge>
                 )}
@@ -549,10 +546,7 @@ export function AudienceStep({
                 <TagIcon className="h-3.5 w-3.5" />
                 Tags
                 {selectedTagIds.length > 0 && (
-                  <Badge
-                    variant="default"
-                    className="h-4.5 px-1.5 text-[10px] ml-1"
-                  >
+                  <Badge variant="default" className="ml-1 tabular-nums">
                     {selectedTagIds.length}
                   </Badge>
                 )}
@@ -565,10 +559,7 @@ export function AudienceStep({
                 <Layers className="h-3.5 w-3.5" />
                 Segments
                 {selectedSegmentIds.length > 0 && (
-                  <Badge
-                    variant="default"
-                    className="h-4.5 px-1.5 text-[10px] ml-1"
-                  >
+                  <Badge variant="default" className="ml-1 tabular-nums">
                     {selectedSegmentIds.length}
                   </Badge>
                 )}
@@ -636,15 +627,12 @@ export function AudienceStep({
                             <span className="text-sm font-semibold truncate text-foreground">
                               {list.name}
                             </span>
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] shrink-0"
-                            >
+                            <Badge variant="outline" className="shrink-0 tabular-nums">
                               {list.totalContacts} contacts
                             </Badge>
                           </div>
                           {list.description && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                               {list.description}
                             </p>
                           )}
@@ -722,10 +710,7 @@ export function AudienceStep({
                           <span className="text-sm font-medium truncate text-foreground flex-1">
                             {tag.name}
                           </span>
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] shrink-0"
-                          >
+                          <Badge variant="outline" className="shrink-0 tabular-nums">
                             {tag.totalContacts}
                           </Badge>
                         </div>
@@ -800,15 +785,12 @@ export function AudienceStep({
                                 {segment.name}
                               </span>
                             </div>
-                            <Badge
-                              variant="outline"
-                              className="text-[10px] shrink-0"
-                            >
+                            <Badge variant="outline" className="shrink-0 tabular-nums">
                               {segment.totalContacts} contacts
                             </Badge>
                           </div>
                           {segment.description && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                               {segment.description}
                             </p>
                           )}
@@ -830,7 +812,7 @@ export function AudienceStep({
                     Exclusions (Suppression Groups)
                   </span>
                   {totalExclusionsSelected > 0 && (
-                    <Badge variant="destructive" className="text-[10px] px-1.5 py-0">
+                    <Badge variant="destructive">
                       {totalExclusionsSelected} excluded
                     </Badge>
                   )}
@@ -881,7 +863,7 @@ export function AudienceStep({
                         {group.label}
                       </span>
                       {group.selected.length > 0 && (
-                        <span className="text-[11px] font-medium text-destructive">
+                        <span className="text-xs font-medium text-destructive">
                           {group.selected.length} active
                         </span>
                       )}
@@ -909,7 +891,7 @@ export function AudienceStep({
                               } ${isLocked ? "opacity-60 cursor-not-allowed" : ""}`}
                             >
                               <span className="truncate">{item.name}</span>
-                              <span className="text-[10px] shrink-0 opacity-75">
+                              <span className="text-xs shrink-0 opacity-75 tabular-nums">
                                 {item.totalContacts}
                               </span>
                             </button>
@@ -926,7 +908,7 @@ export function AudienceStep({
           {/* SUMMARY PILLS OF ALL SELECTED */}
           {totalSourcesSelected > 0 && (
             <div className="mt-6 pt-4 border-t space-y-2">
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Selected Sources ({totalSourcesSelected})
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -936,7 +918,7 @@ export function AudienceStep({
                     <Badge
                       key={id}
                       variant="secondary"
-                      className="text-[11px] pl-2 pr-1 py-0.5 gap-1 font-normal"
+                      className="pl-2 pr-1 gap-1 font-normal"
                     >
                       <ListIcon className="h-3 w-3 text-muted-foreground" />
                       {list?.name || id}
@@ -961,7 +943,7 @@ export function AudienceStep({
                     <Badge
                       key={id}
                       variant="secondary"
-                      className="text-[11px] pl-2 pr-1 py-0.5 gap-1 font-normal"
+                      className="pl-2 pr-1 gap-1 font-normal"
                     >
                       <TagIcon className="h-3 w-3 text-muted-foreground" />
                       {tag?.name || id}
@@ -986,7 +968,7 @@ export function AudienceStep({
                     <Badge
                       key={id}
                       variant="secondary"
-                      className="text-[11px] pl-2 pr-1 py-0.5 gap-1 font-normal"
+                      className="pl-2 pr-1 gap-1 font-normal"
                     >
                       <Sparkles className="h-3 w-3 text-primary" />
                       {seg?.name || id}
@@ -1112,7 +1094,7 @@ export function AudienceStep({
                 <p className="text-sm font-medium">
                   No contacts match the audience criteria.
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   Ensure the selected lists, tags, and segments contain active,
                   subscribed contacts.
                 </p>
@@ -1144,16 +1126,13 @@ export function AudienceStep({
                             ? `${contact.firstName || ""} ${contact.lastName || ""}`.trim()
                             : contact.email}
                         </div>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="text-xs text-muted-foreground">
                           {contact.email}
                           {contact.company && ` • ${contact.company}`}
                         </div>
                       </td>
                       <td className="py-2 px-3">
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] text-emerald-600 dark:text-emerald-400 border-emerald-500/20 bg-emerald-500/5"
-                        >
+                        <Badge variant="success">
                           {contact.status}
                         </Badge>
                       </td>
@@ -1163,7 +1142,7 @@ export function AudienceStep({
                             <Badge
                               key={i}
                               variant="secondary"
-                              className="text-[10px] py-0 px-1.5 font-normal"
+                              className="font-normal"
                             >
                               {src.type === "LIST" && "List: "}
                               {src.type === "TAG" && "Tag: "}
@@ -1173,7 +1152,7 @@ export function AudienceStep({
                           ))}
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-muted-foreground text-[11px]">
+                      <td className="py-2 px-3 text-muted-foreground text-xs tabular-nums">
                         {new Date(contact.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
@@ -1185,7 +1164,7 @@ export function AudienceStep({
 
           {/* Modal Pagination Footer */}
           <DialogFooter className="flex items-center justify-between border-t pt-3 mt-2 sm:justify-between">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground tabular-nums">
               Page {previewData?.meta.page ?? 1} of{" "}
               {previewData?.meta.totalPages ?? 1}
             </span>

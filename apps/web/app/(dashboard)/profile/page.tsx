@@ -7,6 +7,7 @@ import { apiFetch } from "../../../lib/api";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
 import { Label } from "@repo/ui/components/label";
+import { Skeleton } from "@repo/ui/components/skeleton";
 import {
   Card,
   CardContent,
@@ -14,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import { PageHeader } from "../../../components/ui/PageHeader";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -70,7 +72,7 @@ export default function ProfilePage() {
       });
       setUser(res.data);
       setStatus("success");
-      setMessage("Profile updated successfully");
+      setMessage("Profile updated successfully.");
       setCurrentPassword("");
       setNewPassword("");
     } catch (err: unknown) {
@@ -85,50 +87,64 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex h-[50vh] items-center justify-center text-muted-foreground">
-        Loading profile...
+      <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-40" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-full" />
+          <Skeleton className="h-9 w-32" />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl space-y-6 pb-10">
+      <PageHeader
+        title="Profile & Security"
+        description="Manage your personal display name and account password."
+      />
+
       <Card>
-        <CardHeader>
-          <CardTitle>Profile Details</CardTitle>
+        <CardHeader className="border-b">
+          <CardTitle>Personal Details</CardTitle>
           <CardDescription>
-            Update your personal information and password.
+            Changes apply across all workspaces you belong to.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {status === "error" && message && (
-            <div className="mb-4 rounded-md bg-destructive/15 p-3 text-base text-destructive">
+            <div className="mb-4 rounded-lg border border-destructive/20 bg-destructive-subtle p-3 text-sm text-destructive-text">
               {message}
             </div>
           )}
           {status === "success" && message && (
-            <div className="mb-4 rounded-md bg-green-500/15 p-3 text-base text-green-600 dark:text-green-400">
+            <div className="mb-4 rounded-lg border border-success/20 bg-success-subtle p-3 text-sm text-success-text">
               {message}
             </div>
           )}
 
           <form onSubmit={handleUpdate} className="space-y-6">
             <div className="space-y-4">
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="email">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
                   value={user?.email || ""}
                   disabled
-                  className="bg-muted"
+                  className="bg-muted text-muted-foreground"
                 />
-                <p className="text-[0.8rem] text-muted-foreground">
-                  Email address cannot be changed.
+                <p className="text-xs text-muted-foreground">
+                  Email address is bound to your primary login identity.
                 </p>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="fullName">Full Name</Label>
                 <Input
                   id="fullName"
@@ -139,10 +155,17 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-4 pt-4 border-t">
-              <h3 className="text-lg font-medium">Change Password</h3>
+            <div className="space-y-4 border-t border-border pt-5">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">
+                  Change Password
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Leave blank to keep your existing password.
+                </p>
+              </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="currentPassword">Current Password</Label>
                 <Input
                   id="currentPassword"
@@ -153,7 +176,7 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="newPassword">New Password</Label>
                 <Input
                   id="newPassword"
@@ -164,10 +187,12 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <Button type="submit" disabled={status === "loading"}>
-              <Save className="mr-2 h-4 w-4" />
-              {status === "loading" ? "Saving..." : "Save Changes"}
-            </Button>
+            <div className="flex justify-end">
+              <Button type="submit" disabled={status === "loading"}>
+                <Save className="size-4" />
+                {status === "loading" ? "Saving..." : "Save Changes"}
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>

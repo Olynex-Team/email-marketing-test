@@ -1,6 +1,7 @@
 import React from "react";
 import { serverFetch } from "../../../lib/api/server";
 import { CampaignsTable } from "../../../components/pages/campaigns/campaigns-table";
+import { PageHeader } from "../../../components/ui/PageHeader";
 import type { CampaignsResponse } from "./types";
 
 export const metadata = {
@@ -41,13 +42,10 @@ export default async function CampaignsPage({
 
   return (
     <div className="flex flex-col gap-6 w-full pb-10">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold tracking-tight">Campaigns</h1>
-        <p className="text-muted-foreground text-base">
-          Plan, organize, and manage email broadcast campaigns to reach your
-          subscribers.
-        </p>
-      </div>
+      <PageHeader
+        title="Campaigns"
+        description="Plan, organize, and manage email broadcast campaigns to reach your subscribers."
+      />
 
       <CampaignsTable
         initialData={campaignsRes}

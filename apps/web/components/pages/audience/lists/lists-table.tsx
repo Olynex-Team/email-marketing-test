@@ -11,7 +11,6 @@ import {
 } from "@repo/ui/components/table";
 import { Button } from "@repo/ui/components/button";
 import { Input } from "@repo/ui/components/input";
-import { Badge } from "@repo/ui/components/badge";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
@@ -43,6 +42,7 @@ import {
 import { toast } from "@repo/ui/hooks/use-toast";
 import { deleteList } from "../../../../lib/actions/lists";
 import { EmptyState } from "../../../ui/EmptyState";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import { ListDialog } from "./list-dialog";
 import type { ListT } from "../../../../types/lists";
 
@@ -181,19 +181,13 @@ export function ListsTable({
                       {list.name}
                     </Link>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-base truncate max-w-xs">
+                  <TableCell className="text-muted-foreground text-sm truncate max-w-xs">
                     {list.description || "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        list.status === "ACTIVE" ? "default" : "secondary"
-                      }
-                    >
-                      {list.status}
-                    </Badge>
+                    <StatusBadge status={list.status} />
                   </TableCell>
-                  <TableCell className="text-right font-medium">
+                  <TableCell className="text-right font-medium tabular-nums">
                     {list._count?.contacts ?? 0}
                   </TableCell>
                   <TableCell className="text-right">
@@ -246,7 +240,7 @@ export function ListsTable({
       {/* Pagination Controls */}
       {meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-2">
-          <p className="text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground tabular-nums">
             Showing {(meta.page - 1) * meta.limit + 1} to{" "}
             {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} lists
           </p>
@@ -259,7 +253,7 @@ export function ListsTable({
             >
               Previous
             </Button>
-            <span className="text-base font-medium">
+            <span className="text-sm font-medium tabular-nums">
               Page {meta.page} of {meta.totalPages}
             </span>
             <Button

@@ -8,38 +8,59 @@
 @source "../**/*.{ts,tsx}";
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-text: var(--destructive-text);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-text: var(--warning-text);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-text: var(--info-text);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -47,76 +68,136 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: var(--font-sans);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  /* Crisp airy white canvas paired with soft pure white elevated cards */
+  --background: oklch(0.995 0.002 150);
+  --foreground: oklch(0.195 0.012 158);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.195 0.012 158);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.195 0.012 158);
+
+  /* Brevo-inspired calm Botanical Emerald brand primary (WCAG AA >= 4.9:1 with white ink) */
+  --primary: oklch(0.495 0.142 157);
+  --primary-foreground: oklch(0.995 0.002 150);
+
+  /* Gentle sage-tinted neutral hierarchy */
+  --secondary: oklch(0.955 0.009 150);
+  --secondary-foreground: oklch(0.22 0.015 155);
+  --muted: oklch(0.964 0.007 150);
+  --muted-foreground: oklch(0.465 0.014 156);
+  --accent: oklch(0.954 0.02 148);
+  --accent-foreground: oklch(0.19 0.032 154);
+
+  /* Accessible Semantic Palette */
+  --destructive: oklch(0.555 0.205 24);
+  --destructive-foreground: oklch(0.99 0.004 20);
+  --destructive-subtle: oklch(0.962 0.026 22);
+  --destructive-text: oklch(0.46 0.19 24);
+
+  --success: oklch(0.5 0.145 157);
+  --success-foreground: oklch(0.995 0.003 150);
+  --success-subtle: oklch(0.955 0.035 148);
+  --success-text: oklch(0.39 0.135 156);
+
+  --warning: oklch(0.58 0.155 78);
+  --warning-foreground: oklch(0.99 0.004 80);
+  --warning-subtle: oklch(0.968 0.042 86);
+  --warning-text: oklch(0.45 0.145 72);
+
+  /* Iris-Indigo secondary accent harmonizing links, dates & informational states */
+  --info: oklch(0.535 0.18 272);
+  --info-foreground: oklch(0.99 0.003 270);
+  --info-subtle: oklch(0.956 0.024 272);
+  --info-text: oklch(0.45 0.175 272);
+
+  /* Hairlines & focus controls */
+  --border: oklch(0.91 0.008 152);
+  --input: oklch(0.88 0.01 152);
+  --ring: oklch(0.51 0.142 157 / 45%);
+
+  /* Harmonious analytical chart spectrum */
+  --chart-1: oklch(0.55 0.18 272);
+  --chart-2: oklch(0.56 0.15 156);
+  --chart-3: oklch(0.64 0.125 182);
+  --chart-4: oklch(0.74 0.15 82);
+  --chart-5: oklch(0.6 0.19 24);
+
+  /* Whisper-Mint Rail Navigation & Signature Pastel Mint Active Pill */
+  --sidebar: oklch(0.976 0.015 147);
+  --sidebar-foreground: oklch(0.22 0.016 155);
+  --sidebar-primary: oklch(0.938 0.078 145);
+  --sidebar-primary-foreground: oklch(0.21 0.052 153);
+  --sidebar-accent: oklch(0.946 0.026 146);
+  --sidebar-accent-foreground: oklch(0.18 0.025 152);
+  --sidebar-border: oklch(0.916 0.018 148);
+  --sidebar-ring: oklch(0.51 0.142 157 / 45%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Calm Pine-Slate dark surfaces */
+  --background: oklch(0.14 0.01 160);
+  --foreground: oklch(0.96 0.005 155);
+  --card: oklch(0.182 0.011 160);
+  --card-foreground: oklch(0.96 0.005 155);
+  --popover: oklch(0.208 0.012 160);
+  --popover-foreground: oklch(0.96 0.005 155);
+
+  /* Luminous Fresh Mint-Emerald with deep pine ink (> 9:1 contrast on controls & text) */
+  --primary: oklch(0.74 0.145 154);
+  --primary-foreground: oklch(0.15 0.03 156);
+
+  --secondary: oklch(0.232 0.014 158);
+  --secondary-foreground: oklch(0.945 0.005 155);
+  --muted: oklch(0.222 0.012 158);
+  --muted-foreground: oklch(0.74 0.014 155);
+  --accent: oklch(0.245 0.022 154);
+  --accent-foreground: oklch(0.965 0.006 152);
+
+  /* Accessible Semantic Palette (Dark Mode) */
+  --destructive: oklch(0.61 0.2 24);
+  --destructive-foreground: oklch(0.99 0.004 20);
+  --destructive-subtle: oklch(0.275 0.068 24);
+  --destructive-text: oklch(0.8 0.15 24);
+
+  --success: oklch(0.68 0.145 154);
+  --success-foreground: oklch(0.15 0.03 156);
+  --success-subtle: oklch(0.265 0.06 154);
+  --success-text: oklch(0.81 0.135 150);
+
+  --warning: oklch(0.68 0.15 76);
+  --warning-foreground: oklch(0.16 0.02 70);
+  --warning-subtle: oklch(0.275 0.058 72);
+  --warning-text: oklch(0.83 0.135 80);
+
+  --info: oklch(0.68 0.16 272);
+  --info-foreground: oklch(0.15 0.03 272);
+  --info-subtle: oklch(0.27 0.06 272);
+  --info-text: oklch(0.81 0.13 272);
+
+  --border: oklch(0.97 0.006 155 / 11%);
+  --input: oklch(0.97 0.006 155 / 17%);
+  --ring: oklch(0.74 0.145 154 / 55%);
+
+  --chart-1: oklch(0.7 0.16 272);
+  --chart-2: oklch(0.73 0.145 154);
+  --chart-3: oklch(0.74 0.12 182);
+  --chart-4: oklch(0.78 0.14 82);
+  --chart-5: oklch(0.69 0.18 24);
+
+  /* Forest-Slate Sidebar & Muted Mint Active Pill */
+  --sidebar: oklch(0.158 0.014 156);
+  --sidebar-foreground: oklch(0.945 0.006 152);
+  --sidebar-primary: oklch(0.31 0.068 152);
+  --sidebar-primary-foreground: oklch(0.945 0.042 146);
+  --sidebar-accent: oklch(0.235 0.022 154);
+  --sidebar-accent-foreground: oklch(0.965 0.006 152);
+  --sidebar-border: oklch(0.95 0.01 155 / 10%);
+  --sidebar-ring: oklch(0.74 0.145 154 / 55%);
 }
 
 @layer base {
@@ -124,13 +205,17 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
-}
-
-@layer base {
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }

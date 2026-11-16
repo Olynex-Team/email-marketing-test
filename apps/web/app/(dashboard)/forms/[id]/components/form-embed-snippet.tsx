@@ -145,7 +145,7 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
                 )}
               </Button>
             </div>
-            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-sm text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+            <div className="relative rounded-lg bg-muted/60 p-3.5 font-mono text-sm text-foreground border border-border overflow-x-auto">
               <pre className="whitespace-pre-wrap break-all">
                 {iframeSnippet}
               </pre>
@@ -166,7 +166,7 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
               >
                 {copiedType === "link" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 text-success" />
                     <span>Copied!</span>
                   </>
                 ) : (
@@ -177,7 +177,7 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
                 )}
               </Button>
             </div>
-            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-sm text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+            <div className="relative rounded-lg bg-muted/60 p-3.5 font-mono text-sm text-foreground border border-border overflow-x-auto">
               <pre className="whitespace-pre-wrap break-all">{publicUrl}</pre>
             </div>
           </TabsContent>
@@ -196,7 +196,7 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
               >
                 {copiedType === "html" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    <Check className="h-3.5 w-3.5 text-success" />
                     <span>Copied!</span>
                   </>
                 ) : (
@@ -207,7 +207,7 @@ export function FormEmbedSnippet({ form }: { form: Form }) {
                 )}
               </Button>
             </div>
-            <div className="relative rounded-lg bg-slate-950 p-3.5 font-mono text-sm text-slate-100 dark:bg-slate-900 border overflow-x-auto">
+            <div className="relative rounded-lg bg-muted/60 p-3.5 font-mono text-sm text-foreground border border-border overflow-x-auto">
               <pre className="whitespace-pre-wrap break-all">
                 {htmlEmbedSnippet}
               </pre>

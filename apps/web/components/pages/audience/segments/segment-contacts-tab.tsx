@@ -23,6 +23,7 @@ import {
   Info,
 } from "lucide-react";
 import { EmptyState } from "../../../ui/EmptyState";
+import { StatusBadge } from "../../../ui/StatusBadge";
 import { SegmentContact } from "@/types/segments";
 
 interface SegmentContactsTabProps {
@@ -85,7 +86,7 @@ export function SegmentContactsTab({
             placeholder="Search matching contacts..."
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            className="pl-9 h-9 text-base"
+            className="pl-9 h-9 text-sm"
           />
         </div>
 
@@ -151,23 +152,12 @@ export function SegmentContactsTab({
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-base text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground">
                       {contact.company || "—"}
                     </TableCell>
 
                     <TableCell>
-                      <Badge
-                        variant={
-                          contact.status === "SUBSCRIBED"
-                            ? "default"
-                            : contact.status === "UNSUBSCRIBED"
-                              ? "secondary"
-                              : "destructive"
-                        }
-                        className="text-[11px]"
-                      >
-                        {contact.status}
-                      </Badge>
+                      <StatusBadge status={contact.status} />
                     </TableCell>
 
                     <TableCell>
@@ -180,15 +170,10 @@ export function SegmentContactsTab({
                           }) => (
                             <span
                               key={tag.id}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full border"
-                              style={{
-                                backgroundColor: `${tag.color}15`,
-                                borderColor: `${tag.color}30`,
-                                color: tag.color,
-                              }}
+                              className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full border border-border bg-card text-foreground shadow-2xs"
                             >
                               <span
-                                className="h-1.5 w-1.5 rounded-full"
+                                className="h-2 w-2 rounded-full shrink-0"
                                 style={{ backgroundColor: tag.color }}
                               />
                               {tag.name}
@@ -203,8 +188,8 @@ export function SegmentContactsTab({
                           }) => (
                             <Badge
                               key={list.id}
-                              variant="outline"
-                              className="text-[10px] px-1.5 py-0 font-normal"
+                              variant="neutral"
+                              className="font-normal"
                             >
                               {list.name}
                             </Badge>
@@ -219,7 +204,7 @@ export function SegmentContactsTab({
                       </div>
                     </TableCell>
 
-                    <TableCell className="text-base text-muted-foreground">
+                    <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {new Date(contact.createdAt).toLocaleDateString(
                         undefined,
                         {

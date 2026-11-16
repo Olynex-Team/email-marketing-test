@@ -105,7 +105,7 @@ export function BillingClient({
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="rounded-lg border border-destructive/25 bg-destructive-subtle px-4 py-3 text-sm text-destructive-text">
           {error}
         </div>
       )}
@@ -173,7 +173,7 @@ export function BillingClient({
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Transactional Emails</span>
-                <span className="font-medium">
+                <span className="font-medium tabular-nums">
                   {txUsed.toLocaleString()} / {txLimit.toLocaleString()}
                 </span>
               </div>
@@ -183,7 +183,7 @@ export function BillingClient({
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Campaign Emails</span>
-                <span className="font-medium">
+                <span className="font-medium tabular-nums">
                   {campUsed.toLocaleString()} / {campLimit.toLocaleString()}
                 </span>
               </div>

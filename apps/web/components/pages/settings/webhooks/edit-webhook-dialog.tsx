@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@repo/ui/components/button";
+import { Checkbox } from "@repo/ui/components/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +12,8 @@ import {
   DialogTitle,
 } from "@repo/ui/components/dialog";
 import { Input } from "@repo/ui/components/input";
+import { Label } from "@repo/ui/components/label";
+import { Switch } from "@repo/ui/components/switch";
 import { useToast } from "@repo/ui/hooks/use-toast";
 import {
   updateWebhook,
@@ -178,27 +181,28 @@ export function EditWebhookDialog({
 
           <div className="space-y-3">
             <div className="mb-2">
-              <label className="text-sm font-medium text-foreground">
+              <Label className="text-sm font-medium text-foreground">
                 Events to Send
-              </label>
+              </Label>
             </div>
             <div className="space-y-2">
               {AVAILABLE_EVENTS.map((item) => {
                 const isSelected = events.includes(item.id as WebhookEvent);
+                const eventId = `edit-webhook-event-${item.id}`;
                 return (
                   <label
                     key={item.id}
+                    htmlFor={eventId}
                     className={`flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-colors ${
                       isSelected
                         ? "border-primary/50 bg-primary/5 text-foreground"
                         : "border-border bg-card text-muted-foreground hover:bg-muted"
                     }`}
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
+                      id={eventId}
                       checked={isSelected}
-                      onChange={() => toggleEvent(item.id as WebhookEvent)}
-                      className="rounded border-border text-primary focus:ring-primary h-4 w-4"
+                      onCheckedChange={() => toggleEvent(item.id as WebhookEvent)}
                     />
                     <div className="flex flex-col">
                       <span className="font-medium text-sm">{item.label}</span>
@@ -209,20 +213,24 @@ export function EditWebhookDialog({
             </div>
           </div>
 
-          <label className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm cursor-pointer hover:bg-muted/50 transition-colors">
+          <div className="flex flex-row items-center justify-between rounded-lg border border-border bg-card p-3">
             <div className="space-y-0.5">
-              <div className="text-sm font-medium">Enabled</div>
+              <Label
+                htmlFor="edit-webhook-enabled"
+                className="text-sm font-medium cursor-pointer"
+              >
+                Enabled
+              </Label>
               <div className="text-xs text-muted-foreground">
                 Receive events at this endpoint
               </div>
             </div>
-            <input
-              type="checkbox"
+            <Switch
+              id="edit-webhook-enabled"
               checked={enabled}
-              onChange={(e) => setEnabled(e.target.checked)}
-              className="h-5 w-5 rounded border-border text-primary focus:ring-primary cursor-pointer"
+              onCheckedChange={setEnabled}
             />
-          </label>
+          </div>
 
           <div className="pt-2 pb-2">
             <AlertDialog>
@@ -230,7 +238,7 @@ export function EditWebhookDialog({
                 <Button
                   variant="outline"
                   type="button"
-                  className="w-full text-destructive hover:bg-destructive/10"
+                  className="w-full text-destructive-text hover:bg-destructive-subtle"
                 >
                   <RefreshCw className="mr-2 h-4 w-4" />
                   Regenerate Secret

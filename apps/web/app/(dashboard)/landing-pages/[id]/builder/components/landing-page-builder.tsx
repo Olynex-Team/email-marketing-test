@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   DndContext,
   DragOverlay,
@@ -15,15 +15,15 @@ import {
   useDroppable,
   type DragStartEvent,
   type DragEndEvent,
-} from "@dnd-kit/core";
+} from '@dnd-kit/core';
 import {
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   useSortable,
   arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import {
   Save,
   Loader2,
@@ -65,11 +65,19 @@ import {
   Code,
   FileText,
   Send,
-} from "lucide-react";
-import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
-import { Label } from "@repo/ui/components/label";
-import { toast } from "@repo/ui/hooks/use-toast";
+} from 'lucide-react';
+import { Button } from '@repo/ui/components/button';
+import { Input } from '@repo/ui/components/input';
+import { Label } from '@repo/ui/components/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
+import { toast } from '@repo/ui/hooks/use-toast';
+import { StatusBadge } from '../../../../../../components/ui/StatusBadge';
 import {
   type BuilderSection,
   type BuilderContent,
@@ -77,12 +85,12 @@ import {
   type SectionType,
   createDefaultSection,
   sanitizeHtml,
-} from "@repo/validation";
+} from '@repo/validation';
 import {
   updateLandingPageBuilder,
   publishLandingPage,
   archiveLandingPage,
-} from "../../../../../../lib/actions/landing-pages";
+} from '../../../../../../lib/actions/landing-pages';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -110,12 +118,12 @@ interface LandingPageBuilderProps {
 }
 
 type CategoryType =
-  | "all"
-  | "headers"
-  | "content"
-  | "media"
-  | "structure"
-  | "interactive";
+  | 'all'
+  | 'headers'
+  | 'content'
+  | 'media'
+  | 'structure'
+  | 'interactive';
 
 interface CatalogItem {
   type: SectionType;
@@ -125,108 +133,99 @@ interface CatalogItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-type DeviceMode = "desktop" | "tablet" | "mobile";
+type DeviceMode = 'desktop' | 'tablet' | 'mobile';
 
 // ---------------------------------------------------------------------------
 // Block Catalog (Landing Page specific)
 // ---------------------------------------------------------------------------
 
-const LP_STATUS_COLORS: Record<string, string> = {
-  DRAFT:
-    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800",
-  PUBLISHED:
-    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800",
-  ARCHIVED:
-    "bg-slate-100 text-slate-600 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
-};
-
 const SECTION_CATALOG: CatalogItem[] = [
   {
-    type: "hero",
-    label: "Hero Banner",
-    category: "headers",
-    description: "Full-width header with title, description, and CTA",
+    type: 'hero',
+    label: 'Hero Banner',
+    category: 'headers',
+    description: 'Full-width header with title, description, and CTA',
     icon: Sparkles,
   },
   {
-    type: "heading",
-    label: "Heading",
-    category: "headers",
-    description: "Section title or sub-header (H1, H2, H3)",
+    type: 'heading',
+    label: 'Heading',
+    category: 'headers',
+    description: 'Section title or sub-header (H1, H2, H3)',
     icon: Heading,
   },
   {
-    type: "paragraph",
-    label: "Text",
-    category: "content",
-    description: "Rich text paragraph for body copy",
+    type: 'paragraph',
+    label: 'Text',
+    category: 'content',
+    description: 'Rich text paragraph for body copy',
     icon: Type,
   },
   {
-    type: "button",
-    label: "Button",
-    category: "media",
-    description: "Call-to-action button with custom styling",
+    type: 'button',
+    label: 'Button',
+    category: 'media',
+    description: 'Call-to-action button with custom styling',
     icon: SquareCheck,
   },
   {
-    type: "image",
-    label: "Image",
-    category: "media",
-    description: "Responsive image, photo, or banner",
+    type: 'image',
+    label: 'Image',
+    category: 'media',
+    description: 'Responsive image, photo, or banner',
     icon: ImageIcon,
   },
   {
-    type: "divider",
-    label: "Divider",
-    category: "structure",
-    description: "Horizontal separator line",
+    type: 'divider',
+    label: 'Divider',
+    category: 'structure',
+    description: 'Horizontal separator line',
     icon: Minus,
   },
   {
-    type: "spacer",
-    label: "Spacer",
-    category: "structure",
-    description: "Vertical whitespace (8px–120px)",
+    type: 'spacer',
+    label: 'Spacer',
+    category: 'structure',
+    description: 'Vertical whitespace (8px–120px)',
     icon: Maximize2,
   },
   {
-    type: "features",
-    label: "Features",
-    category: "interactive",
-    description: "Feature grid with title, description, and icon",
+    type: 'features',
+    label: 'Features',
+    category: 'interactive',
+    description: 'Feature grid with title, description, and icon',
     icon: LayoutGrid,
   },
   {
-    type: "faq",
-    label: "FAQ",
-    category: "interactive",
-    description: "Frequently asked questions accordion",
+    type: 'faq',
+    label: 'FAQ',
+    category: 'interactive',
+    description: 'Frequently asked questions accordion',
     icon: HelpCircle,
   },
   {
-    type: "form",
-    label: "Form Embed",
-    category: "interactive",
-    description: "Embed an existing Web Form",
+    type: 'form',
+    label: 'Form Embed',
+    category: 'interactive',
+    description: 'Embed an existing Web Form',
     icon: FileText,
   },
   {
-    type: "html",
-    label: "Custom HTML",
-    category: "interactive",
-    description: "Raw HTML block for embeds or custom code",
+    type: 'html',
+    label: 'Custom HTML',
+    category: 'interactive',
+    description: 'Raw HTML block for embeds or custom code',
     icon: Code,
   },
 ];
 
 const CATEGORIES: Array<{ id: CategoryType; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "headers", label: "Headers" },
-  { id: "content", label: "Text" },
-  { id: "media", label: "Media" },
-  { id: "structure", label: "Layout" },
-  { id: "interactive", label: "Interactive" },
+  { id: 'all', label: 'All' },
+  { id: 'headers', label: 'Headers' },
+  { id: 'content', label: 'Text' },
+  { id: 'media', label: 'Media' },
+  { id: 'structure', label: 'Layout' },
+  { id: 'interactive', label: 'Interactive' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -240,13 +239,13 @@ export function LandingPageBuilder({
   availableForms = [],
 }: LandingPageBuilderProps) {
   const router = useRouter();
-  const isArchived = landingPage.status === "ARCHIVED";
+  const isArchived = landingPage.status === 'ARCHIVED';
 
   // Parse initial content
   const initialContent: BuilderContent = useMemo(() => {
     if (
       initialBuilderContent &&
-      typeof initialBuilderContent === "object" &&
+      typeof initialBuilderContent === 'object' &&
       Array.isArray(initialBuilderContent.sections) &&
       initialBuilderContent.sections.length > 0
     ) {
@@ -256,9 +255,9 @@ export function LandingPageBuilder({
       version: 1,
       sections: [],
       settings: {
-        backgroundColor: "#ffffff",
+        backgroundColor: '#ffffff',
         contentWidth: 800,
-        fontFamily: "sans-serif",
+        fontFamily: 'sans-serif',
       },
     };
   }, [initialBuilderContent]);
@@ -268,9 +267,9 @@ export function LandingPageBuilder({
   );
   const [settings, setSettings] = useState<BuilderSettings>(
     initialContent.settings || {
-      backgroundColor: "#ffffff",
+      backgroundColor: '#ffffff',
       contentWidth: 800,
-      fontFamily: "sans-serif",
+      fontFamily: 'sans-serif',
     },
   );
   const [seo, setSeo] = useState<{
@@ -278,9 +277,9 @@ export function LandingPageBuilder({
     description: string;
     ogImage: string;
   }>({
-    title: initialSeo?.title || landingPage.name || "",
-    description: initialSeo?.description || "",
-    ogImage: initialSeo?.ogImage || "",
+    title: initialSeo?.title || landingPage.name || '',
+    description: initialSeo?.description || '',
+    ogImage: initialSeo?.ogImage || '',
   });
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
     initialContent.sections[0]?.id || null,
@@ -295,26 +294,26 @@ export function LandingPageBuilder({
       sections: initialContent.sections,
       settings: initialContent.settings,
       seo: {
-        title: initialSeo?.title || landingPage.name || "",
-        description: initialSeo?.description || "",
-        ogImage: initialSeo?.ogImage || "",
+        title: initialSeo?.title || landingPage.name || '',
+        description: initialSeo?.description || '',
+        ogImage: initialSeo?.ogImage || '',
       },
     }),
   );
 
   // UI State
-  const [viewMode, setViewMode] = useState<"builder" | "preview">("builder");
-  const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
+  const [viewMode, setViewMode] = useState<'builder' | 'preview'>('builder');
+  const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
   const [activeInspectorTab, setActiveInspectorTab] = useState<
-    "section" | "canvas" | "seo"
-  >("section");
+    'section' | 'canvas' | 'seo'
+  >('section');
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isArchiving, setIsArchiving] = useState(false);
 
   // Search & Category
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>("all");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('all');
 
   // DnD
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -333,16 +332,16 @@ export function LandingPageBuilder({
   const isDirty = currentBaselineJson !== savedBaselineJson;
 
   const selectedSection = useMemo(
-    () => sections.find((s) => s.id === selectedSectionId) || null,
+    () => sections.find(s => s.id === selectedSectionId) || null,
     [sections, selectedSectionId],
   );
 
   const filteredCatalog = useMemo(() => {
-    return SECTION_CATALOG.filter((item) => {
+    return SECTION_CATALOG.filter(item => {
       const matchesCategory =
-        selectedCategory === "all" || item.category === selectedCategory;
+        selectedCategory === 'all' || item.category === selectedCategory;
       const matchesSearch =
-        searchQuery.trim() === "" ||
+        searchQuery.trim() === '' ||
         item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.description.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
@@ -365,30 +364,30 @@ export function LandingPageBuilder({
       next.splice(insertIndex, 0, newSection);
       setSections(next);
     } else {
-      setSections((prev) => [...prev, newSection]);
+      setSections(prev => [...prev, newSection]);
     }
     setSelectedSectionId(newSection.id);
-    setActiveInspectorTab("section");
+    setActiveInspectorTab('section');
     toast.success(`Added ${type} block.`);
   };
 
   const handleDeleteSection = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (isArchived) return;
-    setSections((prev) => {
-      const filtered = prev.filter((s) => s.id !== id);
+    setSections(prev => {
+      const filtered = prev.filter(s => s.id !== id);
       if (selectedSectionId === id) {
         setSelectedSectionId(filtered[0]?.id || null);
       }
       return filtered;
     });
-    toast.success("Block removed.");
+    toast.success('Block removed.');
   };
 
   const handleDuplicateSection = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (isArchived) return;
-    const index = sections.findIndex((s) => s.id === id);
+    const index = sections.findIndex(s => s.id === id);
     if (index === -1) return;
     const original = sections[index]!;
     const duplicated: BuilderSection = {
@@ -424,7 +423,7 @@ export function LandingPageBuilder({
 
   const handleToggleCollapse = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    setCollapsedSectionIds((prev) => {
+    setCollapsedSectionIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -436,13 +435,13 @@ export function LandingPageBuilder({
     if (collapsedSectionIds.size === sections.length) {
       setCollapsedSectionIds(new Set());
     } else {
-      setCollapsedSectionIds(new Set(sections.map((s) => s.id)));
+      setCollapsedSectionIds(new Set(sections.map(s => s.id)));
     }
   };
 
   const handleUpdateSection = (updated: BuilderSection) => {
     if (isArchived) return;
-    setSections((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    setSections(prev => prev.map(s => (s.id === updated.id ? updated : s)));
   };
 
   const handleReset = () => {
@@ -456,7 +455,7 @@ export function LandingPageBuilder({
     setSettings(parsed.settings);
     if (parsed.seo) setSeo(parsed.seo);
     setSelectedSectionId(parsed.sections[0]?.id || null);
-    toast.success("Reverted to last saved version.");
+    toast.success('Reverted to last saved version.');
   };
 
   // -------------------------------------------------------------------------
@@ -465,7 +464,7 @@ export function LandingPageBuilder({
 
   const handleSave = useCallback(async () => {
     if (isArchived) {
-      toast.error("Archived pages cannot be edited.");
+      toast.error('Archived pages cannot be edited.');
       return;
     }
     setIsSaving(true);
@@ -477,13 +476,13 @@ export function LandingPageBuilder({
       const res = await updateLandingPageBuilder(landingPage.id, payload);
       if (res.success) {
         setSavedBaselineJson(JSON.stringify({ sections, settings, seo }));
-        toast.success("Draft saved successfully.");
+        toast.success('Draft saved successfully.');
         router.refresh();
       } else {
-        toast.error(res.error || "Failed to save draft.");
+        toast.error(res.error || 'Failed to save draft.');
       }
     } catch {
-      toast.error("An unexpected error occurred while saving.");
+      toast.error('An unexpected error occurred while saving.');
     } finally {
       setIsSaving(false);
     }
@@ -504,37 +503,37 @@ export function LandingPageBuilder({
         savePayload,
       );
       if (!saveRes.success) {
-        toast.error(saveRes.error || "Failed to save before publishing.");
+        toast.error(saveRes.error || 'Failed to save before publishing.');
         return;
       }
 
       const pubRes = await publishLandingPage(landingPage.id);
       if (pubRes.success) {
         setSavedBaselineJson(JSON.stringify({ sections, settings }));
-        toast.success("Landing page published!");
+        toast.success('Landing page published!');
         router.refresh();
       } else {
-        toast.error(pubRes.error || "Failed to publish.");
+        toast.error(pubRes.error || 'Failed to publish.');
       }
     } catch {
-      toast.error("An unexpected error occurred while publishing.");
+      toast.error('An unexpected error occurred while publishing.');
     } finally {
       setIsPublishing(false);
     }
-  }, [isArchived, sections, settings, landingPage.id, router]);
+  }, [isArchived, sections, settings, seo, landingPage.id, router]);
 
   const handleArchive = useCallback(async () => {
     setIsArchiving(true);
     try {
       const res = await archiveLandingPage(landingPage.id);
       if (res.success) {
-        toast.success("Landing page archived.");
+        toast.success('Landing page archived.');
         router.refresh();
       } else {
-        toast.error(res.error || "Failed to archive.");
+        toast.error(res.error || 'Failed to archive.');
       }
     } catch {
-      toast.error("An unexpected error occurred.");
+      toast.error('An unexpected error occurred.');
     } finally {
       setIsArchiving(false);
     }
@@ -543,13 +542,13 @@ export function LandingPageBuilder({
   // Ctrl+S
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
         handleSave();
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleSave]);
 
   // -------------------------------------------------------------------------
@@ -558,8 +557,8 @@ export function LandingPageBuilder({
 
   const handleDragStart = (event: DragStartEvent) => {
     const activeId = String(event.active.id);
-    if (activeId.startsWith("lib-")) {
-      setActiveLibraryType(activeId.replace("lib-", "") as SectionType);
+    if (activeId.startsWith('lib-')) {
+      setActiveLibraryType(activeId.replace('lib-', '') as SectionType);
       setActiveDragId(null);
     } else {
       setActiveDragId(activeId);
@@ -577,30 +576,30 @@ export function LandingPageBuilder({
     const activeId = String(active.id);
     const overId = String(over.id);
 
-    if (activeId.startsWith("lib-")) {
-      const type = activeId.replace("lib-", "") as SectionType;
-      if (overId === "canvas-drop-area") {
+    if (activeId.startsWith('lib-')) {
+      const type = activeId.replace('lib-', '') as SectionType;
+      if (overId === 'canvas-drop-area') {
         handleAddSection(type);
       } else {
-        const overIndex = sections.findIndex((s) => s.id === overId);
+        const overIndex = sections.findIndex(s => s.id === overId);
         handleAddSection(type, overIndex !== -1 ? overIndex : undefined);
       }
       return;
     }
 
     if (activeId !== overId) {
-      const oldIndex = sections.findIndex((s) => s.id === activeId);
-      const newIndex = sections.findIndex((s) => s.id === overId);
+      const oldIndex = sections.findIndex(s => s.id === activeId);
+      const newIndex = sections.findIndex(s => s.id === overId);
       if (oldIndex !== -1 && newIndex !== -1) {
-        setSections((items) => arrayMove(items, oldIndex, newIndex));
-        toast.success("Block reordered.");
+        setSections(items => arrayMove(items, oldIndex, newIndex));
+        toast.success('Block reordered.');
       }
     }
   };
 
   const activeDraggingSection = useMemo(() => {
     if (!activeDragId) return null;
-    return sections.find((s) => s.id === activeDragId) || null;
+    return sections.find(s => s.id === activeDragId) || null;
   }, [activeDragId, sections]);
 
   // -------------------------------------------------------------------------
@@ -635,17 +634,13 @@ export function LandingPageBuilder({
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div className="flex items-center gap-2 truncate">
-              <h1 className="text-base font-semibold text-foreground truncate max-w-[180px] sm:max-w-[300px]">
+              <h1 className="text-base font-semibold text-foreground truncate max-w-45 sm:max-w-75">
                 {landingPage.name}
               </h1>
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${LP_STATUS_COLORS[landingPage.status] || ""}`}
-              >
-                {landingPage.status}
-              </span>
+              <StatusBadge status={landingPage.status} />
               {isDirty && !isArchived && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-warning-text bg-warning-subtle px-2 py-0.5 rounded-full border border-warning/25">
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                   Unsaved
                 </span>
               )}
@@ -657,20 +652,20 @@ export function LandingPageBuilder({
             <div className="flex items-center bg-muted/60 p-0.5 rounded-lg border">
               <Button
                 type="button"
-                variant={viewMode === "builder" ? "secondary" : "ghost"}
+                variant={viewMode === 'builder' ? 'secondary' : 'ghost'}
                 size="sm"
                 className="h-7 px-2.5 text-sm gap-1.5"
-                onClick={() => setViewMode("builder")}
+                onClick={() => setViewMode('builder')}
               >
                 <Sliders className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Canvas</span>
               </Button>
               <Button
                 type="button"
-                variant={viewMode === "preview" ? "secondary" : "ghost"}
+                variant={viewMode === 'preview' ? 'secondary' : 'ghost'}
                 size="sm"
                 className="h-7 px-2.5 text-sm gap-1.5"
-                onClick={() => setViewMode("preview")}
+                onClick={() => setViewMode('preview')}
               >
                 <Eye className="h-3.5 w-3.5" />
                 <span className="hidden md:inline">Preview</span>
@@ -678,34 +673,34 @@ export function LandingPageBuilder({
             </div>
 
             {/* Device Switcher */}
-            {viewMode === "preview" && (
+            {viewMode === 'preview' && (
               <div className="flex items-center bg-muted/60 p-0.5 rounded-lg border">
                 <Button
                   type="button"
-                  variant={deviceMode === "desktop" ? "secondary" : "ghost"}
+                  variant={deviceMode === 'desktop' ? 'secondary' : 'ghost'}
                   size="sm"
                   className="h-7 px-2 text-sm"
-                  onClick={() => setDeviceMode("desktop")}
+                  onClick={() => setDeviceMode('desktop')}
                   title="Desktop (1280px)"
                 >
                   <Monitor className="h-3.5 w-3.5" />
                 </Button>
                 <Button
                   type="button"
-                  variant={deviceMode === "tablet" ? "secondary" : "ghost"}
+                  variant={deviceMode === 'tablet' ? 'secondary' : 'ghost'}
                   size="sm"
                   className="h-7 px-2 text-sm"
-                  onClick={() => setDeviceMode("tablet")}
+                  onClick={() => setDeviceMode('tablet')}
                   title="Tablet (768px)"
                 >
                   <Tablet className="h-3.5 w-3.5" />
                 </Button>
                 <Button
                   type="button"
-                  variant={deviceMode === "mobile" ? "secondary" : "ghost"}
+                  variant={deviceMode === 'mobile' ? 'secondary' : 'ghost'}
                   size="sm"
                   className="h-7 px-2 text-sm"
-                  onClick={() => setDeviceMode("mobile")}
+                  onClick={() => setDeviceMode('mobile')}
                   title="Mobile (375px)"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
@@ -728,7 +723,7 @@ export function LandingPageBuilder({
               Reset
             </Button>
 
-            {!isArchived && landingPage.status !== "ARCHIVED" && (
+            {!isArchived && landingPage.status !== 'ARCHIVED' && (
               <Button
                 type="button"
                 variant="outline"
@@ -752,7 +747,7 @@ export function LandingPageBuilder({
               size="sm"
               onClick={handleSave}
               disabled={isSaving || isArchived}
-              className="h-8 text-sm gap-1.5 min-w-[80px]"
+              className="h-8 text-sm gap-1.5 min-w-20"
             >
               {isSaving ? (
                 <>
@@ -773,7 +768,7 @@ export function LandingPageBuilder({
                 size="sm"
                 onClick={handlePublish}
                 disabled={isPublishing || isSaving || isArchived}
-                className="h-8 text-sm gap-1.5 min-w-[96px]"
+                className="h-8 text-sm gap-1.5 min-w-24"
               >
                 {isPublishing ? (
                   <>
@@ -798,15 +793,15 @@ export function LandingPageBuilder({
             <div className="flex-1">
               <span className="font-semibold">
                 Landing page is archived (read-only).
-              </span>{" "}
+              </span>{' '}
               Restore it to make changes.
             </div>
           </div>
         )}
 
         {/* Slug Info Bar */}
-        <div className="h-8 border-b bg-muted/30 px-4 flex items-center gap-2 text-[11px] text-muted-foreground shrink-0">
-          <Globe className="h-3 w-3" />
+        <div className="h-8 border-b bg-muted/30 px-4 flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+          <Globe className="h-3.5 w-3.5" />
           <span>Public URL:</span>
           <code className="font-mono bg-muted px-1.5 py-0.5 rounded text-foreground">
             /public/pages/{landingPage.slug}
@@ -815,7 +810,7 @@ export function LandingPageBuilder({
 
         {/* ============ MAIN WORKSPACE ============ */}
         <div className="flex-1 flex overflow-hidden">
-          {viewMode === "builder" && (
+          {viewMode === 'builder' && (
             <>
               {/* LEFT SIDEBAR: Block Palette */}
               <aside className="w-72 border-r bg-card flex flex-col shrink-0 overflow-hidden">
@@ -825,7 +820,7 @@ export function LandingPageBuilder({
                       <Layers className="h-3.5 w-3.5 text-primary" />
                       Block Library
                     </div>
-                    <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono">
+                    <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded font-mono tabular-nums">
                       {filteredCatalog.length} blocks
                     </span>
                   </div>
@@ -834,7 +829,7 @@ export function LandingPageBuilder({
                     <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                     <Input
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={e => setSearchQuery(e.target.value)}
                       placeholder="Search blocks..."
                       className="h-8 pl-8 pr-7 text-sm bg-background"
                       disabled={isArchived}
@@ -842,7 +837,7 @@ export function LandingPageBuilder({
                     {searchQuery && (
                       <button
                         type="button"
-                        onClick={() => setSearchQuery("")}
+                        onClick={() => setSearchQuery('')}
                         className="absolute right-2 top-2 text-muted-foreground hover:text-foreground"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -851,15 +846,15 @@ export function LandingPageBuilder({
                   </div>
 
                   <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none">
-                    {CATEGORIES.map((cat) => (
+                    {CATEGORIES.map(cat => (
                       <button
                         key={cat.id}
                         type="button"
                         onClick={() => setSelectedCategory(cat.id)}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors ${
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                           selectedCategory === cat.id
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'
                         }`}
                       >
                         {cat.label}
@@ -874,7 +869,7 @@ export function LandingPageBuilder({
                       No blocks match your search.
                     </div>
                   ) : (
-                    filteredCatalog.map((item) => (
+                    filteredCatalog.map(item => (
                       <LibraryDraggableItem
                         key={item.type}
                         item={item}
@@ -892,9 +887,9 @@ export function LandingPageBuilder({
                 selectedSectionId={selectedSectionId}
                 collapsedSectionIds={collapsedSectionIds}
                 isArchived={isArchived}
-                onSelectSection={(id) => {
+                onSelectSection={id => {
                   setSelectedSectionId(id);
-                  setActiveInspectorTab("section");
+                  setActiveInspectorTab('section');
                 }}
                 onDeleteSection={handleDeleteSection}
                 onDuplicateSection={handleDuplicateSection}
@@ -912,9 +907,9 @@ export function LandingPageBuilder({
                     type="button"
                     size="sm"
                     variant={
-                      activeInspectorTab === "section" ? "secondary" : "ghost"
+                      activeInspectorTab === 'section' ? 'secondary' : 'ghost'
                     }
-                    onClick={() => setActiveInspectorTab("section")}
+                    onClick={() => setActiveInspectorTab('section')}
                     className="flex-1 h-7 text-sm gap-1.5"
                   >
                     <Sliders className="h-3 w-3" />
@@ -924,9 +919,9 @@ export function LandingPageBuilder({
                     type="button"
                     size="sm"
                     variant={
-                      activeInspectorTab === "canvas" ? "secondary" : "ghost"
+                      activeInspectorTab === 'canvas' ? 'secondary' : 'ghost'
                     }
-                    onClick={() => setActiveInspectorTab("canvas")}
+                    onClick={() => setActiveInspectorTab('canvas')}
                     className="flex-1 h-7 text-sm gap-1.5"
                   >
                     <Palette className="h-3 w-3" />
@@ -936,9 +931,9 @@ export function LandingPageBuilder({
                     type="button"
                     size="sm"
                     variant={
-                      activeInspectorTab === "seo" ? "secondary" : "ghost"
+                      activeInspectorTab === 'seo' ? 'secondary' : 'ghost'
                     }
-                    onClick={() => setActiveInspectorTab("seo")}
+                    onClick={() => setActiveInspectorTab('seo')}
                     className="flex-1 h-7 text-sm gap-1.5"
                   >
                     <Globe className="h-3 w-3" />
@@ -947,13 +942,13 @@ export function LandingPageBuilder({
                 </div>
 
                 <div className="p-4 flex-1 overflow-y-auto">
-                  {activeInspectorTab === "seo" ? (
+                  {activeInspectorTab === 'seo' ? (
                     <div className="space-y-4">
                       <div className="space-y-1.5">
                         <Label className="text-sm font-medium">SEO Title</Label>
                         <Input
                           value={seo.title}
-                          onChange={(e) =>
+                          onChange={e =>
                             setSeo({ ...seo, title: e.target.value })
                           }
                           disabled={isArchived}
@@ -968,7 +963,7 @@ export function LandingPageBuilder({
                         <textarea
                           rows={3}
                           value={seo.description}
-                          onChange={(e) =>
+                          onChange={e =>
                             setSeo({ ...seo, description: e.target.value })
                           }
                           disabled={isArchived}
@@ -983,7 +978,7 @@ export function LandingPageBuilder({
                         <Input
                           type="url"
                           value={seo.ogImage}
-                          onChange={(e) =>
+                          onChange={e =>
                             setSeo({ ...seo, ogImage: e.target.value })
                           }
                           disabled={isArchived}
@@ -992,7 +987,7 @@ export function LandingPageBuilder({
                         />
                       </div>
                     </div>
-                  ) : activeInspectorTab === "canvas" ? (
+                  ) : activeInspectorTab === 'canvas' ? (
                     <CanvasSettingsEditor
                       settings={settings}
                       onChange={setSettings}
@@ -1009,7 +1004,7 @@ export function LandingPageBuilder({
                     <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-muted-foreground">
                       <Sliders className="h-8 w-8 text-muted-foreground/40 mb-2" />
                       <p className="text-sm font-medium">No Block Selected</p>
-                      <p className="text-[11px] mt-1">
+                      <p className="text-xs mt-1">
                         Click any block on the canvas to configure its
                         properties.
                       </p>
@@ -1021,25 +1016,25 @@ export function LandingPageBuilder({
           )}
 
           {/* PREVIEW VIEW */}
-          {viewMode === "preview" && (
-            <div className="flex-1 bg-slate-100 dark:bg-slate-950 p-6 flex flex-col items-center justify-start overflow-y-auto">
+          {viewMode === 'preview' && (
+            <div className="flex-1 bg-muted/50 p-6 flex flex-col items-center justify-start overflow-y-auto">
               <div
                 className="bg-white rounded-lg shadow-xl overflow-hidden transition-all duration-300 w-full"
                 style={{
                   maxWidth:
-                    deviceMode === "mobile"
-                      ? "375px"
-                      : deviceMode === "tablet"
-                        ? "768px"
+                    deviceMode === 'mobile'
+                      ? '375px'
+                      : deviceMode === 'tablet'
+                        ? '768px'
                         : `${settings.contentWidth || 800}px`,
-                  minHeight: "560px",
+                  minHeight: '560px',
                 }}
               >
                 <iframe
                   srcDoc={previewHtml}
                   title="Landing Page Preview"
                   className="w-full border-0"
-                  style={{ minHeight: "560px", height: "100%" }}
+                  style={{ minHeight: '560px', height: '100%' }}
                   sandbox="allow-same-origin"
                 />
               </div>
@@ -1065,7 +1060,7 @@ export function LandingPageBuilder({
                 {activeDraggingSection.type} block
               </span>
             </div>
-            <span className="text-[10px] text-muted-foreground">Moving...</span>
+            <span className="text-xs text-muted-foreground">Moving...</span>
           </div>
         ) : null}
       </DragOverlay>
@@ -1099,8 +1094,8 @@ function LibraryDraggableItem({
       {...attributes}
       onClick={onAdd}
       className={`w-full text-left p-2.5 rounded-lg border border-border/80 bg-background hover:bg-accent/60 hover:border-primary/40 hover:shadow-xs transition-all flex items-start gap-3 group cursor-grab active:cursor-grabbing select-none ${
-        isDragging ? "opacity-40 border-primary ring-2 ring-primary/20" : ""
-      } ${disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : ""}`}
+        isDragging ? 'opacity-40 border-primary ring-2 ring-primary/20' : ''
+      } ${disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''}`}
     >
       <div className="p-2 rounded-md bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors shrink-0">
         <Icon className="h-4 w-4" />
@@ -1110,7 +1105,7 @@ function LibraryDraggableItem({
           <span>{item.label}</span>
           <Plus className="h-3 w-3 text-muted-foreground group-hover:text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-        <p className="text-[10px] text-muted-foreground line-clamp-2 mt-0.5">
+        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
           {item.description}
         </p>
       </div>
@@ -1149,20 +1144,20 @@ function CanvasDropArea({
   onToggleCollapseAll: () => void;
   onAddSection: (type: SectionType) => void;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id: "canvas-drop-area" });
+  const { setNodeRef, isOver } = useDroppable({ id: 'canvas-drop-area' });
 
   return (
     <main
       ref={setNodeRef}
-      className={`flex-1 bg-slate-100 dark:bg-slate-900/60 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-start transition-colors ${
-        isOver ? "bg-primary/5 ring-2 ring-primary/20 ring-inset" : ""
+      className={`flex-1 bg-muted/40 overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-start transition-colors ${
+        isOver ? 'bg-primary/5 ring-2 ring-primary/20 ring-inset' : ''
       }`}
     >
-      <div className="w-full max-w-[720px] flex flex-col gap-3">
+      <div className="w-full max-w-180 flex flex-col gap-3">
         {sections.length > 0 && (
           <div className="flex items-center justify-between px-1 text-sm text-muted-foreground">
-            <span className="font-medium text-[11px]">
-              {sections.length} {sections.length === 1 ? "block" : "blocks"} on
+            <span className="font-medium text-xs tabular-nums">
+              {sections.length} {sections.length === 1 ? 'block' : 'blocks'} on
               canvas
             </span>
             <Button
@@ -1170,12 +1165,12 @@ function CanvasDropArea({
               variant="ghost"
               size="sm"
               onClick={onToggleCollapseAll}
-              className="h-6 text-[11px] px-2 gap-1"
+              className="h-7 text-xs px-2 gap-1"
             >
-              <ChevronsUpDown className="h-3 w-3" />
+              <ChevronsUpDown className="h-3.5 w-3.5" />
               {collapsedSectionIds.size === sections.length
-                ? "Expand All"
-                : "Collapse All"}
+                ? 'Expand All'
+                : 'Collapse All'}
             </Button>
           </div>
         )}
@@ -1195,7 +1190,7 @@ function CanvasDropArea({
             <Button
               type="button"
               size="sm"
-              onClick={() => onAddSection("hero")}
+              onClick={() => onAddSection('hero')}
               disabled={isArchived}
               className="mt-4 text-sm gap-1.5"
             >
@@ -1205,7 +1200,7 @@ function CanvasDropArea({
           </div>
         ) : (
           <SortableContext
-            items={sections.map((s) => s.id)}
+            items={sections.map(s => s.id)}
             strategy={verticalListSortingStrategy}
           >
             {sections.map((section, idx) => (
@@ -1218,11 +1213,11 @@ function CanvasDropArea({
                 isCollapsed={collapsedSectionIds.has(section.id)}
                 isArchived={isArchived}
                 onSelect={() => onSelectSection(section.id)}
-                onDelete={(e) => onDeleteSection(section.id, e)}
-                onDuplicate={(e) => onDuplicateSection(section.id, e)}
-                onMoveUp={(e) => onMoveUp(idx, e)}
-                onMoveDown={(e) => onMoveDown(idx, e)}
-                onToggleCollapse={(e) => onToggleCollapse(section.id, e)}
+                onDelete={e => onDeleteSection(section.id, e)}
+                onDuplicate={e => onDuplicateSection(section.id, e)}
+                onMoveUp={e => onMoveUp(idx, e)}
+                onMoveDown={e => onMoveDown(idx, e)}
+                onToggleCollapse={e => onToggleCollapse(section.id, e)}
               />
             ))}
           </SortableContext>
@@ -1286,14 +1281,14 @@ function SortableSectionItem({
       ref={setNodeRef}
       style={style}
       onClick={onSelect}
-      className={`group relative bg-white dark:bg-card rounded-lg border transition-all cursor-pointer shadow-xs ${
+      className={`group relative bg-card rounded-lg border transition-all cursor-pointer shadow-xs ${
         isSelected
-          ? "ring-2 ring-primary border-primary shadow-md"
-          : "border-border hover:border-primary/50"
+          ? 'ring-2 ring-primary border-primary shadow-md'
+          : 'border-border hover:border-primary/50'
       }`}
     >
       {/* Header Bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 border-b bg-muted/40 text-[11px] rounded-t-lg">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b bg-muted/40 text-xs rounded-t-lg">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
           <button
             type="button"
@@ -1301,7 +1296,7 @@ function SortableSectionItem({
             {...listeners}
             className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-background cursor-grab active:cursor-grabbing"
             title="Drag to reorder"
-            onClick={(e) => e.stopPropagation()}
+            onClick={e => e.stopPropagation()}
             disabled={isArchived}
           >
             <GripVertical className="h-3.5 w-3.5" />
@@ -1310,7 +1305,7 @@ function SortableSectionItem({
             type="button"
             onClick={onToggleCollapse}
             className="p-0.5 rounded text-muted-foreground hover:text-foreground"
-            title={isCollapsed ? "Expand" : "Collapse"}
+            title={isCollapsed ? 'Expand' : 'Collapse'}
           >
             {isCollapsed ? (
               <ChevronRight className="h-3.5 w-3.5" />
@@ -1319,14 +1314,14 @@ function SortableSectionItem({
             )}
           </button>
           <span className="capitalize font-semibold">{section.type}</span>
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-xs font-mono text-muted-foreground tabular-nums">
             #{index + 1}
           </span>
         </div>
 
         <div
           className="flex items-center gap-0.5"
-          onClick={(e) => e.stopPropagation()}
+          onClick={e => e.stopPropagation()}
         >
           <Button
             type="button"
@@ -1391,7 +1386,7 @@ function SortableSectionItem({
 
 function CanvasSectionPreview({ section }: { section: BuilderSection }) {
   switch (section.type) {
-    case "hero":
+    case 'hero':
       return (
         <div
           className="p-6 rounded-md text-center"
@@ -1421,38 +1416,38 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
         </div>
       );
 
-    case "heading": {
+    case 'heading': {
       const sizeClass =
-        section.level === "h1"
-          ? "text-2xl"
-          : section.level === "h3"
-            ? "text-base"
-            : "text-lg";
+        section.level === 'h1'
+          ? 'text-2xl'
+          : section.level === 'h3'
+            ? 'text-base'
+            : 'text-lg';
       return (
         <div style={{ textAlign: section.alignment }}>
           <h2
             className={`font-bold ${sizeClass}`}
-            style={{ color: section.textColor || "#111827" }}
+            style={{ color: section.textColor || '#111827' }}
           >
-            {section.text || "Heading text"}
+            {section.text || 'Heading text'}
           </h2>
         </div>
       );
     }
 
-    case "paragraph":
+    case 'paragraph':
       return (
         <div style={{ textAlign: section.alignment }}>
           <p
             className="text-sm leading-relaxed whitespace-pre-wrap"
-            style={{ color: section.textColor || "#374151" }}
+            style={{ color: section.textColor || '#374151' }}
           >
-            {section.text || "Paragraph text goes here..."}
+            {section.text || 'Paragraph text goes here...'}
           </p>
         </div>
       );
 
-    case "button":
+    case 'button':
       return (
         <div style={{ textAlign: section.alignment }}>
           <span
@@ -1463,21 +1458,21 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
               borderRadius: `${section.borderRadius ?? 6}px`,
             }}
           >
-            {section.text || "Button Text"}
+            {section.text || 'Button Text'}
           </span>
         </div>
       );
 
-    case "image":
+    case 'image':
       return (
         <div style={{ textAlign: section.alignment }}>
           {section.url ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={section.url}
-              alt={section.alt || ""}
+              alt={section.alt || ''}
               className="rounded-md object-cover max-h-64 inline-block"
-              style={{ maxWidth: "100%", width: `${section.width}px` }}
+              style={{ maxWidth: '100%', width: `${section.width}px` }}
             />
           ) : (
             <div className="h-32 bg-muted flex items-center justify-center text-sm text-muted-foreground rounded-md border border-dashed">
@@ -1487,30 +1482,30 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
         </div>
       );
 
-    case "divider":
+    case 'divider':
       return (
         <div style={{ padding: `${section.margin / 2}px 0` }}>
           <hr
             style={{
               borderColor: section.color,
               borderWidth: `${section.thickness}px`,
-              borderStyle: "solid",
+              borderStyle: 'solid',
             }}
           />
         </div>
       );
 
-    case "spacer":
+    case 'spacer':
       return (
         <div
-          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-[10px] text-muted-foreground font-mono"
+          className="bg-muted/40 border border-dashed border-muted-foreground/20 rounded flex items-center justify-center text-xs text-muted-foreground font-mono"
           style={{ height: `${section.height}px` }}
         >
           {section.height}px Spacer
         </div>
       );
 
-    case "features":
+    case 'features':
       return (
         <div style={{ backgroundColor: section.backgroundColor }}>
           <div
@@ -1524,7 +1519,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
               ) => (
                 <div
                   key={idx}
-                  className="p-4 border rounded-md text-center bg-white dark:bg-card"
+                  className="p-4 border rounded-md text-center bg-card"
                 >
                   {feat.icon && (
                     <div className="text-2xl mb-2">{feat.icon}</div>
@@ -1535,7 +1530,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                   >
                     {feat.title}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {feat.description}
                   </p>
                 </div>
@@ -1545,7 +1540,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
         </div>
       );
 
-    case "faq":
+    case 'faq':
       return (
         <div
           className="space-y-2"
@@ -1555,7 +1550,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
             (faq: { question: string; answer: string }, idx: number) => (
               <div
                 key={idx}
-                className="border rounded-md p-3 bg-white dark:bg-card"
+                className="border rounded-md p-3 bg-card"
               >
                 <h4
                   className="text-sm font-semibold mb-1"
@@ -1563,7 +1558,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
                 >
                   Q: {faq.question}
                 </h4>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {faq.answer}
                 </p>
               </div>
@@ -1572,7 +1567,7 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
         </div>
       );
 
-    case "form":
+    case 'form':
       return (
         <div
           className="border-2 border-dashed rounded-md flex items-center justify-center"
@@ -1587,29 +1582,29 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
             <p className="text-sm font-medium">
               {section.formId
                 ? `Embedded Form: ${section.formId}`
-                : "No form selected"}
+                : 'No form selected'}
             </p>
-            <p className="text-[10px] mt-0.5">
+            <p className="text-xs mt-0.5">
               Configure the Form ID in the property inspector
             </p>
           </div>
         </div>
       );
 
-    case "html":
+    case 'html':
       return (
-        <div className="border rounded-md bg-slate-50 dark:bg-slate-900 p-3">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mb-2">
-            <Code className="h-3 w-3" />
+        <div className="border rounded-md bg-muted/50 p-3">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+            <Code className="h-3.5 w-3.5" />
             Custom HTML Block
           </div>
-          <pre className="text-[11px] font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
-            {section.content || "<div>Custom HTML</div>"}
+          <pre className="text-xs font-mono text-foreground overflow-hidden whitespace-pre-wrap max-h-24">
+            {section.content || '<div>Custom HTML</div>'}
           </pre>
         </div>
       );
 
-    case "footer":
+    case 'footer':
       return (
         <div
           className="p-4 rounded-md text-center text-sm border"
@@ -1621,8 +1616,8 @@ function CanvasSectionPreview({ section }: { section: BuilderSection }) {
           <p className="font-semibold text-foreground mb-1">
             {section.companyName}
           </p>
-          <p className="text-[11px] mb-2">{section.address}</p>
-          <p className="text-[11px] underline opacity-80">
+          <p className="text-xs mb-2">{section.address}</p>
+          <p className="text-xs underline opacity-80">
             {section.unsubscribeText}
           </p>
         </div>
@@ -1661,7 +1656,7 @@ function CanvasSettingsEditor({
           max={1200}
           step={10}
           value={settings.contentWidth || 800}
-          onChange={(e) =>
+          onChange={e =>
             onChange({ ...settings, contentWidth: Number(e.target.value) })
           }
           disabled={disabled}
@@ -1674,16 +1669,16 @@ function CanvasSettingsEditor({
         <div className="flex items-center gap-1.5">
           <input
             type="color"
-            value={settings.backgroundColor || "#ffffff"}
-            onChange={(e) =>
+            value={settings.backgroundColor || '#ffffff'}
+            onChange={e =>
               onChange({ ...settings, backgroundColor: e.target.value })
             }
             disabled={disabled}
             className="h-7 w-7 rounded cursor-pointer border p-0.5"
           />
           <Input
-            value={settings.backgroundColor || "#ffffff"}
-            onChange={(e) =>
+            value={settings.backgroundColor || '#ffffff'}
+            onChange={e =>
               onChange({ ...settings, backgroundColor: e.target.value })
             }
             disabled={disabled}
@@ -1694,24 +1689,26 @@ function CanvasSettingsEditor({
 
       <div className="space-y-1.5">
         <Label className="text-sm font-medium">Font Family</Label>
-        <select
-          value={settings.fontFamily || "sans-serif"}
-          onChange={(e) =>
-            onChange({ ...settings, fontFamily: e.target.value })
-          }
+        <Select
+          value={settings.fontFamily || 'sans-serif'}
+          onValueChange={value => onChange({ ...settings, fontFamily: value })}
           disabled={disabled}
-          className="w-full h-8 px-2 rounded-md border bg-background text-sm"
         >
-          <option value="sans-serif">System Sans-Serif</option>
-          <option value="Arial, Helvetica, sans-serif">
-            Arial / Helvetica
-          </option>
-          <option value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
-            Segoe UI
-          </option>
-          <option value="Georgia, serif">Georgia</option>
-          <option value="'Inter', sans-serif">Inter</option>
-        </select>
+          <SelectTrigger className="w-full h-8 text-sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="sans-serif">System Sans-Serif</SelectItem>
+            <SelectItem value="Arial, Helvetica, sans-serif">
+              Arial / Helvetica
+            </SelectItem>
+            <SelectItem value="'Segoe UI', Tahoma, Geneva, Verdana, sans-serif">
+              Segoe UI
+            </SelectItem>
+            <SelectItem value="Georgia, serif">Georgia</SelectItem>
+            <SelectItem value="'Inter', sans-serif">Inter</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
     </div>
   );
@@ -1733,14 +1730,14 @@ function SectionPropertyEditor({
   availableForms?: LandingPageFormOption[];
 }) {
   switch (section.type) {
-    case "hero":
+    case 'hero':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Hero Title</Label>
             <Input
               value={section.title}
-              onChange={(e) => onChange({ ...section, title: e.target.value })}
+              onChange={e => onChange({ ...section, title: e.target.value })}
               disabled={disabled}
               className="h-8 text-sm"
             />
@@ -1749,7 +1746,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Description</Label>
             <textarea
               value={section.description}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, description: e.target.value })
               }
               disabled={disabled}
@@ -1761,13 +1758,13 @@ function SectionPropertyEditor({
             <ColorField
               label="Background"
               value={section.backgroundColor}
-              onChange={(val) => onChange({ ...section, backgroundColor: val })}
+              onChange={val => onChange({ ...section, backgroundColor: val })}
               disabled={disabled}
             />
             <ColorField
               label="Text Color"
               value={section.textColor}
-              onChange={(val) => onChange({ ...section, textColor: val })}
+              onChange={val => onChange({ ...section, textColor: val })}
               disabled={disabled}
             />
           </div>
@@ -1775,7 +1772,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
-              onChange={(val) => onChange({ ...section, alignment: val })}
+              onChange={val => onChange({ ...section, alignment: val })}
               disabled={disabled}
             />
           </div>
@@ -1787,7 +1784,7 @@ function SectionPropertyEditor({
               <Label className="text-sm font-medium">Button Text</Label>
               <Input
                 value={section.buttonText}
-                onChange={(e) =>
+                onChange={e =>
                   onChange({ ...section, buttonText: e.target.value })
                 }
                 disabled={disabled}
@@ -1798,7 +1795,7 @@ function SectionPropertyEditor({
               <Label className="text-sm font-medium">Button URL</Label>
               <Input
                 value={section.buttonUrl}
-                onChange={(e) =>
+                onChange={e =>
                   onChange({ ...section, buttonUrl: e.target.value })
                 }
                 disabled={disabled}
@@ -1809,15 +1806,13 @@ function SectionPropertyEditor({
               <ColorField
                 label="Btn Background"
                 value={section.buttonBgColor}
-                onChange={(val) => onChange({ ...section, buttonBgColor: val })}
+                onChange={val => onChange({ ...section, buttonBgColor: val })}
                 disabled={disabled}
               />
               <ColorField
                 label="Btn Text Color"
                 value={section.buttonTextColor}
-                onChange={(val) =>
-                  onChange({ ...section, buttonTextColor: val })
-                }
+                onChange={val => onChange({ ...section, buttonTextColor: val })}
                 disabled={disabled}
               />
             </div>
@@ -1825,14 +1820,14 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "heading":
+    case 'heading':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Heading Text</Label>
             <Input
               value={section.text}
-              onChange={(e) => onChange({ ...section, text: e.target.value })}
+              onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
               className="h-8 text-sm"
             />
@@ -1840,12 +1835,12 @@ function SectionPropertyEditor({
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Heading Level</Label>
             <div className="grid grid-cols-3 gap-1 bg-muted/60 p-0.5 rounded-lg border">
-              {(["h1", "h2", "h3"] as const).map((lvl) => (
+              {(['h1', 'h2', 'h3'] as const).map(lvl => (
                 <Button
                   key={lvl}
                   type="button"
                   size="sm"
-                  variant={section.level === lvl ? "secondary" : "ghost"}
+                  variant={section.level === lvl ? 'secondary' : 'ghost'}
                   onClick={() => onChange({ ...section, level: lvl })}
                   disabled={disabled}
                   className="h-7 text-sm uppercase font-mono"
@@ -1859,27 +1854,27 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
-              onChange={(val) => onChange({ ...section, alignment: val })}
+              onChange={val => onChange({ ...section, alignment: val })}
               disabled={disabled}
             />
           </div>
           <ColorField
             label="Text Color"
             value={section.textColor}
-            onChange={(val) => onChange({ ...section, textColor: val })}
+            onChange={val => onChange({ ...section, textColor: val })}
             disabled={disabled}
           />
         </div>
       );
 
-    case "paragraph":
+    case 'paragraph':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Paragraph Text</Label>
             <textarea
               value={section.text}
-              onChange={(e) => onChange({ ...section, text: e.target.value })}
+              onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
               rows={6}
               className="w-full p-2.5 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
@@ -1889,27 +1884,27 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
-              onChange={(val) => onChange({ ...section, alignment: val })}
+              onChange={val => onChange({ ...section, alignment: val })}
               disabled={disabled}
             />
           </div>
           <ColorField
             label="Text Color"
             value={section.textColor}
-            onChange={(val) => onChange({ ...section, textColor: val })}
+            onChange={val => onChange({ ...section, textColor: val })}
             disabled={disabled}
           />
         </div>
       );
 
-    case "button":
+    case 'button':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Button Label</Label>
             <Input
               value={section.text}
-              onChange={(e) => onChange({ ...section, text: e.target.value })}
+              onChange={e => onChange({ ...section, text: e.target.value })}
               disabled={disabled}
               className="h-8 text-sm"
             />
@@ -1918,7 +1913,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Destination URL</Label>
             <Input
               value={section.url}
-              onChange={(e) => onChange({ ...section, url: e.target.value })}
+              onChange={e => onChange({ ...section, url: e.target.value })}
               disabled={disabled}
               placeholder="https://example.com"
               className="h-8 text-sm"
@@ -1928,7 +1923,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
-              onChange={(val) => onChange({ ...section, alignment: val })}
+              onChange={val => onChange({ ...section, alignment: val })}
               disabled={disabled}
             />
           </div>
@@ -1936,13 +1931,13 @@ function SectionPropertyEditor({
             <ColorField
               label="Background"
               value={section.backgroundColor}
-              onChange={(val) => onChange({ ...section, backgroundColor: val })}
+              onChange={val => onChange({ ...section, backgroundColor: val })}
               disabled={disabled}
             />
             <ColorField
               label="Text Color"
               value={section.textColor}
-              onChange={(val) => onChange({ ...section, textColor: val })}
+              onChange={val => onChange({ ...section, textColor: val })}
               disabled={disabled}
             />
           </div>
@@ -1958,7 +1953,7 @@ function SectionPropertyEditor({
               min={0}
               max={24}
               value={section.borderRadius ?? 6}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, borderRadius: Number(e.target.value) })
               }
               disabled={disabled}
@@ -1968,14 +1963,14 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "image":
+    case 'image':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Image URL</Label>
             <Input
               value={section.url}
-              onChange={(e) => onChange({ ...section, url: e.target.value })}
+              onChange={e => onChange({ ...section, url: e.target.value })}
               disabled={disabled}
               placeholder="https://example.com/image.jpg"
               className="h-8 text-sm"
@@ -1985,7 +1980,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alt Text</Label>
             <Input
               value={section.alt}
-              onChange={(e) => onChange({ ...section, alt: e.target.value })}
+              onChange={e => onChange({ ...section, alt: e.target.value })}
               disabled={disabled}
               placeholder="Image description"
               className="h-8 text-sm"
@@ -1994,8 +1989,8 @@ function SectionPropertyEditor({
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Link URL (Optional)</Label>
             <Input
-              value={section.linkUrl || ""}
-              onChange={(e) =>
+              value={section.linkUrl || ''}
+              onChange={e =>
                 onChange({ ...section, linkUrl: e.target.value || null })
               }
               disabled={disabled}
@@ -2014,7 +2009,7 @@ function SectionPropertyEditor({
               max={600}
               step={10}
               value={section.width}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, width: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2025,20 +2020,20 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Alignment</Label>
             <AlignmentPicker
               value={section.alignment}
-              onChange={(val) => onChange({ ...section, alignment: val })}
+              onChange={val => onChange({ ...section, alignment: val })}
               disabled={disabled}
             />
           </div>
         </div>
       );
 
-    case "divider":
+    case 'divider':
       return (
         <div className="space-y-4">
           <ColorField
             label="Line Color"
             value={section.color}
-            onChange={(val) => onChange({ ...section, color: val })}
+            onChange={val => onChange({ ...section, color: val })}
             disabled={disabled}
           />
           <div className="space-y-1.5">
@@ -2053,7 +2048,7 @@ function SectionPropertyEditor({
               min={1}
               max={8}
               value={section.thickness}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, thickness: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2071,7 +2066,7 @@ function SectionPropertyEditor({
               max={48}
               step={4}
               value={section.margin}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, margin: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2081,7 +2076,7 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "spacer":
+    case 'spacer':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -2095,7 +2090,7 @@ function SectionPropertyEditor({
               max={100}
               step={4}
               value={section.height}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, height: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2105,7 +2100,7 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "features":
+    case 'features':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
@@ -2118,7 +2113,7 @@ function SectionPropertyEditor({
               min={1}
               max={4}
               value={section.columns}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, columns: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2129,13 +2124,13 @@ function SectionPropertyEditor({
             <ColorField
               label="Background"
               value={section.backgroundColor}
-              onChange={(val) => onChange({ ...section, backgroundColor: val })}
+              onChange={val => onChange({ ...section, backgroundColor: val })}
               disabled={disabled}
             />
             <ColorField
               label="Text Color"
               value={section.textColor}
-              onChange={(val) => onChange({ ...section, textColor: val })}
+              onChange={val => onChange({ ...section, textColor: val })}
               disabled={disabled}
             />
           </div>
@@ -2148,7 +2143,7 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 text-[11px] px-2 gap-1"
+                className="h-7 text-xs px-2 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
@@ -2157,7 +2152,7 @@ function SectionPropertyEditor({
                       ...section.features,
                       {
                         title: `Feature ${section.features.length + 1}`,
-                        description: "Description",
+                        description: 'Description',
                       },
                     ],
                   })
@@ -2176,7 +2171,7 @@ function SectionPropertyEditor({
                   className="space-y-1.5 p-2 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       Feature #{idx + 1}
                     </span>
                     {section.features.length > 1 && (
@@ -2199,7 +2194,7 @@ function SectionPropertyEditor({
                   </div>
                   <Input
                     value={feat.title}
-                    onChange={(e) => {
+                    onChange={e => {
                       const updated = [...section.features];
                       updated[idx] = {
                         title: e.target.value,
@@ -2214,7 +2209,7 @@ function SectionPropertyEditor({
                   />
                   <Input
                     value={feat.description}
-                    onChange={(e) => {
+                    onChange={e => {
                       const updated = [...section.features];
                       updated[idx] = {
                         title: feat.title,
@@ -2228,8 +2223,8 @@ function SectionPropertyEditor({
                     className="h-7 text-sm"
                   />
                   <Input
-                    value={feat.icon || ""}
-                    onChange={(e) => {
+                    value={feat.icon || ''}
+                    onChange={e => {
                       const updated = [...section.features];
                       updated[idx] = {
                         title: feat.title,
@@ -2249,20 +2244,20 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "faq":
+    case 'faq':
       return (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
             <ColorField
               label="Background"
               value={section.backgroundColor}
-              onChange={(val) => onChange({ ...section, backgroundColor: val })}
+              onChange={val => onChange({ ...section, backgroundColor: val })}
               disabled={disabled}
             />
             <ColorField
               label="Text Color"
               value={section.textColor}
-              onChange={(val) => onChange({ ...section, textColor: val })}
+              onChange={val => onChange({ ...section, textColor: val })}
               disabled={disabled}
             />
           </div>
@@ -2275,14 +2270,14 @@ function SectionPropertyEditor({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 text-[11px] px-2 gap-1"
+                className="h-7 text-xs px-2 gap-1"
                 disabled={disabled}
                 onClick={() =>
                   onChange({
                     ...section,
                     faqs: [
                       ...section.faqs,
-                      { question: "New question?", answer: "Answer here." },
+                      { question: 'New question?', answer: 'Answer here.' },
                     ],
                   })
                 }
@@ -2297,7 +2292,7 @@ function SectionPropertyEditor({
                   className="space-y-1.5 p-2 border rounded-md bg-muted/20"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-xs font-mono text-muted-foreground">
                       FAQ #{idx + 1}
                     </span>
                     {section.faqs.length > 1 && (
@@ -2320,7 +2315,7 @@ function SectionPropertyEditor({
                   </div>
                   <Input
                     value={faq.question}
-                    onChange={(e) => {
+                    onChange={e => {
                       const updated = [...section.faqs];
                       updated[idx] = {
                         question: e.target.value,
@@ -2334,7 +2329,7 @@ function SectionPropertyEditor({
                   />
                   <textarea
                     value={faq.answer}
-                    onChange={(e) => {
+                    onChange={e => {
                       const updated = [...section.faqs];
                       updated[idx] = {
                         question: faq.question,
@@ -2354,37 +2349,44 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "form":
+    case 'form':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Select Web Form</Label>
             {availableForms.length > 0 && (
-              <select
-                value={section.formId || ""}
-                onChange={(e) =>
-                  onChange({ ...section, formId: e.target.value || null })
+              <Select
+                value={section.formId || '__none__'}
+                onValueChange={value =>
+                  onChange({
+                    ...section,
+                    formId: value === '__none__' ? null : value,
+                  })
                 }
                 disabled={disabled}
-                className="flex h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
-                <option value="">-- Choose a Form --</option>
-                {availableForms.map((f) => {
-                  const valueId = f.publicId || f.id;
-                  return (
-                    <option key={f.id} value={valueId}>
-                      {f.name} ({f.status})
-                    </option>
-                  );
-                })}
-              </select>
+                <SelectTrigger className="w-full h-8 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">-- Choose a Form --</SelectItem>
+                  {availableForms.map(f => {
+                    const valueId = f.publicId || f.id;
+                    return (
+                      <SelectItem key={f.id} value={valueId}>
+                        {f.name} ({f.status})
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             )}
             <Label className="text-xs text-muted-foreground block pt-1">
               Form Public ID / ID
             </Label>
             <Input
-              value={section.formId || ""}
-              onChange={(e) =>
+              value={section.formId || ''}
+              onChange={e =>
                 onChange({ ...section, formId: e.target.value || null })
               }
               disabled={disabled}
@@ -2395,7 +2397,7 @@ function SectionPropertyEditor({
           <ColorField
             label="Background"
             value={section.backgroundColor}
-            onChange={(val) => onChange({ ...section, backgroundColor: val })}
+            onChange={val => onChange({ ...section, backgroundColor: val })}
             disabled={disabled}
           />
           <div className="space-y-1.5">
@@ -2409,7 +2411,7 @@ function SectionPropertyEditor({
               max={64}
               step={4}
               value={section.padding}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, padding: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2428,7 +2430,7 @@ function SectionPropertyEditor({
               min={0}
               max={24}
               value={section.borderRadius}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, borderRadius: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2448,7 +2450,7 @@ function SectionPropertyEditor({
               max={800}
               step={10}
               value={section.maxWidth}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, maxWidth: Number(e.target.value) })
               }
               disabled={disabled}
@@ -2458,22 +2460,20 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "html":
+    case 'html':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">HTML Content</Label>
             <textarea
               value={section.content}
-              onChange={(e) =>
-                onChange({ ...section, content: e.target.value })
-              }
+              onChange={e => onChange({ ...section, content: e.target.value })}
               disabled={disabled}
               rows={10}
               className="w-full p-2.5 text-sm font-mono rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary leading-relaxed"
               placeholder="<div>Your custom HTML here</div>"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               ⚠ Custom HTML is rendered as-is. Ensure your markup is safe and
               well-formed.
             </p>
@@ -2481,14 +2481,14 @@ function SectionPropertyEditor({
         </div>
       );
 
-    case "footer":
+    case 'footer':
       return (
         <div className="space-y-4">
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">Company Name</Label>
             <Input
               value={section.companyName}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, companyName: e.target.value })
               }
               disabled={disabled}
@@ -2499,9 +2499,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Address</Label>
             <textarea
               value={section.address}
-              onChange={(e) =>
-                onChange({ ...section, address: e.target.value })
-              }
+              onChange={e => onChange({ ...section, address: e.target.value })}
               disabled={disabled}
               rows={2}
               className="w-full p-2 text-sm rounded-md border bg-background resize-none focus:outline-none focus:ring-1 focus:ring-primary"
@@ -2511,7 +2509,7 @@ function SectionPropertyEditor({
             <Label className="text-sm font-medium">Unsubscribe Text</Label>
             <Input
               value={section.unsubscribeText}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({ ...section, unsubscribeText: e.target.value })
               }
               disabled={disabled}
@@ -2522,18 +2520,21 @@ function SectionPropertyEditor({
             <ColorField
               label="Background"
               value={section.backgroundColor}
-              onChange={(val) => onChange({ ...section, backgroundColor: val })}
+              onChange={val => onChange({ ...section, backgroundColor: val })}
               disabled={disabled}
             />
             <ColorField
               label="Text Color"
               value={section.textColor}
-              onChange={(val) => onChange({ ...section, textColor: val })}
+              onChange={val => onChange({ ...section, textColor: val })}
               disabled={disabled}
             />
           </div>
         </div>
       );
+
+    default:
+      return null;
   }
 }
 
@@ -2559,13 +2560,13 @@ function ColorField({
         <input
           type="color"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
           disabled={disabled}
           className="h-7 w-7 rounded cursor-pointer border p-0.5"
         />
         <Input
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={e => onChange(e.target.value)}
           disabled={disabled}
           className="h-7 text-sm font-mono"
         />
@@ -2583,8 +2584,8 @@ function AlignmentPicker({
   onChange,
   disabled,
 }: {
-  value: "left" | "center" | "right";
-  onChange: (val: "left" | "center" | "right") => void;
+  value: 'left' | 'center' | 'right';
+  onChange: (val: 'left' | 'center' | 'right') => void;
   disabled?: boolean;
 }) {
   return (
@@ -2592,8 +2593,8 @@ function AlignmentPicker({
       <Button
         type="button"
         size="sm"
-        variant={value === "left" ? "secondary" : "ghost"}
-        onClick={() => onChange("left")}
+        variant={value === 'left' ? 'secondary' : 'ghost'}
+        onClick={() => onChange('left')}
         disabled={disabled}
         className="h-7 px-2"
         title="Align Left"
@@ -2603,8 +2604,8 @@ function AlignmentPicker({
       <Button
         type="button"
         size="sm"
-        variant={value === "center" ? "secondary" : "ghost"}
-        onClick={() => onChange("center")}
+        variant={value === 'center' ? 'secondary' : 'ghost'}
+        onClick={() => onChange('center')}
         disabled={disabled}
         className="h-7 px-2"
         title="Align Center"
@@ -2614,8 +2615,8 @@ function AlignmentPicker({
       <Button
         type="button"
         size="sm"
-        variant={value === "right" ? "secondary" : "ghost"}
-        onClick={() => onChange("right")}
+        variant={value === 'right' ? 'secondary' : 'ghost'}
+        onClick={() => onChange('right')}
         disabled={disabled}
         className="h-7 px-2"
         title="Align Right"
@@ -2635,56 +2636,56 @@ function generateLandingPageHtml(
   settings: BuilderSettings,
 ): string {
   const maxW = settings.contentWidth || 800;
-  const bg = settings.backgroundColor || "#ffffff";
-  const font = settings.fontFamily || "sans-serif";
+  const bg = settings.backgroundColor || '#ffffff';
+  const font = settings.fontFamily || 'sans-serif';
 
   const sectionHtml = sections
-    .map((section) => {
+    .map(section => {
       switch (section.type) {
-        case "hero":
+        case 'hero':
           return `<div style="background:${section.backgroundColor};color:${section.textColor};padding:48px 24px;text-align:${section.alignment};">
             <h1 style="font-size:32px;font-weight:700;margin:0 0 12px;">${escapeHtml(section.title)}</h1>
             <p style="font-size:16px;opacity:0.9;margin:0 0 24px;">${escapeHtml(section.description)}</p>
-            ${section.buttonText ? `<a href="${escapeHtml(section.buttonUrl)}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:${section.buttonTextColor};background:${section.buttonBgColor};border-radius:6px;text-decoration:none;">${escapeHtml(section.buttonText)}</a>` : ""}
+            ${section.buttonText ? `<a href="${escapeHtml(section.buttonUrl)}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:${section.buttonTextColor};background:${section.buttonBgColor};border-radius:6px;text-decoration:none;">${escapeHtml(section.buttonText)}</a>` : ''}
           </div>`;
 
-        case "heading": {
+        case 'heading': {
           const sizes: Record<string, string> = {
-            h1: "32px",
-            h2: "24px",
-            h3: "20px",
+            h1: '32px',
+            h2: '24px',
+            h3: '20px',
           };
           return `<div style="padding:16px 24px;text-align:${section.alignment};">
-            <${section.level} style="font-size:${sizes[section.level] || "24px"};font-weight:700;margin:0;color:${section.textColor};">${escapeHtml(section.text)}</${section.level}>
+            <${section.level} style="font-size:${sizes[section.level] || '24px'};font-weight:700;margin:0;color:${section.textColor};">${escapeHtml(section.text)}</${section.level}>
           </div>`;
         }
 
-        case "paragraph":
+        case 'paragraph':
           return `<div style="padding:8px 24px;text-align:${section.alignment};">
             <p style="font-size:16px;line-height:1.7;color:${section.textColor};margin:0;">${escapeHtml(section.text)}</p>
           </div>`;
 
-        case "button":
+        case 'button':
           return `<div style="padding:16px 24px;text-align:${section.alignment};">
             <a href="${escapeHtml(section.url)}" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;color:${section.textColor};background:${section.backgroundColor};border-radius:${section.borderRadius ?? 6}px;text-decoration:none;">${escapeHtml(section.text)}</a>
           </div>`;
 
-        case "image":
+        case 'image':
           return `<div style="padding:16px 24px;text-align:${section.alignment};">
-            ${section.linkUrl ? `<a href="${escapeHtml(section.linkUrl)}" target="_blank">` : ""}
+            ${section.linkUrl ? `<a href="${escapeHtml(section.linkUrl)}" target="_blank">` : ''}
             <img src="${escapeHtml(section.url)}" alt="${escapeHtml(section.alt)}" style="max-width:100%;width:${section.width}px;border-radius:8px;" />
-            ${section.linkUrl ? "</a>" : ""}
+            ${section.linkUrl ? '</a>' : ''}
           </div>`;
 
-        case "divider":
+        case 'divider':
           return `<div style="padding:${section.margin / 2}px 24px;">
             <hr style="border:none;border-top:${section.thickness}px solid ${section.color};margin:0;" />
           </div>`;
 
-        case "spacer":
+        case 'spacer':
           return `<div style="height:${section.height}px;"></div>`;
 
-        case "features":
+        case 'features':
           return `<div style="padding:24px;background:${section.backgroundColor};">
             <div style="display:grid;grid-template-columns:repeat(${section.columns},1fr);gap:16px;">
               ${section.features
@@ -2694,16 +2695,16 @@ function generateLandingPageHtml(
                     description: string;
                     icon?: string;
                   }) => `<div style="text-align:center;padding:16px;border:1px solid #e5e7eb;border-radius:8px;">
-                ${f.icon ? `<div style="font-size:24px;margin-bottom:8px;">${escapeHtml(f.icon)}</div>` : ""}
+                ${f.icon ? `<div style="font-size:24px;margin-bottom:8px;">${escapeHtml(f.icon)}</div>` : ''}
                 <h4 style="font-size:16px;font-weight:600;margin:0 0 4px;color:${section.textColor};">${escapeHtml(f.title)}</h4>
                 <p style="font-size:14px;color:#6b7280;margin:0;">${escapeHtml(f.description)}</p>
               </div>`,
                 )
-                .join("")}
+                .join('')}
             </div>
           </div>`;
 
-        case "faq":
+        case 'faq':
           return `<div style="padding:24px;background:${section.backgroundColor};">
             ${section.faqs
               .map(
@@ -2715,20 +2716,20 @@ function generateLandingPageHtml(
               <p style="font-size:14px;color:#6b7280;margin:8px 0 0;">${escapeHtml(f.answer)}</p>
             </details>`,
               )
-              .join("")}
+              .join('')}
           </div>`;
 
-        case "form":
+        case 'form':
           return `<div style="padding:${section.padding}px;text-align:${section.alignment};background:${section.backgroundColor};border-radius:${section.borderRadius}px;">
             <div style="max-width:${section.maxWidth}px;margin:0 auto;padding:32px;border:2px dashed #d1d5db;border-radius:8px;color:#9ca3af;text-align:center;">
-              <p style="font-size:14px;margin:0;">📝 Form Embed (ID: ${section.formId || "Not set"})</p>
+              <p style="font-size:14px;margin:0;">📝 Form Embed (ID: ${section.formId || 'Not set'})</p>
             </div>
           </div>`;
 
-        case "html":
-          return sanitizeHtml(section.content || "");
+        case 'html':
+          return sanitizeHtml(section.content || '');
 
-        case "footer":
+        case 'footer':
           return `<div style="padding:24px;text-align:center;background:${section.backgroundColor};color:${section.textColor};">
             <p style="font-size:14px;font-weight:600;margin:0 0 4px;">${escapeHtml(section.companyName)}</p>
             <p style="font-size:12px;margin:0 0 8px;">${escapeHtml(section.address)}</p>
@@ -2736,10 +2737,10 @@ function generateLandingPageHtml(
           </div>`;
 
         default:
-          return "";
+          return '';
       }
     })
-    .join("\n");
+    .join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2763,9 +2764,9 @@ function generateLandingPageHtml(
 
 function escapeHtml(str: string): string {
   return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
